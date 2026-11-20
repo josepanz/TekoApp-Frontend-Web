@@ -28,6 +28,7 @@ import { useExportPaymentsMutation, usePaymentsQuery } from '../hooks';
 import type { Payment, PaymentStatus } from '../api';
 import { CancelPaymentDialog } from './cancel-payment-dialog';
 import { RefundPaymentDialog } from './refund-payment-dialog';
+import { REFUNDABLE_STATUSES, getRefundableBalance } from '../refund';
 
 const STATUS_VARIANT: Record<
   PaymentStatus,
@@ -45,9 +46,6 @@ const STATUS_VARIANT: Record<
 
 const STATUS_OPTIONS = Object.keys(STATUS_VARIANT) as PaymentStatus[];
 
-// Un pago solo se puede reembolsar si ya fue efectivamente cobrado, y solo se puede cancelar si
-// todavía no se procesó — evita mostrar acciones que el backend rechazaría (403/400).
-const REFUNDABLE_STATUSES: PaymentStatus[] = ['PAID', 'COMPLETED'];
 const CANCELLABLE_STATUSES: PaymentStatus[] = ['PENDING', 'PROCESSING'];
 
 const STATUS_FILTER_ALL = 'ALL';
@@ -169,7 +167,7 @@ function PaymentsTableContent() {
             {REFUNDABLE_STATUSES.includes(payment.status) && (
               <RefundPaymentDialog
                 paymentId={payment.referenceId}
-                amount={payment.totalAmount}
+                amount={getRefundableBalance(payment)}
               />
             )}
             {CANCELLABLE_STATUSES.includes(payment.status) && (

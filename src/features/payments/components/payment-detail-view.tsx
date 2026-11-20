@@ -15,6 +15,7 @@ import { usePaymentDetailQuery } from '../hooks';
 import type { PaymentStatus } from '../api';
 import { CancelPaymentDialog } from './cancel-payment-dialog';
 import { RefundPaymentDialog } from './refund-payment-dialog';
+import { REFUNDABLE_STATUSES, getRefundableBalance } from '../refund';
 
 const STATUS_VARIANT: Record<
   PaymentStatus,
@@ -30,9 +31,6 @@ const STATUS_VARIANT: Record<
   CANCELLED: 'destructive',
 };
 
-// Un pago solo se puede reembolsar si ya fue efectivamente cobrado, y solo se puede cancelar si
-// todavía no se procesó — mismo criterio que `payments-table.tsx`.
-const REFUNDABLE_STATUSES: PaymentStatus[] = ['PAID', 'COMPLETED'];
 const CANCELLABLE_STATUSES: PaymentStatus[] = ['PENDING', 'PROCESSING'];
 
 // Gate client-side por permiso (`payments.audit:read`/`admin:all`) — mismo patrón que
@@ -94,7 +92,7 @@ function PaymentDetailViewContent({ id }: { id: string }) {
             {REFUNDABLE_STATUSES.includes(payment.status) && (
               <RefundPaymentDialog
                 paymentId={payment.referenceId}
-                amount={payment.totalAmount}
+                amount={getRefundableBalance(payment)}
               />
             )}
             {CANCELLABLE_STATUSES.includes(payment.status) && (
