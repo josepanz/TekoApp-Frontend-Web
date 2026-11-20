@@ -14257,10 +14257,10 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description ID UUID del pago */
-                id: string;
                 /** @description referenceId (UUID) de la disputa */
                 referenceId: string;
+                /** @description ID UUID del pago */
+                id: string;
             };
             cookie?: never;
         };
