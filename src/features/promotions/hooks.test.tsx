@@ -47,7 +47,7 @@ describe('mutaciones de promociones: mensaje de error', () => {
     vi.clearAllMocks();
   });
 
-  it('crear: muestra el motivo del backend cuando es un ApiError', async () => {
+  it('CP-WEB-PAY-201 crear: muestra el motivo del backend cuando es un ApiError', async () => {
     api.createPromotion.mockRejectedValue(
       new ApiError(400, 'El código de promoción ya existe'),
     );
@@ -62,7 +62,7 @@ describe('mutaciones de promociones: mensaje de error', () => {
     );
   });
 
-  it('crear: cae al texto genérico si el error no es un ApiError', async () => {
+  it('CP-WEB-PAY-202 crear: cae al texto genérico si el error no es un ApiError', async () => {
     api.createPromotion.mockRejectedValue(new Error('network'));
     const { result } = renderHook(() => useCreatePromotionMutation(), {
       wrapper,
@@ -75,7 +75,7 @@ describe('mutaciones de promociones: mensaje de error', () => {
     );
   });
 
-  it('actualizar: muestra el motivo del backend', async () => {
+  it('CP-WEB-PAY-203 actualizar: muestra el motivo del backend', async () => {
     api.updatePromotion.mockRejectedValue(
       new ApiError(403, 'No tenés permiso para editar promociones'),
     );
@@ -90,7 +90,7 @@ describe('mutaciones de promociones: mensaje de error', () => {
     );
   });
 
-  it('desactivar: muestra el motivo del backend', async () => {
+  it('CP-WEB-PAY-204 desactivar: muestra el motivo del backend', async () => {
     api.deletePromotion.mockRejectedValue(
       new ApiError(404, 'Promoción no encontrada'),
     );

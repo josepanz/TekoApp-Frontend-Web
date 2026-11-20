@@ -134,7 +134,7 @@ describe('PaymentDetailView', () => {
       );
     }
 
-    it('ofrece reembolsar un pago PARTIAL_REFUNDED con el saldo como monto por defecto', async () => {
+    it('CP-WEB-PAY-205 ofrece reembolsar un pago PARTIAL_REFUNDED con el saldo como monto por defecto', async () => {
       mockPartiallyRefunded('PARTIAL_REFUNDED');
       const user = userEvent.setup();
       renderDetailView('f47ac10b-58cc-4372-a567-0e02b2c3d479');
@@ -148,7 +148,7 @@ describe('PaymentDetailView', () => {
       );
     });
 
-    it('no ofrece reembolsar un pago ya REFUNDED', async () => {
+    it('CP-WEB-PAY-206 no ofrece reembolsar un pago ya REFUNDED', async () => {
       mockPartiallyRefunded('REFUNDED');
       renderDetailView('f47ac10b-58cc-4372-a567-0e02b2c3d479');
 
