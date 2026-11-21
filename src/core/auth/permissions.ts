@@ -135,6 +135,11 @@ export const ADMIN_SECTIONS = [
   },
   { id: 'promotions', href: '/admin/promotions', permissions: GENERAL },
   {
+    id: 'disputes',
+    href: '/admin/disputes',
+    permissions: [ADMIN, PERMISSIONS.DISPUTES.ADJUDICATE],
+  },
+  {
     id: 'ratings',
     href: '/admin/ratings',
     permissions: [ADMIN, PERMISSIONS.RATINGS.AUDIT_VIEW],

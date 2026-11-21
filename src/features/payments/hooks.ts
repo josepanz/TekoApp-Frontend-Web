@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import {
   cancelPayment,
@@ -85,13 +86,21 @@ export function useCreateTipMutation() {
 
 export function useRefundPaymentMutation() {
   const queryClient = useQueryClient();
+  const t = useTranslations('payments.refund.outcome');
 
   return useMutation({
     mutationFn: ({ id, dto }: { id: string; dto: RefundPaymentDto }) =>
       refundPayment(id, dto),
-    onSuccess: () => {
+    onSuccess: (payment) => {
       void queryClient.invalidateQueries({ queryKey: [PAYMENTS_QUERY_KEY] });
-      toast.success('El pago se reembolsó correctamente.');
+      void queryClient.invalidateQueries({ queryKey: ['manual-refunds'] });
+      // El backend decide el método: la pasarela lo ejecuta (GATEWAY) o queda pendiente de
+      // transferencia manual del staff (MANUAL / PENDING_MANUAL).
+      if (payment.refund?.method === 'MANUAL') {
+        toast.success(t('manual'));
+      } else {
+        toast.success(t('gateway'));
+      }
     },
     onError: (error) => {
       toast.error(

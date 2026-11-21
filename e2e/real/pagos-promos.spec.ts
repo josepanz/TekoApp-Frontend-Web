@@ -354,8 +354,9 @@ test.describe('M6 Pagos', () => {
 
     await test.step('primer parcial de 20.000 -> Reembolso parcial', async () => {
       await refund(20000);
+      // Un parcial no lo ejecuta la pasarela (Dinelco no hace reversas parciales): queda MANUAL.
       await expect(
-        adminPage.getByText('El pago se reembolsó correctamente.'),
+        adminPage.getByText(/Reembolso registrado como manual/),
       ).toBeVisible();
       await expect(adminPage.getByText('Reembolso parcial')).toBeVisible();
     });

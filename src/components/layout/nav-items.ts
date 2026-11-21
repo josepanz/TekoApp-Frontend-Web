@@ -5,6 +5,7 @@ import {
   FileSignature,
   FileText,
   FolderTree,
+  Gavel,
   Hammer,
   History,
   Images,
@@ -61,6 +62,11 @@ export const NAV_ITEMS: NavItem[] = [
     titleKey: 'layout.nav.admin.payments',
     href: '/admin/payments',
     icon: CreditCard,
+  },
+  {
+    titleKey: 'layout.nav.admin.disputes',
+    href: '/admin/disputes',
+    icon: Gavel,
   },
   {
     titleKey: 'layout.nav.admin.promotions',

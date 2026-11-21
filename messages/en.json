@@ -58,7 +58,8 @@
         "consentAudit": "Consent audit",
         "materialCatalog": "Material catalog",
         "contracts": "Contracts",
-        "auditLog": "Audit log"
+        "auditLog": "Audit log",
+        "disputes": "Disputes"
       },
       "client": {
         "home": "Home",
@@ -287,7 +288,8 @@
       },
       "payments": {
         "title": "Payments",
-        "description": "Monitor and manage payments: refunds and cancellations."
+        "description": "Monitor and manage payments: refunds and cancellations.",
+        "manualRefunds": "Manual refunds"
       },
       "paymentDetail": {
         "title": "Payment detail"
@@ -366,6 +368,14 @@
       "auditLog": {
         "title": "Audit log",
         "description": "Audit trail of changes to business tables: who changed what, when, and with what values. Read-only."
+      },
+      "disputes": {
+        "title": "Disputes",
+        "description": "Payment disputes queue: take one and resolve it with or without a refund."
+      },
+      "manualRefunds": {
+        "title": "Manual refunds",
+        "description": "Refunds the gateway could not execute: make the transfer and confirm it with a note."
       }
     },
     "client": {
@@ -1072,6 +1082,10 @@
         "poor_service_quality": "Poor service quality",
         "technical_issue": "Technical issue",
         "other": "Other"
+      },
+      "outcome": {
+        "gateway": "The payment was refunded through the gateway.",
+        "manual": "Refund recorded as manual: it stays pending confirmation in Manual refunds."
       }
     },
     "detail": {
@@ -2035,6 +2049,130 @@
     "unexpected": "The coupon could not be validated. Please try again.",
     "errors": {
       "required": "Enter the coupon code."
+    }
+  },
+  "disputes": {
+    "title": "Disputes",
+    "open": "Open dispute",
+    "retry": "Retry",
+    "loadError": "The disputes for this payment could not be loaded.",
+    "empty": {
+      "title": "There are no disputes on this payment",
+      "description": "If there was a problem with the service or the charge, you can open a dispute.",
+      "notDisputable": "Only a payment that was already charged can be disputed."
+    },
+    "openedAt": "Opened on {date}",
+    "underReviewBy": "Under review by {name}",
+    "refundAmount": "Agreed refund: {amount}",
+    "withdraw": "Withdraw dispute",
+    "withdrawConfirm": {
+      "title": "Withdraw the dispute?",
+      "description": "You stop claiming on this payment. You can open another dispute later if you need to.",
+      "cancel": "Back",
+      "confirm": "Yes, withdraw"
+    },
+    "status": {
+      "OPEN": "Open",
+      "UNDER_REVIEW": "Under review",
+      "RESOLVED": "Resolved",
+      "REJECTED": "Rejected",
+      "WITHDRAWN": "Withdrawn"
+    },
+    "reason": {
+      "SERVICE_NOT_PROVIDED": "Service not provided",
+      "POOR_SERVICE_QUALITY": "Poor service quality",
+      "OVERCHARGE": "Overcharge",
+      "DUPLICATE_PAYMENT": "Duplicate payment",
+      "FRAUD": "Fraud",
+      "OTHER": "Other reason"
+    },
+    "resolution": {
+      "title": "Resolution",
+      "FULL_REFUND": "Full refund",
+      "PARTIAL_REFUND": "Partial refund",
+      "NO_REFUND": "No refund",
+      "OTHER_REMEDY": "Other remedy"
+    },
+    "form": {
+      "title": "Open a dispute",
+      "description": "Tell us what happened. The TekoApp team reviews it and lets you know the resolution.",
+      "reason": "Reason",
+      "description_label": "What happened?",
+      "submit": "Open dispute",
+      "submitting": "Opening..."
+    },
+    "errors": {
+      "descriptionShort": "Tell us in at least 10 characters",
+      "descriptionLong": "Maximum 2000 characters"
+    },
+    "toast": {
+      "opened": "Dispute opened.",
+      "withdrawn": "Dispute withdrawn.",
+      "claimed": "Dispute taken: it is now under review.",
+      "resolved": "Dispute resolved.",
+      "unexpected": "The action could not be completed. Please try again."
+    },
+    "queue": {
+      "payment": "Payment",
+      "reason": "Reason",
+      "openedBy": "Opened by",
+      "status": "Status",
+      "date": "Date",
+      "actions": "Actions",
+      "claim": "Take",
+      "claimNamed": "Take the dispute of payment {reference}",
+      "resolve": "Resolve",
+      "resolveNamed": "Resolve the dispute of payment {reference}",
+      "filterStatus": "Status",
+      "all": "All",
+      "empty": "There are no disputes in the queue",
+      "loadError": "The disputes queue could not be loaded."
+    },
+    "resolve": {
+      "title": "Resolve dispute",
+      "description": "If you resolve with a refund, the amount cannot exceed what was charged ({total}).",
+      "descriptionNoPayment": "Pick the resolution and leave a note for the client.",
+      "resolution": "Resolution",
+      "refundAmount": "Amount to refund",
+      "notes": "Notes for the client",
+      "submit": "Resolve",
+      "submitting": "Resolving...",
+      "errors": {
+        "notesShort": "Write at least 5 characters",
+        "descriptionLong": "Maximum 2000 characters",
+        "refundAmount": "Enter an amount greater than zero that does not exceed {max}"
+      }
+    }
+  },
+  "manualRefunds": {
+    "back": "Back to payments",
+    "confirm": "Confirm transfer",
+    "confirmNamed": "Confirm the transfer of payment {reference}",
+    "table": {
+      "payment": "Payment",
+      "amount": "Amount",
+      "reason": "Reason",
+      "date": "Date",
+      "actions": "Actions",
+      "empty": "There are no pending manual refunds",
+      "emptyHint": "When a refund cannot be executed through the gateway it will show up here.",
+      "loadError": "The manual refunds queue could not be loaded."
+    },
+    "dialog": {
+      "title": "Confirm manual refund",
+      "description": "You confirm you already transferred {amount} to the client. It is recorded in the audit log.",
+      "note": "Transfer note",
+      "notePlaceholder": "E.g. SIPAP transfer of 11/21, receipt 12345",
+      "submit": "Confirm",
+      "submitting": "Confirming...",
+      "errors": {
+        "noteShort": "Write at least 5 characters",
+        "noteLong": "Maximum 1000 characters"
+      }
+    },
+    "toast": {
+      "confirmed": "Manual refund confirmed.",
+      "unexpected": "The refund could not be confirmed. Please try again."
     }
   }
 }

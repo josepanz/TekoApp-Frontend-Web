@@ -58,7 +58,8 @@
         "consentAudit": "Auditoría de consentimiento",
         "materialCatalog": "Catálogo de materiales",
         "contracts": "Contratos",
-        "auditLog": "Auditoría"
+        "auditLog": "Auditoría",
+        "disputes": "Disputas"
       },
       "client": {
         "home": "Inicio",
@@ -287,7 +288,8 @@
       },
       "payments": {
         "title": "Pagos",
-        "description": "Monitoreo y gestión de pagos: reembolsos y cancelaciones."
+        "description": "Monitoreo y gestión de pagos: reembolsos y cancelaciones.",
+        "manualRefunds": "Reembolsos manuales"
       },
       "paymentDetail": {
         "title": "Detalle del pago"
@@ -366,6 +368,14 @@
       "auditLog": {
         "title": "Auditoría",
         "description": "Rastro de auditoría de cambios en tablas de negocio: quién cambió qué, cuándo y con qué valores. Solo lectura."
+      },
+      "disputes": {
+        "title": "Disputas",
+        "description": "Cola de disputas de pagos: tomá una y resolvela con o sin reembolso."
+      },
+      "manualRefunds": {
+        "title": "Reembolsos manuales",
+        "description": "Reembolsos que la pasarela no pudo ejecutar: hacé la transferencia y confirmala con una nota."
       }
     },
     "client": {
@@ -1072,6 +1082,10 @@
         "poor_service_quality": "Calidad de servicio deficiente",
         "technical_issue": "Problema técnico",
         "other": "Otro"
+      },
+      "outcome": {
+        "gateway": "El pago se reembolsó por la pasarela.",
+        "manual": "Reembolso registrado como manual: queda pendiente de confirmar en Reembolsos manuales."
       }
     },
     "detail": {
@@ -2035,6 +2049,130 @@
     "unexpected": "No se pudo validar el cupón. Intentá de nuevo.",
     "errors": {
       "required": "Ingresá el código del cupón."
+    }
+  },
+  "disputes": {
+    "title": "Disputas",
+    "open": "Abrir disputa",
+    "retry": "Reintentar",
+    "loadError": "No se pudieron cargar las disputas de este pago.",
+    "empty": {
+      "title": "No hay disputas sobre este pago",
+      "description": "Si hubo un problema con el servicio o el cobro, podés abrir una disputa.",
+      "notDisputable": "Solo se puede disputar un pago ya cobrado."
+    },
+    "openedAt": "Abierta el {date}",
+    "underReviewBy": "En revisión por {name}",
+    "refundAmount": "Reembolso acordado: {amount}",
+    "withdraw": "Retirar disputa",
+    "withdrawConfirm": {
+      "title": "¿Retirar la disputa?",
+      "description": "Dejás de reclamar sobre este pago. Podés abrir otra disputa más adelante si lo necesitás.",
+      "cancel": "Volver",
+      "confirm": "Sí, retirar"
+    },
+    "status": {
+      "OPEN": "Abierta",
+      "UNDER_REVIEW": "En revisión",
+      "RESOLVED": "Resuelta",
+      "REJECTED": "Rechazada",
+      "WITHDRAWN": "Retirada"
+    },
+    "reason": {
+      "SERVICE_NOT_PROVIDED": "Servicio no prestado",
+      "POOR_SERVICE_QUALITY": "Mala calidad del servicio",
+      "OVERCHARGE": "Cobro de más",
+      "DUPLICATE_PAYMENT": "Pago duplicado",
+      "FRAUD": "Fraude",
+      "OTHER": "Otro motivo"
+    },
+    "resolution": {
+      "title": "Resolución",
+      "FULL_REFUND": "Reembolso total",
+      "PARTIAL_REFUND": "Reembolso parcial",
+      "NO_REFUND": "Sin reembolso",
+      "OTHER_REMEDY": "Otra solución"
+    },
+    "form": {
+      "title": "Abrir una disputa",
+      "description": "Contanos qué pasó. El equipo de TekoApp la revisa y te avisa la resolución.",
+      "reason": "Motivo",
+      "description_label": "¿Qué pasó?",
+      "submit": "Abrir disputa",
+      "submitting": "Abriendo..."
+    },
+    "errors": {
+      "descriptionShort": "Contanos con al menos 10 caracteres",
+      "descriptionLong": "Máximo 2000 caracteres"
+    },
+    "toast": {
+      "opened": "Disputa abierta.",
+      "withdrawn": "Disputa retirada.",
+      "claimed": "Disputa tomada: ahora está en revisión.",
+      "resolved": "Disputa resuelta.",
+      "unexpected": "No se pudo completar la acción. Intentá de nuevo."
+    },
+    "queue": {
+      "payment": "Pago",
+      "reason": "Motivo",
+      "openedBy": "Abierta por",
+      "status": "Estado",
+      "date": "Fecha",
+      "actions": "Acciones",
+      "claim": "Tomar",
+      "claimNamed": "Tomar la disputa del pago {reference}",
+      "resolve": "Resolver",
+      "resolveNamed": "Resolver la disputa del pago {reference}",
+      "filterStatus": "Estado",
+      "all": "Todas",
+      "empty": "No hay disputas en la cola",
+      "loadError": "No se pudo cargar la cola de disputas."
+    },
+    "resolve": {
+      "title": "Resolver disputa",
+      "description": "Si resolvés con reembolso, el monto no puede superar lo cobrado ({total}).",
+      "descriptionNoPayment": "Elegí la resolución y dejá una nota para el cliente.",
+      "resolution": "Resolución",
+      "refundAmount": "Monto a reembolsar",
+      "notes": "Notas para el cliente",
+      "submit": "Resolver",
+      "submitting": "Resolviendo...",
+      "errors": {
+        "notesShort": "Escribí al menos 5 caracteres",
+        "descriptionLong": "Máximo 2000 caracteres",
+        "refundAmount": "Ingresá un monto mayor a cero y que no supere {max}"
+      }
+    }
+  },
+  "manualRefunds": {
+    "back": "Volver a pagos",
+    "confirm": "Confirmar transferencia",
+    "confirmNamed": "Confirmar la transferencia del pago {reference}",
+    "table": {
+      "payment": "Pago",
+      "amount": "Monto",
+      "reason": "Motivo",
+      "date": "Fecha",
+      "actions": "Acciones",
+      "empty": "No hay reembolsos manuales pendientes",
+      "emptyHint": "Cuando un reembolso no se pueda ejecutar por la pasarela va a aparecer acá.",
+      "loadError": "No se pudo cargar la cola de reembolsos manuales."
+    },
+    "dialog": {
+      "title": "Confirmar reembolso manual",
+      "description": "Confirmás que ya transferiste {amount} al cliente. Queda registrado en la auditoría.",
+      "note": "Nota de la transferencia",
+      "notePlaceholder": "Ej. Transferencia SIPAP del 21/11, comprobante 12345",
+      "submit": "Confirmar",
+      "submitting": "Confirmando...",
+      "errors": {
+        "noteShort": "Escribí al menos 5 caracteres",
+        "noteLong": "Máximo 1000 caracteres"
+      }
+    },
+    "toast": {
+      "confirmed": "Reembolso manual confirmado.",
+      "unexpected": "No se pudo confirmar el reembolso. Intentá de nuevo."
     }
   }
 }

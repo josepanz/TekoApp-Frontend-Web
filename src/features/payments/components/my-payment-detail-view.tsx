@@ -11,6 +11,7 @@ import { formatCurrency, formatDate } from '@/lib/formatters';
 import { useAppLocale } from '@/i18n/use-app-locale';
 import { usePaymentDetailQuery } from '../hooks';
 import type { PaymentStatus } from '../api';
+import { PaymentDisputesSection } from '@/features/disputes/components/payment-disputes-section';
 import { CancelPaymentDialog } from './cancel-payment-dialog';
 import { TipDialog } from './tip-dialog';
 
@@ -53,7 +54,7 @@ export function MyPaymentDetailView({ id }: { id: string }) {
   const isTippable = !payment.tip && TIPPABLE_STATUSES.includes(payment.status);
 
   return (
-    <div className="flex max-w-2xl flex-col gap-4">
+    <div className="flex max-w-2xl flex-col gap-6">
       <Button
         variant="ghost"
         size="sm"
@@ -123,6 +124,11 @@ export function MyPaymentDetailView({ id }: { id: string }) {
           )}
         </CardContent>
       </Card>
+
+      <PaymentDisputesSection
+        paymentId={payment.referenceId}
+        paymentStatus={payment.status}
+      />
     </div>
   );
 }

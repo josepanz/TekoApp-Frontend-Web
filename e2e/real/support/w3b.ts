@@ -118,3 +118,63 @@ export async function completeServiceStepsApi(
 }
 
 export { completeServiceApi, myProfessionalRef };
+
+export interface PaidService {
+  ref: string;
+  title: string;
+  paymentRef: string;
+  amount: number;
+  totalAmount: number;
+}
+
+/**
+ * Servicio COMPLETED y PAGADO de punta a punta por API contra la pasarela fake: crea el pago, abre la
+ * sesion de checkout y aprueba con el mismo endpoint que usa el iframe del fake. Queda COMPLETED.
+ */
+export async function paidServiceApi(
+  cliente: APIRequestContext,
+  pro: APIRequestContext,
+  label: string,
+): Promise<PaidService> {
+  const c = await completedContractedServiceApi(cliente, pro, label);
+  const proRef = await myProfessionalRef(pro);
+  const amount = 270000;
+  const payRes = await cliente.post(be('payments'), {
+    data: {
+      serviceId: c.ref,
+      professionalId: proRef,
+      amount,
+      currencyCode: 'PYG',
+      paymentMethod: 'CREDIT_CARD',
+      paymentProvider: 'DINELCO',
+      isRecurring: false,
+    },
+  });
+  expect(payRes.status(), 'crear pago').toBe(201);
+  const payment = (await json<{ referenceId: string; totalAmount: number }>(
+    payRes,
+  ))!;
+  const session = (await json<{
+    sessionId: string;
+    integrityToken: string;
+    checkoutOrigin: string;
+  }>(
+    await cliente.post(be(`payments/${payment.referenceId}/checkout-session`)),
+  ))!;
+  const decision = await cliente.post(
+    `${session.checkoutOrigin}/tekoapp-backend/api/v1/payment-gateway/fake/sessions/${session.sessionId}/decision`,
+    { data: { token: session.integrityToken, decision: 'APPROVED' } },
+  );
+  expect(decision.status(), 'aprobar en el fake').toBeLessThan(300);
+  const status = (await json<{ status: string }>(
+    await cliente.get(be(`payments/${payment.referenceId}/status`)),
+  ))!;
+  expect(status.status).toBe('COMPLETED');
+  return {
+    ref: c.ref,
+    title: c.title,
+    paymentRef: payment.referenceId,
+    amount,
+    totalAmount: payment.totalAmount,
+  };
+}
