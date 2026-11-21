@@ -545,25 +545,22 @@ test.describe('M6 Pagos', () => {
   });
 });
 
-test.describe('M6 Defectos de backend abiertos', () => {
-  // DEF-BE-051 (alta): la comision de plataforma se aplica como 500%. El seed e2e guarda
-  // `platform_commission_config.percentage = 5` (5 %) y `FeeCalculatorService.calculatePlatformFee`
-  // multiplica `amount * percentage` sin dividir por 100: un pago de Gs. 100.000 queda con
-  // platformFee 500.000, totalAmount 600.000 y professionalNetAmount -400.000.
-  // Repro: POST /payments {amount:100000, CASH} sobre un servicio COMPLETED -> ver los tres campos.
-  // Se espera que el test FALLE hasta que el backend lo corrija (test.fail).
-  test('CP-WEB-PAY-112 DEF-BE-051: la comision de plataforma no puede superar el monto ni dejar neto negativo', async () => {
-    test.fail(true, 'DEF-BE-051: comision de plataforma aplicada como 500%');
+test.describe('M6 Comision de plataforma', () => {
+  // Antes DEF-BE-051 (comision aplicada como 500 %, test.fail): el backend ya la calcula bien (5 %),
+  // asi que es un caso normal de regresion. Un pago de Gs. 100.000 deja platformFee 5.000 y neto 95.000.
+  test('CP-WEB-PAY-112 la comision de plataforma no puede superar el monto ni dejar neto negativo', async () => {
     const p = await paymentOf('comision', false);
     const full = (await json<
       Payment & { platformFee: number; professionalNetAmount: number }
     >(await clienteA.get(be(`payments/${p.referenceId}`))))!;
     test.info().annotations.push({
-      type: 'DEF-BE-051',
+      type: 'comision',
       description: `amount=${full.amount} platformFee=${full.platformFee} total=${full.totalAmount} neto=${full.professionalNetAmount}`,
     });
     expect(full.platformFee).toBeLessThanOrEqual(full.amount);
+    expect(full.platformFee).toBe(full.amount * 0.05);
     expect(full.totalAmount).toBeLessThan(full.amount * 2);
+    expect(full.professionalNetAmount).toBe(full.amount - full.platformFee);
     expect(full.professionalNetAmount).toBeGreaterThanOrEqual(0);
   });
 });
