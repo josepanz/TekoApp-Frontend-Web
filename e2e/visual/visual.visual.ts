@@ -88,6 +88,10 @@ for (const [vpName, vp] of Object.entries(VIEWPORTS)) {
             !!screen.anonymous,
           );
           await page.goto(screen.path);
+          if (screen.ready) {
+            await expect(page.getByText(screen.ready).first()).toBeVisible();
+          }
+          await screen.action?.(page);
           await prepare(page, screen.ready);
           await capture(page, `${screen.name}__${vpName}__${theme}`);
           await context.close();

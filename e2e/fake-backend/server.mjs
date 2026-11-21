@@ -3,6 +3,11 @@
 // server-to-server que hace el BFF de Next.js) — es un doble real y liviano del backend, con
 // las mismas rutas/formas de respuesta que usa el proxy BFF. Ver documentation/architecture.md.
 import { createServer } from 'node:http';
+import {
+  FAKE_EMBED_HTML,
+  FAKE_EMBED_PATH,
+  handleVisualW3b,
+} from './visual-w3b.mjs';
 
 const PORT = process.env.FAKE_BACKEND_PORT || 4000;
 
@@ -569,6 +574,16 @@ function sendJson(res, status, body, headers = {}) {
 
 const server = createServer(async (req, res) => {
   const url = new URL(req.url, `http://localhost:${PORT}`);
+
+  // Pantallas de la ola W3b (presupuesto, contrato, checkout, disputas...): solo con FAKE_SEED=visual,
+  // con ids propios para no tocar el resto de las rutas. Ver `visual-w3b.mjs`.
+  if (VISUAL_SEED) {
+    if (url.pathname === FAKE_EMBED_PATH) {
+      res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+      return res.end(FAKE_EMBED_HTML);
+    }
+    if (await handleVisualW3b(req, res, url, readBody, sendJson)) return;
+  }
 
   if (
     req.method === 'POST' &&
