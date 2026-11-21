@@ -91,7 +91,11 @@ function errorMessage(text: string): string {
 
 /** Servicio COMPLETED de `cliente_a` (el pro lo acepta, inicia y completa por API). */
 async function completedService(label: string): Promise<string> {
-  const svc = await createServiceApi(clienteA, `E2E PAY ${RUN} ${label}`);
+  // DEF-BE-058: el backend calcula el monto del pago desde el precio acordado del servicio; sin
+  // presupuesto ni tarifa hace falta `fixedPrice` (= el amount de `payBody`).
+  const svc = await createServiceApi(clienteA, `E2E PAY ${RUN} ${label}`, {
+    fixedPrice: 100000,
+  });
   await completeServiceApi(pro, svc.referenceId);
   return svc.referenceId;
 }

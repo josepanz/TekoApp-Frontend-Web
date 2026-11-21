@@ -1367,7 +1367,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Obtener solicitudes de un servicio */
+        /**
+         * Obtener solicitudes de un servicio
+         * @description El cliente dueño (y admin) ve todas las ofertas, cada una con `professional.user` (nombre y apellido). Un profesional ve únicamente sus propias ofertas sobre el servicio (DEF-BE-053). Cualquier otro usuario recibe 403.
+         */
         get: operations["ServicesController_getServiceRequests"];
         put?: never;
         /** Crear una solicitud para un servicio (solo profesionales) */
@@ -1550,7 +1553,10 @@ export interface paths {
         /** Obtener lista de pagos con filtros */
         get: operations["PaymentController_findAll"];
         put?: never;
-        /** Crear un nuevo pago */
+        /**
+         * Crear un nuevo pago
+         * @description El MONTO lo calcula el servidor (DEF-BE-058): precio acordado del servicio (finalAmount, oferta aceptada o precio fijo) menos el descuento de la promoción indicada en `promotionCode` (aplicada antes con POST /promotions/apply). `amount` es opcional/deprecado: si se envía y no coincide -> 409 PAYMENT_AMOUNT_MISMATCH (details.expectedAmount). La comisión y los impuestos se calculan sobre ese monto. Un pago FAILED o CANCELLED no bloquea crear uno nuevo para el mismo servicio (DEF-BE-055); PENDING/PROCESSING/COMPLETED/PAID/REFUNDED sí (400).
+         */
         post: operations["PaymentController_create"];
         delete?: never;
         options?: never;
@@ -1767,7 +1773,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Reembolsos manuales pendientes de confirmación */
+        /**
+         * Reembolsos manuales pendientes de confirmación
+         * @description Cola de reembolsos MANUAL (transacción REFUND en PENDING), del más antiguo al más nuevo.
+         */
         get: operations["AdminPaymentsController_pendingManualRefunds"];
         put?: never;
         post?: never;
@@ -5309,6 +5318,24 @@ export interface components {
             /** @description Mensaje del profesional al cliente */
             message?: string;
         };
+        ServiceRequestProfessionalUserResponseDTO: {
+            /** @example 7 */
+            id: number;
+            /** @example a1b2c3d4-e5f6-7890-abcd-ef1234567890 */
+            referenceId: string;
+            /** @example Juan */
+            firstName: string;
+            /** @example Pérez */
+            lastName: string;
+        };
+        ServiceRequestProfessionalResponseDTO: {
+            /** @example 2 */
+            id: number;
+            /** @example a1b2c3d4-e5f6-7890-abcd-ef1234567890 */
+            referenceId: string;
+            /** @description Nombre del profesional que oferta (DEF-BE-054). Sin email ni teléfono. */
+            user?: components["schemas"]["ServiceRequestProfessionalUserResponseDTO"];
+        };
         ServiceRequestDetailResponseDTO: {
             /**
              * @description ID interno secuencial — solo para ordenamiento, nunca para consultar/rutear
@@ -5332,6 +5359,8 @@ export interface components {
             proposedHours?: number;
             /** @example Puedo atenderle esta tarde */
             message?: string;
+            /** @description Profesional autor de la oferta (solo en el listado). */
+            professional?: components["schemas"]["ServiceRequestProfessionalResponseDTO"];
             /** Format: date-time */
             createdAt: string;
         };
@@ -5613,10 +5642,16 @@ export interface components {
              */
             serviceId: string;
             /**
-             * @description Monto del pago (sin comisiones ni impuestos)
+             * @deprecated
+             * @description OPCIONAL y deprecado: el monto lo calcula el SERVIDOR (precio acordado del servicio — finalAmount, oferta aceptada o precio fijo — menos el descuento de la promoción validada). Si se envía y no coincide con el calculado se responde 409 PAYMENT_AMOUNT_MISMATCH (details.expectedAmount). Nunca se usa como fuente del monto.
              * @example 100
              */
-            amount: number;
+            amount?: number;
+            /**
+             * @description Código de la promoción ya aplicada con POST /promotions/apply sobre este servicio. El servidor descuenta lo que esa aplicación registró; si no hubo aplicación (o el precio cambió desde entonces) responde 409 PAYMENT_PROMOTION_NOT_APPLICABLE.
+             * @example PROMO2025
+             */
+            promotionCode?: string;
             /**
              * @description Método de pago
              * @example CREDIT_CARD
@@ -5879,10 +5914,16 @@ export interface components {
         };
         UpdatePaymentDto: {
             /**
-             * @description Monto del pago (sin comisiones ni impuestos)
+             * @deprecated
+             * @description OPCIONAL y deprecado: el monto lo calcula el SERVIDOR (precio acordado del servicio — finalAmount, oferta aceptada o precio fijo — menos el descuento de la promoción validada). Si se envía y no coincide con el calculado se responde 409 PAYMENT_AMOUNT_MISMATCH (details.expectedAmount). Nunca se usa como fuente del monto.
              * @example 100
              */
             amount?: number;
+            /**
+             * @description Código de la promoción ya aplicada con POST /promotions/apply sobre este servicio. El servidor descuenta lo que esa aplicación registró; si no hubo aplicación (o el precio cambió desde entonces) responde 409 PAYMENT_PROMOTION_NOT_APPLICABLE.
+             * @example PROMO2025
+             */
+            promotionCode?: string;
             /**
              * @description Método de pago
              * @example CREDIT_CARD
@@ -5993,6 +6034,54 @@ export interface components {
              */
             metadata?: Record<string, never>;
         };
+        PaymentMethodDetailsDto: {
+            /**
+             * @description Últimos 4 dígitos de la tarjeta (exactamente 4 dígitos)
+             * @example 4242
+             */
+            cardLast4?: string;
+            /**
+             * @description Marca de la tarjeta
+             * @example visa
+             */
+            cardBrand?: string;
+            /**
+             * @description Mes de vencimiento
+             * @example 12
+             */
+            cardExpMonth?: number;
+            /**
+             * @description Año de vencimiento (4 dígitos)
+             * @example 2030
+             */
+            cardExpYear?: number;
+            /** @description Titular de la tarjeta */
+            cardholderName?: string;
+            /** @description Nombre del banco */
+            bankName?: string;
+            /**
+             * @description Tipo de cuenta
+             * @example checking
+             */
+            accountType?: string;
+            /**
+             * @description Últimos 4 dígitos de la cuenta (exactamente 4 dígitos)
+             * @example 5678
+             */
+            accountLast4?: string;
+            /**
+             * @description Tipo de wallet
+             * @example paypal
+             */
+            walletType?: string;
+            /** @description Email del wallet */
+            walletEmail?: string;
+            /**
+             * @description Red crypto
+             * @example ethereum
+             */
+            cryptoNetwork?: string;
+        };
         CreatePaymentMethodRequestDTO: {
             /**
              * @description Nombre descriptivo del método de pago
@@ -6015,12 +6104,13 @@ export interface components {
              */
             isDefault?: boolean;
             /**
-             * @description Detalles adicionales del método (últimos 4 dígitos, etc.)
+             * @description Detalles NO sensibles del método: solo last4, marca y vencimiento. Un PAN completo o el CVV se rechazan con 400.
              * @example {
-             *       "cardLast4": "1234"
+             *       "cardLast4": "1234",
+             *       "cardBrand": "visa"
              *     }
              */
-            details?: Record<string, never>;
+            details?: components["schemas"]["PaymentMethodDetailsDto"];
             /** @description ID externo del proveedor (token de Stripe, etc.) */
             externalId?: string;
         };
@@ -6046,12 +6136,13 @@ export interface components {
              */
             isDefault?: boolean;
             /**
-             * @description Detalles adicionales del método (últimos 4 dígitos, etc.)
+             * @description Detalles NO sensibles del método: solo last4, marca y vencimiento. Un PAN completo o el CVV se rechazan con 400.
              * @example {
-             *       "cardLast4": "1234"
+             *       "cardLast4": "1234",
+             *       "cardBrand": "visa"
              *     }
              */
-            details?: Record<string, never>;
+            details?: components["schemas"]["PaymentMethodDetailsDto"];
             /** @description ID externo del proveedor (token de Stripe, etc.) */
             externalId?: string;
         };
@@ -6061,6 +6152,35 @@ export interface components {
             failed: number;
             unchanged: number;
             errors: number;
+        };
+        PendingManualRefundResponseDTO: {
+            /**
+             * @description referenceId (UUID) de la transacción de reembolso
+             * @example a1b2c3d4-e5f6-7890-abcd-ef1234567890
+             */
+            transactionId: string;
+            /**
+             * @description referenceId (UUID) del pago reembolsado
+             * @example b72c6323-ec6f-4fa6-a725-837725285111
+             */
+            paymentId: string;
+            /**
+             * @description Monto a devolver
+             * @example 50000
+             */
+            amount: number;
+            /**
+             * @description Motivo por el que el reembolso no pasó por la pasarela
+             * @example NOT_PROCESSED_BY_GATEWAY
+             */
+            reason?: string;
+            /**
+             * @description Motivo del reembolso declarado por quien lo pidió
+             * @example CUSTOMER_REQUEST
+             */
+            refundReason?: string;
+            /** Format: date-time */
+            createdAt: string;
         };
         ConfirmManualRefundRequestDTO: {
             /**
@@ -7649,6 +7769,8 @@ export interface components {
             referenceId: string;
             /** @enum {string} */
             status: "DRAFT" | "PENDING_CLIENT_SIGNATURE" | "PENDING_PROFESSIONAL_SIGNATURE" | "SIGNED" | "CANCELLED";
+            /** @description referenceId (UUID público) del servicio al que pertenece el contrato (DEF-BE-056) */
+            serviceReferenceId: string;
             serviceTitle: string;
             /** Format: date-time */
             createdAt: string;
@@ -11173,8 +11295,15 @@ export interface operations {
                     "application/json": components["schemas"]["PaymentDetailResponseDTO"];
                 };
             };
-            /** @description Ya existe un pago para esta solicitud */
+            /** @description Ya existe un pago activo o cobrado para este servicio, o medio de pago vencido */
             400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Servicio no completado, o errorCode PAYMENT_AMOUNT_MISMATCH / PAYMENT_PROMOTION_NOT_APPLICABLE / PAYMENT_AMOUNT_NOT_PAYABLE / SERVICE_AMOUNT_UNKNOWN */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -11609,7 +11738,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["PendingManualRefundResponseDTO"][];
+                };
             };
         };
     };

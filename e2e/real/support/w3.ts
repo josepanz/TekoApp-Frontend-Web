@@ -103,6 +103,7 @@ export interface Svc {
 export async function createServiceApi(
   client: APIRequestContext,
   title: string,
+  extra: Record<string, unknown> = {},
 ): Promise<Svc> {
   const cats = (await json<{ id: number; slug: string }[]>(
     await client.get(be('categories')),
@@ -120,6 +121,7 @@ export async function createServiceApi(
       latitude: -25.2637,
       longitude: -57.5759,
       isUrgent: false,
+      ...extra,
     },
   });
   expect(res.status(), 'crear servicio').toBe(201);

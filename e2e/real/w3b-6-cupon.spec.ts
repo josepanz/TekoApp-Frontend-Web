@@ -271,16 +271,12 @@ test.describe('W3b-6 Cupon', () => {
   });
 });
 
-test.describe('W3b-6 Defectos de backend abiertos', () => {
+test.describe('W3b-6 Defectos de backend corregidos', () => {
   // DEF-BE-058 (alta): POST /payments confia en el `amount` que manda el cliente. Un servicio de
   // Gs. 270.000 se puede pagar con amount 1000 (201) sin cupon ni ninguna validacion contra
   // `service.finalAmount`. Repro: servicio COMPLETED con presupuesto de 270.000 -> POST /payments
   // {amount: 1000} -> 201 (esperado 400/409).
   test('CP-WEB-PAY-226 DEF-BE-058: el backend rechaza un pago por menos del monto acordado del servicio', async () => {
-    test.fail(
-      true,
-      'DEF-BE-058: POST /payments acepta cualquier amount sin validar contra el servicio',
-    );
     const c = await completedContractedServiceApi(cliente, pro, 'def058');
     const proRef = (await json<{ referenceId: string }>(
       await pro.get(be('professionals/me')),

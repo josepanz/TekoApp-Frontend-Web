@@ -171,16 +171,21 @@ test.describe('W3b-4 Checkout embebido', () => {
     )!;
     expect((await statusOf(failedPayment.referenceId)).status).toBe('FAILED');
 
-    await test.step('intentar de nuevo: el backend no deja reintentar un pago FAILED (DEF-BE-055) y la UI muestra el motivo', async () => {
+    await test.step('intentar de nuevo: tras un FAILED el backend crea un pago nuevo (DEF-BE-055) y reabre el checkout', async () => {
       await page.getByRole('button', { name: 'Intentar de nuevo' }).click();
-      const alert = page
-        .getByRole('alert')
-        .filter({ hasText: /Ya existe un pago/ });
-      await expect(alert).toBeVisible();
-      await expect(page.locator('iframe[name="dinelcoCheckout"]')).toHaveCount(
-        0,
-      );
-      await captureScreen(page, 'pagar-reintento-bloqueado');
+      await expect(
+        page.locator('iframe[name="dinelcoCheckout"]'),
+      ).toBeVisible();
+      await expect(
+        frame(page).getByRole('button', { name: 'Aprobar' }),
+      ).toBeVisible();
+      const mine = (await myPayments()).filter((p) => p.serviceId === c.ref);
+      expect(mine.map((p) => p.status).sort()).toEqual(['FAILED', 'PENDING']);
+      await captureScreen(page, 'pagar-reintento');
+      await frame(page).getByRole('button', { name: 'Aprobar' }).click();
+      await expect(page.getByTestId('checkout-completed')).toBeVisible({
+        timeout: 20_000,
+      });
     });
 
     await page.context().close();
@@ -333,17 +338,13 @@ test.describe('W3b-4 Checkout embebido', () => {
   });
 });
 
-test.describe('W3b-4 Defectos de backend abiertos', () => {
+test.describe('W3b-4 Defectos de backend corregidos', () => {
   // DEF-BE-055 (alta): un pago rechazado (FAILED) deja al servicio sin salida. POST /payments responde
   // 400 "Ya existe un pago para este servicio" y POST /payments/:id/checkout-session responde 409
   // PAYMENT_NOT_PENDING, asi que el cliente no puede reintentar tras un rechazo de la pasarela.
   // Repro: pagar con "Rechazar" (fake) -> el pago queda FAILED -> reintentar por cualquiera de las dos
   // vias (esperado: poder crear un pago nuevo o reabrir el checkout).
   test('CP-WEB-GW-107 DEF-BE-055: tras un pago rechazado el cliente puede reintentar el pago del servicio', async () => {
-    test.fail(
-      true,
-      'DEF-BE-055: un pago FAILED bloquea el reintento del servicio',
-    );
     const c = await completedContractedServiceApi(cliente, pro, 'def055');
     const proRef = (await json<{ referenceId: string }>(
       await pro.get(be('professionals/me')),

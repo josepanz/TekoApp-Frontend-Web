@@ -6,7 +6,7 @@ Oleada W3b. Casos del checkout embebido de la Web (`/mis-servicios/[id]/pagar`):
 
 **Reglas verificadas.** Se valida `event.origin === checkoutOrigin`; el evento es solo para la UI y la confirmación es el polling hasta COMPLETED/FAILED con "Procesando pago…", timeout y reintento; cada llamada a `checkout-session` crea una sesión nueva (el token no se reutiliza).
 
-**Defectos de backend:** DEF-BE-055 (un pago FAILED/CANCELLED bloquea el reintento del servicio) y DEF-BE-058 (el monto del pago no se valida contra el servicio), ver `CP-PAY.md`.
+**Defectos de backend (corregidos 2026-11-21):** DEF-BE-055 (un pago FAILED/CANCELLED bloqueaba el reintento del servicio) y DEF-BE-058 (el monto del pago no se validaba contra el servicio), ver `CP-PAY.md`.
 
 | ID            | Título                                                                                      | Tipo                                          | Prio |
 | ------------- | ------------------------------------------------------------------------------------------- | --------------------------------------------- | ---- |
@@ -30,7 +30,7 @@ Oleada W3b. Casos del checkout embebido de la Web (`/mis-servicios/[id]/pagar`):
 | CP-WEB-GW-104 | un pago PENDING se retoma sin duplicar y cada checkout-session es nueva                     | e2e (backend real, UI) + a11y                 | P1   |
 | CP-WEB-GW-105 | un postMessage de otro origen se ignora: el pago no se da por confirmado                    | e2e (backend real, UI) + a11y                 | P0   |
 | CP-WEB-GW-106 | otro cliente no puede abrir el pago de un servicio ajeno                                    | e2e (backend real, UI) + a11y                 | P0   |
-| CP-WEB-GW-107 | DEF-BE-055: tras un pago rechazado el cliente puede reintentar el pago del servicio         | e2e (backend real, test.fail): DEF-BE-055     | P0   |
+| CP-WEB-GW-107 | DEF-BE-055: tras un pago rechazado el cliente puede reintentar el pago del servicio         | e2e (backend real, corregido): DEF-BE-055     | P0   |
 
 ### CP-WEB-GW-201 — arma el iframe y un form POST con el JWT y lo envía al montar
 
@@ -269,7 +269,7 @@ Oleada W3b. Casos del checkout embebido de la Web (`/mis-servicios/[id]/pagar`):
 | Precondiciones     | Stack e2e del Backend arriba y sembrado (rama `test/e2e-w3-presupuesto-contrato-pagos`, `PAYMENT_GATEWAY_PROVIDER=fake`) y Next en `http://localhost:3001` (`playwright.real.config.ts`); fixtures cliente_a, cliente_b, pro_aprobado y admin; datos únicos por corrida (`RUN`). |
 | Pasos              | 1. Pagar y pulsar "Rechazar" en el iframe.<br>2. Pulsar "Intentar de nuevo".                                                                                                                                                                                                     |
 | Datos de prueba    | Servicio COMPLETED sin pago.                                                                                                                                                                                                                                                     |
-| Resultado esperado | La UI informa "El pago no se completó" y el backend deja el pago FAILED; el reintento muestra el motivo del backend ("Ya existe un pago para este servicio") sin abrir otro checkout.                                                                                            |
+| Resultado esperado | La UI informa "El pago no se completó" y el backend deja el pago FAILED; el reintento crea un pago nuevo y reabre el checkout (DEF-BE-055 corregido): quedan un pago FAILED y uno PENDING, y Aprobar lo completa.                                                                |
 | Automatizado en    | `e2e/real/w3b-4-checkout.spec.ts` — `CP-WEB-GW-102 Rechazar emite payment.failed: la UI informa el rechazo y permite intentar de nuevo`                                                                                                                                          |
 
 ### CP-WEB-GW-103 — un servicio no completado queda bloqueado con un mensaje claro; forzar el POST da 409
@@ -338,11 +338,11 @@ Oleada W3b. Casos del checkout embebido de la Web (`/mis-servicios/[id]/pagar`):
 | ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | ID                 | CP-WEB-GW-107                                                                                                                                                                                                                                                                    |
 | Título             | DEF-BE-055: tras un pago rechazado el cliente puede reintentar el pago del servicio                                                                                                                                                                                              |
-| Tipo / Nivel       | e2e (backend real, test.fail): DEF-BE-055                                                                                                                                                                                                                                        |
+| Tipo / Nivel       | e2e (backend real, corregido): DEF-BE-055                                                                                                                                                                                                                                        |
 | Prioridad          | P0                                                                                                                                                                                                                                                                               |
 | Trazabilidad       | DEF-BE-055                                                                                                                                                                                                                                                                       |
 | Precondiciones     | Stack e2e del Backend arriba y sembrado (rama `test/e2e-w3-presupuesto-contrato-pagos`, `PAYMENT_GATEWAY_PROVIDER=fake`) y Next en `http://localhost:3001` (`playwright.real.config.ts`); fixtures cliente_a, cliente_b, pro_aprobado y admin; datos únicos por corrida (`RUN`). |
 | Pasos              | 1. Crear pago y sesión por API; rechazarlo con el endpoint de decisión del fake.<br>2. Reintentar con `POST /payments` y con checkout-session del pago FAILED.                                                                                                                   |
 | Datos de prueba    | Pago rechazado (FAILED).                                                                                                                                                                                                                                                         |
-| Resultado esperado | Esperado poder reintentar por alguna vía; hoy 400 "Ya existe un pago…" y 409 `PAYMENT_NOT_PENDING`. `test.fail`.                                                                                                                                                                 |
+| Resultado esperado | Se puede reintentar: tras `Rechazar` (FAILED) el backend crea un pago nuevo (`POST /payments` -> 201) y el checkout se reabre. Corregido; ya no es `test.fail`.                                                                                                                  |
 | Automatizado en    | `e2e/real/w3b-4-checkout.spec.ts` — `CP-WEB-GW-107 DEF-BE-055: tras un pago rechazado el cliente puede reintentar el pago del servicio`                                                                                                                                          |

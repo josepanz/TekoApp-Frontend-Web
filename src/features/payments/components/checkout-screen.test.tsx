@@ -98,12 +98,12 @@ describe('CheckoutScreen', () => {
   it('crea un solo pago aunque se haga doble click y abre el checkout embebido', async () => {
     const user = userEvent.setup();
     let created = 0;
-    let body: unknown;
+    let body: Record<string, unknown> = {};
     mock(service(), []);
     server.use(
       http.post('/api/backend/payments', async ({ request }) => {
         created += 1;
-        body = await request.json();
+        body = (await request.json()) as Record<string, unknown>;
         return HttpResponse.json(payment(), { status: 201 });
       }),
       http.post('/api/backend/payments/pay-1/checkout-session', () =>
@@ -124,9 +124,11 @@ describe('CheckoutScreen', () => {
     expect(body).toMatchObject({
       serviceId: 'svc-1',
       professionalId: 'pro-1',
-      amount: 70000,
       currencyCode: 'PYG',
     });
+    // DEF-BE-058: el cliente ya no manda el monto, lo calcula el backend.
+    expect(body).not.toHaveProperty('amount');
+    expect(body.promotionCode).toBeUndefined();
   });
 
   it('retoma el pago PENDING existente sin crear otro', async () => {
@@ -208,7 +210,7 @@ describe('CheckoutScreen', () => {
 });
 
 describe('CheckoutScreen con cupón', () => {
-  it('aplica el cupón, muestra el descuento y crea el pago con el monto con descuento', async () => {
+  it('aplica el cupón, muestra el descuento y crea el pago mandando el código (el backend calcula el monto)', async () => {
     const user = userEvent.setup();
     let body: Record<string, unknown> = {};
     mock(service(), []);
@@ -259,7 +261,8 @@ describe('CheckoutScreen con cupón', () => {
     expect(
       await screen.findByTitle('Formulario seguro de pago'),
     ).toBeInTheDocument();
-    expect(body.amount).toBe(63000);
+    expect(body.promotionCode).toBe('DIEZ');
+    expect(body).not.toHaveProperty('amount');
   });
 
   it('con un pago PENDING previo no ofrece cupón (el monto del pago es inmutable) y lo explica', async () => {

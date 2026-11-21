@@ -217,16 +217,12 @@ test.describe('W3b-3 Contrato', () => {
   });
 });
 
-test.describe('W3b-3 Defectos de backend abiertos', () => {
+test.describe('W3b-3 Defectos de backend corregidos', () => {
   // DEF-BE-056 (baja): GET /contracts devuelve un resumen sin el referenceId del servicio, asi que
   // desde un servicio no se puede saber si ya tiene contrato (la Web usa el `generate-contract`
   // idempotente y, en la lista, el titulo del servicio). Repro: cliente GET /contracts ->
   // data[0].serviceReferenceId es undefined.
   test('CP-WEB-CTR-214 DEF-BE-056: el resumen de contratos incluye el servicio al que pertenece', async () => {
-    test.fail(
-      true,
-      'DEF-BE-056: GET /contracts sin serviceReferenceId en el resumen',
-    );
     await contractedServiceApi(cliente, pro, 'def056');
     const list = (await json<{ data: Record<string, unknown>[] }>(
       await cliente.get(be('contracts')),

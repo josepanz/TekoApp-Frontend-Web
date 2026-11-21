@@ -64,16 +64,19 @@ export function createServiceOffer(
   });
 }
 
-export interface ServiceOfferWithProfessional extends ServiceOffer {
-  professional?: {
-    referenceId: string;
+// `professional.user` (nombre y apellido) ya viene tipado desde DEF-BE-054; description y
+// averageRating siguen llegando de la fila completa del profesional aunque el Swagger no los declare.
+export type ServiceOfferWithProfessional = Omit<
+  ServiceOffer,
+  'professional'
+> & {
+  professional?: NonNullable<ServiceOffer['professional']> & {
     description?: string | null;
     averageRating?: number;
-    user?: { firstName: string; lastName: string };
   };
-}
+};
 
-// GET /services/:id/requests — solo el cliente dueño (o staff): el profesional recibe 403.
+// GET /services/:id/requests — el cliente dueño (o staff) ve todas las ofertas; un profesional solo las suyas (DEF-BE-053).
 export async function getServiceOffers(
   serviceId: string,
 ): Promise<ServiceOfferWithProfessional[]> {

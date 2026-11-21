@@ -320,16 +320,12 @@ test.describe('W3b-7 Disputas', () => {
   });
 });
 
-test.describe('W3b-7 Defectos de backend abiertos', () => {
+test.describe('W3b-7 Defectos de backend corregidos', () => {
   // DEF-BE-060 (baja): el Swagger no documenta el cuerpo de los endpoints de la cola de reembolsos
   // manuales (`GET /admin/payments/refunds/pending-manual` declara 200 sin schema), asi que los tipos
   // generados no sirven y la Web tipa la respuesta a mano. Repro: leer `paths` del swagger-json de
   // esa ruta -> responses.200.content ausente (esperado: schema del arreglo de pendientes).
   test('CP-WEB-PAY-236 DEF-BE-060: el swagger documenta el schema de la respuesta de reembolsos manuales pendientes', async () => {
-    test.fail(
-      true,
-      'DEF-BE-060: GET /admin/payments/refunds/pending-manual sin schema de respuesta en el swagger',
-    );
     const res = await admin.get(
       'http://localhost:3100/tekoapp-backend/api/swagger-json',
     );

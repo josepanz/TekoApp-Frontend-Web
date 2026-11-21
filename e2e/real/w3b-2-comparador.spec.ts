@@ -160,15 +160,11 @@ test.describe('W3b-2 Comparador de presupuestos', () => {
   });
 });
 
-test.describe('W3b-2 Defectos de backend abiertos', () => {
+test.describe('W3b-2 Defectos de backend corregidos', () => {
   // DEF-BE-054 (media): GET /services/:id/requests devuelve `professional` SIN el objeto `user`
   // (nombre y apellido), asi que el cliente compara ofertas anonimas. La Web lo mitiga con un enlace
   // al perfil publico. Repro: cliente GET /services/:id/requests -> data[0].professional.user es undefined.
   test('CP-WEB-BUD-214 DEF-BE-054: la oferta incluye el nombre del profesional para que el cliente sepa quien oferta', async () => {
-    test.fail(
-      true,
-      'DEF-BE-054: professional.user ausente en GET /services/:id/requests',
-    );
     const s = await serviceWithBudgetApi(cliente, pro, 'def054');
     const offers = (await json<{
       data: { professional?: { user?: { firstName: string } } }[];

@@ -224,15 +224,11 @@ test.describe('W3b-5 Metodos de pago', () => {
   });
 });
 
-test.describe('W3b-5 Defectos de backend abiertos', () => {
+test.describe('W3b-5 Defectos de backend corregidos', () => {
   // DEF-BE-057 (media): POST /payments/methods no valida `details`: acepta cardLast4 de 2 digitos,
   // mes 13 y año vencido (201). Repro: POST {type:CREDIT_CARD, provider:DINELCO, details:{cardLast4:'42',
   // cardExpMonth:13, cardExpYear:2001}} -> 201 (esperado 400). La Web valida antes de enviar.
   test('CP-WEB-PAY-214 DEF-BE-057: el backend rechaza detalles de tarjeta invalidos al crear un metodo', async () => {
-    test.fail(
-      true,
-      'DEF-BE-057: details de la tarjeta sin validar en POST /payments/methods',
-    );
     const api = await newBffContextWith(
       baseURL,
       await registerViaApi(baseURL, { firstName: 'Def', lastName: '057' }),

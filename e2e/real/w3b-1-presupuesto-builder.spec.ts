@@ -245,17 +245,13 @@ test.describe('W3b-1 Builder de presupuesto', () => {
   });
 });
 
-test.describe('W3b-1 Defectos de backend abiertos', () => {
+test.describe('W3b-1 Defectos de backend corregidos', () => {
   // DEF-BE-053 (media): el profesional que oferto no puede volver a encontrar su oferta. GET
   // /services/:id/requests solo lo ve el cliente dueno (el pro recibe 403) y ningun otro endpoint
   // lista las ofertas propias, asi que el `referenceId` de la oferta (necesario para el builder)
   // solo existe en la respuesta del POST. Repro: pro POST /services/:id/requests -> 201;
   // pro GET /services/:id/requests -> 403 (esperado: 200 con su propia oferta).
   test('CP-WEB-BUD-204 DEF-BE-053: el profesional puede listar su propia oferta de un servicio', async () => {
-    test.fail(
-      true,
-      'DEF-BE-053: GET /services/:id/requests da 403 al pro autor',
-    );
     const svc = await createServiceApi(cliente, `E2E W3B1 ${RUN} def053`);
     const offer = await pro.post(be(`services/${svc.referenceId}/requests`), {
       data: { proposedPrice: 50000 },

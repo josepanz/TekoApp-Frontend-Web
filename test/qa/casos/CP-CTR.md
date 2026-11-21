@@ -4,7 +4,7 @@ Oleada W3. Contra el backend real de e2e. Formato según `C:\workspace\QA-DOC-ST
 
 **Pantallas (W3b-3).** `/mis-contratos` y `/mis-contratos/[id]` (cliente) y `/pro/contratos` y `/pro/contratos/[id]` (profesional) con el mismo detalle: stepper de firma (paso actual claro), contenido en PYG, firma con nombre y aceptación y descarga del PDF (URL prefirmada de MinIO). El hub `/mis-servicios/[id]` lleva al contrato con "Ir al contrato" (`generate-contract` es idempotente). Los casos 101..105 son de W3 (BFF y `/admin/contracts`); 211+ (e2e por UI) y 301+ (unitarias) son de W3b.
 
-**Defecto de backend:** DEF-BE-056 (el resumen de `GET /contracts` no trae el servicio), `test.fail` en CP-WEB-CTR-214.
+**Defecto de backend (corregido 2026-11-21):** DEF-BE-056 (el resumen de `GET /contracts` no traía el servicio): CP-WEB-CTR-214 ya es un caso normal.
 
 | ID             | Título                                                                              | Tipo                                      | Prio |
 | -------------- | ----------------------------------------------------------------------------------- | ----------------------------------------- | ---- |
@@ -24,7 +24,7 @@ Oleada W3. Contra el backend real de e2e. Formato según `C:\workspace\QA-DOC-ST
 | CP-WEB-CTR-211 | cliente firma primero, el profesional despues, y ambos descargan el PDF             | e2e (backend real, UI) + a11y + descarga  | P0   |
 | CP-WEB-CTR-212 | el profesional fuera de turno no ve el formulario; un tercero no accede al contrato | e2e (backend real, UI) + a11y             | P0   |
 | CP-WEB-CTR-213 | un usuario sin contratos ve el estado vacio                                         | e2e (backend real, UI) + a11y             | P2   |
-| CP-WEB-CTR-214 | DEF-BE-056: el resumen de contratos incluye el servicio al que pertenece            | e2e (backend real, test.fail): DEF-BE-056 | P3   |
+| CP-WEB-CTR-214 | DEF-BE-056: el resumen de contratos incluye el servicio al que pertenece            | e2e (backend real, corregido): DEF-BE-056 | P3   |
 
 ### CP-WEB-CTR-101 — el contrato nace pendiente del cliente y la firma es secuencial cliente -> pro
 
@@ -272,11 +272,11 @@ Oleada W3. Contra el backend real de e2e. Formato según `C:\workspace\QA-DOC-ST
 | ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | ID                 | CP-WEB-CTR-214                                                                                                                                                                                                                                                                   |
 | Título             | DEF-BE-056: el resumen de contratos incluye el servicio al que pertenece                                                                                                                                                                                                         |
-| Tipo / Nivel       | e2e (backend real, test.fail): DEF-BE-056                                                                                                                                                                                                                                        |
+| Tipo / Nivel       | e2e (backend real, corregido): DEF-BE-056                                                                                                                                                                                                                                        |
 | Prioridad          | P3                                                                                                                                                                                                                                                                               |
 | Trazabilidad       | DEF-BE-056                                                                                                                                                                                                                                                                       |
 | Precondiciones     | Stack e2e del Backend arriba y sembrado (rama `test/e2e-w3-presupuesto-contrato-pagos`, `PAYMENT_GATEWAY_PROVIDER=fake`) y Next en `http://localhost:3001` (`playwright.real.config.ts`); fixtures cliente_a, cliente_b, pro_aprobado y admin; datos únicos por corrida (`RUN`). |
 | Pasos              | 1. El cliente lista `GET /contracts`.<br>2. Lee las claves del primer resumen.                                                                                                                                                                                                   |
 | Datos de prueba    | Contrato recién generado.                                                                                                                                                                                                                                                        |
-| Resultado esperado | Esperado `serviceReferenceId` en el resumen; hoy solo trae `serviceTitle`. `test.fail`.                                                                                                                                                                                          |
+| Resultado esperado | `serviceReferenceId` en el resumen. Corregido; ya no es `test.fail`.                                                                                                                                                                                                             |
 | Automatizado en    | `e2e/real/w3b-3-contrato.spec.ts` — `CP-WEB-CTR-214 DEF-BE-056: el resumen de contratos incluye el servicio al que pertenece`                                                                                                                                                    |

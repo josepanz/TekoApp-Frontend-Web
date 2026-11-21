@@ -92,9 +92,11 @@ export function CheckoutScreen({
   }
 
   const amount = Number(service.finalAmount ?? service.totalAmount ?? 0);
-  // Con cupón aplicado se cobra el monto final con descuento. El `amount` de un pago es inmutable
-  // (409 PAYMENT_AMOUNT_IMMUTABLE) y un pago cancelado/fallido bloquea crear otro, así que el cupón
-  // solo se puede aplicar ANTES de crear el pago.
+  // Con cupón aplicado se muestra el monto final con descuento. El monto REAL lo calcula el backend
+  // (DEF-BE-058: precio acordado del servicio menos el descuento del cupón aplicado, que se
+  // identifica con `promotionCode`; ya no se manda `amount`). El monto de un pago es inmutable
+  // (409 PAYMENT_AMOUNT_IMMUTABLE), así que el cupón solo se puede aplicar ANTES de crear el pago.
+  // Un pago FAILED/CANCELLED ya no bloquea: se crea uno nuevo (DEF-BE-055).
   const effectiveAmount = coupon ? coupon.finalAmount : amount;
   const servicePayments = (payments ?? []).filter(
     (payment) => payment.serviceId === service.referenceId,
@@ -184,7 +186,7 @@ export function CheckoutScreen({
         payment = await createPayment.mutateAsync({
           serviceId: service.referenceId,
           professionalId: service.professional.referenceId,
-          amount: effectiveAmount,
+          promotionCode: coupon?.code,
           currencyCode: 'PYG',
           paymentMethod: 'CREDIT_CARD',
           paymentProvider: 'DINELCO',
