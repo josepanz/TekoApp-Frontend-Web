@@ -425,6 +425,10 @@
       "myDocuments": {
         "title": "My documents",
         "description": "Upload the qualification/background-check documents your category requires."
+      },
+      "budget": {
+        "title": "Quote",
+        "description": "Build one or more options with materials, labor and other line items. The client compares and picks one."
       }
     },
     "accessDenied": {
@@ -1522,7 +1526,9 @@
       "accept": "Accept",
       "empty": "There are no pending requests in your category",
       "loadError": "We couldn't load the pending requests. Try reloading the page.",
-      "notApproved": "Your professional profile is not approved yet: you cannot see or accept requests until staff approves it."
+      "notApproved": "Your professional profile is not approved yet: you cannot see or accept requests until staff approves it.",
+      "budget": "Quote",
+      "budgetNamed": "Quote {title}"
     }
   },
   "professionalServices": {
@@ -1640,5 +1646,73 @@
   "uploads": {
     "imageUnavailable": "Image unavailable",
     "fileUnavailable": "The file could not be loaded."
+  },
+  "budgets": {
+    "unexpected": "An unexpected error occurred. Please try again.",
+    "builder": {
+      "back": "Back to requests",
+      "retry": "Retry",
+      "serviceLoadError": "The service could not be loaded.",
+      "loadError": "The quote could not be loaded.",
+      "savedHint": "Saving replaces all the options of this offer with the ones shown here.",
+      "newHint": "You can build up to {max} options. The client will see them side by side.",
+      "optionTitle": "Option {n}",
+      "totalPreview": "total (preview)",
+      "label": "Option name",
+      "description": "Description",
+      "estimatedHours": "Estimated hours",
+      "lineItems": "Line items",
+      "itemType": "Type",
+      "lineDescription": "Detail",
+      "quantity": "Quantity",
+      "unitPrice": "Unit price",
+      "subtotal": "Subtotal",
+      "type": {
+        "MATERIAL": "Material",
+        "LABOR": "Labor",
+        "OTHER": "Other"
+      },
+      "removeLine": "Remove line {n}",
+      "addLine": "Add line item",
+      "addOption": "Add option",
+      "removeOption": "Remove this option",
+      "maxReached": "Maximum of {max} options",
+      "save": "Save quote",
+      "saving": "Saving...",
+      "saved": "Quote saved.",
+      "errors": {
+        "required": "This field is required",
+        "positive": "Enter a valid number, zero or greater",
+        "lineItems": "Add at least one line item",
+        "options": "Add at least one option"
+      },
+      "offer": {
+        "title": "First, your offer",
+        "description": "To quote you need to make an offer on the service. You can leave the price blank: the client will see each option's total.",
+        "price": "Proposed price (optional)",
+        "message": "Message to the client",
+        "submit": "Create offer and build quote",
+        "submitting": "Creating offer...",
+        "alreadyOffered": "You already made an offer on this service. Re-enter from your offer link."
+      }
+    },
+    "catalog": {
+      "trigger": "Add from catalog",
+      "title": "Materials catalog",
+      "description": "Pick a material to prefill its detail and reference price.",
+      "search": "Search material",
+      "loadError": "The catalog could not be loaded.",
+      "retry": "Retry",
+      "empty": "The catalog has no active materials yet",
+      "emptyHint": "You can fill in the line item by hand.",
+      "noResults": "No material matches your search",
+      "add": "Add",
+      "addNamed": "Add {name}",
+      "tier": {
+        "BASIC": "Basic",
+        "STANDARD": "Standard",
+        "PREMIUM": "Premium"
+      }
+    }
   }
 }

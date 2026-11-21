@@ -2,6 +2,7 @@
 
 import type { ColumnDef } from '@tanstack/react-table';
 import { useTranslations } from 'next-intl';
+import Link from 'next/link';
 import { useState } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -60,13 +61,28 @@ export function PendingServicesTable() {
       id: 'actions',
       header: t('actions'),
       cell: ({ row }) => (
-        <Button
-          size="sm"
-          disabled={acceptMutation.isPending}
-          onClick={() => acceptMutation.mutate(row.original.referenceId)}
-        >
-          {t('accept')}
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          <Button
+            size="sm"
+            variant="outline"
+            nativeButton={false}
+            render={
+              <Link
+                href={`/pro/solicitudes/${row.original.referenceId}/presupuesto`}
+                aria-label={t('budgetNamed', { title: row.original.title })}
+              >
+                {t('budget')}
+              </Link>
+            }
+          />
+          <Button
+            size="sm"
+            disabled={acceptMutation.isPending}
+            onClick={() => acceptMutation.mutate(row.original.referenceId)}
+          >
+            {t('accept')}
+          </Button>
+        </div>
       ),
     },
   ];

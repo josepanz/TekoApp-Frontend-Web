@@ -425,6 +425,10 @@
       "myDocuments": {
         "title": "Mis documentos",
         "description": "Subí los documentos de habilitación/antecedentes que pide tu categoría."
+      },
+      "budget": {
+        "title": "Presupuesto",
+        "description": "Armá una o más opciones con renglones de materiales, mano de obra y otros. El cliente las compara y elige."
       }
     },
     "accessDenied": {
@@ -1522,7 +1526,9 @@
       "accept": "Aceptar",
       "empty": "No hay solicitudes pendientes en tu categoría",
       "loadError": "No se pudieron cargar las solicitudes pendientes. Intentá recargar la página.",
-      "notApproved": "Tu perfil profesional todavía no está aprobado: no podés ver ni aceptar solicitudes hasta que el staff lo apruebe."
+      "notApproved": "Tu perfil profesional todavía no está aprobado: no podés ver ni aceptar solicitudes hasta que el staff lo apruebe.",
+      "budget": "Presupuestar",
+      "budgetNamed": "Presupuestar {title}"
     }
   },
   "professionalServices": {
@@ -1640,5 +1646,73 @@
   "uploads": {
     "imageUnavailable": "Imagen no disponible",
     "fileUnavailable": "No se pudo cargar el archivo."
+  },
+  "budgets": {
+    "unexpected": "Ocurrió un error inesperado. Intentá de nuevo.",
+    "builder": {
+      "back": "Volver a solicitudes",
+      "retry": "Reintentar",
+      "serviceLoadError": "No se pudo cargar el servicio.",
+      "loadError": "No se pudo cargar el presupuesto.",
+      "savedHint": "Guardar reemplaza todas las opciones de esta oferta por las que ves acá.",
+      "newHint": "Podés armar hasta {max} opciones. El cliente va a verlas lado a lado.",
+      "optionTitle": "Opción {n}",
+      "totalPreview": "total (vista previa)",
+      "label": "Nombre de la opción",
+      "description": "Descripción",
+      "estimatedHours": "Horas estimadas",
+      "lineItems": "Renglones",
+      "itemType": "Tipo",
+      "lineDescription": "Detalle",
+      "quantity": "Cantidad",
+      "unitPrice": "Precio unitario",
+      "subtotal": "Subtotal",
+      "type": {
+        "MATERIAL": "Material",
+        "LABOR": "Mano de obra",
+        "OTHER": "Otro"
+      },
+      "removeLine": "Quitar renglón {n}",
+      "addLine": "Agregar renglón",
+      "addOption": "Agregar opción",
+      "removeOption": "Quitar esta opción",
+      "maxReached": "Máximo de {max} opciones",
+      "save": "Guardar presupuesto",
+      "saving": "Guardando...",
+      "saved": "Presupuesto guardado.",
+      "errors": {
+        "required": "Este campo es obligatorio",
+        "positive": "Ingresá un número válido mayor o igual a cero",
+        "lineItems": "Agregá al menos un renglón",
+        "options": "Agregá al menos una opción"
+      },
+      "offer": {
+        "title": "Primero, tu oferta",
+        "description": "Para presupuestar necesitás ofertar sobre el servicio. Podés dejar el precio en blanco: el cliente va a ver el total de cada opción.",
+        "price": "Precio propuesto (opcional)",
+        "message": "Mensaje para el cliente",
+        "submit": "Crear oferta y armar presupuesto",
+        "submitting": "Creando oferta...",
+        "alreadyOffered": "Ya ofertaste sobre este servicio. Volvé a entrar desde el enlace de tu oferta."
+      }
+    },
+    "catalog": {
+      "trigger": "Agregar del catálogo",
+      "title": "Catálogo de materiales",
+      "description": "Elegí un material para precargar su detalle y precio de referencia.",
+      "search": "Buscar material",
+      "loadError": "No se pudo cargar el catálogo.",
+      "retry": "Reintentar",
+      "empty": "El catálogo todavía no tiene materiales activos",
+      "emptyHint": "Podés cargar el renglón a mano.",
+      "noResults": "Ningún material coincide con la búsqueda",
+      "add": "Agregar",
+      "addNamed": "Agregar {name}",
+      "tier": {
+        "BASIC": "Básico",
+        "STANDARD": "Estándar",
+        "PREMIUM": "Premium"
+      }
+    }
   }
 }
