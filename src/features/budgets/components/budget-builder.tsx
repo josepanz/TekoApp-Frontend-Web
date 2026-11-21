@@ -209,7 +209,7 @@ function BudgetForm({
         ))}
       </div>
       {errors.options?.message && (
-        <p className="text-destructive text-sm" role="alert">
+        <p className="text-destructive-text text-sm" role="alert">
           {t(errorKey(errors.options.message))}
         </p>
       )}
@@ -264,7 +264,7 @@ function OptionCard({
   const optionErrors = errors.options?.[index];
   const fieldError = (message?: string) =>
     message ? (
-      <p className="text-destructive text-xs" role="alert">
+      <p className="text-destructive-text text-xs" role="alert">
         {t(errorKey(message))}
       </p>
     ) : null;
@@ -479,7 +479,7 @@ function OptionCard({
             type="button"
             variant="ghost"
             size="sm"
-            className="text-destructive w-fit"
+            className="text-destructive-text w-fit"
             onClick={onRemove}
           >
             <Trash2 />

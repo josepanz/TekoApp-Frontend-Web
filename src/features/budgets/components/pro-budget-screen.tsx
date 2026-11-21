@@ -157,7 +157,7 @@ function OfferStep({ serviceId }: { serviceId: string }) {
             <Textarea id="offer-message" {...register('message')} />
           </div>
           {conflict && (
-            <p className="text-destructive text-sm" role="alert">
+            <p className="text-destructive-text text-sm" role="alert">
               {t('alreadyOffered')}
             </p>
           )}

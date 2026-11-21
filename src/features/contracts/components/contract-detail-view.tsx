@@ -318,7 +318,7 @@ function SignForm({ id }: { id: string }) {
           {...register('fullName')}
         />
         {errors.fullName && (
-          <p className="text-destructive text-xs" role="alert">
+          <p className="text-destructive-text text-xs" role="alert">
             {t('errors.fullName')}
           </p>
         )}
@@ -340,7 +340,7 @@ function SignForm({ id }: { id: string }) {
               </Label>
             </div>
             {errors.accepted && (
-              <p className="text-destructive text-xs" role="alert">
+              <p className="text-destructive-text text-xs" role="alert">
                 {t('errors.accepted')}
               </p>
             )}

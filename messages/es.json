@@ -393,7 +393,8 @@
       },
       "myPayments": {
         "title": "Mis pagos",
-        "description": "Seguimiento de los pagos que realizaste."
+        "description": "Seguimiento de los pagos que realizaste.",
+        "methods": "Métodos de pago"
       },
       "myPaymentDetail": {
         "title": "Detalle del pago"
@@ -417,6 +418,10 @@
       "checkout": {
         "title": "Pagar servicio",
         "description": "Pagá de forma segura con tarjeta. Tus datos los procesa la pasarela de pago."
+      },
+      "paymentMethods": {
+        "title": "Métodos de pago",
+        "description": "Tus tarjetas y medios guardados. Elegí uno predeterminado."
       }
     },
     "pro": {
@@ -1938,6 +1943,79 @@
         "retry": "Reintentar verificación",
         "myPayments": "Ir a Mis pagos"
       }
+    }
+  },
+  "paymentMethods": {
+    "back": "Volver a mis pagos",
+    "add": "Agregar método",
+    "default": "Predeterminado",
+    "makeDefault": "Hacer predeterminado",
+    "makeDefaultNamed": "Hacer predeterminado {name}",
+    "delete": "Eliminar",
+    "deleteNamed": "Eliminar {name}",
+    "lastHint": "Es tu único método de pago: agregá otro antes de eliminarlo.",
+    "loadError": "No se pudieron cargar tus métodos de pago. Intentá recargar la página.",
+    "expires": "vence {date}",
+    "table": {
+      "name": "Nombre",
+      "type": "Tipo",
+      "details": "Detalle",
+      "actions": "Acciones"
+    },
+    "empty": {
+      "title": "Todavía no guardaste métodos de pago",
+      "description": "Agregá una tarjeta para pagar más rápido."
+    },
+    "type": {
+      "CASH": "Efectivo",
+      "CREDIT_CARD": "Tarjeta de crédito",
+      "DEBIT_CARD": "Tarjeta de débito",
+      "PREPAID_CARD": "Tarjeta prepaga",
+      "QR": "QR",
+      "LINK": "Link de pago",
+      "TRANSFER": "Transferencia",
+      "WALLET": "Billetera",
+      "MOBILE_WALLET": "Billetera móvil",
+      "CRYPTO": "Cripto"
+    },
+    "brand": {
+      "visa": "Visa",
+      "mastercard": "Mastercard",
+      "other": "Otra marca"
+    },
+    "confirmDelete": {
+      "title": "¿Eliminar {name}?",
+      "description": "Este método de pago deja de estar disponible. Podés volver a agregarlo cuando quieras.",
+      "cancel": "Volver",
+      "confirm": "Sí, eliminar"
+    },
+    "form": {
+      "title": "Agregar método de pago",
+      "description": "Guardamos solo la marca, los últimos 4 dígitos y el vencimiento. El número completo y el código de seguridad los ingresás en el checkout seguro, nunca acá.",
+      "name": "Nombre",
+      "type": "Tipo",
+      "brand": "Marca",
+      "brandPlaceholder": "Elegí una marca",
+      "last4": "Últimos 4 dígitos",
+      "expMonth": "Mes de vencimiento",
+      "expYear": "Año de vencimiento",
+      "isDefault": "Usar como predeterminado",
+      "submit": "Guardar método",
+      "saving": "Guardando...",
+      "errors": {
+        "required": "Este campo es obligatorio",
+        "tooLong": "Máximo 60 caracteres",
+        "last4": "Ingresá exactamente 4 dígitos",
+        "month": "Ingresá un mes entre 1 y 12",
+        "year": "Ingresá un año vigente",
+        "expired": "La tarjeta está vencida"
+      }
+    },
+    "toast": {
+      "created": "Método de pago agregado.",
+      "updated": "Método de pago actualizado.",
+      "deleted": "Método de pago eliminado.",
+      "unexpected": "No se pudo completar la acción. Intentá de nuevo."
     }
   }
 }

@@ -234,7 +234,7 @@ export function CheckoutScreen({
                 </p>
               )}
               {errorMessage && (
-                <p className="text-destructive text-sm" role="alert">
+                <p className="text-destructive-text text-sm" role="alert">
                   {errorMessage}
                 </p>
               )}

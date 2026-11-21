@@ -393,7 +393,8 @@
       },
       "myPayments": {
         "title": "My payments",
-        "description": "Track the payments you've made."
+        "description": "Track the payments you've made.",
+        "methods": "Payment methods"
       },
       "myPaymentDetail": {
         "title": "Payment detail"
@@ -417,6 +418,10 @@
       "checkout": {
         "title": "Pay for service",
         "description": "Pay securely by card. Your data is processed by the payment gateway."
+      },
+      "paymentMethods": {
+        "title": "Payment methods",
+        "description": "Your saved cards and methods. Pick a default one."
       }
     },
     "pro": {
@@ -1938,6 +1943,79 @@
         "retry": "Retry check",
         "myPayments": "Go to My payments"
       }
+    }
+  },
+  "paymentMethods": {
+    "back": "Back to my payments",
+    "add": "Add method",
+    "default": "Default",
+    "makeDefault": "Make default",
+    "makeDefaultNamed": "Make {name} default",
+    "delete": "Delete",
+    "deleteNamed": "Delete {name}",
+    "lastHint": "It is your only payment method: add another before deleting it.",
+    "loadError": "Your payment methods could not be loaded. Try reloading the page.",
+    "expires": "expires {date}",
+    "table": {
+      "name": "Name",
+      "type": "Type",
+      "details": "Detail",
+      "actions": "Actions"
+    },
+    "empty": {
+      "title": "You have not saved payment methods yet",
+      "description": "Add a card to pay faster."
+    },
+    "type": {
+      "CASH": "Cash",
+      "CREDIT_CARD": "Credit card",
+      "DEBIT_CARD": "Debit card",
+      "PREPAID_CARD": "Prepaid card",
+      "QR": "QR",
+      "LINK": "Payment link",
+      "TRANSFER": "Transfer",
+      "WALLET": "Wallet",
+      "MOBILE_WALLET": "Mobile wallet",
+      "CRYPTO": "Crypto"
+    },
+    "brand": {
+      "visa": "Visa",
+      "mastercard": "Mastercard",
+      "other": "Other brand"
+    },
+    "confirmDelete": {
+      "title": "Delete {name}?",
+      "description": "This payment method will no longer be available. You can add it again any time.",
+      "cancel": "Back",
+      "confirm": "Yes, delete"
+    },
+    "form": {
+      "title": "Add payment method",
+      "description": "We only store the brand, the last 4 digits and the expiry date. You enter the full number and the security code in the secure checkout, never here.",
+      "name": "Name",
+      "type": "Type",
+      "brand": "Brand",
+      "brandPlaceholder": "Pick a brand",
+      "last4": "Last 4 digits",
+      "expMonth": "Expiry month",
+      "expYear": "Expiry year",
+      "isDefault": "Use as default",
+      "submit": "Save method",
+      "saving": "Saving...",
+      "errors": {
+        "required": "This field is required",
+        "tooLong": "Maximum 60 characters",
+        "last4": "Enter exactly 4 digits",
+        "month": "Enter a month between 1 and 12",
+        "year": "Enter a valid year",
+        "expired": "The card is expired"
+      }
+    },
+    "toast": {
+      "created": "Payment method added.",
+      "updated": "Payment method updated.",
+      "deleted": "Payment method deleted.",
+      "unexpected": "The action could not be completed. Please try again."
     }
   }
 }
