@@ -12,8 +12,8 @@ Flujo de "pagar", gestión de métodos de pago, disputas (cliente y cola de staf
 
 ## Defectos
 
-- **DEF-WEB-015** (media, Corregido): los toasts de error de crear, editar y desactivar promoción ignoraban el motivo del backend (p. ej. "El código de promoción ya existe").
-- **DEF-WEB-016** (media, Corregido): tras un reembolso parcial la Web ocultaba "Reembolsar" (el backend admite parciales sucesivos) y proponía el total, no el saldo.
+- **DEF-WEB-015** (media, Corregido 7013b27): los toasts de error de crear, editar y desactivar promoción ignoraban el motivo del backend (p. ej. "El código de promoción ya existe").
+- **DEF-WEB-016** (media, Corregido 1b0a1ce): tras un reembolso parcial la Web ocultaba "Reembolsar" (el backend admite parciales sucesivos) y proponía el total, no el saldo.
 - **DEF-BE-051** (alta, abierto, `test.fail` en CP-WEB-PAY-112): la comisión de plataforma se aplica como 500 % (el seed guarda `percentage=5` y `FeeCalculatorService.calculatePlatformFee` lo trata como fracción): amount 100.000 → platformFee 500.000, total 600.000, neto del profesional -400.000.
 
 | ID             | Título                                                                                                        | Tipo                                 | Prio |
