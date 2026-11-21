@@ -1,6 +1,6 @@
 /**
  * Suite: Checkout embebido (iframe + postMessage + polling) (W3b-4).
- * Casos: CP-WEB-GW-201..207 (ver test/qa/casos/CP-PAY.md)
+ * Casos: CP-WEB-GW-201..206 (ver test/qa/casos/CP-GW.md)
  * Tipo: unitaria   Prioridad: P0
  * Precondiciones: msw con GET /payments/:id/status; `HTMLFormElement.submit` simulado (jsdom no navega).
  * Trazabilidad: DINELCO-CHECKOUT-SPEC (modo embebido): validar event.origin, el evento es solo UI,

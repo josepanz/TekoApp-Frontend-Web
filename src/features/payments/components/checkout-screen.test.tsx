@@ -1,6 +1,6 @@
 /**
  * Suite: Pantalla de pago `/mis-servicios/[id]/pagar` (W3b-4).
- * Casos: CP-WEB-PAY-201..205 (ver test/qa/casos/CP-PAY.md)
+ * Casos: CP-WEB-GW-211..218 (ver test/qa/casos/CP-GW.md)
  * Tipo: unitaria   Prioridad: P0
  * Precondiciones: msw con GET services/:id, GET payments/me, POST payments y POST checkout-session.
  * Trazabilidad: plan maestro §8a pantalla 4; servicio no COMPLETED -> 409; 503 sin pasarela.

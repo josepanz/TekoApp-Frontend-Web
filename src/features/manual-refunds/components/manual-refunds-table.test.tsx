@@ -1,6 +1,6 @@
 /**
  * Suite: Cola de reembolsos manuales del staff con confirmación con nota (W3b-7).
- * Casos: CP-WEB-PAY-351..354 (ver test/qa/casos/CP-PAY.md)
+ * Casos: CP-WEB-PAY-351..353 (ver test/qa/casos/CP-PAY.md)
  * Tipo: unitaria   Prioridad: P1
  * Precondiciones: msw con GET /admin/payments/refunds/pending-manual y POST .../confirm.
  * Trazabilidad: plan maestro §8a pantalla 7; DINELCO-CHECKOUT-SPEC (reembolsos agnósticos al proveedor).

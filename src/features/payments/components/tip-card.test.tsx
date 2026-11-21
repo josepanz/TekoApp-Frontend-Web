@@ -1,6 +1,6 @@
 /**
  * Suite: Propina post-servicio PERCENTAGE/FREE (W3b-8).
- * Casos: CP-WEB-PAY-361..366 (ver test/qa/casos/CP-PAY.md)
+ * Casos: CP-WEB-PAY-361..365 (ver test/qa/casos/CP-PAY.md)
  * Tipo: unitaria   Prioridad: P1
  * Precondiciones: msw con GET /tips/config y POST /payments/:id/tip.
  * Trazabilidad: plan maestro §8a pantalla 8; solo un pago cobrado y sin propina previa acepta una.

@@ -1,7 +1,7 @@
 /**
  * Suite: W3b-4 Pagar con el checkout embebido (iframe + postMessage + polling) contra el backend REAL
  * con PAYMENT_GATEWAY_PROVIDER=fake (el fake sirve `/payment-gateway/fake/embed` con Aprobar/Rechazar).
- * Casos: CP-WEB-GW-101..106 (ver test/qa/casos/CP-PAY.md)
+ * Casos: CP-WEB-GW-101..107 (ver test/qa/casos/CP-GW.md)
  * Tipo: e2e (+ a11y + captura)   Prioridad: P0
  * Precondiciones: stack e2e del Backend arriba y sembrado; Web servida en http://localhost:3001 (el
  *   `PAYMENT_GATEWAY_TARGET_ORIGIN` del `.env.e2e` del backend: de ahi sale `frame-ancestors` y el

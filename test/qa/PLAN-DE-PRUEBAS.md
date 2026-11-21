@@ -47,6 +47,10 @@ Specs `presupuesto-contrato` y `pagos-promos` en `e2e/real/`, contra el backend 
 
 **Límite de la pasarela:** el backend no tiene pasarela (nada escribe `PaymentStatus.COMPLETED`). Los flujos que necesitan un pago completado (propina, reembolso, disputa) simulan la confirmación **solo en el stack e2e local** con `markPaymentCompleted` (`UPDATE payments ... COMPLETED` por `docker exec psql`; aborta si la conexión de `.env.e2e` no es local). Se documenta como "confirmación simulada: no hay pasarela" en cada caso. Casos: `casos/CP-BUD.md`, `casos/CP-CTR.md`, `casos/CP-PAY.md` y `casos/CP-A11Y.md`.
 
+### 2.8 e2e real: oleada W3b (pantallas faltantes: presupuesto, contrato, checkout, métodos, cupón, disputas, propina y recibo)
+
+Ocho pantallas nuevas con su e2e real multi-rol (`e2e/real/w3b-*.spec.ts`, helpers en `e2e/real/support/w3b.ts`), unitarias junto al código y regresión visual. Cierran los huecos de producto de W3 (hasta entonces cubiertos por BFF). La pasarela es el provider **fake** del backend (`PAYMENT_GATEWAY_PROVIDER=fake`): el pago se confirma por el iframe embebido y el polling de `/payments/:id/status`, ya sin `markPaymentCompleted`. Como el `.env.e2e` del backend autoriza el origen `http://localhost:3001` para el iframe y el `postMessage`, el e2e real sirve la Web ahí. Los defectos del backend hallados se registran como DEF-BE desde 053 con `test.fail()` y repro (ver `casos/CP-PAY.md`, `CP-BUD.md`, `CP-CTR.md`); los de Web, como DEF-WEB desde 018.
+
 ## 3. Entornos
 
 | Entorno           | Composición                                          | Uso              |

@@ -1,6 +1,6 @@
 /**
  * Suite: Cupón en el pago (validar con serviceId, aplicar y mostrar el descuento) (W3b-6).
- * Casos: CP-WEB-PAY-221..225 (ver test/qa/casos/CP-PAY.md)
+ * Casos: CP-WEB-PAY-321..324 (ver test/qa/casos/CP-PAY.md)
  * Tipo: unitaria   Prioridad: P1
  * Precondiciones: msw con POST /promotions/validate y /promotions/apply.
  * Trazabilidad: plan maestro §8a pantalla 6; validate acepta serviceId opcional; un cupón inválido

@@ -1,6 +1,6 @@
 /**
  * Suite: Hub del servicio del cliente `/mis-servicios/[id]` (W3b-2).
- * Casos: CP-WEB-BUD-216..217 (ver test/qa/casos/CP-BUD.md)
+ * Casos: CP-WEB-BUD-316..318 (ver test/qa/casos/CP-BUD.md)
  * Tipo: unitaria   Prioridad: P1
  * Precondiciones: msw con GET services/:id, GET services/:id/requests y budget-options.
  * Trazabilidad: plan maestro §8a pantalla 2.

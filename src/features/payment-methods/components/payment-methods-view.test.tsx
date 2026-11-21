@@ -1,6 +1,6 @@
 /**
  * Suite: Métodos de pago del cliente (W3b-5).
- * Casos: CP-WEB-PAY-211..216 (ver test/qa/casos/CP-PAY.md)
+ * Casos: CP-WEB-PAY-311..317 (ver test/qa/casos/CP-PAY.md)
  * Tipo: unitaria   Prioridad: P1
  * Precondiciones: msw con GET/POST/PUT/DELETE /payments/methods.
  * Trazabilidad: plan maestro §8a pantalla 5; default único, baja y no borrar el último método.

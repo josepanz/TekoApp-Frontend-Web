@@ -1,6 +1,6 @@
 /**
  * Suite: Ver contrato, firmar en orden y descargar PDF (W3b-3).
- * Casos: CP-WEB-CTR-201..206 (ver test/qa/casos/CP-CTR.md)
+ * Casos: CP-WEB-CTR-301..306 (ver test/qa/casos/CP-CTR.md)
  * Tipo: unitaria   Prioridad: P1
  * Precondiciones: msw con GET/POST de /contracts/:id y GET /contracts/:id/pdf.
  * Trazabilidad: plan maestro §8a pantalla 3; firma secuencial cliente -> profesional.

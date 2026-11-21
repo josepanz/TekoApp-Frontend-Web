@@ -1,6 +1,6 @@
 /**
  * Suite: Comparador de opciones de presupuesto del cliente (W3b-2).
- * Casos: CP-WEB-BUD-211..215 (ver test/qa/casos/CP-BUD.md)
+ * Casos: CP-WEB-BUD-311..315 (ver test/qa/casos/CP-BUD.md)
  * Tipo: unitaria   Prioridad: P1
  * Precondiciones: msw con GET budget-options y PATCH select.
  * Trazabilidad: plan maestro §8a pantalla 2; select de una oferta no PENDING responde 409.

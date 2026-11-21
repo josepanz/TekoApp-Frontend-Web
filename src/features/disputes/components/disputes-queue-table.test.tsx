@@ -1,6 +1,6 @@
 /**
  * Suite: Cola de disputas del staff: tomar y resolver (W3b-7).
- * Casos: CP-WEB-PAY-341..345 (ver test/qa/casos/CP-PAY.md)
+ * Casos: CP-WEB-PAY-341..344 (ver test/qa/casos/CP-PAY.md)
  * Tipo: unitaria   Prioridad: P1
  * Precondiciones: msw con GET /admin/disputes, PATCH claim/resolve y GET /payments/:id.
  * Trazabilidad: plan maestro §8a pantalla 7; el reembolso no puede superar lo cobrado.

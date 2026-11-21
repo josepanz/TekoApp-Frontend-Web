@@ -1,6 +1,6 @@
 /**
  * Suite: Builder de presupuesto multi-opción del profesional (W3b-1).
- * Casos: CP-WEB-BUD-201..205 (ver test/qa/casos/CP-BUD.md)
+ * Casos: CP-WEB-BUD-301..305 (ver test/qa/casos/CP-BUD.md)
  * Tipo: unitaria   Prioridad: P1
  * Precondiciones: msw con GET/PUT de budget-options y GET /material-catalog.
  * Trazabilidad: plan maestro §8a pantalla 1; DTO ReplaceBudgetOptionsRequestDTO del backend.

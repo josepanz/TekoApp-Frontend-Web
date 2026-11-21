@@ -1,6 +1,6 @@
 /**
  * Suite: W3b-6 Cupon en el pago (validar con serviceId, aplicar y mostrar el descuento) contra el backend REAL.
- * Casos: CP-WEB-PAY-221..225 (ver test/qa/casos/CP-PAY.md)
+ * Casos: CP-WEB-PAY-221..226 (ver test/qa/casos/CP-PAY.md)
  * Tipo: e2e (+ a11y + captura)   Prioridad: P1
  * Precondiciones: stack e2e del Backend arriba y sembrado; el admin crea cupones unicos por corrida por API;
  *   servicio COMPLETED con contrato firmado (por API). Ubicacion: el bloque de cupon vive en

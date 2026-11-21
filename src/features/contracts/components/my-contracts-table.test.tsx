@@ -1,6 +1,6 @@
 /**
  * Suite: Lista de contratos propios (cliente y profesional) (W3b-3).
- * Casos: CP-WEB-CTR-207..208 (ver test/qa/casos/CP-CTR.md)
+ * Casos: CP-WEB-CTR-307..308 (ver test/qa/casos/CP-CTR.md)
  * Tipo: unitaria   Prioridad: P2
  * Precondiciones: msw con GET /contracts.
  * Trazabilidad: plan maestro §8a pantalla 3.

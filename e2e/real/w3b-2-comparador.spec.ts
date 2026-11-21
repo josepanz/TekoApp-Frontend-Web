@@ -1,6 +1,6 @@
 /**
  * Suite: W3b-2 Comparador de opciones de presupuesto y eleccion del cliente (UI) contra el backend REAL.
- * Casos: CP-WEB-BUD-211..213 (ver test/qa/casos/CP-BUD.md)
+ * Casos: CP-WEB-BUD-211..214 (ver test/qa/casos/CP-BUD.md)
  * Tipo: e2e (+ a11y + captura)   Prioridad: P1
  * Precondiciones: stack e2e del Backend arriba y sembrado; fixtures cliente_a, cliente_b y pro_aprobado.
  *   El estado previo (oferta y presupuesto del pro) se prepara por API; la UI cubre solo la pantalla.

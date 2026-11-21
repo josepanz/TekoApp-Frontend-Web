@@ -1,6 +1,6 @@
 /**
  * Suite: W3b-1 Builder de presupuesto multi-opcion del profesional (UI) contra el backend REAL.
- * Casos: CP-WEB-BUD-201..203 (ver test/qa/casos/CP-BUD.md)
+ * Casos: CP-WEB-BUD-201..204 (ver test/qa/casos/CP-BUD.md)
  * Tipo: e2e (+ a11y + captura)   Prioridad: P1
  * Precondiciones: stack e2e del Backend arriba y sembrado; fixtures cliente_a, pro_aprobado y admin.
  *   Cada servicio / material lleva sufijo unico por corrida. Ubicacion de la pantalla:
