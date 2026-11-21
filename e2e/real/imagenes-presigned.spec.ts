@@ -28,6 +28,7 @@ import {
   setTheme,
   settle,
   unwrap,
+  captureScreen,
 } from './support';
 
 const FIXTURES = resolve(process.cwd(), 'e2e', 'real', 'fixtures');
@@ -115,6 +116,7 @@ test.describe.serial('Imagenes y documentos por presigned', () => {
     await loginUi(cliente, 'cliente_a');
 
     await proPage.goto('/pro/portafolio');
+    await captureScreen(proPage, 'pro-portafolio');
     await settle(proPage);
     const mine = proPage.getByRole('img', { name: CAPTION });
     await expect(mine).toBeVisible();
@@ -150,6 +152,7 @@ test.describe.serial('Imagenes y documentos por presigned', () => {
       await failPresigned(cliente, status);
 
       await proPage.goto('/pro/portafolio');
+      await captureScreen(proPage, 'pro-portafolio');
       await settle(proPage);
       await expect(
         proPage.getByTestId('image-placeholder').first(),
@@ -232,6 +235,7 @@ test.describe.serial('Imagenes y documentos por presigned', () => {
 
     await test.step('documentos: con presigned OK hay enlace; con 403/404 hay aviso', async () => {
       await page.goto('/admin/professional-documents');
+      await captureScreen(page, 'admin-professional-documents');
       await settle(page);
       const row = await findRowAcrossPages(page, new RegExp(lastName));
       await row.getByRole('button', { name: 'Revisar' }).click();
@@ -260,6 +264,7 @@ test.describe.serial('Imagenes y documentos por presigned', () => {
     await test.step('portafolio: con 404 el dialogo muestra placeholder', async () => {
       await failPresigned(page, 404);
       await page.goto('/admin/professional-portfolio');
+      await captureScreen(page, 'admin-professional-portfolio');
       await settle(page);
       const row = await findRowAcrossPages(page, `Revision-${RUN_ID}`);
       await row.getByRole('button', { name: 'Revisar' }).click();
@@ -288,6 +293,7 @@ test.describe.serial('Imagenes y documentos por presigned', () => {
     const page = await newPage(browser);
     await loginUi(page, 'cliente_b');
     await page.goto('/perfil');
+    await captureScreen(page, 'perfil');
     await settle(page);
     // La subida es multipart a /uploads/avatar y despues se persiste la key con PUT /auth/me.
     const saved = page.waitForResponse(

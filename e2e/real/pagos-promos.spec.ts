@@ -30,6 +30,7 @@ import {
   scanA11y,
   settle,
   visit,
+  captureScreen,
 } from './support';
 import {
   asRole,
@@ -110,6 +111,7 @@ async function paymentOf(label: string, confirmed: boolean): Promise<Payment> {
 
 async function myPaymentRow(page: Page, p: Payment) {
   await page.goto('/mis-pagos');
+  await captureScreen(page, 'mis-pagos');
   await settle(page);
   return findRowAcrossPages(page, p.transactionId);
 }
@@ -328,6 +330,7 @@ test.describe('M6 Pagos', () => {
     const adminPage = await asRole(browser, 'admin');
 
     await adminPage.goto('/admin/payments');
+    await captureScreen(adminPage, 'admin-payments');
     await settle(adminPage);
     await scanA11y(adminPage, 'admin-payments');
     const row = await findRowAcrossPages(adminPage, p.transactionId);
@@ -528,6 +531,7 @@ test.describe('M6 Pagos', () => {
 
     await test.step('admin: tabla y detalle (incluye comision, impuesto y neto)', async () => {
       await adminPage.goto('/admin/payments');
+      await captureScreen(adminPage, 'admin-payments');
       await settle(adminPage);
       const row = await findRowAcrossPages(adminPage, p.transactionId);
       await assertPyg(row, 'admin tabla');
@@ -669,6 +673,7 @@ test.describe('M6 Promos', () => {
     const expired = `W3EXP${RUN}`.toUpperCase();
     const adminPage = await asRole(browser, 'admin');
     await adminPage.goto('/admin/promotions');
+    await captureScreen(adminPage, 'admin-promotions');
     await settle(adminPage);
 
     // La promo vigente y la vencida se crean por la UI del admin (fechas en el pasado para la 2da).

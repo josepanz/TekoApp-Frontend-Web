@@ -9,6 +9,9 @@ import {
 } from '@playwright/test';
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { captureScreen } from './support/screens';
+
+export { captureScreen };
 
 export const BACKEND_API_URL =
   process.env.E2E_BACKEND_API_URL ??
@@ -77,6 +80,8 @@ export async function loginUi(page: Page, who: UserKey): Promise<void> {
   } else {
     await expect(page).toHaveURL(LANDING[who]);
   }
+  await settle(page);
+  await captureScreen(page, `login-${who}`);
 }
 
 /**
@@ -228,6 +233,7 @@ export async function visit(
 ): Promise<void> {
   await page.goto(path);
   await settle(page);
+  await captureScreen(page, label);
   await scanA11y(page, label);
 }
 

@@ -21,6 +21,7 @@ import {
   setTheme,
   settle,
   visit,
+  captureScreen,
 } from './support';
 
 const RUN_ID = `${Date.now().toString(36)}${Math.floor(Math.random() * 1e4)}`;
@@ -39,6 +40,7 @@ async function optionNames(page: Page): Promise<string[]> {
 
 async function openSolicitar(page: Page): Promise<string[]> {
   await page.goto('/solicitar');
+  await captureScreen(page, 'solicitar');
   await expect(page.getByLabel('Categoría')).toBeVisible();
   return optionNames(page);
 }
@@ -115,6 +117,7 @@ test.describe.serial('M2 Categorias: admin -> vista cliente', () => {
   }) => {
     await loginUi(page, 'admin');
     await page.goto('/admin/categories');
+    await captureScreen(page, 'admin-categories');
     await page.getByRole('button', { name: 'Nueva categoría' }).click();
     await page.getByLabel('Nombre').fill('x'.repeat(101));
     await page.getByRole('button', { name: 'Crear categoría' }).click();
@@ -177,6 +180,7 @@ test.describe
     for (const scheme of ['light', 'dark'] as const) {
       await setTheme(page, scheme);
       await page.goto('/admin/categories');
+      await captureScreen(page, 'admin-categories');
       await settle(page);
       await expect(page.locator('html')).toHaveClass(new RegExp(scheme));
       await expect(page.getByText('Visible').first()).toBeVisible();

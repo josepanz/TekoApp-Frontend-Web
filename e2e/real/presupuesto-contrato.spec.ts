@@ -25,6 +25,7 @@ import {
   scanA11y,
   settle,
   visit,
+  captureScreen,
 } from './support';
 import {
   asRole,
@@ -359,6 +360,7 @@ test.describe('M5 Contrato', () => {
   }) => {
     const page = await asRole(browser, 'cliente_b');
     await page.goto('/admin/contracts');
+    await captureScreen(page, 'admin-contracts');
     await settle(page);
     await expect(page.getByTestId('access-denied')).toBeVisible();
     await scanA11y(page, 'admin-contracts-sin-acceso');
