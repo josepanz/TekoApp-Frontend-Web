@@ -21,6 +21,7 @@ import { useClientServiceQuery } from '../hooks';
 import type { ServiceStatus } from '@/features/services/api';
 import { formatCurrency } from '@/lib/formatters';
 import { ServiceContractAction } from './service-contract-action';
+import { ServicePaymentSection } from './service-payment-section';
 
 const STATUS_VARIANT: Record<
   ServiceStatus,
@@ -106,6 +107,8 @@ export function ClientServiceView({ id }: { id: string }) {
       </Card>
 
       <OffersSection serviceId={id} status={service.status} />
+
+      <ServicePaymentSection serviceId={id} status={service.status} />
     </div>
   );
 }

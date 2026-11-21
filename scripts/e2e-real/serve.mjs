@@ -19,7 +19,7 @@ const BACKEND_DIR = resolve(
   process.env.E2E_BACKEND_DIR ?? resolve(ROOT, '..', 'TekoApp-Backend'),
 );
 const CLIENT_ID = process.env.E2E_BACKEND_CLIENT_ID ?? 'tekoapp-web';
-const PORT = process.env.E2E_REAL_PORT ?? '3002';
+const PORT = process.env.E2E_REAL_PORT ?? '3001';
 
 function readClientSecret() {
   if (process.env.E2E_BACKEND_CLIENT_SECRET)

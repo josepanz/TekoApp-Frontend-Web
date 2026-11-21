@@ -413,6 +413,10 @@
       "myContractDetail": {
         "title": "Contract",
         "description": "Review the content, sign when it is your turn and download the PDF."
+      },
+      "checkout": {
+        "title": "Pay for service",
+        "description": "Pay securely by card. Your data is processed by the payment gateway."
       }
     },
     "pro": {
@@ -1794,6 +1798,17 @@
       "chosenHint": "You picked an option. The next step is the contract.",
       "generate": "Go to contract",
       "generating": "Opening contract..."
+    },
+    "payment": {
+      "title": "Payment",
+      "locked": "Payment unlocks once the professional completes the service.",
+      "readyHint": "The service is completed. You can pay for it now.",
+      "pendingHint": "You have a pending payment for this service.",
+      "pay": "Pay for service",
+      "continue": "Continue payment",
+      "paid": "Paid",
+      "paidHint": "This service is already paid.",
+      "receipt": "View receipt"
     }
   },
   "myContracts": {
@@ -1858,6 +1873,70 @@
           "fullName": "Enter your full name",
           "accepted": "You must accept to sign"
         }
+      }
+    }
+  },
+  "checkout": {
+    "back": "Back to service",
+    "loadError": "The service to pay could not be loaded.",
+    "retry": "Retry",
+    "status": {
+      "PENDING": "Pending",
+      "ACCEPTED": "Accepted",
+      "IN_PROGRESS": "In progress",
+      "COMPLETED": "Completed",
+      "CANCELLED": "Cancelled"
+    },
+    "blocked": {
+      "title": "You cannot pay for this service yet",
+      "description": "Payment unlocks when the professional marks the service as completed. Current status: {status}."
+    },
+    "alreadyPaid": {
+      "title": "This service is already paid",
+      "description": "You do not need to pay again. You can view the receipt.",
+      "receipt": "View receipt"
+    },
+    "summary": {
+      "amount": "Service amount",
+      "pendingHint": "You already have a pending payment for this service: we pick it up.",
+      "pay": "Pay {amount}",
+      "continue": "Continue paying {amount}",
+      "starting": "Preparing payment...",
+      "platformFee": "Platform commission",
+      "fee": "Gateway cost",
+      "tax": "Taxes",
+      "total": "Total to pay",
+      "feeNote": "The platform commission is added to the total on confirmation."
+    },
+    "errors": {
+      "gatewayNotConfigured": "Online payment is not available right now. Please try again later.",
+      "notPending": "This payment is no longer pending. Check its status in My payments.",
+      "noProfessional": "The service has no assigned professional.",
+      "unexpected": "The payment could not be started. Please try again."
+    },
+    "frame": {
+      "hint": "Complete the payment in the secure form below.",
+      "iframeTitle": "Secure payment form",
+      "processing": {
+        "title": "Processing payment…",
+        "description": "We are confirming your payment with the bank. Do not close this screen.",
+        "statusError": "We could not check the status yet; we keep trying."
+      },
+      "paid": {
+        "title": "Payment confirmed!",
+        "description": "We received your payment of {amount}.",
+        "receipt": "View receipt"
+      },
+      "failed": {
+        "title": "The payment was not completed",
+        "description": "The gateway rejected the payment. You can try again.",
+        "retry": "Try again"
+      },
+      "timeout": {
+        "title": "We have not received the confirmation yet",
+        "description": "The bank's confirmation is taking longer than usual. If you already paid, do not pay again: retry the check or look at My payments.",
+        "retry": "Retry check",
+        "myPayments": "Go to My payments"
       }
     }
   }

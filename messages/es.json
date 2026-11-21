@@ -413,6 +413,10 @@
       "myContractDetail": {
         "title": "Contrato",
         "description": "Revisá el contenido, firmá cuando sea tu turno y descargá el PDF."
+      },
+      "checkout": {
+        "title": "Pagar servicio",
+        "description": "Pagá de forma segura con tarjeta. Tus datos los procesa la pasarela de pago."
       }
     },
     "pro": {
@@ -1794,6 +1798,17 @@
       "chosenHint": "Elegiste una opción. El siguiente paso es el contrato.",
       "generate": "Ir al contrato",
       "generating": "Abriendo contrato..."
+    },
+    "payment": {
+      "title": "Pago",
+      "locked": "El pago se habilita cuando el profesional complete el servicio.",
+      "readyHint": "El servicio está completado. Ya podés pagarlo.",
+      "pendingHint": "Tenés un pago pendiente de este servicio.",
+      "pay": "Pagar servicio",
+      "continue": "Continuar el pago",
+      "paid": "Pagado",
+      "paidHint": "Este servicio ya está pagado.",
+      "receipt": "Ver recibo"
     }
   },
   "myContracts": {
@@ -1858,6 +1873,70 @@
           "fullName": "Ingresá tu nombre completo",
           "accepted": "Tenés que aceptar para firmar"
         }
+      }
+    }
+  },
+  "checkout": {
+    "back": "Volver al servicio",
+    "loadError": "No se pudo cargar el servicio a pagar.",
+    "retry": "Reintentar",
+    "status": {
+      "PENDING": "Pendiente",
+      "ACCEPTED": "Aceptado",
+      "IN_PROGRESS": "En curso",
+      "COMPLETED": "Completado",
+      "CANCELLED": "Cancelado"
+    },
+    "blocked": {
+      "title": "Todavía no podés pagar este servicio",
+      "description": "El pago se habilita cuando el profesional marque el servicio como completado. Estado actual: {status}."
+    },
+    "alreadyPaid": {
+      "title": "Este servicio ya está pagado",
+      "description": "No hace falta volver a pagarlo. Podés ver el comprobante.",
+      "receipt": "Ver recibo"
+    },
+    "summary": {
+      "amount": "Monto del servicio",
+      "pendingHint": "Ya tenés un pago pendiente de este servicio: lo retomamos.",
+      "pay": "Pagar {amount}",
+      "continue": "Continuar el pago de {amount}",
+      "starting": "Preparando el pago...",
+      "platformFee": "Comisión de la plataforma",
+      "fee": "Costo de la pasarela",
+      "tax": "Impuestos",
+      "total": "Total a pagar",
+      "feeNote": "Al confirmar se suma la comisión de la plataforma al total."
+    },
+    "errors": {
+      "gatewayNotConfigured": "El pago online no está disponible por el momento. Probá de nuevo más tarde.",
+      "notPending": "Este pago ya no está pendiente. Revisá el estado en Mis pagos.",
+      "noProfessional": "El servicio no tiene un profesional asignado.",
+      "unexpected": "No se pudo iniciar el pago. Intentá de nuevo."
+    },
+    "frame": {
+      "hint": "Completá el pago en el formulario seguro de abajo.",
+      "iframeTitle": "Formulario seguro de pago",
+      "processing": {
+        "title": "Procesando pago…",
+        "description": "Estamos confirmando tu pago con el banco. No cierres esta pantalla.",
+        "statusError": "No pudimos consultar el estado todavía; seguimos intentando."
+      },
+      "paid": {
+        "title": "¡Pago confirmado!",
+        "description": "Recibimos tu pago de {amount}.",
+        "receipt": "Ver recibo"
+      },
+      "failed": {
+        "title": "El pago no se completó",
+        "description": "La pasarela rechazó el pago. Podés intentar de nuevo.",
+        "retry": "Intentar de nuevo"
+      },
+      "timeout": {
+        "title": "Todavía no recibimos la confirmación",
+        "description": "La confirmación del banco está tardando más de lo normal. Si ya pagaste, no vuelvas a pagar: reintentá la verificación o revisá Mis pagos.",
+        "retry": "Reintentar verificación",
+        "myPayments": "Ir a Mis pagos"
       }
     }
   }
