@@ -65,7 +65,8 @@
         "request": "Solicitar",
         "myServices": "Mis servicios",
         "professionals": "Profesionales",
-        "myPayments": "Mis pagos"
+        "myPayments": "Mis pagos",
+        "myContracts": "Mis contratos"
       },
       "pro": {
         "requests": "Solicitudes",
@@ -73,7 +74,8 @@
         "portfolio": "Mi portafolio",
         "ratings": "Calificaciones",
         "profile": "Perfil",
-        "myDocuments": "Mis documentos"
+        "myDocuments": "Mis documentos",
+        "contracts": "Contratos"
       }
     },
     "modeSwitcher": {
@@ -403,6 +405,14 @@
       "myServiceDetail": {
         "title": "Detalle del servicio",
         "description": "Ofertas, presupuesto, contrato y pago de este servicio."
+      },
+      "myContracts": {
+        "title": "Mis contratos",
+        "description": "Contratos de tus servicios: firmalos en orden y descargá el PDF."
+      },
+      "myContractDetail": {
+        "title": "Contrato",
+        "description": "Revisá el contenido, firmá cuando sea tu turno y descargá el PDF."
       }
     },
     "pro": {
@@ -433,6 +443,14 @@
       "budget": {
         "title": "Presupuesto",
         "description": "Armá una o más opciones con renglones de materiales, mano de obra y otros. El cliente las compara y elige."
+      },
+      "contracts": {
+        "title": "Contratos",
+        "description": "Contratos de tus servicios: el cliente firma primero y después vos."
+      },
+      "contractDetail": {
+        "title": "Contrato",
+        "description": "Revisá el contenido, firmá cuando sea tu turno y descargá el PDF."
       }
     },
     "accessDenied": {
@@ -1774,9 +1792,73 @@
     },
     "contract": {
       "chosenHint": "Elegiste una opción. El siguiente paso es el contrato.",
-      "generate": "Generar contrato",
-      "generating": "Generando contrato...",
-      "generated": "Contrato generado."
+      "generate": "Ir al contrato",
+      "generating": "Abriendo contrato..."
+    }
+  },
+  "myContracts": {
+    "table": {
+      "service": "Servicio",
+      "status": "Estado",
+      "pdf": "PDF",
+      "pdfAvailable": "Disponible",
+      "date": "Fecha",
+      "empty": "Todavía no tenés contratos",
+      "loadError": "No se pudieron cargar tus contratos. Intentá recargar la página."
+    },
+    "detail": {
+      "back": "Volver a contratos",
+      "retry": "Reintentar",
+      "loadError": "No se pudo cargar el contrato.",
+      "forbidden": "No tenés acceso a este contrato o no existe.",
+      "unexpected": "No se pudo completar la acción. Intentá de nuevo.",
+      "status": {
+        "DRAFT": "Borrador",
+        "PENDING_CLIENT_SIGNATURE": "Falta la firma del cliente",
+        "PENDING_PROFESSIONAL_SIGNATURE": "Falta la firma del profesional",
+        "SIGNED": "Firmado",
+        "CANCELLED": "Cancelado"
+      },
+      "role": {
+        "CLIENT": "Sos el cliente",
+        "PROFESSIONAL": "Sos el profesional"
+      },
+      "stepsLabel": "Pasos de firma",
+      "steps": {
+        "client": "Firma del cliente",
+        "professional": "Firma del profesional"
+      },
+      "stepCurrent": "Es el turno de firmar",
+      "stepWaiting": "Pendiente",
+      "signedAt": "Firmó el {date}",
+      "allSigned": "El contrato está firmado por ambas partes.",
+      "waitingOther": "Esperando: {who}. Vas a poder firmar cuando le toque a tu parte.",
+      "contentTitle": "Contenido del contrato",
+      "chosenOption": "Opción elegida",
+      "hours": "{hours} h estimadas",
+      "type": {
+        "MATERIAL": "Material",
+        "LABOR": "Mano de obra",
+        "OTHER": "Otro"
+      },
+      "total": "Total",
+      "terms": "Términos legales (versión {version})",
+      "pdf": "Descargar PDF",
+      "pdfPreparing": "Preparando PDF...",
+      "pdfUnavailable": "El PDF se habilita cuando firmen ambas partes.",
+      "pdfError": "No se pudo descargar el PDF.",
+      "signed": "Contrato firmado.",
+      "sign": {
+        "yourTurn": "Es tu turno: firmá el contrato",
+        "fullName": "Nombre completo",
+        "accept": "Leí y acepto el contenido y los términos del contrato",
+        "submit": "Firmar contrato",
+        "signing": "Firmando...",
+        "errors": {
+          "fullName": "Ingresá tu nombre completo",
+          "accepted": "Tenés que aceptar para firmar"
+        }
+      }
     }
   }
 }

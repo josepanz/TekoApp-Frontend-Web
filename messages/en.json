@@ -65,7 +65,8 @@
         "request": "Request",
         "myServices": "My services",
         "professionals": "Professionals",
-        "myPayments": "My payments"
+        "myPayments": "My payments",
+        "myContracts": "My contracts"
       },
       "pro": {
         "requests": "Requests",
@@ -73,7 +74,8 @@
         "portfolio": "My portfolio",
         "ratings": "Ratings",
         "profile": "Profile",
-        "myDocuments": "My documents"
+        "myDocuments": "My documents",
+        "contracts": "Contracts"
       }
     },
     "modeSwitcher": {
@@ -403,6 +405,14 @@
       "myServiceDetail": {
         "title": "Service detail",
         "description": "Offers, quote, contract and payment for this service."
+      },
+      "myContracts": {
+        "title": "My contracts",
+        "description": "Contracts for your services: sign them in order and download the PDF."
+      },
+      "myContractDetail": {
+        "title": "Contract",
+        "description": "Review the content, sign when it is your turn and download the PDF."
       }
     },
     "pro": {
@@ -433,6 +443,14 @@
       "budget": {
         "title": "Quote",
         "description": "Build one or more options with materials, labor and other line items. The client compares and picks one."
+      },
+      "contracts": {
+        "title": "Contracts",
+        "description": "Contracts for your services: the client signs first, then you."
+      },
+      "contractDetail": {
+        "title": "Contract",
+        "description": "Review the content, sign when it is your turn and download the PDF."
       }
     },
     "accessDenied": {
@@ -1774,9 +1792,73 @@
     },
     "contract": {
       "chosenHint": "You picked an option. The next step is the contract.",
-      "generate": "Generate contract",
-      "generating": "Generating contract...",
-      "generated": "Contract generated."
+      "generate": "Go to contract",
+      "generating": "Opening contract..."
+    }
+  },
+  "myContracts": {
+    "table": {
+      "service": "Service",
+      "status": "Status",
+      "pdf": "PDF",
+      "pdfAvailable": "Available",
+      "date": "Date",
+      "empty": "You have no contracts yet",
+      "loadError": "Your contracts could not be loaded. Try reloading the page."
+    },
+    "detail": {
+      "back": "Back to contracts",
+      "retry": "Retry",
+      "loadError": "The contract could not be loaded.",
+      "forbidden": "You do not have access to this contract or it does not exist.",
+      "unexpected": "The action could not be completed. Please try again.",
+      "status": {
+        "DRAFT": "Draft",
+        "PENDING_CLIENT_SIGNATURE": "Waiting for the client's signature",
+        "PENDING_PROFESSIONAL_SIGNATURE": "Waiting for the professional's signature",
+        "SIGNED": "Signed",
+        "CANCELLED": "Cancelled"
+      },
+      "role": {
+        "CLIENT": "You are the client",
+        "PROFESSIONAL": "You are the professional"
+      },
+      "stepsLabel": "Signing steps",
+      "steps": {
+        "client": "Client signature",
+        "professional": "Professional signature"
+      },
+      "stepCurrent": "It is their turn to sign",
+      "stepWaiting": "Pending",
+      "signedAt": "Signed on {date}",
+      "allSigned": "The contract is signed by both parties.",
+      "waitingOther": "Waiting for: {who}. You will be able to sign when it is your party's turn.",
+      "contentTitle": "Contract content",
+      "chosenOption": "Chosen option",
+      "hours": "{hours} h estimated",
+      "type": {
+        "MATERIAL": "Material",
+        "LABOR": "Labor",
+        "OTHER": "Other"
+      },
+      "total": "Total",
+      "terms": "Legal terms (version {version})",
+      "pdf": "Download PDF",
+      "pdfPreparing": "Preparing PDF...",
+      "pdfUnavailable": "The PDF is enabled once both parties have signed.",
+      "pdfError": "The PDF could not be downloaded.",
+      "signed": "Contract signed.",
+      "sign": {
+        "yourTurn": "Your turn: sign the contract",
+        "fullName": "Full name",
+        "accept": "I have read and accept the contract content and terms",
+        "submit": "Sign contract",
+        "signing": "Signing...",
+        "errors": {
+          "fullName": "Enter your full name",
+          "accepted": "You must accept to sign"
+        }
+      }
     }
   }
 }

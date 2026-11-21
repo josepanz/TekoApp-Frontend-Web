@@ -68,7 +68,7 @@ test.describe('W3b-2 Comparador de presupuestos', () => {
         0,
       );
       await expect(
-        page.getByRole('button', { name: 'Generar contrato' }),
+        page.getByRole('button', { name: 'Ir al contrato' }),
       ).toBeVisible();
       await captureScreen(page, 'mis-servicios-detalle-elegida');
     });
@@ -84,8 +84,8 @@ test.describe('W3b-2 Comparador de presupuestos', () => {
       expect(svc.status).toBe('ACCEPTED');
     });
 
-    await page.getByRole('button', { name: 'Generar contrato' }).click();
-    await expect(page.getByText('Contrato generado.')).toBeVisible();
+    await page.getByRole('button', { name: 'Ir al contrato' }).click();
+    await expect(page).toHaveURL(/\/mis-contratos\/[0-9a-f-]{36}$/);
 
     await page.context().close();
   });

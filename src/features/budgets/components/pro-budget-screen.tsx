@@ -21,7 +21,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Textarea } from '@/components/ui/textarea';
 import { ApiError } from '@/core/api-client/errors';
 import { useMyProfessionalProfileQuery } from '@/features/professional-profile/hooks';
-import { useServiceDetailQuery } from '@/features/services/hooks';
+import { useClientServiceQuery } from '@/features/my-services/hooks';
 import { useCreateOfferMutation } from '../hooks';
 import { offerFormSchema, type OfferFormValues } from '../schemas';
 import { BudgetBuilder } from './budget-builder';
@@ -42,7 +42,7 @@ export function ProBudgetScreen({
     isPending,
     isError,
     refetch,
-  } = useServiceDetailQuery(serviceId);
+  } = useClientServiceQuery(serviceId);
   const { data: professional } = useMyProfessionalProfileQuery();
 
   if (isPending) {

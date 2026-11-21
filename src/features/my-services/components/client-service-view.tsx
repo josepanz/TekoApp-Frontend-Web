@@ -17,7 +17,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { BudgetComparator } from '@/features/budgets/components/budget-comparator';
 import { useServiceOffersQuery } from '@/features/budgets/hooks';
 import type { ServiceOfferWithProfessional } from '@/features/budgets/api';
-import { useServiceDetailQuery } from '@/features/services/hooks';
+import { useClientServiceQuery } from '../hooks';
 import type { ServiceStatus } from '@/features/services/api';
 import { formatCurrency } from '@/lib/formatters';
 import { ServiceContractAction } from './service-contract-action';
@@ -43,7 +43,7 @@ export function ClientServiceView({ id }: { id: string }) {
     isPending,
     isError,
     refetch,
-  } = useServiceDetailQuery(id);
+  } = useClientServiceQuery(id);
 
   if (isPending) {
     return <Skeleton className="h-96 max-w-4xl" />;

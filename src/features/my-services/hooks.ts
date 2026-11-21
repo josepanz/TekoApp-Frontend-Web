@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { ApiError } from '@/core/api-client/errors';
+import { getServiceById } from '@/features/services/api';
 import {
   cancelService,
   getMyClientServices,
@@ -38,5 +39,14 @@ export function useCancelServiceMutation() {
           : 'No se pudo cancelar el servicio. Intentá de nuevo.',
       );
     },
+  });
+}
+
+export function useClientServiceQuery(id: string) {
+  return useQuery({
+    queryKey: ['services', 'detail', id],
+    queryFn: () => getServiceById(id),
+    // 403/404 (servicio ajeno o inexistente): se explica inline, sin error boundary.
+    throwOnError: false,
   });
 }

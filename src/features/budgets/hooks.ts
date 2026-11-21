@@ -23,6 +23,7 @@ export function useBudgetOptionsQuery(
   return useQuery({
     queryKey: [BUDGETS_KEY, serviceId, requestId],
     queryFn: () => getBudgetOptions(serviceId, requestId as string),
+    throwOnError: false,
     enabled: !!requestId,
   });
 }
@@ -31,6 +32,8 @@ export function useServiceOffersQuery(serviceId: string) {
   return useQuery({
     queryKey: [OFFERS_KEY, serviceId],
     queryFn: () => getServiceOffers(serviceId),
+    // 403 para un cliente que no es dueño del servicio: se muestra inline.
+    throwOnError: false,
   });
 }
 

@@ -1,6 +1,7 @@
 'use client';
 
 import { FileSignature } from 'lucide-react';
+import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
 import { useGenerateContractMutation } from '@/features/budgets/hooks';
@@ -9,6 +10,7 @@ import { useGenerateContractMutation } from '@/features/budgets/hooks';
 // mismo botón sirve para crearlo la primera vez y para volver a encontrarlo después.
 export function ServiceContractAction({ optionId }: { optionId: string }) {
   const t = useTranslations('serviceHub.contract');
+  const router = useRouter();
   const mutation = useGenerateContractMutation();
 
   return (
@@ -16,16 +18,16 @@ export function ServiceContractAction({ optionId }: { optionId: string }) {
       <p className="text-sm">{t('chosenHint')}</p>
       <Button
         disabled={mutation.isPending}
-        onClick={() => mutation.mutate(optionId)}
+        onClick={() =>
+          mutation.mutate(optionId, {
+            onSuccess: (contract) =>
+              router.push(`/mis-contratos/${contract.referenceId}`),
+          })
+        }
       >
         <FileSignature />
         {mutation.isPending ? t('generating') : t('generate')}
       </Button>
-      {mutation.isSuccess && (
-        <p className="text-sm" role="status">
-          {t('generated')}
-        </p>
-      )}
     </div>
   );
 }
