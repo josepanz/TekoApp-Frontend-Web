@@ -53,3 +53,34 @@ export function deletePromotion(id: string): Promise<Promotion> {
     method: 'DELETE',
   });
 }
+
+export type ValidatePromotionDto =
+  components['schemas']['ValidatePromotionRequestDTO'];
+export type ValidatePromotionResult =
+  components['schemas']['PromotionValidateResponseDTO'];
+export type ApplyPromotionDto =
+  components['schemas']['ApplyPromotionRequestDTO'];
+export type ApplyPromotionResult =
+  components['schemas']['PromotionApplyResponseDTO'];
+
+// POST /promotions/validate — no consume el cupón. `serviceId` (opcional) habilita las reglas por
+// categoría/servicio y `isFirstTimeOnly`. Un cupón inválido responde 201 con `isValid: false` y el
+// motivo en `message` (no es un error HTTP).
+export function validatePromotion(
+  dto: ValidatePromotionDto,
+): Promise<ValidatePromotionResult> {
+  return apiFetch<ValidatePromotionResult>('promotions/validate', {
+    method: 'POST',
+    body: JSON.stringify(dto),
+  });
+}
+
+// POST /promotions/apply — consume un uso del cupón y devuelve el monto final con descuento.
+export function applyPromotion(
+  dto: ApplyPromotionDto,
+): Promise<ApplyPromotionResult> {
+  return apiFetch<ApplyPromotionResult>('promotions/apply', {
+    method: 'POST',
+    body: JSON.stringify(dto),
+  });
+}

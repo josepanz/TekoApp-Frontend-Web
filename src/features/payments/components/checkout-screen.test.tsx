@@ -206,3 +206,74 @@ describe('CheckoutScreen', () => {
     ).toBeInTheDocument();
   });
 });
+
+describe('CheckoutScreen con cupón', () => {
+  it('aplica el cupón, muestra el descuento y crea el pago con el monto con descuento', async () => {
+    const user = userEvent.setup();
+    let body: Record<string, unknown> = {};
+    mock(service(), []);
+    server.use(
+      http.post('/api/backend/promotions/validate', () =>
+        HttpResponse.json(
+          { isValid: true, discountAmount: 7000 },
+          { status: 201 },
+        ),
+      ),
+      http.post('/api/backend/promotions/apply', () =>
+        HttpResponse.json(
+          { success: true, discountAmount: 7000, finalAmount: 63000 },
+          { status: 201 },
+        ),
+      ),
+      http.post('/api/backend/payments', async ({ request }) => {
+        body = (await request.json()) as Record<string, unknown>;
+        return HttpResponse.json(
+          payment({ amount: 63000, totalAmount: 66150 }),
+          {
+            status: 201,
+          },
+        );
+      }),
+      http.post('/api/backend/payments/pay-1/checkout-session', () =>
+        HttpResponse.json(session, { status: 201 }),
+      ),
+    );
+    renderScreen();
+
+    await user.type(await screen.findByLabelText('Cupón de descuento'), 'DIEZ');
+    await user.click(screen.getByRole('button', { name: 'Validar' }));
+    await user.click(
+      await screen.findByRole('button', { name: 'Aplicar cupón' }),
+    );
+
+    const discount = await screen.findByTestId('coupon-discount');
+    expect(discount).toHaveTextContent(/Descuento \(DIEZ\)/);
+    expect(discount).toHaveTextContent(/Gs\.?\s?7\.000/);
+    expect(screen.getByTestId('payment-breakdown')).toHaveTextContent(
+      /Total a pagarGs\.?\s?63\.000/,
+    );
+
+    await user.click(
+      screen.getByRole('button', { name: /Pagar Gs\.?\s?63\.000/ }),
+    );
+    expect(
+      await screen.findByTitle('Formulario seguro de pago'),
+    ).toBeInTheDocument();
+    expect(body.amount).toBe(63000);
+  });
+
+  it('con un pago PENDING previo no ofrece cupón (el monto del pago es inmutable) y lo explica', async () => {
+    mock(service(), [payment()]);
+    renderScreen();
+
+    expect(await screen.findByTestId('coupon-locked')).toHaveTextContent(
+      /ya tenés un pago pendiente/i,
+    );
+    expect(screen.queryByTestId('coupon-box')).not.toBeInTheDocument();
+    expect(
+      screen.getByRole('button', {
+        name: /Continuar el pago de Gs\.?\s?73\.500/,
+      }),
+    ).toBeInTheDocument();
+  });
+});

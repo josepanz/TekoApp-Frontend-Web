@@ -16,6 +16,10 @@ import { EmptyState } from '@/components/ui/empty-state';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ApiError } from '@/core/api-client/errors';
 import { useClientServiceQuery } from '@/features/my-services/hooks';
+import {
+  CouponBox,
+  type AppliedCoupon,
+} from '@/features/promotions/components/coupon-box';
 import { formatCurrency } from '@/lib/formatters';
 import type { CheckoutSession, Payment } from '../api';
 import {
@@ -66,6 +70,7 @@ export function CheckoutScreen({
   } = useMyPaymentsQuery();
   const createPayment = useCreatePaymentMutation();
   const createSession = useCreateCheckoutSessionMutation();
+  const [coupon, setCoupon] = useState<AppliedCoupon | null>(null);
   const [checkout, setCheckout] = useState<ActiveCheckout | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [starting, setStarting] = useState(false);
@@ -87,6 +92,10 @@ export function CheckoutScreen({
   }
 
   const amount = Number(service.finalAmount ?? service.totalAmount ?? 0);
+  // Con cupón aplicado se cobra el monto final con descuento. El `amount` de un pago es inmutable
+  // (409 PAYMENT_AMOUNT_IMMUTABLE) y un pago cancelado/fallido bloquea crear otro, así que el cupón
+  // solo se puede aplicar ANTES de crear el pago.
+  const effectiveAmount = coupon ? coupon.finalAmount : amount;
   const servicePayments = (payments ?? []).filter(
     (payment) => payment.serviceId === service.referenceId,
   );
@@ -175,7 +184,7 @@ export function CheckoutScreen({
         payment = await createPayment.mutateAsync({
           serviceId: service.referenceId,
           professionalId: service.professional.referenceId,
-          amount,
+          amount: effectiveAmount,
           currencyCode: 'PYG',
           paymentMethod: 'CREDIT_CARD',
           paymentProvider: 'DINELCO',
@@ -209,8 +218,30 @@ export function CheckoutScreen({
         <CardContent className="flex flex-col gap-4">
           <PaymentBreakdown
             serviceAmount={amount}
+            discount={coupon?.discountAmount ?? 0}
+            couponCode={coupon?.code}
             payment={checkout?.payment ?? pending}
           />
+
+          {!checkout && pending && (
+            <p
+              className="text-muted-foreground text-sm"
+              data-testid="coupon-locked"
+            >
+              {t('summary.couponLocked')}
+            </p>
+          )}
+
+          {!checkout && !pending && (
+            <CouponBox
+              serviceId={service.referenceId}
+              serviceAmount={amount}
+              applied={coupon}
+              onApplied={setCoupon}
+              onRemove={() => setCoupon(null)}
+              disabled={starting}
+            />
+          )}
 
           {checkout ? (
             <CheckoutFrame
@@ -240,7 +271,7 @@ export function CheckoutScreen({
               )}
               <Button
                 className="w-fit"
-                disabled={starting || amount <= 0}
+                disabled={starting || effectiveAmount <= 0}
                 onClick={() => void start()}
               >
                 {starting
@@ -249,7 +280,9 @@ export function CheckoutScreen({
                     ? t('summary.continue', {
                         amount: formatCurrency(pending.totalAmount),
                       })
-                    : t('summary.pay', { amount: formatCurrency(amount) })}
+                    : t('summary.pay', {
+                        amount: formatCurrency(effectiveAmount),
+                      })}
               </Button>
             </div>
           )}
@@ -280,9 +313,13 @@ function describeError(
 // solo el monto del servicio — se muestra antes de pagar para que no sorprenda.
 function PaymentBreakdown({
   serviceAmount,
+  discount,
+  couponCode,
   payment,
 }: {
   serviceAmount: number;
+  discount: number;
+  couponCode?: string;
   payment?: Payment;
 }) {
   const t = useTranslations('checkout.summary');
@@ -301,8 +338,17 @@ function PaymentBreakdown({
       >
         <div className="flex items-center justify-between">
           <dt>{t('amount')}</dt>
-          <dd>{formatCurrency(payment ? payment.amount : serviceAmount)}</dd>
+          <dd>{formatCurrency(serviceAmount)}</dd>
         </div>
+        {discount > 0 && (
+          <div
+            className="flex items-center justify-between"
+            data-testid="coupon-discount"
+          >
+            <dt>{t('discount', { code: couponCode ?? '' })}</dt>
+            <dd>−{formatCurrency(discount)}</dd>
+          </div>
+        )}
         {extra.map((line) => (
           <div
             key={line.key}
@@ -317,7 +363,7 @@ function PaymentBreakdown({
           <dd className="font-heading text-2xl font-semibold">
             {payment
               ? formatCurrency(payment.totalAmount)
-              : formatCurrency(serviceAmount)}
+              : formatCurrency(serviceAmount - discount)}
           </dd>
         </div>
       </dl>

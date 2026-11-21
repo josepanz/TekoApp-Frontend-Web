@@ -1911,7 +1911,9 @@
       "fee": "Gateway cost",
       "tax": "Taxes",
       "total": "Total to pay",
-      "feeNote": "The platform commission is added to the total on confirmation."
+      "feeNote": "The platform commission is added to the total on confirmation.",
+      "discount": "Discount ({code})",
+      "couponLocked": "A coupon is applied before the payment is created, and you already have a pending payment for this service: its amount cannot be changed."
     },
     "errors": {
       "gatewayNotConfigured": "Online payment is not available right now. Please try again later.",
@@ -2016,6 +2018,23 @@
       "updated": "Payment method updated.",
       "deleted": "Payment method deleted.",
       "unexpected": "The action could not be completed. Please try again."
+    }
+  },
+  "coupon": {
+    "label": "Discount coupon",
+    "placeholder": "E.g. WELCOME10",
+    "validate": "Validate",
+    "validating": "Validating...",
+    "apply": "Apply coupon",
+    "applying": "Applying...",
+    "valid": "Coupon {code} is valid: it takes {amount} off.",
+    "applied": "Coupon applied",
+    "saves": "saves you {amount}",
+    "remove": "Remove coupon",
+    "invalidDefault": "The coupon is not valid for this service.",
+    "unexpected": "The coupon could not be validated. Please try again.",
+    "errors": {
+      "required": "Enter the coupon code."
     }
   }
 }

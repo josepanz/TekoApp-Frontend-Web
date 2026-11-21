@@ -1911,7 +1911,9 @@
       "fee": "Costo de la pasarela",
       "tax": "Impuestos",
       "total": "Total a pagar",
-      "feeNote": "Al confirmar se suma la comisión de la plataforma al total."
+      "feeNote": "Al confirmar se suma la comisión de la plataforma al total.",
+      "discount": "Descuento ({code})",
+      "couponLocked": "El cupón se aplica antes de crear el pago, y ya tenés un pago pendiente de este servicio: no se puede modificar su monto."
     },
     "errors": {
       "gatewayNotConfigured": "El pago online no está disponible por el momento. Probá de nuevo más tarde.",
@@ -2016,6 +2018,23 @@
       "updated": "Método de pago actualizado.",
       "deleted": "Método de pago eliminado.",
       "unexpected": "No se pudo completar la acción. Intentá de nuevo."
+    }
+  },
+  "coupon": {
+    "label": "Cupón de descuento",
+    "placeholder": "Ej. BIENVENIDA10",
+    "validate": "Validar",
+    "validating": "Validando...",
+    "apply": "Aplicar cupón",
+    "applying": "Aplicando...",
+    "valid": "El cupón {code} es válido: te descuenta {amount}.",
+    "applied": "Cupón aplicado",
+    "saves": "te ahorra {amount}",
+    "remove": "Quitar cupón",
+    "invalidDefault": "El cupón no es válido para este servicio.",
+    "unexpected": "No se pudo validar el cupón. Intentá de nuevo.",
+    "errors": {
+      "required": "Ingresá el código del cupón."
     }
   }
 }

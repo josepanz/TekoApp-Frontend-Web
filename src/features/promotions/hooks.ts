@@ -1,11 +1,13 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import {
+  applyPromotion,
   createPromotion,
   deletePromotion,
   getPromotionById,
   getPromotions,
   updatePromotion,
+  validatePromotion,
   type CreatePromotionRequest,
   type UpdatePromotionRequest,
 } from './api';
@@ -92,4 +94,12 @@ export function useDeletePromotionMutation() {
       );
     },
   });
+}
+
+export function useValidatePromotionMutation() {
+  return useMutation({ mutationFn: validatePromotion });
+}
+
+export function useApplyPromotionMutation() {
+  return useMutation({ mutationFn: applyPromotion });
 }
