@@ -37,10 +37,16 @@ export function usePaymentsQuery(params: GetPaymentsParams = {}) {
   });
 }
 
-export function usePaymentDetailQuery(id: string) {
+// `inline: true` explica el 403/404 en la propia pantalla (recibo, diálogos) en vez de tumbar la ruta
+// con el error boundary global.
+export function usePaymentDetailQuery(
+  id: string,
+  options: { inline?: boolean } = {},
+) {
   return useQuery({
     queryKey: [PAYMENTS_QUERY_KEY, 'detail', id],
     queryFn: () => getPaymentById(id),
+    ...(options.inline ? { throwOnError: false } : {}),
   });
 }
 

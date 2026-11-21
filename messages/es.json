@@ -432,6 +432,10 @@
       "paymentMethods": {
         "title": "Métodos de pago",
         "description": "Tus tarjetas y medios guardados. Elegí uno predeterminado."
+      },
+      "receipt": {
+        "title": "Recibo del pago",
+        "description": "Comprobante de tu pago: imprimilo o guardalo como PDF."
       }
     },
     "pro": {
@@ -1143,7 +1147,8 @@
       "totalLabel": "Total",
       "createdAtLabel": "Creado",
       "paidAtLabel": "Pagado",
-      "failureReasonLabel": "Motivo de falla"
+      "failureReasonLabel": "Motivo de falla",
+      "receipt": "Ver recibo"
     },
     "tip": {
       "trigger": "Dejar propina",
@@ -2174,5 +2179,50 @@
       "confirmed": "Reembolso manual confirmado.",
       "unexpected": "No se pudo confirmar el reembolso. Intentá de nuevo."
     }
+  },
+  "tip": {
+    "title": "¿Querés dejar una propina?",
+    "description": "Es opcional y va directo al profesional. Elegí un porcentaje o ingresá un monto.",
+    "mandatory": "Esta plataforma pide propina en cada servicio.",
+    "percentages": "Porcentajes sugeridos",
+    "free": "Monto libre (Gs.)",
+    "submit": "Enviar propina",
+    "submitting": "Enviando...",
+    "given": "¡Gracias! Dejaste una propina de {amount}.",
+    "loadError": "No se pudo cargar la configuración de propinas.",
+    "retry": "Reintentar",
+    "errors": {
+      "choose": "Elegí un porcentaje o ingresá un monto.",
+      "amount": "Ingresá un monto válido, mayor o igual a 1."
+    }
+  },
+  "receipt": {
+    "back": "Volver al pago",
+    "print": "Imprimir o guardar PDF",
+    "retry": "Reintentar",
+    "loadError": "No se pudo cargar el recibo.",
+    "notIssued": {
+      "title": "Todavía no hay recibo",
+      "description": "El recibo está disponible cuando el pago se confirma."
+    },
+    "title": "Recibo de pago",
+    "reference": "Referencia {reference}",
+    "status": {
+      "COMPLETED": "Pagado",
+      "PAID": "Pagado",
+      "REFUNDED": "Reembolsado",
+      "PARTIAL_REFUNDED": "Reembolso parcial"
+    },
+    "paidAt": "Fecha",
+    "method": "Medio de pago",
+    "operation": "Nº de operación",
+    "authorization": "Código de autorización",
+    "amount": "Monto del servicio",
+    "platformFee": "Comisión de la plataforma",
+    "fee": "Costo de la pasarela",
+    "tax": "Impuestos",
+    "total": "Total pagado",
+    "tip": "Propina",
+    "refunded": "Reembolsado"
   }
 }

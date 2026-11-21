@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, Receipt } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -29,6 +29,12 @@ const STATUS_VARIANT: Record<
   CANCELLED: 'destructive',
 };
 
+const RECEIPT_STATUSES: PaymentStatus[] = [
+  'PAID',
+  'COMPLETED',
+  'REFUNDED',
+  'PARTIAL_REFUNDED',
+];
 const CANCELLABLE_STATUSES: PaymentStatus[] = ['PENDING', 'PROCESSING'];
 // Mismo criterio que `TipsService.createTip` del backend: solo pagos ya cobrados y sin propina
 // previa aceptan una propina nueva.
@@ -74,6 +80,19 @@ export function MyPaymentDetailView({ id }: { id: string }) {
             {t('detail.title', { reference: payment.transactionId })}
           </CardTitle>
           <div className="flex gap-2">
+            {RECEIPT_STATUSES.includes(payment.status) && (
+              <Button
+                variant="outline"
+                size="sm"
+                nativeButton={false}
+                render={
+                  <Link href={`/mis-pagos/${payment.referenceId}/recibo`}>
+                    <Receipt />
+                    {t('detail.receipt')}
+                  </Link>
+                }
+              />
+            )}
             {isTippable && <TipDialog paymentId={payment.referenceId} />}
             {CANCELLABLE_STATUSES.includes(payment.status) && (
               <CancelPaymentDialog paymentId={payment.referenceId} />

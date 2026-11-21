@@ -432,6 +432,10 @@
       "paymentMethods": {
         "title": "Payment methods",
         "description": "Your saved cards and methods. Pick a default one."
+      },
+      "receipt": {
+        "title": "Payment receipt",
+        "description": "Proof of your payment: print it or save it as a PDF."
       }
     },
     "pro": {
@@ -1143,7 +1147,8 @@
       "totalLabel": "Total",
       "createdAtLabel": "Created",
       "paidAtLabel": "Paid",
-      "failureReasonLabel": "Failure reason"
+      "failureReasonLabel": "Failure reason",
+      "receipt": "View receipt"
     },
     "tip": {
       "trigger": "Leave a tip",
@@ -2174,5 +2179,50 @@
       "confirmed": "Manual refund confirmed.",
       "unexpected": "The refund could not be confirmed. Please try again."
     }
+  },
+  "tip": {
+    "title": "Would you like to leave a tip?",
+    "description": "It is optional and goes straight to the professional. Pick a percentage or enter an amount.",
+    "mandatory": "This platform asks for a tip on every service.",
+    "percentages": "Suggested percentages",
+    "free": "Free amount (Gs.)",
+    "submit": "Send tip",
+    "submitting": "Sending...",
+    "given": "Thank you! You left a tip of {amount}.",
+    "loadError": "The tip settings could not be loaded.",
+    "retry": "Retry",
+    "errors": {
+      "choose": "Pick a percentage or enter an amount.",
+      "amount": "Enter a valid amount, 1 or greater."
+    }
+  },
+  "receipt": {
+    "back": "Back to payment",
+    "print": "Print or save PDF",
+    "retry": "Retry",
+    "loadError": "The receipt could not be loaded.",
+    "notIssued": {
+      "title": "No receipt yet",
+      "description": "The receipt is available once the payment is confirmed."
+    },
+    "title": "Payment receipt",
+    "reference": "Reference {reference}",
+    "status": {
+      "COMPLETED": "Paid",
+      "PAID": "Paid",
+      "REFUNDED": "Refunded",
+      "PARTIAL_REFUNDED": "Partially refunded"
+    },
+    "paidAt": "Date",
+    "method": "Payment method",
+    "operation": "Operation no.",
+    "authorization": "Authorization code",
+    "amount": "Service amount",
+    "platformFee": "Platform commission",
+    "fee": "Gateway cost",
+    "tax": "Taxes",
+    "total": "Total paid",
+    "tip": "Tip",
+    "refunded": "Refunded"
   }
 }

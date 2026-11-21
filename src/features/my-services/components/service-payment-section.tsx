@@ -7,6 +7,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
+import { TipCard } from '@/features/payments/components/tip-card';
 import { useMyPaymentsQuery } from '@/features/payments/hooks';
 import type { ServiceStatus } from '@/features/services/api';
 
@@ -80,6 +81,7 @@ export function ServicePaymentSection({
           )}
         </CardContent>
       </Card>
+      {paid && <TipCard payment={paid} />}
     </section>
   );
 }

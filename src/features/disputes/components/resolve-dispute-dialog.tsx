@@ -47,7 +47,9 @@ export function ResolveDisputeDialog({
   const t = useTranslations('disputes.resolve');
   const tRes = useTranslations('disputes.resolution');
   const tCommon = useTranslations('common');
-  const { data: payment } = usePaymentDetailQuery(dispute.paymentReferenceId);
+  const { data: payment } = usePaymentDetailQuery(dispute.paymentReferenceId, {
+    inline: true,
+  });
   const maxRefund = payment
     ? Number(payment.totalAmount)
     : Number.MAX_SAFE_INTEGER;
