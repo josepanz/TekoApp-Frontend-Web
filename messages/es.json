@@ -399,6 +399,10 @@
       "applyAsProfessional": {
         "title": "Postularme como profesional",
         "description": "Completá tus datos para ofrecer tus servicios en la plataforma. Un administrador revisará tu postulación antes de que puedas recibir solicitudes."
+      },
+      "myServiceDetail": {
+        "title": "Detalle del servicio",
+        "description": "Ofertas, presupuesto, contrato y pago de este servicio."
       }
     },
     "pro": {
@@ -1713,6 +1717,66 @@
         "STANDARD": "Estándar",
         "PREMIUM": "Premium"
       }
+    },
+    "compare": {
+      "loadError": "No se pudieron cargar las opciones de presupuesto.",
+      "retry": "Reintentar",
+      "empty": "Esta oferta todavía no tiene opciones de presupuesto",
+      "emptyHint": "El profesional puede estar armándolas. Volvé a revisar más tarde.",
+      "chosen": "Elegida",
+      "cheapest": "Menor precio",
+      "totalAria": "Total de {label}: {total}",
+      "hours": "{hours} h estimadas",
+      "type": {
+        "MATERIAL": "Material",
+        "LABOR": "Mano de obra",
+        "OTHER": "Otro"
+      },
+      "choose": "Elegir esta opción",
+      "chooseNamed": "Elegir {label}",
+      "confirmTitle": "¿Elegir la opción {label}?",
+      "confirmDescription": "Vas a aceptar la oferta por {total}. Las demás ofertas del servicio se rechazan automáticamente.",
+      "cancel": "Volver",
+      "confirm": "Sí, elegir",
+      "selected": "Opción elegida. Ya podés generar el contrato."
+    }
+  },
+  "serviceHub": {
+    "loadError": "No se pudo cargar el servicio.",
+    "retry": "Reintentar",
+    "back": "Volver a mis servicios",
+    "agreedAmount": "Monto acordado",
+    "professional": "Profesional",
+    "status": {
+      "PENDING": "Pendiente",
+      "ACCEPTED": "Aceptado",
+      "IN_PROGRESS": "En curso",
+      "COMPLETED": "Completado",
+      "CANCELLED": "Cancelado"
+    },
+    "offers": {
+      "title": "Ofertas recibidas",
+      "loadError": "No se pudieron cargar las ofertas.",
+      "retry": "Reintentar",
+      "empty": "Todavía no recibiste ofertas",
+      "emptyHint": "Cuando un profesional te ofrezca un presupuesto vas a poder compararlo acá.",
+      "professionalFallback": "un profesional",
+      "viewProfile": "Ver perfil del profesional",
+      "offerFrom": "Oferta de {name}",
+      "proposedPrice": "Precio propuesto: {price}",
+      "noProposedPrice": "Sin precio propuesto: mirá el total de cada opción",
+      "status": {
+        "PENDING": "Pendiente",
+        "ACCEPTED": "Aceptada",
+        "REJECTED": "Rechazada",
+        "EXPIRED": "Vencida"
+      }
+    },
+    "contract": {
+      "chosenHint": "Elegiste una opción. El siguiente paso es el contrato.",
+      "generate": "Generar contrato",
+      "generating": "Generando contrato...",
+      "generated": "Contrato generado."
     }
   }
 }

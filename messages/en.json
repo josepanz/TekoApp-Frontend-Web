@@ -399,6 +399,10 @@
       "applyAsProfessional": {
         "title": "Apply as a professional",
         "description": "Fill in your details to offer your services on the platform. An admin will review your application before you can receive requests."
+      },
+      "myServiceDetail": {
+        "title": "Service detail",
+        "description": "Offers, quote, contract and payment for this service."
       }
     },
     "pro": {
@@ -1713,6 +1717,66 @@
         "STANDARD": "Standard",
         "PREMIUM": "Premium"
       }
+    },
+    "compare": {
+      "loadError": "The quote options could not be loaded.",
+      "retry": "Retry",
+      "empty": "This offer has no quote options yet",
+      "emptyHint": "The professional may still be building them. Check again later.",
+      "chosen": "Chosen",
+      "cheapest": "Lowest price",
+      "totalAria": "Total for {label}: {total}",
+      "hours": "{hours} h estimated",
+      "type": {
+        "MATERIAL": "Material",
+        "LABOR": "Labor",
+        "OTHER": "Other"
+      },
+      "choose": "Choose this option",
+      "chooseNamed": "Choose {label}",
+      "confirmTitle": "Choose the {label} option?",
+      "confirmDescription": "You will accept the offer for {total}. The service's other offers are rejected automatically.",
+      "cancel": "Back",
+      "confirm": "Yes, choose",
+      "selected": "Option chosen. You can now generate the contract."
+    }
+  },
+  "serviceHub": {
+    "loadError": "The service could not be loaded.",
+    "retry": "Retry",
+    "back": "Back to my services",
+    "agreedAmount": "Agreed amount",
+    "professional": "Professional",
+    "status": {
+      "PENDING": "Pending",
+      "ACCEPTED": "Accepted",
+      "IN_PROGRESS": "In progress",
+      "COMPLETED": "Completed",
+      "CANCELLED": "Cancelled"
+    },
+    "offers": {
+      "title": "Offers received",
+      "loadError": "The offers could not be loaded.",
+      "retry": "Retry",
+      "empty": "You have not received offers yet",
+      "emptyHint": "When a professional sends you a quote you will be able to compare it here.",
+      "professionalFallback": "a professional",
+      "viewProfile": "View professional profile",
+      "offerFrom": "Offer from {name}",
+      "proposedPrice": "Proposed price: {price}",
+      "noProposedPrice": "No proposed price: check each option's total",
+      "status": {
+        "PENDING": "Pending",
+        "ACCEPTED": "Accepted",
+        "REJECTED": "Rejected",
+        "EXPIRED": "Expired"
+      }
+    },
+    "contract": {
+      "chosenHint": "You picked an option. The next step is the contract.",
+      "generate": "Generate contract",
+      "generating": "Generating contract...",
+      "generated": "Contract generated."
     }
   }
 }
