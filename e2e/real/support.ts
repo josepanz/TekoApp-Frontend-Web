@@ -170,7 +170,16 @@ export async function scanA11y(page: Page, label: string): Promise<number> {
           null &&
         [...document.querySelectorAll('[data-sonner-toast]')].every(
           (t) => getComputedStyle(t).opacity === '1',
-        ),
+        ) &&
+        // Transiciones CSS en curso (p. ej. el hover de un boton bajo el puntero, `transition-colors`):
+        // axe mediria el color intermedio y no el final (falso positivo de color-contrast).
+        document
+          .getAnimations()
+          .every(
+            (a) =>
+              a.playState !== 'running' ||
+              a.effect?.getComputedTiming().iterations === Infinity,
+          ),
       undefined,
       { timeout: 3_000 },
     )
