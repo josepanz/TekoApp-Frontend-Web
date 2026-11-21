@@ -1662,6 +1662,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/tekoapp-backend/api/v1/payments/{id}/checkout-session": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Crear la sesión de checkout embebido de un pago PENDING
+         * @description Solo el dueño del pago. Devuelve integrityToken (un solo uso), sessionId, expirationDate, checkoutFormAction (action del form POST con campo JWT hacia el iframe) y checkoutOrigin (validar event.origin del postMessage). Cada llamada crea una sesión nueva. La confirmación real llega por callback y se consulta con GET /payments/:id/status.
+         */
+        post: operations["PaymentController_createCheckoutSession"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/tekoapp-backend/api/v1/payments/{id}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Estado liviano de un pago (polling del frontend)
+         * @description Dueño o staff. PENDING hasta que la pasarela confirme; COMPLETED o FAILED son terminales. Si el pago sigue PENDING con sesión, verifica contra la pasarela (con throttle de 3 s).
+         */
+        get: operations["PaymentController_getStatus"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/tekoapp-backend/api/v1/payments/{id}/refund": {
         parameters: {
             query?: never;
@@ -1671,7 +1711,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Reembolsar un pago */
+        /**
+         * Reembolsar un pago
+         * @description Reembolso agnóstico a la pasarela: si el provider puede (tipo, ventana y primer reembolso) lo ejecuta (refund.method=GATEWAY, COMPLETED). Si no, se registra un reembolso MANUAL (refund.method=MANUAL, status PENDING_MANUAL) con refund.reason = PROVIDER_NO_PARTIAL | PROVIDER_NO_MULTIPLE | OUTSIDE_REFUND_WINDOW | ... hasta que staff lo confirme en POST /admin/payments/:id/refunds/:refundId/confirm. Reglas: parciales consecutivos, nunca por encima del total.
+         */
         post: operations["PaymentController_refund"];
         delete?: never;
         options?: never;
@@ -1692,6 +1735,63 @@ export interface paths {
         post?: never;
         /** Eliminar un método de pago */
         delete: operations["PaymentController_deleteMethod"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/tekoapp-backend/api/v1/admin/payments/reconcile": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Conciliar pagos PENDING con sesión de pasarela
+         * @description Consulta a la pasarela los pagos PENDING con sesión de más de olderThanMinutes (default 15) y aplica el resultado. Idempotente. También corre como job cada 10 minutos.
+         */
+        post: operations["AdminPaymentsController_reconcile"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/tekoapp-backend/api/v1/admin/payments/refunds/pending-manual": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Reembolsos manuales pendientes de confirmación */
+        get: operations["AdminPaymentsController_pendingManualRefunds"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/tekoapp-backend/api/v1/admin/payments/{id}/refunds/{refundId}/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Confirmar un reembolso MANUAL (PENDING_MANUAL -> COMPLETED)
+         * @description Staff confirma que la transferencia se hizo. Exige una nota; queda el autor y la fecha en la transacción y en el log de auditoría. Confirmar dos veces -> 409 REFUND_ALREADY_CONFIRMED.
+         */
+        post: operations["AdminPaymentsController_confirmManualRefund"];
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -3346,6 +3446,26 @@ export interface paths {
          * @description RESOLVED/REJECTED. Si la resolución es FULL_REFUND/PARTIAL_REFUND, dispara el reembolso (PaymentDbService.executeRefund) dentro de la misma transacción. Requiere disputes.adjudication:manage.
          */
         patch: operations["AdminDisputesController_resolve"];
+        trace?: never;
+    };
+    "/tekoapp-backend/api/v1/payment-gateway/callback/{provider}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Callback de la pasarela de pagos (sin JWT)
+         * @description Body libre (el de la pasarela). Se localiza el pago por clientReferenceId, se verifica el estado, el monto y la moneda contra la pasarela y recién ahí se pasa a COMPLETED/FAILED. Idempotente. Respuesta fija { received: true }.
+         */
+        post: operations["PaymentGatewayCallbackController_callback"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
 }
@@ -5569,6 +5689,24 @@ export interface components {
             /** Format: date-time */
             createdAt: string;
         };
+        RefundOutcomeResponseDTO: {
+            /** @description referenceId de la transacción de reembolso */
+            transactionId: string;
+            /** @example 50000 */
+            amount: number;
+            /**
+             * @description GATEWAY: lo ejecutó la pasarela. MANUAL: queda PENDING hasta que staff confirme la transferencia.
+             * @enum {string}
+             */
+            method: "GATEWAY" | "MANUAL";
+            /**
+             * @description Solo si method=MANUAL: PROVIDER_NO_PARTIAL | PROVIDER_NO_FULL_REFUND | PROVIDER_NO_MULTIPLE | OUTSIDE_REFUND_WINDOW | NOT_PROCESSED_BY_GATEWAY | MISSING_GATEWAY_REFERENCE
+             * @example PROVIDER_NO_PARTIAL
+             */
+            reason?: string;
+            /** @enum {string} */
+            status: "COMPLETED" | "PENDING_MANUAL";
+        };
         PaymentDetailResponseDTO: {
             /**
              * @description ID interno secuencial — solo para ordenamiento, nunca para consultar/rutear
@@ -5629,7 +5767,17 @@ export interface components {
             paidAt?: string;
             failureReason?: string;
             refundDetails?: Record<string, never>;
-            /** @example 0 */
+            /**
+             * @description Pasarela que procesa el cobro (null = aún sin sesión de checkout)
+             * @example dinelco
+             */
+            gatewayProvider?: string | null;
+            /** @description Solo en la respuesta de POST /payments/:id/refund */
+            refund?: components["schemas"]["RefundOutcomeResponseDTO"];
+            /**
+             * @description Comisión de plataforma en moneda (PYG). Se calcula con PlatformCommissionConfig.percentage en PUNTOS PORCENTUALES (5 = 5 %): 100.000 * 5 / 100 = 5.000, más fixedAmount y con min/max (DEF-BE-051).
+             * @example 5000
+             */
             platformFee: number;
             /**
              * @description Monto neto del profesional (amount - platformFee - tax, ajustado por reembolsos acumulados). Calculado en la respuesta (D-03) — no implica que exista un payout real todavía, ver I-02.
@@ -5784,6 +5932,41 @@ export interface components {
              */
             metadata?: Record<string, never>;
         };
+        CheckoutSessionResponseDTO: {
+            /** @description Token de integridad de la sesión. Se envía como campo JWT del form al checkoutFormAction. Un solo uso: no cachear ni reutilizar, pedir otra sesión si hace falta. */
+            integrityToken: string;
+            /**
+             * @description Id de sesión en la pasarela
+             * @example 1641
+             */
+            sessionId: string;
+            /** @example 2026-11-20T21:30:00.000Z */
+            expirationDate: string;
+            /**
+             * @description URL del form (action) que apunta al iframe. Sale de configuración.
+             * @example https://test-checkout.dinelco.com.py/d/api/checkout-session/validate
+             */
+            checkoutFormAction: string;
+            /**
+             * @description Origen del iframe: el frontend DEBE validar event.origin contra este valor en el postMessage.
+             * @example https://test-checkout.dinelco.com.py
+             */
+            checkoutOrigin: string;
+        };
+        PaymentStatusResponseDTO: {
+            /** @example f47ac10b-58cc-4372-a567-0e02b2c3d479 */
+            referenceId: string;
+            /**
+             * @description PENDING hasta que la pasarela confirme; COMPLETED o FAILED son terminales para el polling
+             * @enum {string}
+             */
+            status: "PENDING" | "PAID" | "FAILED" | "REFUNDED" | "PARTIAL_REFUNDED" | "CANCELLED" | "PROCESSING" | "COMPLETED";
+            /** Format: date-time */
+            paidAt?: string | null;
+            failureReason?: string | null;
+            /** @example dinelco */
+            gatewayProvider?: string | null;
+        };
         RefundPaymentDto: {
             /**
              * @description Monto a reembolsar (debe ser menor o igual al monto original)
@@ -5872,6 +6055,20 @@ export interface components {
             /** @description ID externo del proveedor (token de Stripe, etc.) */
             externalId?: string;
         };
+        ReconcileResponseDTO: {
+            checked: number;
+            completed: number;
+            failed: number;
+            unchanged: number;
+            errors: number;
+        };
+        ConfirmManualRefundRequestDTO: {
+            /**
+             * @description Motivo/constancia de la confirmación (ej. comprobante de la transferencia). Obligatorio para auditoría.
+             * @example Transferencia BNF 123456 enviada al cliente
+             */
+            note: string;
+        };
         TaxConfigResponseDTO: {
             /**
              * @description Placeholder técnico hasta contar con asesoría fiscal real por país — false por default (ver openspec/decisions.md, backlog post-Fase 0004 punto 5).
@@ -5884,8 +6081,8 @@ export interface components {
              */
             name: string;
             /**
-             * @description Tasa expresada como fracción (0.10 = 10%), no porcentaje entero.
-             * @example 0
+             * @description Tasa en PUNTOS PORCENTUALES (10 = 10 %, 0.5 = 0,5 %), misma convención que la comisión de plataforma y los fees del proveedor (DEF-BE-051). No es una fracción.
+             * @example 10
              */
             rate: number;
         };
@@ -6045,6 +6242,33 @@ export interface components {
              *     ]
              */
             specificUserIds: number[];
+            /**
+             * @description Slugs de categoría a los que aplica; vacío = todas (DEF-BE-049)
+             * @example [
+             *       "plomeria"
+             *     ]
+             */
+            applicableCategories: string[];
+            /**
+             * @description referenceId de servicios a los que aplica; vacío = todos
+             * @example []
+             */
+            applicableServices: string[];
+            /**
+             * @description Solo primera compra del usuario
+             * @example false
+             */
+            isFirstTimeOnly: boolean;
+            /**
+             * @description Derivado de allowedUserTypes
+             * @example false
+             */
+            isClientOnly: boolean;
+            /**
+             * @description Derivado de allowedUserTypes
+             * @example false
+             */
+            isProfessionalOnly: boolean;
             /** @example 5 */
             createdById?: number;
             /** Format: date-time */
@@ -6085,6 +6309,11 @@ export interface components {
              * @example 150
              */
             serviceAmount: number;
+            /**
+             * @description referenceId del servicio al que se aplicaría. Obligatorio si la promoción restringe categorías o servicios (DEF-BE-049).
+             * @example a63b5212-db5e-4ef5-9614-726614174000
+             */
+            serviceId?: string;
         };
         PromotionValidateResponseDTO: {
             /**
@@ -11129,6 +11358,13 @@ export interface operations {
                 };
                 content?: never;
             };
+            /** @description errorCode PAYMENT_AMOUNT_IMMUTABLE: amount, fee, platformFee, tax, totalAmount y currencyCode no se pueden editar en un pago creado; reembolsar y crear uno nuevo (DEF-BE-050) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
         };
     };
     PaymentController_cancel: {
@@ -11161,6 +11397,85 @@ export interface operations {
             };
         };
     };
+    PaymentController_createCheckoutSession: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description ID UUID del pago */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CheckoutSessionResponseDTO"];
+                };
+            };
+            /** @description No es el dueño del pago */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description errorCode PAYMENT_NOT_PENDING: el pago ya no está PENDING */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description errorCode PAYMENT_GATEWAY_UNAVAILABLE | _UNAUTHORIZED | _REJECTED_REQUEST (504 _TIMEOUT) */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description errorCode PAYMENT_GATEWAY_NOT_CONFIGURED */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    PaymentController_getStatus: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description ID UUID del pago */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentStatusResponseDTO"];
+                };
+            };
+            /** @description Ni dueño ni staff */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     PaymentController_refund: {
         parameters: {
             query?: never;
@@ -11177,7 +11492,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Reembolso procesado */
+            /** @description Reembolso procesado (campo refund con method y reason) */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -11254,6 +11569,75 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    AdminPaymentsController_reconcile: {
+        parameters: {
+            query?: {
+                /** @description Antigüedad mínima en minutos (default 15; 0 = todos) */
+                olderThanMinutes?: number;
+                /** @description Máximo de pagos a revisar (default 50) */
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReconcileResponseDTO"];
+                };
+            };
+        };
+    };
+    AdminPaymentsController_pendingManualRefunds: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminPaymentsController_confirmManualRefund: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description referenceId del pago */
+                id: string;
+                /** @description referenceId de la transacción de reembolso */
+                refundId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConfirmManualRefundRequestDTO"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentDetailResponseDTO"];
+                };
             };
         };
     };
@@ -14378,6 +14762,27 @@ export interface operations {
             };
             /** @description La disputa ya no es adjudicable. */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    PaymentGatewayCallbackController_callback: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description dinelco | fake */
+                provider: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description { received: true } */
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
