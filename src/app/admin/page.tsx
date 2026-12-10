@@ -1,9 +1,12 @@
 import { AdminSectionGate } from '@/components/layout/admin-section-gate';
+import { getSession } from '@/core/auth/session';
 import { Overview } from '@/features/analytics/components/overview';
+import { OverviewPanels } from '@/features/analytics/components/overview-panels';
 import { getTranslations } from 'next-intl/server';
 
 export default async function DashboardOverviewPage() {
   const t = await getTranslations('pages.admin.dashboard');
+  const session = await getSession();
   return (
     <AdminSectionGate section="dashboard">
       <div className="flex flex-col gap-6">
@@ -14,6 +17,7 @@ export default async function DashboardOverviewPage() {
           <p className="text-muted-foreground">{t('description')}</p>
         </div>
         <Overview />
+        <OverviewPanels permissions={session?.permissions ?? []} />
       </div>
     </AdminSectionGate>
   );

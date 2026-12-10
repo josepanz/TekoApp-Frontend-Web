@@ -68,7 +68,7 @@ export function useProfessionalsColumns(): ColumnDef<Professional, unknown>[] {
       header: t('table.verification'),
       cell: ({ row }) => (
         <Badge variant={VERIFICATION_VARIANT[row.original.verificationStatus]}>
-          {row.original.verificationStatus}
+          {t(`verification.${row.original.verificationStatus}`)}
         </Badge>
       ),
     },

@@ -545,6 +545,11 @@
       "empty": "No professionals to show",
       "loadError": "Couldn't load the professionals list. Try reloading the page."
     },
+    "verification": {
+      "UNVERIFIED": "Unverified",
+      "VERIFIED": "Verified",
+      "REJECTED": "Verification rejected"
+    },
     "status": {
       "PENDING": "Pending",
       "APPROVED": "Approved",
@@ -608,6 +613,7 @@
       "hourlyRate": "Hourly rate: {rate}",
       "experience": "{years} years of experience",
       "totalServices": "{count} completed services",
+      "unavailableLabel": "not available now",
       "availableLabel": "available now",
       "certifications": "Certifications",
       "memberSince": "Member since {date}",
@@ -1057,6 +1063,30 @@
     }
   },
   "payments": {
+    "method": {
+      "CASH": "Cash",
+      "CREDIT_CARD": "Credit card",
+      "DEBIT_CARD": "Debit card",
+      "PREPAID_CARD": "Prepaid card",
+      "QR": "QR code",
+      "LINK": "Payment link",
+      "TRANSFER": "Bank transfer",
+      "WALLET": "Wallet",
+      "MOBILE_WALLET": "Mobile wallet",
+      "CRYPTO": "Cryptocurrency"
+    },
+    "provider": {
+      "STRIPE": "Stripe",
+      "BANCARD": "Bancard",
+      "INFONET": "Infonet",
+      "PAYPAL": "PayPal",
+      "MERCADO_PAGO": "Mercado Pago",
+      "RAPIPAGO": "Rapipago",
+      "PAGOFACIL": "Pago Fácil",
+      "CASH": "Cash",
+      "DINELCO": "Dinelco",
+      "BEPSA": "Bepsa"
+    },
     "status": {
       "PENDING": "Pending",
       "PROCESSING": "Processing",
@@ -1114,6 +1144,28 @@
       }
     },
     "detail": {
+      "customerLabel": "Customer",
+      "amountsTitle": "Amounts",
+      "identifiersTitle": "Identifiers",
+      "timelineTitle": "Payment history",
+      "methodLabel": "Method",
+      "providerLabel": "Gateway",
+      "event": {
+        "created": "Payment created",
+        "processed": "Payment processed",
+        "paid": "Payment settled",
+        "failed": "Payment failed",
+        "tip": "Tip added",
+        "refund": "Refund {status}: {amount}"
+      },
+      "refundStatus": {
+        "COMPLETED": "completed",
+        "PENDING_MANUAL": "pending manual handling"
+      },
+      "refundMethod": {
+        "GATEWAY": "via gateway",
+        "MANUAL": "manual"
+      },
       "back": "Back to payments",
       "loadError": "Couldn't load this payment's detail.",
       "title": "Payment {reference}",
@@ -1390,6 +1442,24 @@
     }
   },
   "analytics": {
+    "overview": {
+      "queuesTitle": "Review queues",
+      "queues": {
+        "documents": "Documents to review",
+        "portfolio": "Portfolio to review",
+        "manualRefunds": "Manual refunds",
+        "disputes": "Open disputes"
+      },
+      "queueCount": "pending",
+      "queueUnavailable": "No data",
+      "recentTitle": "Recent activity",
+      "recentPayments": "Latest payments",
+      "recentServices": "Latest services",
+      "recentEmpty": "No recent activity",
+      "recentError": "We couldn't load recent activity.",
+      "retry": "Retry",
+      "viewAll": "View all"
+    },
     "loadError": "Couldn't load the dashboard metrics. Try reloading the page.",
     "stats": {
       "totalUsers": "Total users",

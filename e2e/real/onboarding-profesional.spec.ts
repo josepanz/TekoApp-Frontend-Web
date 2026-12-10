@@ -314,7 +314,7 @@ test.describe.serial('M3 Onboarding profesional', () => {
     await expect(
       admin.getByText('Aprobado', { exact: true }).first(),
     ).toBeVisible();
-    await expect(admin.getByText('VERIFIED')).toBeVisible();
+    await expect(admin.getByText('Verificado', { exact: true })).toBeVisible();
     await scanA11y(admin, 'admin-profesional-verificado');
 
     // El pro (otro contexto) recarga /pro y ve el estado actualizado, sin aviso de pendiente.

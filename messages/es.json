@@ -545,6 +545,11 @@
       "empty": "No hay profesionales para mostrar",
       "loadError": "No se pudo cargar la lista de profesionales. Intentá recargar la página."
     },
+    "verification": {
+      "UNVERIFIED": "Sin verificar",
+      "VERIFIED": "Verificado",
+      "REJECTED": "Verificación rechazada"
+    },
     "status": {
       "PENDING": "Pendiente",
       "APPROVED": "Aprobado",
@@ -608,6 +613,7 @@
       "hourlyRate": "Tarifa por hora: {rate}",
       "experience": "{years} años de experiencia",
       "totalServices": "{count} servicios completados",
+      "unavailableLabel": "no disponible ahora",
       "availableLabel": "disponible ahora",
       "certifications": "Certificaciones",
       "memberSince": "Miembro desde {date}",
@@ -1057,6 +1063,30 @@
     }
   },
   "payments": {
+    "method": {
+      "CASH": "Efectivo",
+      "CREDIT_CARD": "Tarjeta de crédito",
+      "DEBIT_CARD": "Tarjeta de débito",
+      "PREPAID_CARD": "Tarjeta prepaga",
+      "QR": "Código QR",
+      "LINK": "Link de pago",
+      "TRANSFER": "Transferencia",
+      "WALLET": "Billetera",
+      "MOBILE_WALLET": "Billetera móvil",
+      "CRYPTO": "Criptomoneda"
+    },
+    "provider": {
+      "STRIPE": "Stripe",
+      "BANCARD": "Bancard",
+      "INFONET": "Infonet",
+      "PAYPAL": "PayPal",
+      "MERCADO_PAGO": "Mercado Pago",
+      "RAPIPAGO": "Rapipago",
+      "PAGOFACIL": "Pago Fácil",
+      "CASH": "Efectivo",
+      "DINELCO": "Dinelco",
+      "BEPSA": "Bepsa"
+    },
     "status": {
       "PENDING": "Pendiente",
       "PROCESSING": "Procesando",
@@ -1114,6 +1144,28 @@
       }
     },
     "detail": {
+      "customerLabel": "Cliente",
+      "amountsTitle": "Montos",
+      "identifiersTitle": "Identificadores",
+      "timelineTitle": "Historial del pago",
+      "methodLabel": "Método",
+      "providerLabel": "Pasarela",
+      "event": {
+        "created": "Pago creado",
+        "processed": "Pago procesado",
+        "paid": "Pago acreditado",
+        "failed": "Pago fallido",
+        "tip": "Propina agregada",
+        "refund": "Reembolso {status}: {amount}"
+      },
+      "refundStatus": {
+        "COMPLETED": "completado",
+        "PENDING_MANUAL": "pendiente de gestión manual"
+      },
+      "refundMethod": {
+        "GATEWAY": "por la pasarela",
+        "MANUAL": "manual"
+      },
       "back": "Volver a pagos",
       "loadError": "No se pudo cargar el detalle de este pago.",
       "title": "Pago {reference}",
@@ -1390,6 +1442,24 @@
     }
   },
   "analytics": {
+    "overview": {
+      "queuesTitle": "Colas de revisión",
+      "queues": {
+        "documents": "Documentos por revisar",
+        "portfolio": "Portafolio por revisar",
+        "manualRefunds": "Reembolsos manuales",
+        "disputes": "Disputas abiertas"
+      },
+      "queueCount": "pendientes",
+      "queueUnavailable": "Sin datos",
+      "recentTitle": "Actividad reciente",
+      "recentPayments": "Últimos pagos",
+      "recentServices": "Últimos servicios",
+      "recentEmpty": "Sin actividad reciente",
+      "recentError": "No se pudo cargar la actividad reciente.",
+      "retry": "Reintentar",
+      "viewAll": "Ver todo"
+    },
     "loadError": "No se pudieron cargar las métricas del panel. Intentá recargar la página.",
     "stats": {
       "totalUsers": "Usuarios totales",

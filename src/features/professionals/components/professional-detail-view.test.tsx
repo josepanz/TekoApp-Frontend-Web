@@ -4,6 +4,9 @@
  * Tipo: unitaria (componente + MSW)   Prioridad: P2
  * Precondiciones: handlers MSW de professionals; sin backend real.
  * Trazabilidad: DEF-WEB-013 (verify solo en PENDING/REJECTED, suspend solo en APPROVED; si no, 409).
+ *
+ * Ampliado (UI-WEB-009): un badge de estado con color semántico, chips neutros e i18n de la verificación.
+ * Casos: CP-WEB-UI-035..036. Tipo: unitaria   Prioridad: P2
  */
 import { QueryClientProvider } from '@tanstack/react-query';
 import { render, screen } from '@/test/render';
@@ -45,6 +48,22 @@ describe('ProfessionalDetailView', () => {
     expect(screen.getByText('Plomería')).toBeInTheDocument();
     expect(screen.getByText('plomería')).toBeInTheDocument();
     expect(screen.getByText('Certificado SENAI')).toBeInTheDocument();
+  });
+
+  it('traduce la verificación y deja un solo badge de color; el resto son chips neutros (UI-WEB-009)', async () => {
+    renderDetailView('p1a2b3c4-d5e6-7890-abcd-ef1234567890');
+
+    await screen.findByText('Juan Pérez', {}, { timeout: 3000 });
+    expect(screen.queryByText('VERIFIED')).toBeNull();
+    expect(screen.getByText('Verificado')).toBeInTheDocument();
+    const badges = Array.from(
+      document.querySelectorAll('[data-slot="badge"]'),
+    ).filter((node) =>
+      /bg-(success|warning|destructive|primary)/.test(node.className),
+    );
+    // Estado del perfil = único badge con color en la cabecera (las habilidades son secondary).
+    expect(badges).toHaveLength(1);
+    expect(badges[0]).toHaveTextContent('Aprobado');
   });
 
   it('muestra un mensaje de error si el profesional no existe', async () => {
