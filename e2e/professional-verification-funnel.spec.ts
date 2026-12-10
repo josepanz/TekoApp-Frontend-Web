@@ -63,7 +63,7 @@ test.describe('Postulación → verificación de profesional', () => {
 
     // Suspende desde el detalle (motivo obligatorio), reactiva (motivo obligatorio) y el historial
     // registra las transiciones, la mas reciente primero.
-    await row.getByRole('button', { name: 'Ver', exact: true }).click();
+    await row.getByRole('cell').first().click();
     await expect(page).toHaveURL(/\/admin\/professionals\/professional-/);
     await expect(page.getByRole('tab', { name: 'Historial' })).toBeVisible();
     await page.getByRole('button', { name: 'Suspender', exact: true }).click();

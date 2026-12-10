@@ -1,11 +1,9 @@
 'use client';
 
 import type { ColumnDef } from '@tanstack/react-table';
-import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
 import { DataTable } from '@/components/data-table';
 import { useUsersQuery } from '../hooks';
 import type { User } from '../api';
@@ -28,7 +26,6 @@ const PAGE_SIZE = 10;
 
 export function UsersTable() {
   const t = useTranslations('users');
-  const tCommon = useTranslations('common');
   const [page, setPage] = useState(1);
   const [selectedReferenceId, setSelectedReferenceId] = useState<string | null>(
     null,
@@ -72,31 +69,6 @@ export function UsersTable() {
         </Badge>
       ),
     },
-    {
-      id: 'actions',
-      header: '',
-      cell: ({ row }) => (
-        <div className="flex gap-2">
-          <Button
-            variant="outline"
-            size="sm"
-            nativeButton={false}
-            render={
-              <Link href={`/admin/users/${row.original.referenceId}`}>
-                {tCommon('actions.view')}
-              </Link>
-            }
-          />
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => setSelectedReferenceId(row.original.referenceId)}
-          >
-            Ver detalle
-          </Button>
-        </div>
-      ),
-    },
   ];
 
   if (isPending || isError) {
@@ -117,6 +89,13 @@ export function UsersTable() {
       <DataTable
         columns={columns}
         data={data.data}
+        getRowHref={(user) => `/admin/users/${user.referenceId}`}
+        getRowMenuItems={(user) => [
+          {
+            label: t('table.quickView'),
+            onSelect: () => setSelectedReferenceId(user.referenceId),
+          },
+        ]}
         emptyMessage={t('table.empty')}
         pagination={{
           page: data.pagination.page,

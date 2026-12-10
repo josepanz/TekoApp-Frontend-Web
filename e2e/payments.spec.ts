@@ -59,7 +59,7 @@ test.describe('Pagos', () => {
 
     const row = page.getByRole('row', { name: /txn-tip-1/ });
     await expect(row).toBeVisible();
-    await row.getByRole('button', { name: 'Ver' }).click();
+    await row.getByRole('cell').first().click();
     await expect(page).toHaveURL('/mis-pagos/payment-tip-1');
 
     await page.getByRole('button', { name: 'Dejar propina' }).click();

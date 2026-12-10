@@ -625,7 +625,7 @@ test.describe('M6 Promos', () => {
 
     await test.step('detalle', async () => {
       const row = await findRowAcrossPages(adminPage, code);
-      await row.getByRole('button', { name: 'Ver' }).click();
+      await row.getByRole('cell').first().click();
       await expect(adminPage).toHaveURL(/\/admin\/promotions\/[0-9a-f-]{36}$/);
       await expect(adminPage.getByText(`Editada ${RUN}`)).toBeVisible();
       await scanA11y(adminPage, 'admin-promotions-detalle');

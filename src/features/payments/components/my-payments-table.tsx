@@ -1,10 +1,8 @@
 'use client';
 
 import type { ColumnDef } from '@tanstack/react-table';
-import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
 import { DataTable } from '@/components/data-table';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
@@ -40,7 +38,6 @@ const CANCELLABLE_STATUSES: PaymentStatus[] = ['PENDING', 'PROCESSING'];
 
 export function MyPaymentsTable() {
   const t = useTranslations('myPayments');
-  const tCommon = useTranslations('common');
   const locale = useAppLocale();
   const { data, isPending, isError } = useMyPaymentsQuery();
 
@@ -104,16 +101,6 @@ export function MyPaymentsTable() {
         const payment = row.original;
         return (
           <div className="flex gap-2">
-            <Button
-              variant="outline"
-              size="sm"
-              nativeButton={false}
-              render={
-                <Link href={`/mis-pagos/${payment.referenceId}`}>
-                  {tCommon('actions.view')}
-                </Link>
-              }
-            />
             {CANCELLABLE_STATUSES.includes(payment.status) && (
               <CancelPaymentDialog paymentId={payment.referenceId} />
             )}
@@ -132,6 +119,11 @@ export function MyPaymentsTable() {
   }
 
   return (
-    <DataTable columns={columns} data={data} emptyMessage={t('table.empty')} />
+    <DataTable
+      columns={columns}
+      data={data}
+      emptyMessage={t('table.empty')}
+      getRowHref={(payment) => `/mis-pagos/${payment.referenceId}`}
+    />
   );
 }

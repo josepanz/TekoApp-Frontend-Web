@@ -6,6 +6,9 @@ declare module '@tanstack/react-table' {
   interface ColumnMeta<TData extends RowData, TValue> {
     // Clases extra para <th> y <td> de la columna (alineación, ancho).
     className?: string;
+    // Zona de la tarjeta en móvil (<md). Sin definir: 1ª columna = título, columna de estado = badge,
+    // las siguientes 2 = metadatos. `hidden` la omite en la tarjeta.
+    mobile?: 'title' | 'badge' | 'meta' | 'hidden';
   }
 }
 

@@ -1,7 +1,6 @@
 'use client';
 
 import type { ColumnDef } from '@tanstack/react-table';
-import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { Badge } from '@/components/ui/badge';
@@ -154,16 +153,6 @@ function PaymentsTableContent() {
         const payment = row.original;
         return (
           <div className="flex gap-2">
-            <Button
-              variant="outline"
-              size="sm"
-              nativeButton={false}
-              render={
-                <Link href={`/admin/payments/${payment.referenceId}`}>
-                  {tCommon('actions.view')}
-                </Link>
-              }
-            />
             {REFUNDABLE_STATUSES.includes(payment.status) && (
               <RefundPaymentDialog
                 paymentId={payment.referenceId}
@@ -217,6 +206,7 @@ function PaymentsTableContent() {
       <DataTable
         columns={columns}
         data={data ?? []}
+        getRowHref={(payment) => `/admin/payments/${payment.referenceId}`}
         isLoading={isPending}
         isFetching={isFetching}
         isError={isError}

@@ -7,3 +7,4 @@ export type {
 } from './data-table';
 export { DataTableSearch, DataTableToolbar } from './data-table-toolbar';
 export { createActionsColumn } from './columns';
+export type { DataTableRowMenuItem } from './row-menu';

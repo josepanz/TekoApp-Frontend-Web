@@ -20,7 +20,9 @@ Element.prototype.releasePointerCapture ??= () => {};
 // desktop), del que depende cualquier componente que use `SidebarProvider`/`Sidebar`.
 window.matchMedia ??= (query: string) =>
   ({
-    matches: false,
+    // jsdom simula un viewport de escritorio: `(min-width: …)` matchea, `(max-width: …)` no. Los tests
+    // de la vista móvil de DataTable sobreescriben `window.matchMedia`.
+    matches: query.includes('min-width'),
     media: query,
     onchange: null,
     addListener: () => {},
