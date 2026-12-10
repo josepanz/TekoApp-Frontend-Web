@@ -79,6 +79,14 @@
         "contracts": "Contratos"
       }
     },
+    "navGroups": {
+      "operation": "Operación",
+      "finance": "Finanzas",
+      "catalogs": "Catálogos",
+      "review": "Revisión",
+      "compliance": "Cumplimiento",
+      "system": "Sistema"
+    },
     "modeSwitcher": {
       "groupLabel": "Cambiar de modo",
       "client": "Modo cliente",
