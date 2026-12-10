@@ -6,7 +6,7 @@
  * Trazabilidad: DEF-WEB-013 (verify solo en PENDING/REJECTED, suspend solo en APPROVED; si no, 409).
  *
  * Ampliado (UI-WEB-009): un badge de estado con color semántico, chips neutros e i18n de la verificación.
- * Casos: CP-WEB-UI-035..036. Tipo: unitaria   Prioridad: P2
+ * Casos: CP-WEB-UI-108. Tipo: unitaria   Prioridad: P2
  */
 import { QueryClientProvider } from '@tanstack/react-query';
 import { render, screen } from '@/test/render';

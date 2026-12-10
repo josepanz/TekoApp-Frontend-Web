@@ -1,6 +1,6 @@
 /**
  * Suite: paneles del dashboard admin (colas de revisión con contador y actividad reciente).
- * Casos: CP-WEB-UI-040..043 (UI-WEB-010)
+ * Casos: CP-WEB-UI-109 (UI-WEB-010)
  * Tipo: unitaria (componente + msw)   Prioridad: P2
  * Precondiciones: msw sobre los endpoints existentes de cada cola; permisos por prop.
  * Trazabilidad: ui-review/web/REVIEW.md UI-WEB-010.

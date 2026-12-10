@@ -29,7 +29,7 @@ export default async function ClientHomePage() {
         <div>
           <Button
             size="lg"
-            className="text-primary bg-white hover:bg-white/90"
+            className="bg-white text-[var(--teko-primary-700)] hover:bg-white/90"
             nativeButton={false}
             render={<Link href="/solicitar">{t('requestCta')}</Link>}
           />

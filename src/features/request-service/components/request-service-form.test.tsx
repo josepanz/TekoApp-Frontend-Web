@@ -1,7 +1,7 @@
 import { QueryClientProvider } from '@tanstack/react-query';
 /**
  * Ampliado (UI-WEB-005): ubicación sin latitud/longitud manual, "Usar mi ubicación" y CTA primario.
- * Casos: CP-WEB-UI-020..022. Tipo: unitaria   Prioridad: P1
+ * Casos: CP-WEB-UI-105. Tipo: unitaria   Prioridad: P1
  */
 import { render, screen } from '@/test/render';
 import userEvent from '@testing-library/user-event';

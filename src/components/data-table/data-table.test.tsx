@@ -6,7 +6,7 @@
  * Trazabilidad: rama feat/admin-ui-datatable-emptystate, commit d1c7bfd
  *
  * Ampliado (UI-WEB-002 y UI-WEB-004): vista de tarjetas en móvil y fila clickeable + menú ⋯.
- * Casos: CP-WEB-UI-012..016 (tarjetas, fila clickeable, menú de acciones). Prioridad: P1
+ * Casos: CP-WEB-UI-103..104 (tarjetas, fila clickeable, menú de acciones). Prioridad: P1
  */
 import type { ColumnDef } from '@tanstack/react-table';
 import userEvent from '@testing-library/user-event';

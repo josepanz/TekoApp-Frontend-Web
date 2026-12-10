@@ -1,6 +1,6 @@
 /**
  * Suite: estado activo del sidebar (isNavItemActive) y agrupación de NAV_ITEMS.
- * Casos: CP-WEB-UI-001..002 (UI-WEB-001, UI-WEB-003)
+ * Casos: CP-WEB-UI-101 (UI-WEB-001) y CP-WEB-UI-102 (UI-WEB-003, también en app-sidebar.test.tsx)
  * Tipo: unitaria   Prioridad: P1
  * Precondiciones: ninguna (funciones puras).
  * Trazabilidad: ui-review/web/REVIEW.md UI-WEB-001 y UI-WEB-003.

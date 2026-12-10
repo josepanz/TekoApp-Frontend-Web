@@ -6,7 +6,7 @@
  * Trazabilidad: DEF-WEB-016 (sin reembolso tras un parcial).
  *
  * Ampliado (UI-WEB-008): enums traducidos, nombres de las partes, description list y timeline.
- * Casos: CP-WEB-UI-030..034. Tipo: unitaria   Prioridad: P1
+ * Casos: CP-WEB-UI-107. Tipo: unitaria   Prioridad: P1
  */
 import { QueryClientProvider } from '@tanstack/react-query';
 import userEvent from '@testing-library/user-event';

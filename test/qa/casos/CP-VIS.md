@@ -155,3 +155,18 @@ Automatizado en: `e2e/visual/visual.visual.ts` (catálogo en `e2e/visual/screens
 | Datos de prueba    | Sidebar cliente con "Mis contratos", pro con "Contratos", admin con "Disputas"; `/mis-pagos` con el botón "Métodos de pago".                                                                                                                                                                                                                         |
 | Resultado esperado | Se regeneraron las 18 baselines que superaron el umbral del 1 % (mis-pagos × 4, admin-payments móvil × 2 y las de escritorio de admin-audit-log, admin-categories, admin-consent-audit, admin-contracts, admin-professional-documents y admin-promotions); el resto quedó dentro del umbral y no se reescribió. Las 140 pasan 3/3 con 0 diferencias. |
 | Automatizado en    | `e2e/visual/visual.visual.ts` — todas las pantallas con sidebar                                                                                                                                                                                                                                                                                      |
+
+### CP-WEB-VIS-011 — Accesibilidad (axe) sin violaciones serious/critical en el catálogo visual
+
+| Campo              | Contenido                                                                                                                            |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------ |
+| ID                 | CP-WEB-VIS-011                                                                                                                       |
+| Título             | Accesibilidad (axe) sin violaciones serious/critical en el catálogo visual                                                           |
+| Tipo / Nivel       | e2e a11y / sistema                                                                                                                   |
+| Prioridad          | P2                                                                                                                                   |
+| Trazabilidad       | `.claude/rules/accessibility.md` (WCAG 2.1 AA); QA-DOC-STANDARD §3.8                                                                 |
+| Precondiciones     | `pnpm test:visual` (fake-backend `FAKE_SEED=visual`, build standalone).                                                              |
+| Pasos              | 1. Para cada pantalla de `screens.ts` × 2 viewports × 2 temas, cargar y esperar estado estable.<br>2. Correr `AxeBuilder.analyze()`. |
+| Datos de prueba    | 35 pantallas × 4 = 140 escaneos.                                                                                                     |
+| Resultado esperado | 0 violaciones con impacto serious o critical.                                                                                        |
+| Automatizado en    | `e2e/visual/a11y.visual.ts`                                                                                                          |

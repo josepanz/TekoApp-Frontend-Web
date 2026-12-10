@@ -1,6 +1,6 @@
 /**
  * Suite: home del cliente (servicio en curso, últimos servicios, vacío y error con reintento).
- * Casos: CP-WEB-UI-023..027 (UI-WEB-007)
+ * Casos: CP-WEB-UI-106 (UI-WEB-007)
  * Tipo: unitaria (componente)   Prioridad: P1
  * Precondiciones: MSW sobre GET services/my-services.
  * Trazabilidad: ui-review/web/REVIEW.md UI-WEB-007.
