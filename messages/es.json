@@ -173,7 +173,7 @@
   "auth": {
     "login": {
       "pageTitle": "{brand}",
-      "pageSubtitle": "Portal de administración — iniciá sesión para continuar.",
+      "pageSubtitle": "Ingresá a tu cuenta para continuar.",
       "email": "Email",
       "password": "Contraseña",
       "rememberMe": "Mantener la sesión iniciada",
@@ -392,6 +392,18 @@
         "description": "Solicitá un profesional, hacé seguimiento a tus servicios y calificá cuando termine el trabajo.",
         "requestCta": "Solicitar un profesional",
         "browseCta": "Buscar profesionales",
+        "services": {
+          "activeTitle": "Tu servicio en curso",
+          "withProfessional": "Con {name}",
+          "noProfessional": "Todavía sin profesional asignado",
+          "viewService": "Ver servicio",
+          "recentTitle": "Últimos servicios",
+          "viewAll": "Ver todos",
+          "emptyTitle": "Todavía no pediste ningún servicio",
+          "emptyDescription": "Cuando solicites un profesional vas a ver acá el estado de tu servicio.",
+          "loadError": "No se pudieron cargar tus servicios.",
+          "retry": "Reintentar"
+        },
         "adminCta": "Ir al panel de administración"
       },
       "myServices": {
@@ -1414,6 +1426,12 @@
   },
   "requestService": {
     "form": {
+      "locationHint": "Marcá el lugar en el mapa (arrastrá el pin o hacé clic) o usá tu ubicación actual.",
+      "useMyLocation": "Usar mi ubicación",
+      "locating": "Buscando tu ubicación...",
+      "locationDenied": "No pudimos obtener tu ubicación. Marcala en el mapa.",
+      "locationUnsupported": "Tu navegador no permite obtener la ubicación. Marcala en el mapa.",
+      "locationInvalid": "Elegí una ubicación válida en el mapa.",
       "title": "Título",
       "description": "Descripción",
       "category": "Categoría",
@@ -1421,9 +1439,6 @@
       "serviceType": "Tipo de servicio",
       "serviceTypePlaceholder": "Elegí un tipo",
       "address": "Dirección",
-      "locationHint": "Ingresá la latitud y longitud, o arrastrá el marcador del mapa.",
-      "latitude": "Latitud",
-      "longitude": "Longitud",
       "urgent": "Es urgente",
       "submitting": "Enviando...",
       "submit": "Solicitar profesional",
@@ -1433,7 +1448,7 @@
         "whereTitle": "Dónde es el trabajo",
         "whenTitle": "Cuándo"
       },
-      "mapLabel": "Mapa para elegir la ubicación. También podés cargarla con la latitud y la longitud."
+      "mapLabel": "Mapa para elegir la ubicación. Arrastrá el pin o hacé clic en el lugar."
     }
   },
   "rateProfessional": {
@@ -1541,6 +1556,7 @@
     }
   },
   "myRatings": {
+    "retry": "Reintentar",
     "givenLabel": "Calificaciones que diste",
     "receivedLabel": "Calificaciones que recibiste",
     "averageGivenLabel": "Promedio que diste",

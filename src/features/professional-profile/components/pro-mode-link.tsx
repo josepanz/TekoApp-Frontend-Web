@@ -15,7 +15,7 @@ export function ProModeLink() {
   return (
     <Link
       href="/pro"
-      className="border-input hover:bg-accent rounded-md border px-4 py-2 text-sm font-medium transition-colors"
+      className="text-primary underline-offset-4 hover:underline"
     >
       {t('proModeLink')}
     </Link>

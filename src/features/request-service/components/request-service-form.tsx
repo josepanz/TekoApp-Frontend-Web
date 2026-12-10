@@ -3,7 +3,9 @@
 import { standardSchemaResolver } from '@hookform/resolvers/standard-schema';
 import { useTranslations } from 'next-intl';
 import dynamic from 'next/dynamic';
+import { LocateFixed } from 'lucide-react';
 import { useRouter } from 'next/navigation';
+import { useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { Button } from '@/components/ui/button';
 import {
@@ -53,6 +55,8 @@ export function RequestServiceForm() {
   const { data: serviceTypes, isPending: serviceTypesPending } =
     useServiceTypesQuery();
   const createMutation = useCreateServiceRequestMutation();
+  const [locating, setLocating] = useState(false);
+  const [locationError, setLocationError] = useState<string | null>(null);
 
   const {
     register,
@@ -63,6 +67,27 @@ export function RequestServiceForm() {
     resolver: standardSchemaResolver(requestServiceSchema),
     defaultValues: { ...DEFAULT_LOCATION, isUrgent: false },
   });
+
+  // Geolocalización del navegador: no usa ningún servicio pago ni geocoding externo.
+  function locateMe(apply: (latitude: number, longitude: number) => void) {
+    if (!navigator.geolocation) {
+      setLocationError(t('form.locationUnsupported'));
+      return;
+    }
+    setLocating(true);
+    setLocationError(null);
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        setLocating(false);
+        apply(position.coords.latitude, position.coords.longitude);
+      },
+      () => {
+        setLocating(false);
+        setLocationError(t('form.locationDenied'));
+      },
+      { timeout: 10_000 },
+    );
+  }
 
   if (categoriesPending || serviceTypesPending) {
     return <Skeleton className="h-96 max-w-xl" />;
@@ -237,46 +262,30 @@ export function RequestServiceForm() {
                 control={control}
                 name="longitude"
                 render={({ field: lngField }) => (
-                  <>
-                    <div className="flex gap-4">
-                      <div className="flex flex-1 flex-col gap-2">
-                        <Label htmlFor="latitude">{t('form.latitude')}</Label>
-                        <Input
-                          id="latitude"
-                          type="number"
-                          step="any"
-                          inputMode="decimal"
-                          aria-invalid={!!errors.latitude}
-                          value={latField.value}
-                          onChange={(event) =>
-                            latField.onChange(event.target.valueAsNumber)
-                          }
-                        />
-                        {errors.latitude && (
-                          <p className="text-destructive text-sm">
-                            {errors.latitude.message}
-                          </p>
-                        )}
-                      </div>
-                      <div className="flex flex-1 flex-col gap-2">
-                        <Label htmlFor="longitude">{t('form.longitude')}</Label>
-                        <Input
-                          id="longitude"
-                          type="number"
-                          step="any"
-                          inputMode="decimal"
-                          aria-invalid={!!errors.longitude}
-                          value={lngField.value}
-                          onChange={(event) =>
-                            lngField.onChange(event.target.valueAsNumber)
-                          }
-                        />
-                        {errors.longitude && (
-                          <p className="text-destructive text-sm">
-                            {errors.longitude.message}
-                          </p>
-                        )}
-                      </div>
+                  <div className="flex flex-col gap-3">
+                    <div className="flex flex-wrap items-center gap-3">
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        disabled={locating}
+                        onClick={() =>
+                          locateMe((lat, lng) => {
+                            latField.onChange(lat);
+                            lngField.onChange(lng);
+                          })
+                        }
+                      >
+                        <LocateFixed aria-hidden />
+                        {locating
+                          ? t('form.locating')
+                          : t('form.useMyLocation')}
+                      </Button>
+                      {locationError && (
+                        <p role="alert" className="text-destructive text-sm">
+                          {locationError}
+                        </p>
+                      )}
                     </div>
                     <LocationPickerMap
                       latitude={latField.value}
@@ -286,7 +295,12 @@ export function RequestServiceForm() {
                         lngField.onChange(lng);
                       }}
                     />
-                  </>
+                    {(errors.latitude || errors.longitude) && (
+                      <p className="text-destructive text-sm">
+                        {t('form.locationInvalid')}
+                      </p>
+                    )}
+                  </div>
                 )}
               />
             )}
@@ -320,12 +334,7 @@ export function RequestServiceForm() {
         </CardContent>
       </Card>
 
-      <Button
-        type="submit"
-        size="lg"
-        disabled={createMutation.isPending}
-        className="bg-accent text-accent-foreground hover:bg-accent/90"
-      >
+      <Button type="submit" size="lg" disabled={createMutation.isPending}>
         {createMutation.isPending ? t('form.submitting') : t('form.submit')}
       </Button>
     </form>

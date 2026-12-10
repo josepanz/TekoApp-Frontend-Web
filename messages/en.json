@@ -173,7 +173,7 @@
   "auth": {
     "login": {
       "pageTitle": "{brand}",
-      "pageSubtitle": "Admin portal — sign in to continue.",
+      "pageSubtitle": "Sign in to your account to continue.",
       "email": "Email",
       "password": "Password",
       "rememberMe": "Keep me signed in",
@@ -392,6 +392,18 @@
         "description": "Request a professional, keep track of your services, and leave a rating once the job is done.",
         "requestCta": "Request a professional",
         "browseCta": "Find professionals",
+        "services": {
+          "activeTitle": "Your service in progress",
+          "withProfessional": "With {name}",
+          "noProfessional": "No professional assigned yet",
+          "viewService": "View service",
+          "recentTitle": "Recent services",
+          "viewAll": "View all",
+          "emptyTitle": "You haven't requested any services yet",
+          "emptyDescription": "Once you request a professional, you'll see your service status here.",
+          "loadError": "We couldn't load your services.",
+          "retry": "Retry"
+        },
         "adminCta": "Go to the admin panel"
       },
       "myServices": {
@@ -1414,6 +1426,12 @@
   },
   "requestService": {
     "form": {
+      "locationHint": "Mark the place on the map (drag the pin or click) or use your current location.",
+      "useMyLocation": "Use my location",
+      "locating": "Finding your location...",
+      "locationDenied": "We couldn't get your location. Mark it on the map.",
+      "locationUnsupported": "Your browser can't provide your location. Mark it on the map.",
+      "locationInvalid": "Pick a valid location on the map.",
       "title": "Title",
       "description": "Description",
       "category": "Category",
@@ -1421,9 +1439,6 @@
       "serviceType": "Service type",
       "serviceTypePlaceholder": "Pick a type",
       "address": "Address",
-      "locationHint": "Enter the latitude and longitude, or drag the marker on the map.",
-      "latitude": "Latitude",
-      "longitude": "Longitude",
       "urgent": "It's urgent",
       "submitting": "Sending...",
       "submit": "Request a professional",
@@ -1433,7 +1448,7 @@
         "whereTitle": "Where the job is",
         "whenTitle": "When"
       },
-      "mapLabel": "Map to pick the location. You can also enter the latitude and longitude."
+      "mapLabel": "Map to pick the location. Drag the pin or click the spot."
     }
   },
   "rateProfessional": {
@@ -1541,6 +1556,7 @@
     }
   },
   "myRatings": {
+    "retry": "Retry",
     "givenLabel": "Ratings you gave",
     "receivedLabel": "Ratings you received",
     "averageGivenLabel": "Average you gave",
