@@ -1,3 +1,5 @@
+## [1.0.0-develop.20](https://github.com/josepanz/TekoApp-Frontend-Web/compare/v1.0.0-develop.19...v1.0.0-develop.20) (2026-12-11)
+
 ## [1.0.0-develop.19](https://github.com/josepanz/TekoApp-Frontend-Web/compare/v1.0.0-develop.18...v1.0.0-develop.19) (2026-12-11)
 
 ## [1.0.0-develop.18](https://github.com/josepanz/TekoApp-Frontend-Web/compare/v1.0.0-develop.17...v1.0.0-develop.18) (2026-12-11)
