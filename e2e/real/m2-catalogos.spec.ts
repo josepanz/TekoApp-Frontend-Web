@@ -72,8 +72,9 @@ test.describe.serial('M2 Categorias: admin -> vista cliente', () => {
     await test.step('editar', async () => {
       await page
         .getByRole('row', { name: new RegExp(NAME) })
-        .getByRole('button', { name: 'Editar' })
+        .getByRole('button', { name: 'Acciones de la fila' })
         .click();
+      await page.getByRole('menuitem', { name: 'Editar' }).click();
       await page.getByLabel('Nombre').fill(NAME_EDITED);
       await page.getByRole('button', { name: 'Guardar cambios' }).click();
       await expect(
@@ -97,8 +98,9 @@ test.describe.serial('M2 Categorias: admin -> vista cliente', () => {
     await test.step('borrar', async () => {
       await page
         .getByRole('row', { name: new RegExp(NAME_EDITED) })
-        .getByRole('button', { name: 'Eliminar' })
+        .getByRole('button', { name: 'Acciones de la fila' })
         .click();
+      await page.getByRole('menuitem', { name: 'Eliminar' }).click();
       await page
         .getByRole('alertdialog')
         .getByRole('button', { name: 'Eliminar' })
