@@ -1450,7 +1450,7 @@
         "manualRefunds": "Manual refunds",
         "disputes": "Open disputes"
       },
-      "queueCount": "pending",
+      "queueCount": "in queue",
       "queueUnavailable": "No data",
       "recentTitle": "Recent activity",
       "recentPayments": "Latest payments",

@@ -1450,7 +1450,7 @@
         "manualRefunds": "Reembolsos manuales",
         "disputes": "Disputas abiertas"
       },
-      "queueCount": "pendientes",
+      "queueCount": "en cola",
       "queueUnavailable": "Sin datos",
       "recentTitle": "Actividad reciente",
       "recentPayments": "Últimos pagos",
