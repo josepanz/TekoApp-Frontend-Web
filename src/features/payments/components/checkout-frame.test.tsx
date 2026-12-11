@@ -3,7 +3,7 @@
  * Casos: CP-WEB-GW-201..206 (ver test/qa/casos/CP-GW.md)
  * Tipo: unitaria   Prioridad: P0
  * Precondiciones: msw con GET /payments/:id/status; `HTMLFormElement.submit` simulado (jsdom no navega).
- * Trazabilidad: DINELCO-CHECKOUT-SPEC (modo embebido): validar event.origin, el evento es solo UI,
+ * Trazabilidad: openspec/ecosystem/dinelco-checkout-spec.md (modo embebido): validar event.origin, el evento es solo UI,
  *   confirmación real por polling hasta COMPLETED/FAILED con timeout y reintento.
  */
 import { QueryClientProvider } from '@tanstack/react-query';

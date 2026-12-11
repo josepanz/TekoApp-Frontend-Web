@@ -1,5 +1,5 @@
 /**
- * Parser de logs de servicios para el informe QA (QA-DOC-STANDARD.md §3.7). Sin dependencias.
+ * Parser de logs de servicios para el informe QA (openspec/ecosystem/qa-doc-standard.md §3.7). Sin dependencias.
  * Reconoce: lineas Nest (`ERROR [Ctx]`), pino-pretty (`❌ Error | GET /x - (503)`, `res.statusCode`),
  * Next (`⨯`, `Error:`), access logs (`" 502 `), Postgres (`ERROR:`/`FATAL:`) y rechazos no manejados.
  */

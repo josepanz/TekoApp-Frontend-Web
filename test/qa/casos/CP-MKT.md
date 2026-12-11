@@ -1,6 +1,6 @@
 # CP-MKT — Marketplace de servicios (M4)
 
-Oleada W2. Flujo cruzado cliente ↔ profesional (un `browser.newContext()` por rol), IDOR y contrato de transiciones/permisos de servicios y ofertas, contra el backend real de e2e (rama `test/e2e-w2-onboarding-marketplace`). Formato según `C:\workspace\QA-DOC-STANDARD.md` §2; los archivos de test llevan el encabezado de §4.
+Oleada W2. Flujo cruzado cliente ↔ profesional (un `browser.newContext()` por rol), IDOR y contrato de transiciones/permisos de servicios y ofertas, contra el backend real de e2e (rama `test/e2e-w2-onboarding-marketplace`). Formato según `openspec/ecosystem/qa-doc-standard.md` §2; los archivos de test llevan el encabezado de §4.
 
 La Web actual no tiene flujo de ofertas ni pantalla de detalle de servicio del cliente: el profesional acepta directo desde `/pro/solicitudes` y el cliente ve el cambio en `/mis-servicios`. Las ofertas y los permisos por id se cubren por el BFF (`2xx`).
 

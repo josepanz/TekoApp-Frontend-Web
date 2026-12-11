@@ -1,6 +1,6 @@
 # QA — TekoApp-Frontend-Web
 
-Documentación de pruebas según `C:\workspace\QA-DOC-STANDARD.md` (base ISO/IEC/IEEE 29119-3, simplificada).
+Documentación de pruebas según `openspec/ecosystem/qa-doc-standard.md` (base ISO/IEC/IEEE 29119-3, simplificada).
 
 ## Estructura
 

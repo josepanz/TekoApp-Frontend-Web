@@ -2,7 +2,7 @@
 
 Módulo: componentes de UI compartidos (`src/components/data-table`, `src/components/ui/empty-state`). Alcance: rama `feat/admin-ui-datatable-emptystate`. Las pruebas de accesibilidad visual (Storybook a11y) se documentan en `PLAN-DE-PRUEBAS.md` §2.3 y no se ejecutan en este informe.
 
-Formato según `C:\workspace\QA-DOC-STANDARD.md` §2. Los pasos son reproducibles a mano; la columna "Automatizado en" apunta al test real (archivo + nombre del `it`/`test`).
+Formato según `openspec/ecosystem/qa-doc-standard.md` §2. Los pasos son reproducibles a mano; la columna "Automatizado en" apunta al test real (archivo + nombre del `it`/`test`).
 
 ### CP-WEB-UI-001 — Muestra filas esqueleto y aria-busy mientras la tabla carga
 

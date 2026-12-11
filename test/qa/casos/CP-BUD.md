@@ -1,6 +1,6 @@
 # CP-BUD — Presupuesto multi-opción (M5)
 
-Oleada W3. Contra el backend real de e2e (rama `test/e2e-w3-presupuesto-contrato-pagos`). Formato según `C:\workspace\QA-DOC-STANDARD.md` §2; los archivos de test llevan el encabezado de §4.
+Oleada W3. Contra el backend real de e2e (rama `test/e2e-w3-presupuesto-contrato-pagos`). Formato según `openspec/ecosystem/qa-doc-standard.md` §2; los archivos de test llevan el encabezado de §4.
 
 **Pantallas (W3b-1 y W3b-2).** El builder del profesional vive en `/pro/solicitudes/[serviceId]/presupuesto` (enlace "Presupuestar" en cada fila de Solicitudes: primero crea la oferta y después arma las opciones, con catálogo de materiales). El comparador y la elección del cliente viven en el hub `/mis-servicios/[id]` (título del servicio en `/mis-servicios`): opciones lado a lado, "Menor precio" calculado en la Web y confirmación antes de elegir. Los casos 101..103 (BFF) son de la oleada W3; 201+ (e2e por UI) y 301+ (unitarias) son de W3b.
 

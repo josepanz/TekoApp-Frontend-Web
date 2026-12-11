@@ -1,6 +1,6 @@
 # CP-PAY — Pagos, promociones, propinas y disputas (M6)
 
-Oleada W3. Contra el backend real de e2e. Formato según `C:\workspace\QA-DOC-STANDARD.md` §2.
+Oleada W3. Contra el backend real de e2e. Formato según `openspec/ecosystem/qa-doc-standard.md` §2.
 
 ## Pasarela y pantallas (W3b)
 

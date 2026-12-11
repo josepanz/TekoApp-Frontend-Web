@@ -3,7 +3,7 @@
  * Casos: CP-WEB-VIS-011 (axe sin violaciones serious/critical en cada pantalla del catálogo visual)
  * Tipo: e2e a11y   Prioridad: P2
  * Precondiciones: `pnpm test:visual` (fake-backend FAKE_SEED=visual, build standalone)
- * Trazabilidad: QA-DOC-STANDARD §3.8 y .claude/rules/accessibility.md (WCAG 2.1 AA)
+ * Trazabilidad: openspec/ecosystem/qa-doc-standard.md §3.8 y .claude/rules/accessibility.md (WCAG 2.1 AA)
  */
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';

@@ -3,7 +3,7 @@
  * Casos: CP-WEB-PAY-351..353 (ver test/qa/casos/CP-PAY.md)
  * Tipo: unitaria   Prioridad: P1
  * Precondiciones: msw con GET /admin/payments/refunds/pending-manual y POST .../confirm.
- * Trazabilidad: plan maestro §8a pantalla 7; DINELCO-CHECKOUT-SPEC (reembolsos agnósticos al proveedor).
+ * Trazabilidad: plan maestro §8a pantalla 7; openspec/ecosystem/dinelco-checkout-spec.md (reembolsos agnósticos al proveedor).
  */
 import { QueryClientProvider } from '@tanstack/react-query';
 import userEvent from '@testing-library/user-event';

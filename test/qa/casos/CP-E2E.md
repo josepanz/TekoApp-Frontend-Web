@@ -2,7 +2,7 @@
 
 Los 14 casos de `e2e/*.spec.ts` (sin cambios en esta rama). Corren contra `e2e/fake-backend` (estado en memoria, una sola cuenta staff), no contra el backend real: eso queda para la oleada W1 (ver `PLAN-DE-PRUEBAS.md`). El nombre automatizado es el título del `test()`, sin el `describe` (el informe lo muestra con el prefijo del describe).
 
-Formato según `C:\workspace\QA-DOC-STANDARD.md` §2. Los pasos son reproducibles a mano; la columna "Automatizado en" apunta al test real (archivo + nombre del `it`/`test`).
+Formato según `openspec/ecosystem/qa-doc-standard.md` §2. Los pasos son reproducibles a mano; la columna "Automatizado en" apunta al test real (archivo + nombre del `it`/`test`).
 
 ### CP-WEB-E2E-001 — Redirige a /login si no hay sesión
 

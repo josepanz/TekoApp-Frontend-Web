@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Wrapper de procesos para capturar logs (QA-DOC-STANDARD.md §3.7).
+ * Wrapper de procesos para capturar logs (openspec/ecosystem/qa-doc-standard.md §3.7).
  * Uso: node scripts/qa/tee.mjs <nombre> <comando...>
  * Si `QA_LOGS_DIR` esta definido, copia stdout+stderr del comando a `<QA_LOGS_DIR>/<nombre>.log`
  * (ademas de mostrarlos); si no, es un passthrough.

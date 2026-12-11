@@ -33,7 +33,7 @@ interface CheckoutFrameProps {
 }
 
 // Checkout embebido (W3b-4, Dinelco Checkout v2): iframe + form POST con el JWT + postMessage +
-// polling del estado. Reglas de DINELCO-CHECKOUT-SPEC: se valida `event.origin` contra el
+// polling del estado. Reglas de openspec/ecosystem/dinelco-checkout-spec.md: se valida `event.origin` contra el
 // `checkoutOrigin` que da el backend (nunca hardcodeado), el evento es SOLO para la UI y la
 // confirmación real es `GET /payments/:id/status` hasta COMPLETED o FAILED.
 export function CheckoutFrame({

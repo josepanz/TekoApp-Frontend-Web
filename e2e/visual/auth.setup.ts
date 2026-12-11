@@ -3,7 +3,7 @@
  * Casos: soporte de CP-WEB-VIS (ver test/qa/casos/CP-VIS.md)
  * Tipo: e2e (setup)   Prioridad: P2
  * Precondiciones: fake-backend con FAKE_SEED=visual (playwright.visual.config.ts)
- * Trazabilidad: QA-DOC-STANDARD §3.8
+ * Trazabilidad: openspec/ecosystem/qa-doc-standard.md §3.8
  */
 import { expect, test as setup } from '@playwright/test';
 

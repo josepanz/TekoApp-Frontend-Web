@@ -17,6 +17,8 @@ const eslintConfig = defineConfig([
     "storybook-static/**",
     // Artefactos de corridas QA (reportes HTML de Playwright, cobertura, logs): salida generada.
     "test/qa/informes/artefactos/**",
+    // Herramienta de render del PDF del ecosistema (incluye mermaid minificado vendorizado).
+    "openspec/ecosystem/tools/**",
   ]),
 ]);
 

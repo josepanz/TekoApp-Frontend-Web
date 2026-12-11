@@ -1,6 +1,6 @@
 # CP-CAT — Catálogos: categorías (M2)
 
-Oleada W1. Admin crea/edita/oculta/borra categorías y se verifica el efecto en la vista cliente, contra el backend real. Formato según `C:\workspace\QA-DOC-STANDARD.md` §2.
+Oleada W1. Admin crea/edita/oculta/borra categorías y se verifica el efecto en la vista cliente, contra el backend real. Formato según `openspec/ecosystem/qa-doc-standard.md` §2.
 
 ### CP-WEB-CAT-101 — El CRUD de categorías del admin se refleja en la vista cliente
 

@@ -1,5 +1,5 @@
 /**
- * Capturas de evidencia del e2e real (QA-DOC-STANDARD §3.8.2): un `fullPage` por pantalla visitada,
+ * Capturas de evidencia del e2e real (openspec/ecosystem/qa-doc-standard.md §3.8.2): un `fullPage` por pantalla visitada,
  * en `test/qa/informes/artefactos/<corrida>/screens/` (gitignoreado). Nunca hace fallar un test.
  */
 import { mkdirSync } from 'node:fs';

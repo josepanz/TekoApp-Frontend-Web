@@ -1,6 +1,6 @@
 # CP-CTR — Contrato de servicio (M5)
 
-Oleada W3. Contra el backend real de e2e. Formato según `C:\workspace\QA-DOC-STANDARD.md` §2.
+Oleada W3. Contra el backend real de e2e. Formato según `openspec/ecosystem/qa-doc-standard.md` §2.
 
 **Pantallas (W3b-3).** `/mis-contratos` y `/mis-contratos/[id]` (cliente) y `/pro/contratos` y `/pro/contratos/[id]` (profesional) con el mismo detalle: stepper de firma (paso actual claro), contenido en PYG, firma con nombre y aceptación y descarga del PDF (URL prefirmada de MinIO). El hub `/mis-servicios/[id]` lleva al contrato con "Ir al contrato" (`generate-contract` es idempotente). Los casos 101..105 son de W3 (BFF y `/admin/contracts`); 211+ (e2e por UI) y 301+ (unitarias) son de W3b.
 

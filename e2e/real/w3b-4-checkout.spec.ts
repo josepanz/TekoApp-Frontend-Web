@@ -7,7 +7,7 @@
  *   `PAYMENT_GATEWAY_TARGET_ORIGIN` del `.env.e2e` del backend: de ahi sale `frame-ancestors` y el
  *   `targetOrigin` del postMessage del fake). Servicio COMPLETED con contrato firmado por API.
  *   Ubicacion: `/mis-servicios/[id]/pagar` (boton "Pagar servicio" del hub `/mis-servicios/[id]`).
- * Trazabilidad: plan maestro §8a pantalla 4; DINELCO-CHECKOUT-SPEC (modo embebido): validar
+ * Trazabilidad: plan maestro §8a pantalla 4; openspec/ecosystem/dinelco-checkout-spec.md (modo embebido): validar
  *   `event.origin`, el evento es solo UI, la confirmacion real es el polling de `/payments/:id/status`.
  */
 import { expect, test, type APIRequestContext } from '@playwright/test';

@@ -1,6 +1,6 @@
 # CP-AUTH — Autenticación, sesión y matriz de errores (M1)
 
-Oleada W1. Incluye el login (401, `login:false`), el logout contra `POST /auth/logout`, el mapeo de errores 400/429/403 y los e2e contra el backend real. Formato según `C:\workspace\QA-DOC-STANDARD.md` §2.
+Oleada W1. Incluye el login (401, `login:false`), el logout contra `POST /auth/logout`, el mapeo de errores 400/429/403 y los e2e contra el backend real. Formato según `openspec/ecosystem/qa-doc-standard.md` §2.
 
 ### CP-WEB-AUTH-001 — Un 401 del login muestra un mensaje genérico y rechaza
 
@@ -10,7 +10,7 @@ Oleada W1. Incluye el login (401, `login:false`), el logout contra `POST /auth/l
 | Título             | Un 401 del login muestra un mensaje genérico y rechaza                                                         |
 | Tipo / Nivel       | unitaria                                                                                                       |
 | Prioridad          | P0                                                                                                             |
-| Trazabilidad       | plan maestro `TEKOAPP-E2E-MASTER-PLAN.md` M1; oleada W1; bug conocido login                                    |
+| Trazabilidad       | plan maestro `openspec/ecosystem/e2e-master-plan.md` M1; oleada W1; bug conocido login                         |
 | Precondiciones     | Vitest + jsdom + MSW; sin backend.                                                                             |
 | Pasos              | 1. Responder 401 `INVALID_CREDENTIALS` a `/api/auth/login`.<br>2. Llamar `login()`.                            |
 | Datos de prueba    | email/password cualquiera                                                                                      |
@@ -25,7 +25,7 @@ Oleada W1. Incluye el login (401, `login:false`), el logout contra `POST /auth/l
 | Título             | 200 con login:false + requiredNewPassword no es éxito                                                                                                                                                            |
 | Tipo / Nivel       | unitaria                                                                                                                                                                                                         |
 | Prioridad          | P0                                                                                                                                                                                                               |
-| Trazabilidad       | plan maestro `TEKOAPP-E2E-MASTER-PLAN.md` M1; oleada W1; bug conocido: Web redirigía como éxito                                                                                                                  |
+| Trazabilidad       | plan maestro `openspec/ecosystem/e2e-master-plan.md` M1; oleada W1; bug conocido: Web redirigía como éxito                                                                                                       |
 | Precondiciones     | Vitest + jsdom + MSW; sin backend.                                                                                                                                                                               |
 | Pasos              | 1. Responder 200 `{login:false, requiredNewPassword:true}`.<br>2. Llamar `login()`.                                                                                                                              |
 | Datos de prueba    | usuario legacy sin credencial                                                                                                                                                                                    |
@@ -34,33 +34,33 @@ Oleada W1. Incluye el login (401, `login:false`), el logout contra `POST /auth/l
 
 ### CP-WEB-AUTH-003 — Cualquier otro login:false es error
 
-| Campo              | Contenido                                                 |
-| ------------------ | --------------------------------------------------------- |
-| ID                 | CP-WEB-AUTH-003                                           |
-| Título             | Cualquier otro login:false es error                       |
-| Tipo / Nivel       | unitaria                                                  |
-| Prioridad          | P0                                                        |
-| Trazabilidad       | plan maestro `TEKOAPP-E2E-MASTER-PLAN.md` M1; oleada W1   |
-| Precondiciones     | Vitest + jsdom + MSW; sin backend.                        |
-| Pasos              | 1. Responder 200 `{login:false}`.<br>2. Llamar `login()`. |
-| Datos de prueba    | —                                                         |
-| Resultado esperado | Rechaza con `ApiError` `LOGIN_FAILED`.                    |
-| Automatizado en    | `src/features/auth/api.test.ts` — `CP-WEB-AUTH-003 ...`   |
+| Campo              | Contenido                                                          |
+| ------------------ | ------------------------------------------------------------------ |
+| ID                 | CP-WEB-AUTH-003                                                    |
+| Título             | Cualquier otro login:false es error                                |
+| Tipo / Nivel       | unitaria                                                           |
+| Prioridad          | P0                                                                 |
+| Trazabilidad       | plan maestro `openspec/ecosystem/e2e-master-plan.md` M1; oleada W1 |
+| Precondiciones     | Vitest + jsdom + MSW; sin backend.                                 |
+| Pasos              | 1. Responder 200 `{login:false}`.<br>2. Llamar `login()`.          |
+| Datos de prueba    | —                                                                  |
+| Resultado esperado | Rechaza con `ApiError` `LOGIN_FAILED`.                             |
+| Automatizado en    | `src/features/auth/api.test.ts` — `CP-WEB-AUTH-003 ...`            |
 
 ### CP-WEB-AUTH-004 — 200 con login:true resuelve
 
-| Campo              | Contenido                                                |
-| ------------------ | -------------------------------------------------------- |
-| ID                 | CP-WEB-AUTH-004                                          |
-| Título             | 200 con login:true resuelve                              |
-| Tipo / Nivel       | unitaria                                                 |
-| Prioridad          | P0                                                       |
-| Trazabilidad       | plan maestro `TEKOAPP-E2E-MASTER-PLAN.md` M1; oleada W1  |
-| Precondiciones     | Vitest + jsdom + MSW; sin backend.                       |
-| Pasos              | 1. Responder 200 `{login:true}`.<br>2. Llamar `login()`. |
-| Datos de prueba    | —                                                        |
-| Resultado esperado | Resuelve con el resultado.                               |
-| Automatizado en    | `src/features/auth/api.test.ts` — `CP-WEB-AUTH-004 ...`  |
+| Campo              | Contenido                                                          |
+| ------------------ | ------------------------------------------------------------------ |
+| ID                 | CP-WEB-AUTH-004                                                    |
+| Título             | 200 con login:true resuelve                                        |
+| Tipo / Nivel       | unitaria                                                           |
+| Prioridad          | P0                                                                 |
+| Trazabilidad       | plan maestro `openspec/ecosystem/e2e-master-plan.md` M1; oleada W1 |
+| Precondiciones     | Vitest + jsdom + MSW; sin backend.                                 |
+| Pasos              | 1. Responder 200 `{login:true}`.<br>2. Llamar `login()`.           |
+| Datos de prueba    | —                                                                  |
+| Resultado esperado | Resuelve con el resultado.                                         |
+| Automatizado en    | `src/features/auth/api.test.ts` — `CP-WEB-AUTH-004 ...`            |
 
 ### CP-WEB-AUTH-005 — El formulario no redirige ante login:false
 
@@ -70,7 +70,7 @@ Oleada W1. Incluye el login (401, `login:false`), el logout contra `POST /auth/l
 | Título             | El formulario no redirige ante login:false                                                                  |
 | Tipo / Nivel       | unitaria (componente)                                                                                       |
 | Prioridad          | P0                                                                                                          |
-| Trazabilidad       | plan maestro `TEKOAPP-E2E-MASTER-PLAN.md` M1; oleada W1; regresión del bug login:false                      |
+| Trazabilidad       | plan maestro `openspec/ecosystem/e2e-master-plan.md` M1; oleada W1; regresión del bug login:false           |
 | Precondiciones     | Vitest + jsdom + MSW; sin backend.                                                                          |
 | Pasos              | 1. Renderizar `<LoginForm/>`.<br>2. Completar y enviar con el BFF respondiendo `login:false`.               |
 | Datos de prueba    | legacy@tekoapp.com.py                                                                                       |
@@ -85,7 +85,7 @@ Oleada W1. Incluye el login (401, `login:false`), el logout contra `POST /auth/l
 | Título             | El logout del BFF llama a POST auth/logout con Basic Auth y la cookie refreshToken                                                                      |
 | Tipo / Nivel       | unitaria                                                                                                                                                |
 | Prioridad          | P0                                                                                                                                                      |
-| Trazabilidad       | plan maestro `TEKOAPP-E2E-MASTER-PLAN.md` M1; oleada W1; contrato `POST /auth/logout`                                                                   |
+| Trazabilidad       | plan maestro `openspec/ecosystem/e2e-master-plan.md` M1; oleada W1; contrato `POST /auth/logout`                                                        |
 | Precondiciones     | `fetch` y `env` mockeados.                                                                                                                              |
 | Pasos              | 1. Invocar `POST` de la ruta con cookies `accessToken`, `refreshToken` y otra.                                                                          |
 | Datos de prueba    | refreshToken=rt-123                                                                                                                                     |
@@ -94,48 +94,48 @@ Oleada W1. Incluye el login (401, `login:false`), el logout contra `POST /auth/l
 
 ### CP-WEB-AUTH-007 — El logout limpia las cookies aunque el backend responda 500
 
-| Campo              | Contenido                                                       |
-| ------------------ | --------------------------------------------------------------- |
-| ID                 | CP-WEB-AUTH-007                                                 |
-| Título             | El logout limpia las cookies aunque el backend responda 500     |
-| Tipo / Nivel       | unitaria                                                        |
-| Prioridad          | P0                                                              |
-| Trazabilidad       | plan maestro `TEKOAPP-E2E-MASTER-PLAN.md` M1; oleada W1         |
-| Precondiciones     | `fetch` mockeado a 500.                                         |
-| Pasos              | 1. Invocar `POST` de la ruta.                                   |
-| Datos de prueba    | —                                                               |
-| Resultado esperado | 200 y cookies `accessToken`/`refreshToken` limpiadas.           |
-| Automatizado en    | `src/app/api/auth/logout/route.test.ts` — `CP-WEB-AUTH-007 ...` |
+| Campo              | Contenido                                                          |
+| ------------------ | ------------------------------------------------------------------ |
+| ID                 | CP-WEB-AUTH-007                                                    |
+| Título             | El logout limpia las cookies aunque el backend responda 500        |
+| Tipo / Nivel       | unitaria                                                           |
+| Prioridad          | P0                                                                 |
+| Trazabilidad       | plan maestro `openspec/ecosystem/e2e-master-plan.md` M1; oleada W1 |
+| Precondiciones     | `fetch` mockeado a 500.                                            |
+| Pasos              | 1. Invocar `POST` de la ruta.                                      |
+| Datos de prueba    | —                                                                  |
+| Resultado esperado | 200 y cookies `accessToken`/`refreshToken` limpiadas.              |
+| Automatizado en    | `src/app/api/auth/logout/route.test.ts` — `CP-WEB-AUTH-007 ...`    |
 
 ### CP-WEB-AUTH-008 — El logout limpia las cookies aunque el backend esté caído
 
-| Campo              | Contenido                                                       |
-| ------------------ | --------------------------------------------------------------- |
-| ID                 | CP-WEB-AUTH-008                                                 |
-| Título             | El logout limpia las cookies aunque el backend esté caído       |
-| Tipo / Nivel       | unitaria                                                        |
-| Prioridad          | P0                                                              |
-| Trazabilidad       | plan maestro `TEKOAPP-E2E-MASTER-PLAN.md` M1; oleada W1         |
-| Precondiciones     | `fetch` mockeado a rechazar.                                    |
-| Pasos              | 1. Invocar `POST` de la ruta sin cookies.                       |
-| Datos de prueba    | —                                                               |
-| Resultado esperado | 200 y cookies limpiadas.                                        |
-| Automatizado en    | `src/app/api/auth/logout/route.test.ts` — `CP-WEB-AUTH-008 ...` |
+| Campo              | Contenido                                                          |
+| ------------------ | ------------------------------------------------------------------ |
+| ID                 | CP-WEB-AUTH-008                                                    |
+| Título             | El logout limpia las cookies aunque el backend esté caído          |
+| Tipo / Nivel       | unitaria                                                           |
+| Prioridad          | P0                                                                 |
+| Trazabilidad       | plan maestro `openspec/ecosystem/e2e-master-plan.md` M1; oleada W1 |
+| Precondiciones     | `fetch` mockeado a rechazar.                                       |
+| Pasos              | 1. Invocar `POST` de la ruta sin cookies.                          |
+| Datos de prueba    | —                                                                  |
+| Resultado esperado | 200 y cookies limpiadas.                                           |
+| Automatizado en    | `src/app/api/auth/logout/route.test.ts` — `CP-WEB-AUTH-008 ...`    |
 
 ### CP-WEB-AUTH-009 — extractErrorInfo extrae errors[] del 400 y retryAfter del 429
 
-| Campo              | Contenido                                                                         |
-| ------------------ | --------------------------------------------------------------------------------- |
-| ID                 | CP-WEB-AUTH-009                                                                   |
-| Título             | extractErrorInfo extrae errors[] del 400 y retryAfter del 429                     |
-| Tipo / Nivel       | unitaria                                                                          |
-| Prioridad          | P1                                                                                |
-| Trazabilidad       | plan maestro `TEKOAPP-E2E-MASTER-PLAN.md` M1; oleada W1; contrato de errores W1   |
-| Precondiciones     | Funciones puras.                                                                  |
-| Pasos              | 1. Parsear un envelope 400 con `error.errors[]` y uno 429 con `error.retryAfter`. |
-| Datos de prueba    | `{field,value,constraints}`                                                       |
-| Resultado esperado | `fieldErrors` con el primer mensaje por campo; `retryAfter` numérico.             |
-| Automatizado en    | `src/core/api-client/form-errors.test.ts` — `CP-WEB-AUTH-009 ...`                 |
+| Campo              | Contenido                                                                                  |
+| ------------------ | ------------------------------------------------------------------------------------------ |
+| ID                 | CP-WEB-AUTH-009                                                                            |
+| Título             | extractErrorInfo extrae errors[] del 400 y retryAfter del 429                              |
+| Tipo / Nivel       | unitaria                                                                                   |
+| Prioridad          | P1                                                                                         |
+| Trazabilidad       | plan maestro `openspec/ecosystem/e2e-master-plan.md` M1; oleada W1; contrato de errores W1 |
+| Precondiciones     | Funciones puras.                                                                           |
+| Pasos              | 1. Parsear un envelope 400 con `error.errors[]` y uno 429 con `error.retryAfter`.          |
+| Datos de prueba    | `{field,value,constraints}`                                                                |
+| Resultado esperado | `fieldErrors` con el primer mensaje por campo; `retryAfter` numérico.                      |
+| Automatizado en    | `src/core/api-client/form-errors.test.ts` — `CP-WEB-AUTH-009 ...`                          |
 
 ### CP-WEB-AUTH-010 — applyApiFieldErrors aplica solo los campos conocidos del formulario
 
@@ -145,7 +145,7 @@ Oleada W1. Incluye el login (401, `login:false`), el logout contra `POST /auth/l
 | Título             | applyApiFieldErrors aplica solo los campos conocidos del formulario           |
 | Tipo / Nivel       | unitaria                                                                      |
 | Prioridad          | P1                                                                            |
-| Trazabilidad       | plan maestro `TEKOAPP-E2E-MASTER-PLAN.md` M1; oleada W1                       |
+| Trazabilidad       | plan maestro `openspec/ecosystem/e2e-master-plan.md` M1; oleada W1            |
 | Precondiciones     | `setError` simulado.                                                          |
 | Pasos              | 1. Invocar el helper con un `ApiError` 400 con un campo conocido y uno ajeno. |
 | Datos de prueba    | email conocido; campoAjeno                                                    |
@@ -154,18 +154,18 @@ Oleada W1. Incluye el login (401, `login:false`), el logout contra `POST /auth/l
 
 ### CP-WEB-AUTH-011 — applyApiFieldErrors ignora errores que no son 400
 
-| Campo              | Contenido                                                         |
-| ------------------ | ----------------------------------------------------------------- |
-| ID                 | CP-WEB-AUTH-011                                                   |
-| Título             | applyApiFieldErrors ignora errores que no son 400                 |
-| Tipo / Nivel       | unitaria                                                          |
-| Prioridad          | P1                                                                |
-| Trazabilidad       | plan maestro `TEKOAPP-E2E-MASTER-PLAN.md` M1; oleada W1           |
-| Precondiciones     | —                                                                 |
-| Pasos              | 1. Invocar con `Error` genérico y con `ApiError` 500.             |
-| Datos de prueba    | —                                                                 |
-| Resultado esperado | Devuelve false; `setError` no se llama.                           |
-| Automatizado en    | `src/core/api-client/form-errors.test.ts` — `CP-WEB-AUTH-011 ...` |
+| Campo              | Contenido                                                          |
+| ------------------ | ------------------------------------------------------------------ |
+| ID                 | CP-WEB-AUTH-011                                                    |
+| Título             | applyApiFieldErrors ignora errores que no son 400                  |
+| Tipo / Nivel       | unitaria                                                           |
+| Prioridad          | P1                                                                 |
+| Trazabilidad       | plan maestro `openspec/ecosystem/e2e-master-plan.md` M1; oleada W1 |
+| Precondiciones     | —                                                                  |
+| Pasos              | 1. Invocar con `Error` genérico y con `ApiError` 500.              |
+| Datos de prueba    | —                                                                  |
+| Resultado esperado | Devuelve false; `setError` no se llama.                            |
+| Automatizado en    | `src/core/api-client/form-errors.test.ts` — `CP-WEB-AUTH-011 ...`  |
 
 ### CP-WEB-AUTH-012 — Un 429 muestra un toast con el retryAfter
 
@@ -175,7 +175,7 @@ Oleada W1. Incluye el login (401, `login:false`), el logout contra `POST /auth/l
 | Título             | Un 429 muestra un toast con el retryAfter                             |
 | Tipo / Nivel       | unitaria                                                              |
 | Prioridad          | P1                                                                    |
-| Trazabilidad       | plan maestro `TEKOAPP-E2E-MASTER-PLAN.md` M1; oleada W1               |
+| Trazabilidad       | plan maestro `openspec/ecosystem/e2e-master-plan.md` M1; oleada W1    |
 | Precondiciones     | `sonner` mockeado.                                                    |
 | Pasos              | 1. Renderizar un query que falla con `ApiError` 429, `retryAfter=42`. |
 | Datos de prueba    | retryAfter=42                                                         |
@@ -184,18 +184,18 @@ Oleada W1. Incluye el login (401, `login:false`), el logout contra `POST /auth/l
 
 ### CP-WEB-AUTH-013 — Un 403 de un query llega al error boundary; un 500 no
 
-| Campo              | Contenido                                                                                                |
-| ------------------ | -------------------------------------------------------------------------------------------------------- |
-| ID                 | CP-WEB-AUTH-013                                                                                          |
-| Título             | Un 403 de un query llega al error boundary; un 500 no                                                    |
-| Tipo / Nivel       | unitaria                                                                                                 |
-| Prioridad          | P1                                                                                                       |
-| Trazabilidad       | plan maestro `TEKOAPP-E2E-MASTER-PLAN.md` M1; oleada W1; matriz de error transversal (403 como pantalla) |
-| Precondiciones     | Boundary de prueba.                                                                                      |
-| Pasos              | 1. Renderizar un query que falla con 403.<br>2. Renderizar otro que falla con 500.                       |
-| Datos de prueba    | —                                                                                                        |
-| Resultado esperado | El 403 se propaga al boundary (en la app, `app/error.tsx` muestra "sin acceso"); el 500 no se propaga.   |
-| Automatizado en    | `src/core/providers/query-provider.test.tsx` — `CP-WEB-AUTH-013 ...`                                     |
+| Campo              | Contenido                                                                                                           |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------- |
+| ID                 | CP-WEB-AUTH-013                                                                                                     |
+| Título             | Un 403 de un query llega al error boundary; un 500 no                                                               |
+| Tipo / Nivel       | unitaria                                                                                                            |
+| Prioridad          | P1                                                                                                                  |
+| Trazabilidad       | plan maestro `openspec/ecosystem/e2e-master-plan.md` M1; oleada W1; matriz de error transversal (403 como pantalla) |
+| Precondiciones     | Boundary de prueba.                                                                                                 |
+| Pasos              | 1. Renderizar un query que falla con 403.<br>2. Renderizar otro que falla con 500.                                  |
+| Datos de prueba    | —                                                                                                                   |
+| Resultado esperado | El 403 se propaga al boundary (en la app, `app/error.tsx` muestra "sin acceso"); el 500 no se propaga.              |
+| Automatizado en    | `src/core/providers/query-provider.test.tsx` — `CP-WEB-AUTH-013 ...`                                                |
 
 ### CP-WEB-AUTH-101 — Login OK de admin aterriza en /admin
 
@@ -205,7 +205,7 @@ Oleada W1. Incluye el login (401, `login:false`), el logout contra `POST /auth/l
 | Título             | Login OK de admin aterriza en /admin                                                                                                                                            |
 | Tipo / Nivel       | e2e (backend real)                                                                                                                                                              |
 | Prioridad          | P0                                                                                                                                                                              |
-| Trazabilidad       | plan maestro `TEKOAPP-E2E-MASTER-PLAN.md` M1; oleada W1; aterrizaje por rol (ítem 4, 1728880)                                                                                   |
+| Trazabilidad       | plan maestro `openspec/ecosystem/e2e-master-plan.md` M1; oleada W1; aterrizaje por rol (ítem 4, 1728880)                                                                        |
 | Precondiciones     | Stack e2e del Backend arriba (`pnpm e2e:up && pnpm e2e:seed && pnpm e2e:serve`) y Next standalone levantado por `playwright.real.config.ts`.                                    |
 | Pasos              | 1. Abrir `/login`.<br>2. Ingresar como admin.<br>3. Ir a `/` (home del modo cliente) y volver con "Ir al panel de administración".                                              |
 | Datos de prueba    | admin@tekoapp.com.py / Tekoapp123!                                                                                                                                              |
@@ -220,7 +220,7 @@ Oleada W1. Incluye el login (401, `login:false`), el logout contra `POST /auth/l
 | Título             | Login OK de cliente llega a la home del modo cliente                                                                                         |
 | Tipo / Nivel       | e2e (backend real)                                                                                                                           |
 | Prioridad          | P0                                                                                                                                           |
-| Trazabilidad       | plan maestro `TEKOAPP-E2E-MASTER-PLAN.md` M1; oleada W1                                                                                      |
+| Trazabilidad       | plan maestro `openspec/ecosystem/e2e-master-plan.md` M1; oleada W1                                                                           |
 | Precondiciones     | Stack e2e del Backend arriba (`pnpm e2e:up && pnpm e2e:seed && pnpm e2e:serve`) y Next standalone levantado por `playwright.real.config.ts`. |
 | Pasos              | 1. Ingresar como cliente_a.                                                                                                                  |
 | Datos de prueba    | cliente_a@e2e.tekoapp.local                                                                                                                  |
@@ -235,7 +235,7 @@ Oleada W1. Incluye el login (401, `login:false`), el logout contra `POST /auth/l
 | Título             | Login OK de profesional aterriza en /pro                                                                                                     |
 | Tipo / Nivel       | e2e (backend real)                                                                                                                           |
 | Prioridad          | P0                                                                                                                                           |
-| Trazabilidad       | plan maestro `TEKOAPP-E2E-MASTER-PLAN.md` M1; oleada W1; aterrizaje por rol (ítem 4, 1728880)                                                |
+| Trazabilidad       | plan maestro `openspec/ecosystem/e2e-master-plan.md` M1; oleada W1; aterrizaje por rol (ítem 4, 1728880)                                     |
 | Precondiciones     | Stack e2e del Backend arriba (`pnpm e2e:up && pnpm e2e:seed && pnpm e2e:serve`) y Next standalone levantado por `playwright.real.config.ts`. |
 | Pasos              | 1. Ingresar como pro_aprobado.                                                                                                               |
 | Datos de prueba    | pro_aprobado@e2e.tekoapp.local                                                                                                               |
@@ -250,7 +250,7 @@ Oleada W1. Incluye el login (401, `login:false`), el logout contra `POST /auth/l
 | Título             | Email inexistente: error genérico y sigue en /login                                                                                          |
 | Tipo / Nivel       | e2e (backend real)                                                                                                                           |
 | Prioridad          | P0                                                                                                                                           |
-| Trazabilidad       | plan maestro `TEKOAPP-E2E-MASTER-PLAN.md` M1; oleada W1; regresión del bug login:false                                                       |
+| Trazabilidad       | plan maestro `openspec/ecosystem/e2e-master-plan.md` M1; oleada W1; regresión del bug login:false                                            |
 | Precondiciones     | Stack e2e del Backend arriba (`pnpm e2e:up && pnpm e2e:seed && pnpm e2e:serve`) y Next standalone levantado por `playwright.real.config.ts`. |
 | Pasos              | 1. Ingresar un email que no existe con cualquier password.                                                                                   |
 | Datos de prueba    | no-existe@e2e.tekoapp.local                                                                                                                  |
@@ -265,7 +265,7 @@ Oleada W1. Incluye el login (401, `login:false`), el logout contra `POST /auth/l
 | Título             | Password incorrecta: mismo error, sin cookie de sesión                                                                                       |
 | Tipo / Nivel       | e2e (backend real)                                                                                                                           |
 | Prioridad          | P0                                                                                                                                           |
-| Trazabilidad       | plan maestro `TEKOAPP-E2E-MASTER-PLAN.md` M1; oleada W1                                                                                      |
+| Trazabilidad       | plan maestro `openspec/ecosystem/e2e-master-plan.md` M1; oleada W1                                                                           |
 | Precondiciones     | Stack e2e del Backend arriba (`pnpm e2e:up && pnpm e2e:seed && pnpm e2e:serve`) y Next standalone levantado por `playwright.real.config.ts`. |
 | Pasos              | 1. Ingresar cliente_a con password incorrecta.                                                                                               |
 | Datos de prueba    | Incorrecta-1!                                                                                                                                |
@@ -280,7 +280,7 @@ Oleada W1. Incluye el login (401, `login:false`), el logout contra `POST /auth/l
 | Título             | Registro de un usuario nuevo con email único                                                                                                 |
 | Tipo / Nivel       | e2e (backend real)                                                                                                                           |
 | Prioridad          | P1                                                                                                                                           |
-| Trazabilidad       | plan maestro `TEKOAPP-E2E-MASTER-PLAN.md` M1; oleada W1                                                                                      |
+| Trazabilidad       | plan maestro `openspec/ecosystem/e2e-master-plan.md` M1; oleada W1                                                                           |
 | Precondiciones     | Stack e2e del Backend arriba (`pnpm e2e:up && pnpm e2e:seed && pnpm e2e:serve`) y Next standalone levantado por `playwright.real.config.ts`. |
 | Pasos              | 1. Abrir `/register`.<br>2. Completar el formulario con un email único por corrida y aceptar términos.<br>3. Enviar.                         |
 | Datos de prueba    | `web.e2e.<ts>.<rand>@e2e.tekoapp.local`                                                                                                      |
@@ -295,7 +295,7 @@ Oleada W1. Incluye el login (401, `login:false`), el logout contra `POST /auth/l
 | Título             | Logout limpia cookies, revoca el refresh y /admin vuelve a /login                                                                                                                         |
 | Tipo / Nivel       | e2e (backend real)                                                                                                                                                                        |
 | Prioridad          | P0                                                                                                                                                                                        |
-| Trazabilidad       | plan maestro `TEKOAPP-E2E-MASTER-PLAN.md` M1; oleada W1; contrato `POST /auth/logout`                                                                                                     |
+| Trazabilidad       | plan maestro `openspec/ecosystem/e2e-master-plan.md` M1; oleada W1; contrato `POST /auth/logout`                                                                                          |
 | Precondiciones     | Stack e2e del Backend arriba (`pnpm e2e:up && pnpm e2e:seed && pnpm e2e:serve`) y Next standalone levantado por `playwright.real.config.ts`.                                              |
 | Pasos              | 1. Login admin; guardar el valor de `refreshToken`.<br>2. Menú de usuario > Cerrar sesión.<br>3. Ir a `/admin`.<br>4. Llamar `POST /auth/refresh-token` del backend con el refresh viejo. |
 | Datos de prueba    | admin                                                                                                                                                                                     |
@@ -310,7 +310,7 @@ Oleada W1. Incluye el login (401, `login:false`), el logout contra `POST /auth/l
 | Título             | cliente_a en /admin ve la pantalla de sin acceso (no crash)                                                                                  |
 | Tipo / Nivel       | e2e (backend real)                                                                                                                           |
 | Prioridad          | P0                                                                                                                                           |
-| Trazabilidad       | plan maestro `TEKOAPP-E2E-MASTER-PLAN.md` M1; oleada W1; matriz de error: 403 renderizado                                                    |
+| Trazabilidad       | plan maestro `openspec/ecosystem/e2e-master-plan.md` M1; oleada W1; matriz de error: 403 renderizado                                         |
 | Precondiciones     | Stack e2e del Backend arriba (`pnpm e2e:up && pnpm e2e:seed && pnpm e2e:serve`) y Next standalone levantado por `playwright.real.config.ts`. |
 | Pasos              | 1. Login cliente_a.<br>2. Ir a `/admin`.                                                                                                     |
 | Datos de prueba    | cliente_a                                                                                                                                    |
@@ -325,7 +325,7 @@ Oleada W1. Incluye el login (401, `login:false`), el logout contra `POST /auth/l
 | Título             | Compliance ve las páginas legales (DEF-WEB-001: Corregido, 3d32892)                                                                                                                                                                                                                                                                                                                                                                 |
 | Tipo / Nivel       | e2e (backend real)                                                                                                                                                                                                                                                                                                                                                                                                                  |
 | Prioridad          | P1                                                                                                                                                                                                                                                                                                                                                                                                                                  |
-| Trazabilidad       | plan maestro `TEKOAPP-E2E-MASTER-PLAN.md` M1; oleada W1; DEF-WEB-001 → **Corregido** (3d32892)                                                                                                                                                                                                                                                                                                                                      |
+| Trazabilidad       | plan maestro `openspec/ecosystem/e2e-master-plan.md` M1; oleada W1; DEF-WEB-001 → **Corregido** (3d32892)                                                                                                                                                                                                                                                                                                                           |
 | Precondiciones     | Stack e2e del Backend arriba (`pnpm e2e:up && pnpm e2e:seed && pnpm e2e:serve`) y Next standalone levantado por `playwright.real.config.ts`.                                                                                                                                                                                                                                                                                        |
 | Pasos              | 1. Login compliance.<br>2. Visitar `/admin/legal/consent-audit`, `/document-versions`, `/retention-policies`.                                                                                                                                                                                                                                                                                                                       |
 | Datos de prueba    | compliance@e2e.tekoapp.local (permisos `legal.config:manage`, `legal.consent-audit:read`)                                                                                                                                                                                                                                                                                                                                           |
@@ -340,7 +340,7 @@ Oleada W1. Incluye el login (401, `login:false`), el logout contra `POST /auth/l
 | Título             | Compliance no accede a páginas de admin ajenas                                                                                               |
 | Tipo / Nivel       | e2e (backend real)                                                                                                                           |
 | Prioridad          | P1                                                                                                                                           |
-| Trazabilidad       | plan maestro `TEKOAPP-E2E-MASTER-PLAN.md` M1; oleada W1                                                                                      |
+| Trazabilidad       | plan maestro `openspec/ecosystem/e2e-master-plan.md` M1; oleada W1                                                                           |
 | Precondiciones     | Stack e2e del Backend arriba (`pnpm e2e:up && pnpm e2e:seed && pnpm e2e:serve`) y Next standalone levantado por `playwright.real.config.ts`. |
 | Pasos              | 1. Login compliance.<br>2. Ir a `/admin/users`.                                                                                              |
 | Datos de prueba    | compliance                                                                                                                                   |
@@ -355,7 +355,7 @@ Oleada W1. Incluye el login (401, `login:false`), el logout contra `POST /auth/l
 | Título             | La sesión sobrevive a un reload y el JWT no es visible desde JS                                                                              |
 | Tipo / Nivel       | e2e (backend real)                                                                                                                           |
 | Prioridad          | P0                                                                                                                                           |
-| Trazabilidad       | plan maestro `TEKOAPP-E2E-MASTER-PLAN.md` M1; oleada W1; plan maestro M1 (JWT nunca visible en JS)                                           |
+| Trazabilidad       | plan maestro `openspec/ecosystem/e2e-master-plan.md` M1; oleada W1; plan maestro M1 (JWT nunca visible en JS)                                |
 | Precondiciones     | Stack e2e del Backend arriba (`pnpm e2e:up && pnpm e2e:seed && pnpm e2e:serve`) y Next standalone levantado por `playwright.real.config.ts`. |
 | Pasos              | 1. Login cliente_a.<br>2. Recargar.<br>3. Leer `document.cookie`.                                                                            |
 | Datos de prueba    | cliente_a                                                                                                                                    |

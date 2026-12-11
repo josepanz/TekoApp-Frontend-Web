@@ -1,6 +1,6 @@
 # CP-A11Y — Accesibilidad con axe (Web contra backend real)
 
-Cada página visitada por los specs reales se escanea con `scanA11y` (`e2e/real/support.ts`). Las violaciones serious/critical se documentan como `DEF-WEB-NNN` y no hacen fallar el run (anotaciones `a11y`/`a11y-scan` del test, tabla en el informe). Formato según `C:\workspace\QA-DOC-STANDARD.md` §2.
+Cada página visitada por los specs reales se escanea con `scanA11y` (`e2e/real/support.ts`). Las violaciones serious/critical se documentan como `DEF-WEB-NNN` y no hacen fallar el run (anotaciones `a11y`/`a11y-scan` del test, tabla en el informe). Formato según `openspec/ecosystem/qa-doc-standard.md` §2.
 
 ### CP-WEB-A11Y-001 — Sin violaciones axe serious/critical en /admin/categories
 
