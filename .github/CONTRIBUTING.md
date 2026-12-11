@@ -235,6 +235,7 @@ trazabilidad al inicio de cada test nuevo o tocado.
    real e informe QA.
 5. Sin secretos, tokens, datos personales ni capturas con datos reales en el diff.
 6. PR contra `develop` con la [plantilla](pull_request_template.md). Se mergea con **squash** y
-   el título define la versión: `feat:` → minor, `fix:` → patch; `docs:`, `test:` y `chore:` no
-   generan versión.
+   el título define la versión: `feat:`/`refactor:` → minor; `fix:`/`perf:`/`docs:`/`ci:` →
+   patch; `test:`/`chore:` no generan versión. Ramas, promociones y hotfixes:
+   [`gitflow.md`](../openspec/ecosystem/gitflow.md).
 7. Si depende de un cambio del backend, enlazá su PR.
