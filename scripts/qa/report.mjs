@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Generador de informes QA (estándar C:\workspace\QA-DOC-STANDARD.md §3). Sin dependencias.
+ * Generador de informes QA (estándar openspec/ecosystem/qa-doc-standard.md §3). Sin dependencias.
  *
  * Uso:  node scripts/qa/report.mjs <unit|e2e|e2e-real>
  *   - e2e-real: Playwright contra el backend REAL de e2e (`playwright.real.config.ts`).

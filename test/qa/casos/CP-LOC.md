@@ -2,7 +2,7 @@
 
 Módulo de geolocalización del admin (`src/features/locations`). El backend entrega ubicación aproximada (±300 m) y solo de profesionales en línea; el frontend se alineó en 716df29.
 
-Formato según `C:\workspace\QA-DOC-STANDARD.md` §2. Los pasos son reproducibles a mano; la columna "Automatizado en" apunta al test real (archivo + nombre del `it`/`test`).
+Formato según `openspec/ecosystem/qa-doc-standard.md` §2. Los pasos son reproducibles a mano; la columna "Automatizado en" apunta al test real (archivo + nombre del `it`/`test`).
 
 ### CP-WEB-LOC-001 — Muestra un mensaje si falta la API key de Google Maps
 

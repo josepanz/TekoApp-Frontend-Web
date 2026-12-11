@@ -45,6 +45,14 @@ superficie futura) nace de un solo lugar:
 
 ---
 
+## Visión, estado y planes del ecosistema
+
+La documentación compartida por los tres repos vive en [`openspec/ecosystem/`](openspec/ecosystem/README.md) y es idéntica en todos:
+
+- [Resumen ejecutivo (PDF)](openspec/ecosystem/teko-ecosystem.pdf) y su fuente [`executive-summary.md`](openspec/ecosystem/executive-summary.md).
+- [Visión del ecosistema](openspec/ecosystem/vision.md) y [estado actual](openspec/ecosystem/current-state.md).
+- [Plan maestro de pruebas E2E](openspec/ecosystem/e2e-master-plan.md), [estándar de documentación QA](openspec/ecosystem/qa-doc-standard.md) y [especificación del checkout Dinelco](openspec/ecosystem/dinelco-checkout-spec.md).
+
 ## Ecosistema de repositorios
 
 | Componente                  | Repositorio                                                           | Stack                                     |
@@ -191,3 +199,7 @@ docker run -p 3001:3001 --env-file .env tekoapp-frontend-web:latest
 - Email: josepanza1@gmail.com
 
 ✨ _"Conectando talento con necesidad, donde sea, cuando sea."_
+
+## Licencia
+
+Software propietario. © 2026 José Panza. Todos los derechos reservados; ver [LICENSE](LICENSE). Para contribuir: [`.github/CONTRIBUTING.md`](.github/CONTRIBUTING.md). Seguridad: [`.github/SECURITY.md`](.github/SECURITY.md).

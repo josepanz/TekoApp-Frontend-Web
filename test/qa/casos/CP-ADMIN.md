@@ -1,8 +1,8 @@
 # CP-ADMIN — Backoffice admin: tablas, promociones, consent-audit
 
-Módulo M10 (admin backoffice) del plan maestro `C:\workspace\TEKOAPP-E2E-MASTER-PLAN.md`. Alcance: tablas migradas al `DataTable` (2c4f8ad), `PromotionFormDialog` dividido (09f7303) y combobox con búsqueda de consent-audit (0c0fb4a).
+Módulo M10 (admin backoffice) del plan maestro `openspec/ecosystem/e2e-master-plan.md`. Alcance: tablas migradas al `DataTable` (2c4f8ad), `PromotionFormDialog` dividido (09f7303) y combobox con búsqueda de consent-audit (0c0fb4a).
 
-Formato según `C:\workspace\QA-DOC-STANDARD.md` §2. Los pasos son reproducibles a mano; la columna "Automatizado en" apunta al test real (archivo + nombre del `it`/`test`).
+Formato según `openspec/ecosystem/qa-doc-standard.md` §2. Los pasos son reproducibles a mano; la columna "Automatizado en" apunta al test real (archivo + nombre del `it`/`test`).
 
 ### CP-WEB-ADMIN-001 — UsersTable (users) renderiza, pagina y muestra vacío/error tras migrar al DataTable
 

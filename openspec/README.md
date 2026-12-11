@@ -38,3 +38,7 @@ Cada spec asume el patrón ya establecido del repo: `src/features/<dominio>/` (`
 `pnpm generate:feature <nombre> --paginated` como punto de partida (ver
 `.claude/rules/typescript.md`), tipos desde `pnpm generate:api-types` una vez el backend exponga
 los endpoints de `TekoApp-Backend/openspec/specs/`.
+
+## Ecosistema
+
+[`ecosystem/`](ecosystem/README.md) reúne la visión, el estado actual, el plan maestro E2E, el estándar QA, la especificación del checkout Dinelco y el resumen ejecutivo en PDF. Es la misma carpeta en los tres repos; se edita en uno y se sincroniza con `ecosystem/tools/sync.mjs`.

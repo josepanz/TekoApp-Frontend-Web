@@ -63,7 +63,7 @@ if (process.env.E2E_REAL_SKIP_BUILD !== '1') {
 }
 
 // stdout/stderr de Next: se muestran y, con `QA_LOGS_DIR` (lo define `qa:e2e-real`), se guardan en
-// `<QA_LOGS_DIR>/next.log` para el resumen de logs del informe (QA-DOC-STANDARD.md §3.7).
+// `<QA_LOGS_DIR>/next.log` para el resumen de logs del informe (openspec/ecosystem/qa-doc-standard.md §3.7).
 const nextLog = openLog('next');
 const server = spawn(process.execPath, ['.next/standalone/server.js'], {
   cwd: ROOT,

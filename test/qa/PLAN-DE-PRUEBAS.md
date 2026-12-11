@@ -1,6 +1,6 @@
 # Plan de pruebas — TekoApp-Frontend-Web
 
-Contexto: `C:\workspace\TEKOAPP-E2E-MASTER-PLAN.md` (§3 módulos/prioridades, §6 auditoría UI/UX). Prioridades P0–P3 como allí.
+Contexto: `openspec/ecosystem/e2e-master-plan.md` (§3 módulos/prioridades, §6 auditoría UI/UX). Prioridades P0–P3 como allí.
 
 ## 1. Alcance
 

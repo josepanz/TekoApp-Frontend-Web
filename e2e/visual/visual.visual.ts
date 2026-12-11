@@ -3,7 +3,7 @@
  * Casos: CP-WEB-VIS-001..006 (ver test/qa/casos/CP-VIS.md)
  * Tipo: e2e visual   Prioridad: P2
  * Precondiciones: `pnpm test:visual` (fake-backend FAKE_SEED=visual, build standalone, baselines Windows/Chromium)
- * Trazabilidad: QA-DOC-STANDARD §3.8
+ * Trazabilidad: openspec/ecosystem/qa-doc-standard.md §3.8
  */
 import { mkdirSync } from 'node:fs';
 import { resolve } from 'node:path';

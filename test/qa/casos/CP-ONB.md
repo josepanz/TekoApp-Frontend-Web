@@ -1,6 +1,6 @@
 # CP-ONB — Onboarding profesional, uploads e imágenes por presigned (M3)
 
-Oleada W2. Flujo cruzado usuario nuevo → admin → cliente, subida de documentos (multipart al backend, con consentimiento), portafolio y vistas que usan URL presignada, contra el backend real de e2e (rama `test/e2e-w2-onboarding-marketplace`). Formato según `C:\workspace\QA-DOC-STANDARD.md` §2; los archivos de test llevan el encabezado de §4.
+Oleada W2. Flujo cruzado usuario nuevo → admin → cliente, subida de documentos (multipart al backend, con consentimiento), portafolio y vistas que usan URL presignada, contra el backend real de e2e (rama `test/e2e-w2-onboarding-marketplace`). Formato según `openspec/ecosystem/qa-doc-standard.md` §2; los archivos de test llevan el encabezado de §4.
 
 Los casos `CP-WEB-ONB-00x` y `CP-WEB-IMG-00x` son unitarios (Vitest + MSW); `1xx` son e2e por UI con varios `browser.newContext()`; `2xx` son e2e de contrato por el BFF (`/api/backend/*`). Ya no queda ningún `test.fail()`: DEF-BE-027..029 se resolvieron en el backend (contrato nuevo) y sus casos son tests normales.
 
