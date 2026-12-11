@@ -4,12 +4,15 @@
  * Tipo: unitaria (componente)   Prioridad: P1
  * Precondiciones: Vitest + jsdom + user-event; sin red.
  * Trazabilidad: rama feat/admin-ui-datatable-emptystate, commit d1c7bfd
+ *
+ * Ampliado (UI-WEB-002 y UI-WEB-004): vista de tarjetas en móvil y fila clickeable + menú ⋯.
+ * Casos: CP-WEB-UI-103..104 (tarjetas, fila clickeable, menú de acciones). Prioridad: P1
  */
 import type { ColumnDef } from '@tanstack/react-table';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
-import { describe, expect, it, vi } from 'vitest';
-import { render, screen, waitFor } from '@/test/render';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { render, screen, waitFor, within } from '@/test/render';
 import { DataTable } from './data-table';
 import { DataTableSearch, DataTableToolbar } from './data-table-toolbar';
 import { createActionsColumn } from './columns';
@@ -282,5 +285,142 @@ describe('DataTable — ordenamiento', () => {
     expect(
       screen.getByRole('columnheader', { name: 'Nombre' }),
     ).not.toHaveAttribute('aria-sort');
+  });
+});
+
+describe('DataTable responsive y acciones por fila (UI-WEB-002, UI-WEB-004)', () => {
+  type Pay = {
+    id: string;
+    concept: string;
+    status: string;
+    amount: string;
+    date: string;
+    extra: string;
+  };
+  const payCols: ColumnDef<Pay>[] = [
+    { accessorKey: 'concept', header: 'Concepto' },
+    { accessorKey: 'amount', header: 'Monto' },
+    {
+      accessorKey: 'status',
+      header: 'Estado',
+      cell: ({ row }) => <span data-testid="badge">{row.original.status}</span>,
+    },
+    { accessorKey: 'date', header: 'Fecha' },
+    { accessorKey: 'extra', header: 'Extra' },
+    createActionsColumn<Pay>({
+      header: 'Acciones',
+      cell: () => <button type="button">Cancelar</button>,
+    }),
+  ];
+  const payData: Pay[] = [
+    {
+      id: 'p1',
+      concept: 'Plomería',
+      status: 'Pagado',
+      amount: 'Gs. 10',
+      date: 'ayer',
+      extra: 'x',
+    },
+  ];
+  const realMatchMedia = window.matchMedia;
+
+  afterEach(() => {
+    window.matchMedia = realMatchMedia;
+  });
+
+  function useMobileViewport() {
+    window.matchMedia = ((query: string) => ({
+      matches: false,
+      media: query,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+    })) as unknown as typeof window.matchMedia;
+  }
+
+  it('en escritorio renderiza la tabla y no las tarjetas', () => {
+    render(<DataTable columns={payCols} data={payData} />);
+
+    expect(screen.getByRole('table')).toBeInTheDocument();
+    expect(document.querySelector('[data-slot="data-table-card"]')).toBeNull();
+  });
+
+  it('debajo de md renderiza tarjetas: título, badge de estado, 2 metadatos y la acción', () => {
+    useMobileViewport();
+    render(<DataTable columns={payCols} data={payData} />);
+
+    expect(screen.queryByRole('table')).toBeNull();
+    const card = document.querySelector(
+      '[data-slot="data-table-card"]',
+    ) as HTMLElement;
+    expect(within(card).getByText('Plomería')).toBeInTheDocument();
+    expect(within(card).getByTestId('badge')).toHaveTextContent('Pagado');
+    // Solo 2 metadatos: Monto y Fecha; "Extra" queda fuera de la tarjeta.
+    expect(within(card).getByText('Monto')).toBeInTheDocument();
+    expect(within(card).getByText('Fecha')).toBeInTheDocument();
+    expect(within(card).queryByText('Extra')).toBeNull();
+    expect(
+      within(card).getByRole('button', { name: 'Cancelar' }),
+    ).toBeInTheDocument();
+  });
+
+  it('meta.mobile fuerza la zona de una columna o la oculta', () => {
+    useMobileViewport();
+    const cols: ColumnDef<Pay>[] = [
+      {
+        accessorKey: 'concept',
+        header: 'Concepto',
+        meta: { mobile: 'hidden' },
+      },
+      { accessorKey: 'amount', header: 'Monto', meta: { mobile: 'title' } },
+    ];
+    render(<DataTable columns={cols} data={payData} />);
+
+    expect(screen.getByText('Gs. 10')).toBeInTheDocument();
+    expect(screen.queryByText('Plomería')).toBeNull();
+  });
+
+  it('con getRowHref, clickear la fila dispara el link de detalle pero no los botones internos', async () => {
+    const user = userEvent.setup();
+    render(
+      <DataTable
+        columns={payCols}
+        data={payData}
+        getRowHref={(row) => `/pagos/${row.id}`}
+      />,
+    );
+    const link = document.querySelector(
+      'a[data-row-link]',
+    ) as HTMLAnchorElement;
+    expect(link).toHaveAttribute('href', '/pagos/p1');
+    const onLinkClick = vi.fn((event: Event) => event.preventDefault());
+    link.addEventListener('click', onLinkClick);
+
+    await user.click(screen.getByRole('button', { name: 'Cancelar' }));
+    expect(onLinkClick).not.toHaveBeenCalled();
+
+    await user.click(screen.getByText('Plomería'));
+    expect(onLinkClick).toHaveBeenCalledTimes(1);
+  });
+
+  it('el menú ⋯ ofrece "Ver detalle" y las acciones secundarias', async () => {
+    const user = userEvent.setup();
+    const onEdit = vi.fn();
+    render(
+      <DataTable
+        columns={[payCols[0]]}
+        data={payData}
+        getRowHref={(row) => `/pagos/${row.id}`}
+        getRowMenuItems={() => [{ label: 'Editar', onSelect: onEdit }]}
+      />,
+    );
+
+    await user.click(
+      screen.getByRole('button', { name: 'Acciones de la fila' }),
+    );
+    expect(
+      await screen.findByRole('menuitem', { name: 'Ver detalle' }),
+    ).toHaveAttribute('href', '/pagos/p1');
+    await user.click(screen.getByRole('menuitem', { name: 'Editar' }));
+    expect(onEdit).toHaveBeenCalledTimes(1);
   });
 });

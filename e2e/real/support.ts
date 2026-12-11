@@ -9,6 +9,9 @@ import {
 } from '@playwright/test';
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { captureScreen } from './support/screens';
+
+export { captureScreen };
 
 export const BACKEND_API_URL =
   process.env.E2E_BACKEND_API_URL ??
@@ -77,6 +80,8 @@ export async function loginUi(page: Page, who: UserKey): Promise<void> {
   } else {
     await expect(page).toHaveURL(LANDING[who]);
   }
+  await settle(page);
+  await captureScreen(page, `login-${who}`);
 }
 
 /**
@@ -170,7 +175,16 @@ export async function scanA11y(page: Page, label: string): Promise<number> {
           null &&
         [...document.querySelectorAll('[data-sonner-toast]')].every(
           (t) => getComputedStyle(t).opacity === '1',
-        ),
+        ) &&
+        // Transiciones CSS en curso (p. ej. el hover de un boton bajo el puntero, `transition-colors`):
+        // axe mediria el color intermedio y no el final (falso positivo de color-contrast).
+        document
+          .getAnimations()
+          .every(
+            (a) =>
+              a.playState !== 'running' ||
+              a.effect?.getComputedTiming().iterations === Infinity,
+          ),
       undefined,
       { timeout: 3_000 },
     )
@@ -219,6 +233,7 @@ export async function visit(
 ): Promise<void> {
   await page.goto(path);
   await settle(page);
+  await captureScreen(page, label);
   await scanA11y(page, label);
 }
 

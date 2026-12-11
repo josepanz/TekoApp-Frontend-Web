@@ -20,6 +20,7 @@ import {
   setTheme,
   type UserKey,
   visit,
+  captureScreen,
 } from './support';
 
 const RUN_ID = `${Date.now().toString(36)}${Math.floor(Math.random() * 1e3)}`;
@@ -35,6 +36,7 @@ async function asRole(browser: Browser, who: UserKey): Promise<Page> {
 /** El cliente solicita un servicio en `/solicitar` (categoria Plomeria del seed). */
 async function solicitar(page: Page, title: string): Promise<void> {
   await page.goto('/solicitar');
+  await captureScreen(page, 'solicitar');
   await settle(page);
   await page.getByLabel('Título').fill(title);
   await page
@@ -124,6 +126,7 @@ test.describe('M4 Marketplace', () => {
 
     await solicitar(cliente, title);
     await pro.goto('/pro/solicitudes');
+    await captureScreen(pro, 'pro-solicitudes');
     await settle(pro);
     await findRowAcrossPages(pro, title);
 
@@ -162,6 +165,7 @@ test.describe('M4 Marketplace', () => {
     await solicitar(cliente, title);
 
     await pro.goto('/pro/solicitudes');
+    await captureScreen(pro, 'pro-solicitudes');
     await settle(pro);
     await (
       await findRowAcrossPages(pro, title)
@@ -171,6 +175,7 @@ test.describe('M4 Marketplace', () => {
     await expect(pro.getByText('Servicio aceptado')).toBeVisible();
 
     await pro.goto('/pro/servicios');
+    await captureScreen(pro, 'pro-servicios');
     await settle(pro);
     await (
       await findRowAcrossPages(pro, title)
@@ -182,6 +187,7 @@ test.describe('M4 Marketplace', () => {
     // Segunda pestana (mismo contexto = misma sesion) que quedo con la vista "En curso".
     const tab2 = await pro.context().newPage();
     await tab2.goto('/pro/servicios');
+    await captureScreen(tab2, 'pro-servicios');
     await settle(tab2);
     const row2 = await findRowAcrossPages(tab2, title);
     await expect(row2).toContainText('En curso');
@@ -296,6 +302,7 @@ test.describe('M4 Marketplace', () => {
 
     // Navegacion explicita: no depende del redirect `/pro` -> `/pro/solicitudes` del aterrizaje (DEF-WEB-014).
     await proPend.goto('/pro/solicitudes');
+    await captureScreen(proPend, 'pro-solicitudes');
     await expect(proPend).toHaveURL(/\/pro\/solicitudes$/);
     await expect(
       proPend.getByText(/pendiente de aprobación/i).first(),

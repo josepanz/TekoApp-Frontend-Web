@@ -41,14 +41,24 @@ Playwright (`playwright.real.config.ts`, specs en `e2e/real/`) contra el backend
 
 Specs `onboarding-profesional`, `marketplace`, `imagenes-presigned` y `backend-contrato-w2` en `e2e/real/`, contra el backend de la rama `test/e2e-w2-onboarding-marketplace`. Cubren flujos que cruzan roles con **varios `browser.newContext()` en el mismo test** (usuario nuevo → admin → cliente; cliente ↔ profesional con dos pestañas para el 409), el IDOR por UI, las vistas con URL presignada (placeholder ante 403/404) y el contrato de servicios, ofertas, profesionales y uploads por el BFF. Los defectos de backend se registran como `DEF-BE-0NN` con `test.fail()` (no se toca el backend) y los de Web se corrigen en la rama, uno por commit, con su prueba unitaria. Casos: `casos/CP-ONB.md`, `casos/CP-MKT.md` y `casos/CP-A11Y.md`.
 
+### 2.7 e2e real: oleada W3 (M5 Presupuesto + Contrato y M6 Pagos + Promos)
+
+Specs `presupuesto-contrato` y `pagos-promos` en `e2e/real/`, contra el backend de la rama `test/e2e-w3-presupuesto-contrato-pagos`, con helpers en `e2e/real/support/w3.ts`. Varios contextos por rol en el mismo test (cliente, profesional, tercero, admin). **La Web no tiene pantallas** de presupuesto, contrato (cliente/profesional), "pagar", métodos de pago, disputas ni cupón del lado cliente: esos flujos se cubren por el BFF `/api/backend/*` y se registran como huecos de producto (no se inventaron pantallas). Sí hay UI y se prueba: `/solicitar`, `/mis-pagos` (+detalle, propina), `/admin/payments` (+detalle, reembolso), `/admin/promotions` (CRUD) y `/admin/contracts`.
+
+**Límite de la pasarela:** el backend no tiene pasarela (nada escribe `PaymentStatus.COMPLETED`). Los flujos que necesitan un pago completado (propina, reembolso, disputa) simulan la confirmación **solo en el stack e2e local** con `markPaymentCompleted` (`UPDATE payments ... COMPLETED` por `docker exec psql`; aborta si la conexión de `.env.e2e` no es local). Se documenta como "confirmación simulada: no hay pasarela" en cada caso. Casos: `casos/CP-BUD.md`, `casos/CP-CTR.md`, `casos/CP-PAY.md` y `casos/CP-A11Y.md`.
+
+### 2.8 e2e real: oleada W3b (pantallas faltantes: presupuesto, contrato, checkout, métodos, cupón, disputas, propina y recibo)
+
+Ocho pantallas nuevas con su e2e real multi-rol (`e2e/real/w3b-*.spec.ts`, helpers en `e2e/real/support/w3b.ts`), unitarias junto al código y regresión visual. Cierran los huecos de producto de W3 (hasta entonces cubiertos por BFF). La pasarela es el provider **fake** del backend (`PAYMENT_GATEWAY_PROVIDER=fake`): el pago se confirma por el iframe embebido y el polling de `/payments/:id/status`, ya sin `markPaymentCompleted`. Como el `.env.e2e` del backend autoriza el origen `http://localhost:3001` para el iframe y el `postMessage`, el e2e real sirve la Web ahí. Los defectos del backend hallados se registran como DEF-BE desde 053 con `test.fail()` y repro (ver `casos/CP-PAY.md`, `CP-BUD.md`, `CP-CTR.md`); los de Web, como DEF-WEB desde 018.
+
 ## 3. Entornos
 
-| Entorno        | Composición                                          | Uso              |
-| -------------- | ---------------------------------------------------- | ---------------- |
-| Local unit     | Node >= 22, jsdom                                    | `qa:unit`        |
-| Local e2e fake | Node >= 22, Chromium, fake-backend :4000, Next :3001 | `qa:e2e`         |
-| CI             | GitLab/GitHub CI (lint → typecheck → unit → e2e)     | regresión por PR |
-| Real (W1, W2)  | compose backend + Postgres + Mongo + Redis + MinIO   | `qa:e2e-real`    |
+| Entorno           | Composición                                          | Uso              |
+| ----------------- | ---------------------------------------------------- | ---------------- |
+| Local unit        | Node >= 22, jsdom                                    | `qa:unit`        |
+| Local e2e fake    | Node >= 22, Chromium, fake-backend :4000, Next :3001 | `qa:e2e`         |
+| CI                | GitLab/GitHub CI (lint → typecheck → unit → e2e)     | regresión por PR |
+| Real (W1, W2, W3) | compose backend + Postgres + Mongo + Redis + MinIO   | `qa:e2e-real`    |
 
 ## 4. Criterios
 

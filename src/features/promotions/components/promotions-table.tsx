@@ -1,7 +1,6 @@
 'use client';
 
 import type { ColumnDef } from '@tanstack/react-table';
-import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { Badge } from '@/components/ui/badge';
@@ -52,17 +51,6 @@ function PromotionRowActions({ promotion }: { promotion: Promotion }) {
 
   return (
     <div className="flex justify-end gap-2">
-      <Button
-        variant="outline"
-        size="sm"
-        nativeButton={false}
-        render={
-          <Link href={`/admin/promotions/${promotion.id}`}>
-            {tCommon('actions.view')}
-          </Link>
-        }
-      />
-
       <PromotionFormDialog
         promotion={promotion}
         trigger={
@@ -164,6 +152,11 @@ export function PromotionsTable() {
   }
 
   return (
-    <DataTable columns={columns} data={data} emptyMessage={t('table.empty')} />
+    <DataTable
+      columns={columns}
+      data={data}
+      emptyMessage={t('table.empty')}
+      getRowHref={(promotion) => `/admin/promotions/${promotion.id}`}
+    />
   );
 }

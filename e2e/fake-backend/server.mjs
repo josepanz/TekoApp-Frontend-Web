@@ -3,6 +3,11 @@
 // server-to-server que hace el BFF de Next.js) — es un doble real y liviano del backend, con
 // las mismas rutas/formas de respuesta que usa el proxy BFF. Ver documentation/architecture.md.
 import { createServer } from 'node:http';
+import {
+  FAKE_EMBED_HTML,
+  FAKE_EMBED_PATH,
+  handleVisualW3b,
+} from './visual-w3b.mjs';
 
 const PORT = process.env.FAKE_BACKEND_PORT || 4000;
 
@@ -228,6 +233,309 @@ const FAKE_USERS_PAGE = {
   pagination: { total: 1, page: 1, pageSize: 10, totalPages: 1 },
 };
 
+// ---------------------------------------------------------------------------------------------
+// Seed determinista para la regresión visual (`pnpm test:visual`, FAKE_SEED=visual). Fechas e ids
+// FIJOS: las baselines de `e2e/visual/__screenshots__` dependen de que estos datos no cambien. Sin
+// la variable, las colecciones quedan vacías y el resto de los specs e2e ve el mismo estado de siempre.
+// ---------------------------------------------------------------------------------------------
+const VISUAL_SEED = process.env.FAKE_SEED === 'visual';
+const ANA_REF = 'a1b2c3d4-e5f6-7890-abcd-ef1234567890';
+const seedUser = (id, ref, first, last) => ({
+  id,
+  referenceId: ref,
+  email:
+    `${first}.${last}`
+      .normalize('NFD')
+      .replace(/\p{Diacritic}/gu, '')
+      .toLowerCase() + '@example.com',
+  firstName: first,
+  lastName: last,
+  phoneNumber: '+595991000000',
+});
+const SEED_USERS = [
+  seedUser(1, ANA_REF, 'Ana', 'González'),
+  seedUser(2, 'user-0002', 'Carlos', 'Gómez'),
+  seedUser(3, 'user-0003', 'Lucía', 'Fernández'),
+];
+const seedPagination = (n) => ({
+  total: n,
+  page: 1,
+  pageSize: 10,
+  totalPages: 1,
+});
+const pageOf = (items) => ({
+  data: items,
+  pagination: seedPagination(items.length),
+});
+
+const seedCategorySummary = {
+  id: 1,
+  name: 'Plomería',
+  slug: 'plomeria',
+  icon: 'wrench-outline',
+  color: '#2ecc71',
+};
+const seedProfessionalSummary = {
+  id: 1,
+  referenceId: 'professional-seed-1',
+  user: SEED_USERS[1],
+};
+const seedServiceBase = {
+  userId: 1,
+  categoryId: 1,
+  serviceTypeId: 4,
+  latitude: -25.2637,
+  longitude: -57.5759,
+  images: [],
+  isUrgent: false,
+  users: SEED_USERS[0],
+  category: seedCategorySummary,
+};
+const seedServices = VISUAL_SEED
+  ? [
+      {
+        ...seedServiceBase,
+        id: 101,
+        referenceId: 'svc-seed-1',
+        title: 'Arreglar canilla de la cocina',
+        description: 'Pierde agua desde ayer',
+        status: 'PENDING',
+        address: 'Av. España 1234, Asunción',
+        createdAt: '2026-10-01T10:00:00.000Z',
+      },
+      {
+        ...seedServiceBase,
+        id: 102,
+        referenceId: 'svc-seed-2',
+        title: 'Instalar aire acondicionado',
+        description: 'Split de 12000 BTU en el dormitorio',
+        status: 'ACCEPTED',
+        professionalId: 1,
+        professional: seedProfessionalSummary,
+        address: 'Mcal. López 456, Asunción',
+        hourlyRate: 80000,
+        totalAmount: 240000,
+        createdAt: '2026-10-02T09:30:00.000Z',
+      },
+      {
+        ...seedServiceBase,
+        id: 103,
+        referenceId: 'svc-seed-3',
+        title: 'Cambiar tablero eléctrico',
+        description: 'Tablero viejo con disyuntores quemados',
+        status: 'COMPLETED',
+        professionalId: 1,
+        professional: seedProfessionalSummary,
+        address: 'Calle Palma 789, Asunción',
+        finalAmount: 350000,
+        totalAmount: 350000,
+        completedAt: '2026-10-04T16:00:00.000Z',
+        createdAt: '2026-10-03T08:00:00.000Z',
+      },
+    ]
+  : [];
+
+const seedPromotions = VISUAL_SEED
+  ? [
+      {
+        id: 'promo-seed-1',
+        code: 'BIENVENIDA10',
+        name: 'Bienvenida 10%',
+        description: 'Descuento de bienvenida',
+        type: 'PERCENTAGE',
+        status: 'ACTIVE',
+        discountPercentage: 10,
+        maxUsage: 100,
+        maxUsagePerUser: 1,
+        currentUsage: 12,
+        validFrom: '2026-09-01T00:00:00.000Z',
+        validUntil: '2026-12-31T23:59:59.000Z',
+        allowedUserTypes: ['CLIENT'],
+        specificUserIds: [],
+        createdAt: '2026-08-30T10:00:00.000Z',
+      },
+      {
+        id: 'promo-seed-2',
+        code: 'VERANO50K',
+        name: 'Verano 50.000 Gs',
+        type: 'FIXED_AMOUNT',
+        status: 'EXPIRED',
+        discountAmount: 50000,
+        maxUsage: 50,
+        maxUsagePerUser: 1,
+        currentUsage: 50,
+        validFrom: '2026-01-01T00:00:00.000Z',
+        validUntil: '2026-03-01T00:00:00.000Z',
+        allowedUserTypes: ['CLIENT'],
+        specificUserIds: [],
+        createdAt: '2025-12-20T10:00:00.000Z',
+      },
+    ]
+  : [];
+
+const seedContracts = VISUAL_SEED
+  ? [
+      {
+        referenceId: 'contract-seed-1',
+        status: 'SIGNED',
+        serviceReferenceId: 'svc-seed-3',
+        clientReferenceId: ANA_REF,
+        professionalReferenceId: 'professional-seed-1',
+        createdAt: '2026-10-03T09:00:00.000Z',
+        clientSignedAt: '2026-10-03T10:00:00.000Z',
+        professionalSignedAt: '2026-10-03T11:00:00.000Z',
+        pdfAvailable: true,
+      },
+      {
+        referenceId: 'contract-seed-2',
+        status: 'PENDING_CLIENT_SIGNATURE',
+        serviceReferenceId: 'svc-seed-2',
+        clientReferenceId: ANA_REF,
+        professionalReferenceId: 'professional-seed-1',
+        createdAt: '2026-10-02T12:00:00.000Z',
+        pdfAvailable: false,
+      },
+    ]
+  : [];
+
+const seedAuditLogs = VISUAL_SEED
+  ? [
+      {
+        id: 'audit-seed-1',
+        tableName: 'professionals',
+        recordId: '1',
+        operationType: 'UPDATE',
+        changedAt: '2026-10-05T10:00:00.000Z',
+        changedBy: 'ana@tekoapp.com.py',
+        reason: 'Verificación aprobada',
+      },
+      {
+        id: 'audit-seed-2',
+        tableName: 'categories',
+        recordId: '1',
+        operationType: 'INSERT',
+        changedAt: '2026-10-04T09:00:00.000Z',
+        changedBy: 'ana@tekoapp.com.py',
+      },
+    ]
+  : [];
+
+const seedLegalVersion = {
+  referenceId: 'legal-seed-1',
+  documentType: 'TERMS_OF_SERVICE',
+  countryId: 1,
+  version: '1.0',
+  contentUrl: 'https://example.com/terms',
+  publishedAt: '2026-08-01T00:00:00.000Z',
+  isActive: true,
+};
+const seedConsents = VISUAL_SEED
+  ? [
+      {
+        referenceId: 'consent-seed-1',
+        acceptedAt: '2026-10-01T10:00:00.000Z',
+        legalDocumentVersion: seedLegalVersion,
+        user: {
+          referenceId: 'user-0002',
+          firstName: 'Carlos',
+          lastName: 'Gómez',
+        },
+        ipAddress: '127.0.0.1',
+        userAgent: 'seed',
+        acceptanceHash: 'a'.repeat(64),
+      },
+    ]
+  : [];
+const seedContentConsents = VISUAL_SEED
+  ? [
+      {
+        referenceId: 'cc-seed-1',
+        contentType: 'IMAGE',
+        contentReferenceId: 'img-seed-1',
+        usageScope: 'PUBLIC_PROFILE_DISPLAY',
+        grantedAt: '2026-10-02T10:00:00.000Z',
+        uploader: {
+          referenceId: 'user-0003',
+          firstName: 'Lucía',
+          lastName: 'Fernández',
+        },
+      },
+    ]
+  : [];
+
+if (VISUAL_SEED) {
+  FAKE_USERS_PAGE.data = SEED_USERS.map((u, i) => ({
+    ...u,
+    status: i === 2 ? 'INACTIVE' : 'ACTIVE',
+    isEmployee: false,
+    isLdap: false,
+    lastLogin: '2026-10-05T10:20:30.000Z',
+    createdAt: '2026-09-17T14:00:00.000Z',
+  }));
+  FAKE_USERS_PAGE.pagination = seedPagination(3);
+  categories.push(
+    {
+      ...categories[0],
+      id: 2,
+      name: 'Electricidad',
+      slug: 'electricidad',
+      description: 'Instalaciones y reparaciones eléctricas',
+      icon: 'flash-outline',
+      color: '#f1c40f',
+      sortOrder: 1,
+    },
+    {
+      ...categories[0],
+      id: 3,
+      name: 'Jardinería',
+      slug: 'jardineria',
+      description: 'Mantenimiento de jardines',
+      icon: 'leaf-outline',
+      color: '#27ae60',
+      sortOrder: 2,
+      isVisible: false,
+    },
+  );
+  nextCategoryId = 4;
+  const seedPro = (id, ref, user, status, verification) => ({
+    id,
+    referenceId: ref,
+    userId: user.id,
+    categoryId: 1,
+    description:
+      'Plomero matriculado con experiencia en instalaciones residenciales.',
+    hourlyRate: 80000,
+    skills: ['Cañerías', 'Termotanques'],
+    certifications: [],
+    yearsOfExperience: 8,
+    status,
+    isAvailable: true,
+    isOnline: false,
+    verificationStatus: verification,
+    requiredDocumentsVerified: verification === 'VERIFIED',
+    totalServices: 14,
+    averageRating: 4.6,
+    totalRatings: 11,
+    createdAt: '2026-08-15T10:00:00.000Z',
+    user: {
+      id: user.id,
+      email: user.email,
+      firstName: user.firstName,
+      lastName: user.lastName,
+      phoneNumber: user.phoneNumber,
+    },
+    category: seedCategorySummary,
+  });
+  professionals.push(
+    seedPro(1, 'professional-seed-1', SEED_USERS[1], 'APPROVED', 'VERIFIED'),
+    seedPro(2, 'professional-seed-2', SEED_USERS[2], 'PENDING', 'UNVERIFIED'),
+  );
+  nextProfessionalId = 3;
+  myProfessionalReferenceId = 'professional-seed-1';
+  clientServices.push(...seedServices);
+  nextServiceId = 200;
+}
+
 function readBody(req) {
   return new Promise((resolve) => {
     let raw = '';
@@ -266,6 +574,16 @@ function sendJson(res, status, body, headers = {}) {
 
 const server = createServer(async (req, res) => {
   const url = new URL(req.url, `http://localhost:${PORT}`);
+
+  // Pantallas de la ola W3b (presupuesto, contrato, checkout, disputas...): solo con FAKE_SEED=visual,
+  // con ids propios para no tocar el resto de las rutas. Ver `visual-w3b.mjs`.
+  if (VISUAL_SEED) {
+    if (url.pathname === FAKE_EMBED_PATH) {
+      res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+      return res.end(FAKE_EMBED_HTML);
+    }
+    if (await handleVisualW3b(req, res, url, readBody, sendJson)) return;
+  }
 
   if (
     req.method === 'POST' &&
@@ -414,6 +732,13 @@ const server = createServer(async (req, res) => {
     req.method === 'GET' &&
     url.pathname === '/tekoapp-backend/api/v1/services/my-services'
   ) {
+    if (VISUAL_SEED && url.searchParams.get('role') === 'professional') {
+      return sendJson(
+        res,
+        200,
+        clientServices.filter((x) => x.professionalId),
+      );
+    }
     return sendJson(res, 200, clientServices);
   }
 
@@ -811,6 +1136,53 @@ const server = createServer(async (req, res) => {
     return sendJson(res, 200, {
       url: 'https://example.com/fake-presigned-url',
     });
+  }
+
+  // --- Rutas agregadas para la regresión visual (listas/detalle admin). Vacías sin FAKE_SEED. ---
+  const BASE = '/tekoapp-backend/api/v1';
+  if (req.method === 'GET') {
+    const status = url.searchParams.get('status');
+    if (url.pathname === BASE + '/services') {
+      const items = seedServices.filter((x) => !status || x.status === status);
+      return sendJson(res, 200, pageOf(items));
+    }
+    const svcMatch = url.pathname.match(
+      /^\/tekoapp-backend\/api\/v1\/services\/([^/]+)$/,
+    );
+    if (svcMatch) {
+      const svc = seedServices.find(
+        (x) => x.referenceId === svcMatch[1] || String(x.id) === svcMatch[1],
+      );
+      return svc
+        ? sendJson(res, 200, svc)
+        : sendJson(res, 404, { message: 'Servicio no encontrado' });
+    }
+    if (url.pathname === BASE + '/promotions')
+      return sendJson(res, 200, seedPromotions);
+    if (url.pathname === BASE + '/admin/contracts') {
+      return sendJson(
+        res,
+        200,
+        pageOf(seedContracts.filter((x) => !status || x.status === status)),
+      );
+    }
+    if (url.pathname === BASE + '/admin/audit-logs')
+      return sendJson(res, 200, pageOf(seedAuditLogs));
+    if (url.pathname === BASE + '/admin/legal/consents')
+      return sendJson(res, 200, pageOf(seedConsents));
+    if (url.pathname === BASE + '/admin/legal/content-consents')
+      return sendJson(res, 200, pageOf(seedContentConsents));
+    const userMatch = url.pathname.match(
+      /^\/tekoapp-backend\/api\/v1\/users\/reference\/([^/]+)$/,
+    );
+    if (userMatch) {
+      const u = FAKE_USERS_PAGE.data.find(
+        (x) => x.referenceId === userMatch[1],
+      );
+      return u
+        ? sendJson(res, 200, u)
+        : sendJson(res, 404, { message: 'Usuario no encontrado' });
+    }
   }
 
   sendJson(res, 404, {

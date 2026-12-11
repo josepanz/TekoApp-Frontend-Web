@@ -1,17 +1,23 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import {
   cancelPayment,
+  createCheckoutSession,
+  createPayment,
   createTip,
   exportPayments,
   getMyPayments,
   getPaymentById,
+  getPaymentStatus,
   getPayments,
   getTipConfig,
   refundPayment,
+  type CreatePaymentDto,
   type CreateTipDto,
   type ExportPaymentsParams,
   type GetPaymentsParams,
+  type PaymentStatus,
   type RefundPaymentDto,
 } from './api';
 import { ApiError } from '@/core/api-client/errors';
@@ -31,10 +37,16 @@ export function usePaymentsQuery(params: GetPaymentsParams = {}) {
   });
 }
 
-export function usePaymentDetailQuery(id: string) {
+// `inline: true` explica el 403/404 en la propia pantalla (recibo, diálogos) en vez de tumbar la ruta
+// con el error boundary global.
+export function usePaymentDetailQuery(
+  id: string,
+  options: { inline?: boolean } = {},
+) {
   return useQuery({
     queryKey: [PAYMENTS_QUERY_KEY, 'detail', id],
     queryFn: () => getPaymentById(id),
+    ...(options.inline ? { throwOnError: false } : {}),
   });
 }
 
@@ -80,13 +92,21 @@ export function useCreateTipMutation() {
 
 export function useRefundPaymentMutation() {
   const queryClient = useQueryClient();
+  const t = useTranslations('payments.refund.outcome');
 
   return useMutation({
     mutationFn: ({ id, dto }: { id: string; dto: RefundPaymentDto }) =>
       refundPayment(id, dto),
-    onSuccess: () => {
+    onSuccess: (payment) => {
       void queryClient.invalidateQueries({ queryKey: [PAYMENTS_QUERY_KEY] });
-      toast.success('El pago se reembolsó correctamente.');
+      void queryClient.invalidateQueries({ queryKey: ['manual-refunds'] });
+      // El backend decide el método: la pasarela lo ejecuta (GATEWAY) o queda pendiente de
+      // transferencia manual del staff (MANUAL / PENDING_MANUAL).
+      if (payment.refund?.method === 'MANUAL') {
+        toast.success(t('manual'));
+      } else {
+        toast.success(t('gateway'));
+      }
     },
     onError: (error) => {
       toast.error(
@@ -133,5 +153,54 @@ export function useExportPaymentsMutation() {
         ),
       );
     },
+  });
+}
+
+export function useCreatePaymentMutation() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (dto: CreatePaymentDto) => createPayment(dto),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: [PAYMENTS_QUERY_KEY] });
+    },
+  });
+}
+
+export function useCreateCheckoutSessionMutation() {
+  return useMutation({
+    mutationFn: (paymentId: string) => createCheckoutSession(paymentId),
+  });
+}
+
+export const PAYMENT_STATUS_QUERY_KEY = 'payment-status';
+
+// Polling del estado del pago (W3b-4): el evento del iframe es SOLO para la UI, la confirmación
+// real es el estado del backend. Corta al llegar a un estado terminal o al pasar `timeoutMs`.
+const TERMINAL_STATUSES = new Set<PaymentStatus>([
+  'COMPLETED',
+  'PAID',
+  'FAILED',
+  'CANCELLED',
+  'REFUNDED',
+  'PARTIAL_REFUNDED',
+]);
+
+export function isTerminalPaymentStatus(status: PaymentStatus): boolean {
+  return TERMINAL_STATUSES.has(status);
+}
+
+export function usePaymentStatusPolling(
+  paymentId: string,
+  options: { enabled: boolean; intervalMs: number },
+) {
+  return useQuery({
+    queryKey: [PAYMENT_STATUS_QUERY_KEY, paymentId],
+    queryFn: () => getPaymentStatus(paymentId),
+    enabled: options.enabled,
+    throwOnError: false,
+    refetchInterval: (query) =>
+      query.state.data && isTerminalPaymentStatus(query.state.data.status)
+        ? false
+        : options.intervalMs,
   });
 }

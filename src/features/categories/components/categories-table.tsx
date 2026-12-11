@@ -2,7 +2,6 @@
 
 import { useQueryClient } from '@tanstack/react-query';
 import type { ColumnDef } from '@tanstack/react-table';
-import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { toast } from 'sonner';
@@ -102,38 +101,6 @@ export function CategoriesTable() {
         </div>
       ),
     },
-    {
-      id: 'actions',
-      header: t('table.actions'),
-      cell: ({ row }) => (
-        <div className="flex gap-2">
-          <Button
-            variant="outline"
-            size="sm"
-            nativeButton={false}
-            render={
-              <Link href={`/admin/categories/${row.original.id}`}>
-                {tCommon('actions.view')}
-              </Link>
-            }
-          />
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => setEditingCategory(row.original)}
-          >
-            {tCommon('actions.edit')}
-          </Button>
-          <Button
-            variant="destructive"
-            size="sm"
-            onClick={() => setDeletingCategory(row.original)}
-          >
-            {tCommon('actions.delete')}
-          </Button>
-        </div>
-      ),
-    },
   ];
 
   // Si se borra la ultima fila de la ultima pagina, vuelve a la ultima pagina que aun existe.
@@ -201,6 +168,18 @@ export function CategoriesTable() {
       <DataTable
         columns={columns}
         data={data.data}
+        getRowHref={(category) => `/admin/categories/${category.id}`}
+        getRowMenuItems={(category) => [
+          {
+            label: tCommon('actions.edit'),
+            onSelect: () => setEditingCategory(category),
+          },
+          {
+            label: tCommon('actions.delete'),
+            destructive: true,
+            onSelect: () => setDeletingCategory(category),
+          },
+        ]}
         emptyMessage={t('table.empty')}
         pagination={{
           page: data.pagination.page,

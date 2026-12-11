@@ -1,5 +1,6 @@
 import { QueryClientProvider } from '@tanstack/react-query';
 import { HttpResponse, http } from 'msw';
+import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen, waitFor } from '@/test/render';
 import { server } from '@/test/msw/server';
@@ -8,8 +9,9 @@ import { professionalModeHandlers } from '@/test/msw/handlers/professional-mode'
 import { SidebarProvider } from '@/components/ui/sidebar';
 import { AppSidebar } from './app-sidebar';
 
+let mockPathname = '/';
 vi.mock('next/navigation', () => ({
-  usePathname: () => '/',
+  usePathname: () => mockPathname,
 }));
 
 function renderSidebar(
@@ -28,6 +30,7 @@ function renderSidebar(
 
 describe('AppSidebar', () => {
   beforeEach(() => {
+    mockPathname = '/';
     // Sin perfil profesional por default — mismo patrón que mode-switcher.test.tsx.
     server.use(
       http.get('/api/backend/professionals/me', () =>
@@ -95,5 +98,43 @@ describe('AppSidebar', () => {
 
     expect(screen.getByRole('link', { name: 'Pagos' })).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'Calificaciones' })).toBeNull();
+  });
+
+  it('en /admin/users solo "Usuarios" queda activo, no "Resumen" (UI-WEB-001)', () => {
+    mockPathname = '/admin/users';
+    renderSidebar('admin', ['admin:all']);
+
+    expect(screen.getByRole('link', { name: 'Usuarios' })).toHaveAttribute(
+      'data-active',
+    );
+    expect(screen.getByRole('link', { name: 'Resumen' })).not.toHaveAttribute(
+      'data-active',
+    );
+  });
+
+  it('agrupa los items del admin y cada grupo se colapsa (UI-WEB-003)', async () => {
+    const user = userEvent.setup();
+    renderSidebar('admin', ['admin:all']);
+
+    const finance = screen.getByRole('button', { name: 'Finanzas' });
+    expect(finance).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByRole('link', { name: 'Pagos' })).toBeVisible();
+
+    await user.click(finance);
+
+    expect(finance).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.queryByRole('link', { name: 'Pagos' })).toBeNull();
+    // Los otros grupos no se tocan.
+    expect(screen.getByRole('link', { name: 'Usuarios' })).toBeVisible();
+  });
+
+  it('el gate por permisos omite los grupos sin items permitidos (UI-WEB-003)', () => {
+    renderSidebar('admin', ['payments.audit:read']);
+
+    expect(
+      screen.getByRole('button', { name: 'Finanzas' }),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Cumplimiento' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Sistema' })).toBeNull();
   });
 });

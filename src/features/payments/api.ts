@@ -109,3 +109,42 @@ export function exportPayments(
     'pagos.csv',
   );
 }
+
+export type CreatePaymentDto = components['schemas']['CreatePaymentDto'];
+export type CheckoutSession =
+  components['schemas']['CheckoutSessionResponseDTO'];
+export type PaymentStatusResponse =
+  components['schemas']['PaymentStatusResponseDTO'];
+
+// POST /payments — el cliente paga un servicio COMPLETED (409 si no lo está, un solo pago activo por
+// (usuario, servicio)). El pago nace PENDING: la confirmación llega por la pasarela.
+export function createPayment(dto: CreatePaymentDto): Promise<Payment> {
+  return apiFetch<Payment>('payments', {
+    method: 'POST',
+    body: JSON.stringify(dto),
+  });
+}
+
+// PUT /payments/:id — solo el pagador y solo mientras está PENDING (p. ej. para aplicar un cupón).
+export function updatePayment(
+  id: string,
+  dto: components['schemas']['UpdatePaymentDto'],
+): Promise<Payment> {
+  return apiFetch<Payment>(`payments/${id}`, {
+    method: 'PUT',
+    body: JSON.stringify(dto),
+  });
+}
+
+// POST /payments/:id/checkout-session — crea una sesión NUEVA en cada llamada (el token de
+// integridad no se cachea ni se reutiliza). 409 PAYMENT_NOT_PENDING / 503 PAYMENT_GATEWAY_NOT_CONFIGURED.
+export function createCheckoutSession(id: string): Promise<CheckoutSession> {
+  return apiFetch<CheckoutSession>(`payments/${id}/checkout-session`, {
+    method: 'POST',
+  });
+}
+
+// GET /payments/:id/status — la fuente de verdad del estado; verifica contra la pasarela si sigue PENDING.
+export function getPaymentStatus(id: string): Promise<PaymentStatusResponse> {
+  return apiFetch<PaymentStatusResponse>(`payments/${id}/status`);
+}

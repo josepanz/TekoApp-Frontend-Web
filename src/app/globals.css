@@ -66,3 +66,14 @@
     @apply font-sans;
   }
 }
+
+/* Recibo del pago (W3b-8): al imprimir/guardar como PDF se ocultan el menú y la barra superior. */
+@media print {
+  [data-slot='sidebar'],
+  header {
+    display: none !important;
+  }
+  main {
+    padding: 0 !important;
+  }
+}

@@ -444,7 +444,7 @@ const entorno =
   type === 'unit'
     ? `jsdom (local), Node ${process.version}, vitest ${vt}, ${process.platform}`
     : type === 'e2e-real'
-      ? `local: backend REAL de e2e (TekoApp-Backend \`pnpm e2e:up/e2e:seed/e2e:serve\`, http://localhost:3100) + build standalone de Next en 127.0.0.1:3002 (\`scripts/e2e-real/serve.mjs\`), Chromium (${pw}), Node ${process.version}, ${process.platform}. Claves RSA y secret leídos en el arranque, no commiteados`
+      ? `local: backend REAL de e2e (TekoApp-Backend \`pnpm e2e:up/e2e:seed/e2e:serve\`, http://localhost:3100) + build standalone de Next en localhost:3001 (\`scripts/e2e-real/serve.mjs\`), Chromium (${pw}), Node ${process.version}, ${process.platform}. Claves RSA y secret leídos en el arranque, no commiteados`
       : `local: fake-backend (\`e2e/fake-backend/server.mjs\`, puerto 4000) + build de producción de Next en 127.0.0.1:3001, Chromium (${pw}), Node ${process.version}, ${process.platform}. No es el backend real`;
 const reportDir =
   type === 'e2e-real' ? 'playwright-report-real' : 'playwright-report';

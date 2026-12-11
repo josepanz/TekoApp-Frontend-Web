@@ -1,10 +1,8 @@
 'use client';
 
 import type { ColumnDef } from '@tanstack/react-table';
-import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
 import type { Professional } from '../api';
 import {
   canReactivateProfessional,
@@ -36,7 +34,6 @@ const VERIFICATION_VARIANT: Record<
 
 export function useProfessionalsColumns(): ColumnDef<Professional, unknown>[] {
   const t = useTranslations('professionals');
-  const tCommon = useTranslations('common');
 
   const statusLabel: Record<Professional['status'], string> = {
     PENDING: t('status.PENDING'),
@@ -71,7 +68,7 @@ export function useProfessionalsColumns(): ColumnDef<Professional, unknown>[] {
       header: t('table.verification'),
       cell: ({ row }) => (
         <Badge variant={VERIFICATION_VARIANT[row.original.verificationStatus]}>
-          {row.original.verificationStatus}
+          {t(`verification.${row.original.verificationStatus}`)}
         </Badge>
       ),
     },
@@ -95,16 +92,6 @@ export function useProfessionalsColumns(): ColumnDef<Professional, unknown>[] {
       header: t('table.actions'),
       cell: ({ row }) => (
         <div className="flex gap-2">
-          <Button
-            variant="outline"
-            size="sm"
-            nativeButton={false}
-            render={
-              <Link href={`/admin/professionals/${row.original.referenceId}`}>
-                {tCommon('actions.view')}
-              </Link>
-            }
-          />
           {canVerifyProfessional(row.original.status) && (
             <VerifyProfessionalDialog professional={row.original} />
           )}

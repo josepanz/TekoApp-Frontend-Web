@@ -1,11 +1,9 @@
 'use client';
 
 import type { ColumnDef } from '@tanstack/react-table';
-import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
 import {
   Select,
   SelectContent,
@@ -68,7 +66,6 @@ const PAGE_SIZE = 10;
 
 export function AiDisclosuresTable() {
   const t = useTranslations('aiDisclosures');
-  const tCommon = useTranslations('common');
   const locale = useAppLocale();
   const [page, setPage] = useState(1);
   const [entityType, setEntityType] = useState<
@@ -123,28 +120,6 @@ export function AiDisclosuresTable() {
       accessorKey: 'createdAt',
       header: t('table.date'),
       cell: ({ row }) => formatDate(row.original.createdAt, locale),
-    },
-    {
-      id: 'actions',
-      header: t('table.actions'),
-      cell: ({ row }) => {
-        const href = resolveEntityHref(
-          row.original.entityType,
-          row.original.entityReferenceId,
-        );
-        return href ? (
-          <Button
-            variant="outline"
-            size="sm"
-            nativeButton={false}
-            render={<Link href={href}>{tCommon('actions.view')}</Link>}
-          />
-        ) : (
-          <span className="text-muted-foreground text-sm">
-            {t('table.detailUnavailable')}
-          </span>
-        );
-      },
     },
   ];
 
@@ -210,6 +185,12 @@ export function AiDisclosuresTable() {
         isFiltered={entityType !== undefined || source !== undefined}
         columns={columns}
         data={data?.data ?? []}
+        getRowHref={(disclosure) =>
+          resolveEntityHref(
+            disclosure.entityType,
+            disclosure.entityReferenceId,
+          ) ?? undefined
+        }
         emptyMessage={t('table.empty')}
         pagination={
           data

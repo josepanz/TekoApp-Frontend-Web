@@ -58,14 +58,16 @@
         "consentAudit": "Consent audit",
         "materialCatalog": "Material catalog",
         "contracts": "Contracts",
-        "auditLog": "Audit log"
+        "auditLog": "Audit log",
+        "disputes": "Disputes"
       },
       "client": {
         "home": "Home",
         "request": "Request",
         "myServices": "My services",
         "professionals": "Professionals",
-        "myPayments": "My payments"
+        "myPayments": "My payments",
+        "myContracts": "My contracts"
       },
       "pro": {
         "requests": "Requests",
@@ -73,8 +75,17 @@
         "portfolio": "My portfolio",
         "ratings": "Ratings",
         "profile": "Profile",
-        "myDocuments": "My documents"
+        "myDocuments": "My documents",
+        "contracts": "Contracts"
       }
+    },
+    "navGroups": {
+      "operation": "Operations",
+      "finance": "Finance",
+      "catalogs": "Catalogs",
+      "review": "Review",
+      "compliance": "Compliance",
+      "system": "System"
     },
     "modeSwitcher": {
       "groupLabel": "Switch mode",
@@ -162,7 +173,7 @@
   "auth": {
     "login": {
       "pageTitle": "{brand}",
-      "pageSubtitle": "Admin portal — sign in to continue.",
+      "pageSubtitle": "Sign in to your account to continue.",
       "email": "Email",
       "password": "Password",
       "rememberMe": "Keep me signed in",
@@ -285,7 +296,8 @@
       },
       "payments": {
         "title": "Payments",
-        "description": "Monitor and manage payments: refunds and cancellations."
+        "description": "Monitor and manage payments: refunds and cancellations.",
+        "manualRefunds": "Manual refunds"
       },
       "paymentDetail": {
         "title": "Payment detail"
@@ -364,6 +376,14 @@
       "auditLog": {
         "title": "Audit log",
         "description": "Audit trail of changes to business tables: who changed what, when, and with what values. Read-only."
+      },
+      "disputes": {
+        "title": "Disputes",
+        "description": "Payment disputes queue: take one and resolve it with or without a refund."
+      },
+      "manualRefunds": {
+        "title": "Manual refunds",
+        "description": "Refunds the gateway could not execute: make the transfer and confirm it with a note."
       }
     },
     "client": {
@@ -372,6 +392,18 @@
         "description": "Request a professional, keep track of your services, and leave a rating once the job is done.",
         "requestCta": "Request a professional",
         "browseCta": "Find professionals",
+        "services": {
+          "activeTitle": "Your service in progress",
+          "withProfessional": "With {name}",
+          "noProfessional": "No professional assigned yet",
+          "viewService": "View service",
+          "recentTitle": "Recent services",
+          "viewAll": "View all",
+          "emptyTitle": "You haven't requested any services yet",
+          "emptyDescription": "Once you request a professional, you'll see your service status here.",
+          "loadError": "We couldn't load your services.",
+          "retry": "Retry"
+        },
         "adminCta": "Go to the admin panel"
       },
       "myServices": {
@@ -391,7 +423,8 @@
       },
       "myPayments": {
         "title": "My payments",
-        "description": "Track the payments you've made."
+        "description": "Track the payments you've made.",
+        "methods": "Payment methods"
       },
       "myPaymentDetail": {
         "title": "Payment detail"
@@ -399,6 +432,30 @@
       "applyAsProfessional": {
         "title": "Apply as a professional",
         "description": "Fill in your details to offer your services on the platform. An admin will review your application before you can receive requests."
+      },
+      "myServiceDetail": {
+        "title": "Service detail",
+        "description": "Offers, quote, contract and payment for this service."
+      },
+      "myContracts": {
+        "title": "My contracts",
+        "description": "Contracts for your services: sign them in order and download the PDF."
+      },
+      "myContractDetail": {
+        "title": "Contract",
+        "description": "Review the content, sign when it is your turn and download the PDF."
+      },
+      "checkout": {
+        "title": "Pay for service",
+        "description": "Pay securely by card. Your data is processed by the payment gateway."
+      },
+      "paymentMethods": {
+        "title": "Payment methods",
+        "description": "Your saved cards and methods. Pick a default one."
+      },
+      "receipt": {
+        "title": "Payment receipt",
+        "description": "Proof of your payment: print it or save it as a PDF."
       }
     },
     "pro": {
@@ -425,6 +482,18 @@
       "myDocuments": {
         "title": "My documents",
         "description": "Upload the qualification/background-check documents your category requires."
+      },
+      "budget": {
+        "title": "Quote",
+        "description": "Build one or more options with materials, labor and other line items. The client compares and picks one."
+      },
+      "contracts": {
+        "title": "Contracts",
+        "description": "Contracts for your services: the client signs first, then you."
+      },
+      "contractDetail": {
+        "title": "Contract",
+        "description": "Review the content, sign when it is your turn and download the PDF."
       }
     },
     "accessDenied": {
@@ -440,6 +509,7 @@
   },
   "users": {
     "table": {
+      "quickView": "Quick view",
       "email": "Email",
       "name": "Name",
       "phone": "Phone",
@@ -474,6 +544,11 @@
       "actions": "Actions",
       "empty": "No professionals to show",
       "loadError": "Couldn't load the professionals list. Try reloading the page."
+    },
+    "verification": {
+      "UNVERIFIED": "Unverified",
+      "VERIFIED": "Verified",
+      "REJECTED": "Verification rejected"
     },
     "status": {
       "PENDING": "Pending",
@@ -538,6 +613,7 @@
       "hourlyRate": "Hourly rate: {rate}",
       "experience": "{years} years of experience",
       "totalServices": "{count} completed services",
+      "unavailableLabel": "not available now",
       "availableLabel": "available now",
       "certifications": "Certifications",
       "memberSince": "Member since {date}",
@@ -987,6 +1063,30 @@
     }
   },
   "payments": {
+    "method": {
+      "CASH": "Cash",
+      "CREDIT_CARD": "Credit card",
+      "DEBIT_CARD": "Debit card",
+      "PREPAID_CARD": "Prepaid card",
+      "QR": "QR code",
+      "LINK": "Payment link",
+      "TRANSFER": "Bank transfer",
+      "WALLET": "Wallet",
+      "MOBILE_WALLET": "Mobile wallet",
+      "CRYPTO": "Cryptocurrency"
+    },
+    "provider": {
+      "STRIPE": "Stripe",
+      "BANCARD": "Bancard",
+      "INFONET": "Infonet",
+      "PAYPAL": "PayPal",
+      "MERCADO_PAGO": "Mercado Pago",
+      "RAPIPAGO": "Rapipago",
+      "PAGOFACIL": "Pago Fácil",
+      "CASH": "Cash",
+      "DINELCO": "Dinelco",
+      "BEPSA": "Bepsa"
+    },
     "status": {
       "PENDING": "Pending",
       "PROCESSING": "Processing",
@@ -1037,9 +1137,35 @@
         "poor_service_quality": "Poor service quality",
         "technical_issue": "Technical issue",
         "other": "Other"
+      },
+      "outcome": {
+        "gateway": "The payment was refunded through the gateway.",
+        "manual": "Refund recorded as manual: it stays pending confirmation in Manual refunds."
       }
     },
     "detail": {
+      "customerLabel": "Customer",
+      "amountsTitle": "Amounts",
+      "identifiersTitle": "Identifiers",
+      "timelineTitle": "Payment history",
+      "methodLabel": "Method",
+      "providerLabel": "Gateway",
+      "event": {
+        "created": "Payment created",
+        "processed": "Payment processed",
+        "paid": "Payment settled",
+        "failed": "Payment failed",
+        "tip": "Tip added",
+        "refund": "Refund {status}: {amount}"
+      },
+      "refundStatus": {
+        "COMPLETED": "completed",
+        "PENDING_MANUAL": "pending manual handling"
+      },
+      "refundMethod": {
+        "GATEWAY": "via gateway",
+        "MANUAL": "manual"
+      },
       "back": "Back to payments",
       "loadError": "Couldn't load this payment's detail.",
       "title": "Payment {reference}",
@@ -1094,7 +1220,8 @@
       "totalLabel": "Total",
       "createdAtLabel": "Created",
       "paidAtLabel": "Paid",
-      "failureReasonLabel": "Failure reason"
+      "failureReasonLabel": "Failure reason",
+      "receipt": "View receipt"
     },
     "tip": {
       "trigger": "Leave a tip",
@@ -1315,6 +1442,24 @@
     }
   },
   "analytics": {
+    "overview": {
+      "queuesTitle": "Review queues",
+      "queues": {
+        "documents": "Documents to review",
+        "portfolio": "Portfolio to review",
+        "manualRefunds": "Manual refunds",
+        "disputes": "Open disputes"
+      },
+      "queueCount": "in queue",
+      "queueUnavailable": "No data",
+      "recentTitle": "Recent activity",
+      "recentPayments": "Latest payments",
+      "recentServices": "Latest services",
+      "recentEmpty": "No recent activity",
+      "recentError": "We couldn't load recent activity.",
+      "retry": "Retry",
+      "viewAll": "View all"
+    },
     "loadError": "Couldn't load the dashboard metrics. Try reloading the page.",
     "stats": {
       "totalUsers": "Total users",
@@ -1351,6 +1496,12 @@
   },
   "requestService": {
     "form": {
+      "locationHint": "Mark the place on the map (drag the pin or click) or use your current location.",
+      "useMyLocation": "Use my location",
+      "locating": "Finding your location...",
+      "locationDenied": "We couldn't get your location. Mark it on the map.",
+      "locationUnsupported": "Your browser can't provide your location. Mark it on the map.",
+      "locationInvalid": "Pick a valid location on the map.",
       "title": "Title",
       "description": "Description",
       "category": "Category",
@@ -1358,9 +1509,6 @@
       "serviceType": "Service type",
       "serviceTypePlaceholder": "Pick a type",
       "address": "Address",
-      "locationHint": "Enter the latitude and longitude, or drag the marker on the map.",
-      "latitude": "Latitude",
-      "longitude": "Longitude",
       "urgent": "It's urgent",
       "submitting": "Sending...",
       "submit": "Request a professional",
@@ -1370,7 +1518,7 @@
         "whereTitle": "Where the job is",
         "whenTitle": "When"
       },
-      "mapLabel": "Map to pick the location. You can also enter the latitude and longitude."
+      "mapLabel": "Map to pick the location. Drag the pin or click the spot."
     }
   },
   "rateProfessional": {
@@ -1478,6 +1626,7 @@
     }
   },
   "myRatings": {
+    "retry": "Retry",
     "givenLabel": "Ratings you gave",
     "receivedLabel": "Ratings you received",
     "averageGivenLabel": "Average you gave",
@@ -1522,7 +1671,9 @@
       "accept": "Accept",
       "empty": "There are no pending requests in your category",
       "loadError": "We couldn't load the pending requests. Try reloading the page.",
-      "notApproved": "Your professional profile is not approved yet: you cannot see or accept requests until staff approves it."
+      "notApproved": "Your professional profile is not approved yet: you cannot see or accept requests until staff approves it.",
+      "budget": "Quote",
+      "budgetNamed": "Quote {title}"
     }
   },
   "professionalServices": {
@@ -1640,5 +1791,533 @@
   "uploads": {
     "imageUnavailable": "Image unavailable",
     "fileUnavailable": "The file could not be loaded."
+  },
+  "budgets": {
+    "unexpected": "An unexpected error occurred. Please try again.",
+    "builder": {
+      "back": "Back to requests",
+      "retry": "Retry",
+      "serviceLoadError": "The service could not be loaded.",
+      "loadError": "The quote could not be loaded.",
+      "savedHint": "Saving replaces all the options of this offer with the ones shown here.",
+      "newHint": "You can build up to {max} options. The client will see them side by side.",
+      "optionTitle": "Option {n}",
+      "totalPreview": "total (preview)",
+      "label": "Option name",
+      "description": "Description",
+      "estimatedHours": "Estimated hours",
+      "lineItems": "Line items",
+      "itemType": "Type",
+      "lineDescription": "Detail",
+      "quantity": "Quantity",
+      "unitPrice": "Unit price",
+      "subtotal": "Subtotal",
+      "type": {
+        "MATERIAL": "Material",
+        "LABOR": "Labor",
+        "OTHER": "Other"
+      },
+      "removeLine": "Remove line {n}",
+      "addLine": "Add line item",
+      "addOption": "Add option",
+      "removeOption": "Remove this option",
+      "maxReached": "Maximum of {max} options",
+      "save": "Save quote",
+      "saving": "Saving...",
+      "saved": "Quote saved.",
+      "errors": {
+        "required": "This field is required",
+        "positive": "Enter a valid number, zero or greater",
+        "lineItems": "Add at least one line item",
+        "options": "Add at least one option"
+      },
+      "offer": {
+        "title": "First, your offer",
+        "description": "To quote you need to make an offer on the service. You can leave the price blank: the client will see each option's total.",
+        "price": "Proposed price (optional)",
+        "message": "Message to the client",
+        "submit": "Create offer and build quote",
+        "submitting": "Creating offer...",
+        "alreadyOffered": "You already made an offer on this service. Re-enter from your offer link."
+      }
+    },
+    "catalog": {
+      "trigger": "Add from catalog",
+      "title": "Materials catalog",
+      "description": "Pick a material to prefill its detail and reference price.",
+      "search": "Search material",
+      "loadError": "The catalog could not be loaded.",
+      "retry": "Retry",
+      "empty": "The catalog has no active materials yet",
+      "emptyHint": "You can fill in the line item by hand.",
+      "noResults": "No material matches your search",
+      "add": "Add",
+      "addNamed": "Add {name}",
+      "tier": {
+        "BASIC": "Basic",
+        "STANDARD": "Standard",
+        "PREMIUM": "Premium"
+      }
+    },
+    "compare": {
+      "loadError": "The quote options could not be loaded.",
+      "retry": "Retry",
+      "empty": "This offer has no quote options yet",
+      "emptyHint": "The professional may still be building them. Check again later.",
+      "chosen": "Chosen",
+      "cheapest": "Lowest price",
+      "totalAria": "Total for {label}: {total}",
+      "hours": "{hours} h estimated",
+      "type": {
+        "MATERIAL": "Material",
+        "LABOR": "Labor",
+        "OTHER": "Other"
+      },
+      "choose": "Choose this option",
+      "chooseNamed": "Choose {label}",
+      "confirmTitle": "Choose the {label} option?",
+      "confirmDescription": "You will accept the offer for {total}. The service's other offers are rejected automatically.",
+      "cancel": "Back",
+      "confirm": "Yes, choose",
+      "selected": "Option chosen. You can now generate the contract."
+    }
+  },
+  "serviceHub": {
+    "loadError": "The service could not be loaded.",
+    "retry": "Retry",
+    "back": "Back to my services",
+    "agreedAmount": "Agreed amount",
+    "professional": "Professional",
+    "status": {
+      "PENDING": "Pending",
+      "ACCEPTED": "Accepted",
+      "IN_PROGRESS": "In progress",
+      "COMPLETED": "Completed",
+      "CANCELLED": "Cancelled"
+    },
+    "offers": {
+      "title": "Offers received",
+      "loadError": "The offers could not be loaded.",
+      "retry": "Retry",
+      "empty": "You have not received offers yet",
+      "emptyHint": "When a professional sends you a quote you will be able to compare it here.",
+      "professionalFallback": "a professional",
+      "viewProfile": "View professional profile",
+      "offerFrom": "Offer from {name}",
+      "proposedPrice": "Proposed price: {price}",
+      "noProposedPrice": "No proposed price: check each option's total",
+      "status": {
+        "PENDING": "Pending",
+        "ACCEPTED": "Accepted",
+        "REJECTED": "Rejected",
+        "EXPIRED": "Expired"
+      }
+    },
+    "contract": {
+      "chosenHint": "You picked an option. The next step is the contract.",
+      "generate": "Go to contract",
+      "generating": "Opening contract..."
+    },
+    "payment": {
+      "title": "Payment",
+      "locked": "Payment unlocks once the professional completes the service.",
+      "readyHint": "The service is completed. You can pay for it now.",
+      "pendingHint": "You have a pending payment for this service.",
+      "pay": "Pay for service",
+      "continue": "Continue payment",
+      "paid": "Paid",
+      "paidHint": "This service is already paid.",
+      "receipt": "View receipt"
+    }
+  },
+  "myContracts": {
+    "table": {
+      "service": "Service",
+      "status": "Status",
+      "pdf": "PDF",
+      "pdfAvailable": "Available",
+      "date": "Date",
+      "empty": "You have no contracts yet",
+      "loadError": "Your contracts could not be loaded. Try reloading the page."
+    },
+    "detail": {
+      "back": "Back to contracts",
+      "retry": "Retry",
+      "loadError": "The contract could not be loaded.",
+      "forbidden": "You do not have access to this contract or it does not exist.",
+      "unexpected": "The action could not be completed. Please try again.",
+      "status": {
+        "DRAFT": "Draft",
+        "PENDING_CLIENT_SIGNATURE": "Waiting for the client's signature",
+        "PENDING_PROFESSIONAL_SIGNATURE": "Waiting for the professional's signature",
+        "SIGNED": "Signed",
+        "CANCELLED": "Cancelled"
+      },
+      "role": {
+        "CLIENT": "You are the client",
+        "PROFESSIONAL": "You are the professional"
+      },
+      "stepsLabel": "Signing steps",
+      "steps": {
+        "client": "Client signature",
+        "professional": "Professional signature"
+      },
+      "stepCurrent": "It is their turn to sign",
+      "stepWaiting": "Pending",
+      "signedAt": "Signed on {date}",
+      "allSigned": "The contract is signed by both parties.",
+      "waitingOther": "Waiting for: {who}. You will be able to sign when it is your party's turn.",
+      "contentTitle": "Contract content",
+      "chosenOption": "Chosen option",
+      "hours": "{hours} h estimated",
+      "type": {
+        "MATERIAL": "Material",
+        "LABOR": "Labor",
+        "OTHER": "Other"
+      },
+      "total": "Total",
+      "terms": "Legal terms (version {version})",
+      "pdf": "Download PDF",
+      "pdfPreparing": "Preparing PDF...",
+      "pdfUnavailable": "The PDF is enabled once both parties have signed.",
+      "pdfError": "The PDF could not be downloaded.",
+      "signed": "Contract signed.",
+      "sign": {
+        "yourTurn": "Your turn: sign the contract",
+        "fullName": "Full name",
+        "accept": "I have read and accept the contract content and terms",
+        "submit": "Sign contract",
+        "signing": "Signing...",
+        "errors": {
+          "fullName": "Enter your full name",
+          "accepted": "You must accept to sign"
+        }
+      }
+    }
+  },
+  "checkout": {
+    "back": "Back to service",
+    "loadError": "The service to pay could not be loaded.",
+    "retry": "Retry",
+    "status": {
+      "PENDING": "Pending",
+      "ACCEPTED": "Accepted",
+      "IN_PROGRESS": "In progress",
+      "COMPLETED": "Completed",
+      "CANCELLED": "Cancelled"
+    },
+    "blocked": {
+      "title": "You cannot pay for this service yet",
+      "description": "Payment unlocks when the professional marks the service as completed. Current status: {status}."
+    },
+    "alreadyPaid": {
+      "title": "This service is already paid",
+      "description": "You do not need to pay again. You can view the receipt.",
+      "receipt": "View receipt"
+    },
+    "summary": {
+      "amount": "Service amount",
+      "pendingHint": "You already have a pending payment for this service: we pick it up.",
+      "pay": "Pay {amount}",
+      "continue": "Continue paying {amount}",
+      "starting": "Preparing payment...",
+      "platformFee": "Platform commission",
+      "fee": "Gateway cost",
+      "tax": "Taxes",
+      "total": "Total to pay",
+      "feeNote": "The platform commission is added to the total on confirmation.",
+      "discount": "Discount ({code})",
+      "couponLocked": "A coupon is applied before the payment is created, and you already have a pending payment for this service: its amount cannot be changed."
+    },
+    "errors": {
+      "gatewayNotConfigured": "Online payment is not available right now. Please try again later.",
+      "notPending": "This payment is no longer pending. Check its status in My payments.",
+      "noProfessional": "The service has no assigned professional.",
+      "unexpected": "The payment could not be started. Please try again."
+    },
+    "frame": {
+      "hint": "Complete the payment in the secure form below.",
+      "iframeTitle": "Secure payment form",
+      "processing": {
+        "title": "Processing payment…",
+        "description": "We are confirming your payment with the bank. Do not close this screen.",
+        "statusError": "We could not check the status yet; we keep trying."
+      },
+      "paid": {
+        "title": "Payment confirmed!",
+        "description": "We received your payment of {amount}.",
+        "receipt": "View receipt"
+      },
+      "failed": {
+        "title": "The payment was not completed",
+        "description": "The gateway rejected the payment. You can try again.",
+        "retry": "Try again"
+      },
+      "timeout": {
+        "title": "We have not received the confirmation yet",
+        "description": "The bank's confirmation is taking longer than usual. If you already paid, do not pay again: retry the check or look at My payments.",
+        "retry": "Retry check",
+        "myPayments": "Go to My payments"
+      }
+    }
+  },
+  "paymentMethods": {
+    "back": "Back to my payments",
+    "add": "Add method",
+    "default": "Default",
+    "makeDefault": "Make default",
+    "makeDefaultNamed": "Make {name} default",
+    "delete": "Delete",
+    "deleteNamed": "Delete {name}",
+    "lastHint": "It is your only payment method: add another before deleting it.",
+    "loadError": "Your payment methods could not be loaded. Try reloading the page.",
+    "expires": "expires {date}",
+    "table": {
+      "name": "Name",
+      "type": "Type",
+      "details": "Detail",
+      "actions": "Actions"
+    },
+    "empty": {
+      "title": "You have not saved payment methods yet",
+      "description": "Add a card to pay faster."
+    },
+    "type": {
+      "CASH": "Cash",
+      "CREDIT_CARD": "Credit card",
+      "DEBIT_CARD": "Debit card",
+      "PREPAID_CARD": "Prepaid card",
+      "QR": "QR",
+      "LINK": "Payment link",
+      "TRANSFER": "Transfer",
+      "WALLET": "Wallet",
+      "MOBILE_WALLET": "Mobile wallet",
+      "CRYPTO": "Crypto"
+    },
+    "brand": {
+      "visa": "Visa",
+      "mastercard": "Mastercard",
+      "other": "Other brand"
+    },
+    "confirmDelete": {
+      "title": "Delete {name}?",
+      "description": "This payment method will no longer be available. You can add it again any time.",
+      "cancel": "Back",
+      "confirm": "Yes, delete"
+    },
+    "form": {
+      "title": "Add payment method",
+      "description": "We only store the brand, the last 4 digits and the expiry date. You enter the full number and the security code in the secure checkout, never here.",
+      "name": "Name",
+      "type": "Type",
+      "brand": "Brand",
+      "brandPlaceholder": "Pick a brand",
+      "last4": "Last 4 digits",
+      "expMonth": "Expiry month",
+      "expYear": "Expiry year",
+      "isDefault": "Use as default",
+      "submit": "Save method",
+      "saving": "Saving...",
+      "errors": {
+        "required": "This field is required",
+        "tooLong": "Maximum 60 characters",
+        "last4": "Enter exactly 4 digits",
+        "month": "Enter a month between 1 and 12",
+        "year": "Enter a valid year",
+        "expired": "The card is expired"
+      }
+    },
+    "toast": {
+      "created": "Payment method added.",
+      "updated": "Payment method updated.",
+      "deleted": "Payment method deleted.",
+      "unexpected": "The action could not be completed. Please try again."
+    }
+  },
+  "coupon": {
+    "label": "Discount coupon",
+    "placeholder": "E.g. WELCOME10",
+    "validate": "Validate",
+    "validating": "Validating...",
+    "apply": "Apply coupon",
+    "applying": "Applying...",
+    "valid": "Coupon {code} is valid: it takes {amount} off.",
+    "applied": "Coupon applied",
+    "saves": "saves you {amount}",
+    "remove": "Remove coupon",
+    "invalidDefault": "The coupon is not valid for this service.",
+    "unexpected": "The coupon could not be validated. Please try again.",
+    "errors": {
+      "required": "Enter the coupon code."
+    }
+  },
+  "disputes": {
+    "title": "Disputes",
+    "open": "Open dispute",
+    "retry": "Retry",
+    "loadError": "The disputes for this payment could not be loaded.",
+    "empty": {
+      "title": "There are no disputes on this payment",
+      "description": "If there was a problem with the service or the charge, you can open a dispute.",
+      "notDisputable": "Only a payment that was already charged can be disputed."
+    },
+    "openedAt": "Opened on {date}",
+    "underReviewBy": "Under review by {name}",
+    "refundAmount": "Agreed refund: {amount}",
+    "withdraw": "Withdraw dispute",
+    "withdrawConfirm": {
+      "title": "Withdraw the dispute?",
+      "description": "You stop claiming on this payment. You can open another dispute later if you need to.",
+      "cancel": "Back",
+      "confirm": "Yes, withdraw"
+    },
+    "status": {
+      "OPEN": "Open",
+      "UNDER_REVIEW": "Under review",
+      "RESOLVED": "Resolved",
+      "REJECTED": "Rejected",
+      "WITHDRAWN": "Withdrawn"
+    },
+    "reason": {
+      "SERVICE_NOT_PROVIDED": "Service not provided",
+      "POOR_SERVICE_QUALITY": "Poor service quality",
+      "OVERCHARGE": "Overcharge",
+      "DUPLICATE_PAYMENT": "Duplicate payment",
+      "FRAUD": "Fraud",
+      "OTHER": "Other reason"
+    },
+    "resolution": {
+      "title": "Resolution",
+      "FULL_REFUND": "Full refund",
+      "PARTIAL_REFUND": "Partial refund",
+      "NO_REFUND": "No refund",
+      "OTHER_REMEDY": "Other remedy"
+    },
+    "form": {
+      "title": "Open a dispute",
+      "description": "Tell us what happened. The TekoApp team reviews it and lets you know the resolution.",
+      "reason": "Reason",
+      "description_label": "What happened?",
+      "submit": "Open dispute",
+      "submitting": "Opening..."
+    },
+    "errors": {
+      "descriptionShort": "Tell us in at least 10 characters",
+      "descriptionLong": "Maximum 2000 characters"
+    },
+    "toast": {
+      "opened": "Dispute opened.",
+      "withdrawn": "Dispute withdrawn.",
+      "claimed": "Dispute taken: it is now under review.",
+      "resolved": "Dispute resolved.",
+      "unexpected": "The action could not be completed. Please try again."
+    },
+    "queue": {
+      "payment": "Payment",
+      "reason": "Reason",
+      "openedBy": "Opened by",
+      "status": "Status",
+      "date": "Date",
+      "actions": "Actions",
+      "claim": "Take",
+      "claimNamed": "Take the dispute of payment {reference}",
+      "resolve": "Resolve",
+      "resolveNamed": "Resolve the dispute of payment {reference}",
+      "filterStatus": "Status",
+      "all": "All",
+      "empty": "There are no disputes in the queue",
+      "loadError": "The disputes queue could not be loaded."
+    },
+    "resolve": {
+      "title": "Resolve dispute",
+      "description": "If you resolve with a refund, the amount cannot exceed what was charged ({total}).",
+      "descriptionNoPayment": "Pick the resolution and leave a note for the client.",
+      "resolution": "Resolution",
+      "refundAmount": "Amount to refund",
+      "notes": "Notes for the client",
+      "submit": "Resolve",
+      "submitting": "Resolving...",
+      "errors": {
+        "notesShort": "Write at least 5 characters",
+        "descriptionLong": "Maximum 2000 characters",
+        "refundAmount": "Enter an amount greater than zero that does not exceed {max}"
+      }
+    }
+  },
+  "manualRefunds": {
+    "back": "Back to payments",
+    "confirm": "Confirm transfer",
+    "confirmNamed": "Confirm the transfer of payment {reference}",
+    "table": {
+      "payment": "Payment",
+      "amount": "Amount",
+      "reason": "Reason",
+      "date": "Date",
+      "actions": "Actions",
+      "empty": "There are no pending manual refunds",
+      "emptyHint": "When a refund cannot be executed through the gateway it will show up here.",
+      "loadError": "The manual refunds queue could not be loaded."
+    },
+    "dialog": {
+      "title": "Confirm manual refund",
+      "description": "You confirm you already transferred {amount} to the client. It is recorded in the audit log.",
+      "note": "Transfer note",
+      "notePlaceholder": "E.g. SIPAP transfer of 11/21, receipt 12345",
+      "submit": "Confirm",
+      "submitting": "Confirming...",
+      "errors": {
+        "noteShort": "Write at least 5 characters",
+        "noteLong": "Maximum 1000 characters"
+      }
+    },
+    "toast": {
+      "confirmed": "Manual refund confirmed.",
+      "unexpected": "The refund could not be confirmed. Please try again."
+    }
+  },
+  "tip": {
+    "title": "Would you like to leave a tip?",
+    "description": "It is optional and goes straight to the professional. Pick a percentage or enter an amount.",
+    "mandatory": "This platform asks for a tip on every service.",
+    "percentages": "Suggested percentages",
+    "free": "Free amount (Gs.)",
+    "submit": "Send tip",
+    "submitting": "Sending...",
+    "given": "Thank you! You left a tip of {amount}.",
+    "loadError": "The tip settings could not be loaded.",
+    "retry": "Retry",
+    "errors": {
+      "choose": "Pick a percentage or enter an amount.",
+      "amount": "Enter a valid amount, 1 or greater."
+    }
+  },
+  "receipt": {
+    "back": "Back to payment",
+    "print": "Print or save PDF",
+    "retry": "Retry",
+    "loadError": "The receipt could not be loaded.",
+    "notIssued": {
+      "title": "No receipt yet",
+      "description": "The receipt is available once the payment is confirmed."
+    },
+    "title": "Payment receipt",
+    "reference": "Reference {reference}",
+    "status": {
+      "COMPLETED": "Paid",
+      "PAID": "Paid",
+      "REFUNDED": "Refunded",
+      "PARTIAL_REFUNDED": "Partially refunded"
+    },
+    "paidAt": "Date",
+    "method": "Payment method",
+    "operation": "Operation no.",
+    "authorization": "Authorization code",
+    "amount": "Service amount",
+    "platformFee": "Platform commission",
+    "fee": "Gateway cost",
+    "tax": "Taxes",
+    "total": "Total paid",
+    "tip": "Tip",
+    "refunded": "Refunded"
   }
 }

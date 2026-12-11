@@ -85,6 +85,9 @@ export function ProfessionalsTable() {
         <DataTable
           columns={columns}
           data={data?.data ?? []}
+          getRowHref={(professional) =>
+            `/admin/professionals/${professional.referenceId}`
+          }
           isLoading={isPending}
           isFetching={isFetching}
           isError={isError}

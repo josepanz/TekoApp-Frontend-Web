@@ -15,10 +15,20 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarSeparator,
+  useSidebar,
 } from '@/components/ui/sidebar';
 import { BRAND_NAME } from '@/design-system/tokens/brand';
 import { getAllowedAdminSections } from '@/core/auth/permissions';
-import { NAV_ITEMS, type NavItem } from './nav-items';
+import { ChevronDown } from 'lucide-react';
+import { useState, type ReactNode } from 'react';
+import { cn } from '@/lib/utils';
+import {
+  NAV_GROUP_ORDER,
+  NAV_ITEMS,
+  isNavItemActive,
+  type NavGroupId,
+  type NavItem,
+} from './nav-items';
 import { PRO_NAV_ITEMS } from './pro-nav-items';
 import { CLIENT_NAV_ITEMS } from './client-nav-items';
 import { ModeSwitcher, useOtherModes } from './mode-switcher';
@@ -72,6 +82,32 @@ export function AppSidebar({
   const items = filterNavItems(variant, allItems, permissions);
   const label = t(`brand.${variant}`, { brand: BRAND_NAME });
   const otherModes = useOtherModes(variant);
+  const { state, isMobile } = useSidebar();
+  const sidebarCollapsed = state === 'collapsed' && !isMobile;
+
+  const ungrouped = items.filter((item) => !item.group);
+  const groups = NAV_GROUP_ORDER.map((id) => ({
+    id,
+    items: items.filter((item) => item.group === id),
+  })).filter((group) => group.items.length > 0);
+
+  function renderItem({ titleKey, href, icon: Icon }: NavItem) {
+    const title = tRoot(titleKey);
+    return (
+      <SidebarMenuItem key={href}>
+        <SidebarMenuButton
+          isActive={isNavItemActive(pathname, href)}
+          tooltip={title}
+          render={
+            <Link href={href}>
+              <Icon />
+              <span>{title}</span>
+            </Link>
+          }
+        />
+      </SidebarMenuItem>
+    );
+  }
 
   return (
     <Sidebar collapsible="icon">
@@ -81,31 +117,24 @@ export function AppSidebar({
         </span>
       </SidebarHeader>
       <SidebarContent>
-        <SidebarGroup>
-          <SidebarGroupContent>
-            <SidebarMenu>
-              {items.map(({ titleKey, href, icon: Icon }) => {
-                const isActive =
-                  pathname === href || pathname.startsWith(`${href}/`);
-                const title = tRoot(titleKey);
-                return (
-                  <SidebarMenuItem key={href}>
-                    <SidebarMenuButton
-                      isActive={isActive}
-                      tooltip={title}
-                      render={
-                        <Link href={href}>
-                          <Icon />
-                          <span>{title}</span>
-                        </Link>
-                      }
-                    />
-                  </SidebarMenuItem>
-                );
-              })}
-            </SidebarMenu>
-          </SidebarGroupContent>
-        </SidebarGroup>
+        {ungrouped.length > 0 && (
+          <SidebarGroup>
+            <SidebarGroupContent>
+              <SidebarMenu>{ungrouped.map(renderItem)}</SidebarMenu>
+            </SidebarGroupContent>
+          </SidebarGroup>
+        )}
+        {groups.map(({ id, items: groupItems }) => (
+          <CollapsibleNavGroup
+            key={id}
+            id={id}
+            label={t(`navGroups.${id}`)}
+            // Con el sidebar en modo ícono el título del grupo no se ve: todos los items quedan visibles.
+            forceOpen={sidebarCollapsed}
+          >
+            {groupItems.map(renderItem)}
+          </CollapsibleNavGroup>
+        ))}
       </SidebarContent>
       {otherModes.length > 0 && (
         <SidebarFooter>
@@ -121,5 +150,50 @@ export function AppSidebar({
         </SidebarFooter>
       )}
     </Sidebar>
+  );
+}
+
+// Grupo colapsable del sidebar admin (UI-WEB-003). Abierto por defecto; el estado vive en el
+// componente (sin persistencia: el menú es corto y recordarlo no vale una clave de storage).
+function CollapsibleNavGroup({
+  id,
+  label,
+  forceOpen,
+  children,
+}: {
+  id: NavGroupId;
+  label: string;
+  forceOpen: boolean;
+  children: ReactNode;
+}) {
+  const [open, setOpen] = useState(true);
+  const expanded = open || forceOpen;
+  const panelId = `nav-group-${id}`;
+  return (
+    <SidebarGroup>
+      <SidebarGroupLabel
+        render={
+          <button
+            type="button"
+            aria-expanded={expanded}
+            aria-controls={panelId}
+            onClick={() => setOpen((value) => !value)}
+            className="w-full cursor-pointer justify-between hover:text-sidebar-foreground"
+          >
+            <span>{label}</span>
+            <ChevronDown
+              aria-hidden
+              className={cn(
+                'size-4 transition-transform',
+                !expanded && '-rotate-90',
+              )}
+            />
+          </button>
+        }
+      />
+      <SidebarGroupContent id={panelId} hidden={!expanded}>
+        <SidebarMenu>{children}</SidebarMenu>
+      </SidebarGroupContent>
+    </SidebarGroup>
   );
 }

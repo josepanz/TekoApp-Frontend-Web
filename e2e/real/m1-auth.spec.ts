@@ -17,6 +17,7 @@ import {
   settle,
   USERS,
   visit,
+  captureScreen,
 } from './support';
 
 test.describe('M1 Auth', () => {
@@ -29,6 +30,7 @@ test.describe('M1 Auth', () => {
     await settle(page);
     await scanA11y(page, 'admin-dashboard');
     await page.goto('/');
+    await captureScreen(page, 'home');
     await settle(page);
     await scanA11y(page, 'home-admin');
     await page
@@ -55,6 +57,7 @@ test.describe('M1 Auth', () => {
     await loginUi(page, 'pro_aprobado');
     // Aterriza en /pro (que redirige a la bandeja); se navega explicito para no depender del salto.
     await page.goto('/pro/solicitudes');
+    await captureScreen(page, 'pro-solicitudes');
     await expect(page).toHaveURL('/pro/solicitudes');
     await settle(page);
     await scanA11y(page, 'pro-home');
@@ -64,6 +67,7 @@ test.describe('M1 Auth', () => {
     page,
   }) => {
     await page.goto('/admin/users');
+    await captureScreen(page, 'admin-users');
     await expect(page).toHaveURL(/\/login\?from=%2Fadmin%2Fusers/);
     await page.getByLabel('Email').fill(USERS.admin.email);
     await page
@@ -85,6 +89,7 @@ test.describe('M1 Auth', () => {
     page,
   }) => {
     await page.goto('/login');
+    await captureScreen(page, 'login');
     await page.getByLabel('Email').fill('no-existe@e2e.tekoapp.local');
     await page.getByLabel('Contraseña', { exact: true }).fill('E2e-Passw0rd!');
     await page.getByRole('button', { name: 'Ingresar' }).click();
@@ -98,6 +103,7 @@ test.describe('M1 Auth', () => {
     page,
   }) => {
     await page.goto('/login');
+    await captureScreen(page, 'login');
     await page.getByLabel('Email').fill('cliente_a@e2e.tekoapp.local');
     await page.getByLabel('Contraseña', { exact: true }).fill('Incorrecta-1!');
     await page.getByRole('button', { name: 'Ingresar' }).click();
@@ -146,6 +152,7 @@ test.describe('M1 Auth', () => {
     expect(after.find((c) => c.name === 'refreshToken')).toBeUndefined();
 
     await page.goto('/admin');
+    await captureScreen(page, 'admin');
     await expect(page).toHaveURL(/\/login\?from=%2Fadmin/);
 
     // El refresh token viejo ya no sirve en el backend (revocado por POST /auth/logout).
@@ -164,6 +171,7 @@ test.describe('M1 Auth', () => {
   }) => {
     await loginUi(page, 'cliente_a');
     await page.goto('/admin');
+    await captureScreen(page, 'admin');
     await expect(page.getByTestId('access-denied')).toBeVisible();
     await expect(
       page.getByRole('heading', { name: 'No tenés acceso a esta sección' }),
@@ -193,6 +201,7 @@ test.describe('M1 Auth', () => {
   }) => {
     await loginUi(page, 'compliance');
     await page.goto('/admin');
+    await captureScreen(page, 'admin');
     await expect(page).toHaveURL('/admin/legal/document-versions');
     const sidebar = page.locator('[data-sidebar="sidebar"]').first();
     await expect(
@@ -216,6 +225,7 @@ test.describe('M1 Auth', () => {
     for (const scheme of ['light', 'dark'] as const) {
       await setTheme(page, scheme);
       await page.goto('/admin/legal/consent-audit');
+      await captureScreen(page, 'admin-legal-consent-audit');
       await settle(page);
       await expect(page.locator('html')).toHaveClass(new RegExp(scheme));
       expect(
@@ -230,6 +240,7 @@ test.describe('M1 Auth', () => {
   }) => {
     await loginUi(page, 'compliance');
     await page.goto('/admin/users');
+    await captureScreen(page, 'admin-users');
     await settle(page);
     await expect(page.getByTestId('access-denied')).toBeVisible();
   });

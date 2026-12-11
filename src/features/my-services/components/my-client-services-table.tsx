@@ -1,6 +1,7 @@
 'use client';
 
 import type { ColumnDef } from '@tanstack/react-table';
+import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { Badge } from '@/components/ui/badge';
 import { DataTable } from '@/components/data-table';
@@ -29,7 +30,18 @@ export function MyClientServicesTable() {
   const { data, isPending, isError } = useMyClientServicesQuery({});
 
   const columns: ColumnDef<Service, unknown>[] = [
-    { accessorKey: 'title', header: t('table.service') },
+    {
+      accessorKey: 'title',
+      header: t('table.service'),
+      cell: ({ row }) => (
+        <Link
+          href={`/mis-servicios/${row.original.referenceId}`}
+          className="text-primary font-medium underline-offset-4 hover:underline"
+        >
+          {row.original.title}
+        </Link>
+      ),
+    },
     {
       id: 'professional',
       header: t('table.professional'),

@@ -22,6 +22,7 @@ import {
   settle,
   setTheme,
   visit,
+  captureScreen,
 } from './support';
 
 const FIXTURES = resolve(process.cwd(), 'e2e', 'real', 'fixtures');
@@ -98,6 +99,7 @@ test.describe.serial('M3 Onboarding profesional', () => {
     const page = await newPage(browser);
     await loginWith(page, newPro);
     await page.goto('/pro');
+    await captureScreen(page, 'pro');
     await settle(page);
     await expect(page).toHaveURL('/pro/solicitudes');
     await expect(page.getByTestId('professional-status-banner')).toContainText(
@@ -109,6 +111,7 @@ test.describe.serial('M3 Onboarding profesional', () => {
     await scanA11y(page, 'pro-solicitudes-pendiente-nuevo');
 
     await page.goto('/pro/perfil');
+    await captureScreen(page, 'pro-perfil');
     await settle(page);
     await expect(page.getByTestId('professional-status-badge')).toHaveText(
       'Pendiente de aprobación',
@@ -265,6 +268,7 @@ test.describe.serial('M3 Onboarding profesional', () => {
     await test.step('el nuevo pro ve el motivo del rechazo y el documento aprobado', async () => {
       await loginWith(pro, newPro);
       await pro.goto('/pro/mis-documentos');
+      await captureScreen(pro, 'pro-mis-documentos');
       await settle(pro);
       await expect(
         pro.getByText(
@@ -286,6 +290,7 @@ test.describe.serial('M3 Onboarding profesional', () => {
     const pro = await newPage(browser);
     await loginWith(pro, newPro);
     await pro.goto('/pro/solicitudes');
+    await captureScreen(pro, 'pro-solicitudes');
     await settle(pro);
     await expect(pro.getByTestId('professional-status-banner')).toBeVisible();
 
@@ -309,15 +314,17 @@ test.describe.serial('M3 Onboarding profesional', () => {
     await expect(
       admin.getByText('Aprobado', { exact: true }).first(),
     ).toBeVisible();
-    await expect(admin.getByText('VERIFIED')).toBeVisible();
+    await expect(admin.getByText('Verificado', { exact: true })).toBeVisible();
     await scanA11y(admin, 'admin-profesional-verificado');
 
     // El pro (otro contexto) recarga /pro y ve el estado actualizado, sin aviso de pendiente.
     await pro.goto('/pro');
+    await captureScreen(pro, 'pro');
     await settle(pro);
     await expect(pro).toHaveURL('/pro/solicitudes');
     await expect(pro.getByTestId('professional-status-banner')).toHaveCount(0);
     await pro.goto('/pro/perfil');
+    await captureScreen(pro, 'pro-perfil');
     await settle(pro);
     await expect(pro.getByTestId('professional-status-badge')).toHaveText(
       'Aprobado',
@@ -343,6 +350,7 @@ test.describe.serial('M3 Onboarding profesional', () => {
 
     // El listado solo incluye profesionales disponibles: el pro se marca disponible.
     await pro.goto('/pro/perfil');
+    await captureScreen(pro, 'pro-perfil');
     await settle(pro);
     await pro.getByRole('switch', { name: 'No disponible' }).click();
     await expect(pro.getByRole('switch', { name: 'Disponible' })).toBeChecked();
@@ -459,6 +467,7 @@ test.describe.serial('M3 Onboarding profesional', () => {
 
     // Una solicitud pendiente que el pro (categoria Plomeria) podria aceptar.
     await cliente.goto('/solicitar');
+    await captureScreen(cliente, 'solicitar');
     await settle(cliente);
     await cliente.getByLabel('Título').fill(title);
     await cliente.getByLabel('Descripción').fill('Canilla que gotea (e2e)');
@@ -518,6 +527,7 @@ test.describe.serial('M3 Onboarding profesional', () => {
 
     await test.step('el pro ve su estado suspendido y no puede aceptar', async () => {
       await pro.goto('/pro/solicitudes');
+      await captureScreen(pro, 'pro-solicitudes');
       await settle(pro);
       await expect(pro.getByTestId('professional-status-banner')).toContainText(
         'Tu cuenta profesional está suspendida',
@@ -575,6 +585,7 @@ test.describe.serial('M3 Onboarding profesional', () => {
 
     await test.step('el pro vuelve a operar: sin banner y acepta la solicitud', async () => {
       await pro.goto('/pro/solicitudes');
+      await captureScreen(pro, 'pro-solicitudes');
       await settle(pro);
       await expect(pro.getByTestId('professional-status-banner')).toHaveCount(
         0,

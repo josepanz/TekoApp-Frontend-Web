@@ -38,7 +38,10 @@ test.describe('Admin — Categorías', () => {
       page.getByRole('switch', { name: 'Mostrar Plomería' }),
     ).toBeVisible();
 
-    await plomeriaRow.getByRole('button', { name: 'Eliminar' }).click();
+    await plomeriaRow
+      .getByRole('button', { name: 'Acciones de la fila' })
+      .click();
+    await page.getByRole('menuitem', { name: 'Eliminar' }).click();
     await page
       .getByRole('alertdialog')
       .getByRole('button', { name: 'Eliminar' })

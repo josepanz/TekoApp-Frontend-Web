@@ -53,17 +53,17 @@ test.describe('Postulación → verificación de profesional', () => {
     const row = page.getByRole('row', { name: /Ana Test/ });
     await expect(row).toBeVisible();
     await expect(row.getByText('Pendiente')).toBeVisible();
-    await expect(row.getByText('UNVERIFIED')).toBeVisible();
+    await expect(row.getByText('Sin verificar', { exact: true })).toBeVisible();
 
     // El staff la verifica.
     await row.getByRole('button', { name: 'Verificar' }).click();
     await page.getByRole('button', { name: 'Confirmar' }).click();
 
-    await expect(row.getByText('VERIFIED')).toBeVisible();
+    await expect(row.getByText('Verificado', { exact: true })).toBeVisible();
 
     // Suspende desde el detalle (motivo obligatorio), reactiva (motivo obligatorio) y el historial
     // registra las transiciones, la mas reciente primero.
-    await row.getByRole('button', { name: 'Ver', exact: true }).click();
+    await row.getByText('Ana Test').click();
     await expect(page).toHaveURL(/\/admin\/professionals\/professional-/);
     await expect(page.getByRole('tab', { name: 'Historial' })).toBeVisible();
     await page.getByRole('button', { name: 'Suspender', exact: true }).click();

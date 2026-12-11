@@ -25,21 +25,12 @@ import { VerifyProfessionalDialog } from './verify-professional-dialog';
 
 const STATUS_VARIANT: Record<
   Professional['status'],
-  'default' | 'secondary' | 'destructive'
+  'warning' | 'success' | 'destructive'
 > = {
-  PENDING: 'secondary',
-  APPROVED: 'default',
+  PENDING: 'warning',
+  APPROVED: 'success',
   REJECTED: 'destructive',
   SUSPENDED: 'destructive',
-};
-
-const VERIFICATION_VARIANT: Record<
-  Professional['verificationStatus'],
-  'default' | 'secondary' | 'destructive'
-> = {
-  VERIFIED: 'default',
-  REJECTED: 'destructive',
-  UNVERIFIED: 'secondary',
 };
 
 export function ProfessionalDetailView({
@@ -115,25 +106,21 @@ export function ProfessionalDetailView({
             <Badge variant={STATUS_VARIANT[professional.status]}>
               {statusLabel[professional.status]}
             </Badge>
-            <Badge
-              variant={VERIFICATION_VARIANT[professional.verificationStatus]}
-            >
-              {professional.verificationStatus}
+            {/* Un solo badge de color (el estado del perfil); el resto son atributos, en chips neutros. */}
+            <Badge variant="outline">
+              {t(`verification.${professional.verificationStatus}`)}
             </Badge>
-            <Badge
-              variant={
-                professional.requiredDocumentsVerified ? 'default' : 'secondary'
-              }
-            >
+            <Badge variant="outline">
               {professional.requiredDocumentsVerified
                 ? t('detail.requiredDocumentsVerified')
                 : t('detail.requiredDocumentsNotVerified')}
             </Badge>
-            <Badge variant={professional.isAvailable ? 'default' : 'secondary'}>
-              {professional.isAvailable ? t('table.yes') : t('table.no')} —{' '}
-              {t('detail.availableLabel')}
+            <Badge variant="outline">
+              {professional.isAvailable
+                ? t('detail.availableLabel')
+                : t('detail.unavailableLabel')}
             </Badge>
-            <Badge>{professional.category.name}</Badge>
+            <Badge variant="outline">{professional.category.name}</Badge>
           </div>
         </CardContent>
       </Card>

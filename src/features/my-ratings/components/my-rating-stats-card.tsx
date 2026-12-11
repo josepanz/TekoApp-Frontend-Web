@@ -2,19 +2,31 @@
 
 import { useTranslations } from 'next-intl';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { EmptyState } from '@/components/ui/empty-state';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useMyRatingStatsQuery } from '../hooks';
 
 export function MyRatingStatsCard() {
   const t = useTranslations('myRatings');
-  const { data: stats, isPending, isError } = useMyRatingStatsQuery();
+  const { data: stats, isPending, isError, refetch } = useMyRatingStatsQuery();
 
   if (isPending) {
     return <Skeleton className="h-32" />;
   }
 
   if (isError || !stats) {
-    return <p className="text-muted-foreground">{t('loadError')}</p>;
+    return (
+      <Card>
+        <EmptyState
+          variant="error"
+          title={t('loadError')}
+          action={{
+            label: t('retry'),
+            onClick: () => void refetch(),
+          }}
+        />
+      </Card>
+    );
   }
 
   return (

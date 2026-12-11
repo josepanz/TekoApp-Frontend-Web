@@ -228,3 +228,140 @@ Formato según `C:\workspace\QA-DOC-STANDARD.md` §2. Los pasos son reproducible
 | Datos de prueba    | —                                                                                      |
 | Resultado esperado | `role="status"` (anuncio cortés, no intrusivo).                                        |
 | Automatizado en    | `src/components/ui/empty-state.test.tsx` — `las variantes no-error usan role="status"` |
+
+## Revisión UI/UX 2026-12 (UI-WEB-001..011)
+
+### CP-WEB-UI-101 — Activo exacto en /admin y por prefijo en el resto del sidebar
+
+| Campo              | Contenido                                                                                                             |
+| ------------------ | --------------------------------------------------------------------------------------------------------------------- |
+| ID                 | CP-WEB-UI-101                                                                                                         |
+| Título             | Activo exacto en /admin y por prefijo en el resto del sidebar                                                         |
+| Tipo / Nivel       | unitaria / componente                                                                                                 |
+| Prioridad          | P1                                                                                                                    |
+| Trazabilidad       | ui-review/web/REVIEW.md UI-WEB-001                                                                                    |
+| Precondiciones     | Vitest + jsdom + MSW.                                                                                                 |
+| Pasos              | Ver el test automatizado.                                                                                             |
+| Datos de prueba    | Fixtures de `src/test/msw/handlers`.                                                                                  |
+| Resultado esperado | En /admin/users solo "Usuarios" queda activo; "Resumen" solo en /admin exacto.                                        |
+| Automatizado en    | `src/components/layout/nav-items.test.ts`, `app-sidebar.test.tsx` — `isNavItemActive`, `solo "Usuarios" queda activo` |
+
+### CP-WEB-UI-102 — Sidebar admin agrupado, colapsable y con gate por permisos
+
+| Campo              | Contenido                                                                                                            |
+| ------------------ | -------------------------------------------------------------------------------------------------------------------- |
+| ID                 | CP-WEB-UI-102                                                                                                        |
+| Título             | Sidebar admin agrupado, colapsable y con gate por permisos                                                           |
+| Tipo / Nivel       | unitaria / componente                                                                                                |
+| Prioridad          | P1                                                                                                                   |
+| Trazabilidad       | ui-review/web/REVIEW.md UI-WEB-003                                                                                   |
+| Precondiciones     | Vitest + jsdom + MSW.                                                                                                |
+| Pasos              | Ver el test automatizado.                                                                                            |
+| Datos de prueba    | Fixtures de `src/test/msw/handlers`.                                                                                 |
+| Resultado esperado | Los 6 grupos se colapsan con aria-expanded; sin permisos de un grupo no se muestra su encabezado.                    |
+| Automatizado en    | `src/components/layout/app-sidebar.test.tsx` — `agrupa los items del admin`, `el gate por permisos omite los grupos` |
+
+### CP-WEB-UI-103 — DataTable en móvil se renderiza como tarjetas
+
+| Campo              | Contenido                                                                                                         |
+| ------------------ | ----------------------------------------------------------------------------------------------------------------- |
+| ID                 | CP-WEB-UI-103                                                                                                     |
+| Título             | DataTable en móvil se renderiza como tarjetas                                                                     |
+| Tipo / Nivel       | unitaria / componente                                                                                             |
+| Prioridad          | P1                                                                                                                |
+| Trazabilidad       | ui-review/web/REVIEW.md UI-WEB-002                                                                                |
+| Precondiciones     | Vitest + jsdom + MSW.                                                                                             |
+| Pasos              | Ver el test automatizado.                                                                                         |
+| Datos de prueba    | Fixtures de `src/test/msw/handlers`.                                                                              |
+| Resultado esperado | Título, badge de estado, 2 metadatos y acción; sin `<table>`; en escritorio sigue la tabla.                       |
+| Automatizado en    | `src/components/data-table/data-table.test.tsx` — `debajo de md renderiza tarjetas`, `meta.mobile fuerza la zona` |
+
+### CP-WEB-UI-104 — Una sola acción por fila: fila clickeable y menú ⋯
+
+| Campo              | Contenido                                                                                                              |
+| ------------------ | ---------------------------------------------------------------------------------------------------------------------- |
+| ID                 | CP-WEB-UI-104                                                                                                          |
+| Título             | Una sola acción por fila: fila clickeable y menú ⋯                                                                     |
+| Tipo / Nivel       | unitaria / componente                                                                                                  |
+| Prioridad          | P1                                                                                                                     |
+| Trazabilidad       | ui-review/web/REVIEW.md UI-WEB-004                                                                                     |
+| Precondiciones     | Vitest + jsdom + MSW.                                                                                                  |
+| Pasos              | Ver el test automatizado.                                                                                              |
+| Datos de prueba    | Fixtures de `src/test/msw/handlers`.                                                                                   |
+| Resultado esperado | Click en la fila navega (no en botones internos); el menú ofrece Ver detalle y acciones secundarias.                   |
+| Automatizado en    | `src/components/data-table/data-table.test.tsx` — `con getRowHref, clickear la fila…`, `el menú ⋯ ofrece Ver detalle…` |
+
+### CP-WEB-UI-105 — Solicitar: ubicación sin latitud/longitud, con mapa y Usar mi ubicación; CTA primario
+
+| Campo              | Contenido                                                                                                                        |
+| ------------------ | -------------------------------------------------------------------------------------------------------------------------------- |
+| ID                 | CP-WEB-UI-105                                                                                                                    |
+| Título             | Solicitar: ubicación sin latitud/longitud, con mapa y Usar mi ubicación; CTA primario                                            |
+| Tipo / Nivel       | unitaria / componente                                                                                                            |
+| Prioridad          | P1                                                                                                                               |
+| Trazabilidad       | ui-review/web/REVIEW.md UI-WEB-005                                                                                               |
+| Precondiciones     | Vitest + jsdom + MSW.                                                                                                            |
+| Pasos              | Ver el test automatizado.                                                                                                        |
+| Datos de prueba    | Fixtures de `src/test/msw/handlers`.                                                                                             |
+| Resultado esperado | No existen los inputs Latitud/Longitud; la geolocalización alimenta el request; denegada muestra aviso; el CTA no usa bg-accent. |
+| Automatizado en    | `src/features/request-service/components/request-service-form.test.tsx`                                                          |
+
+### CP-WEB-UI-106 — Home cliente: servicio en curso, últimos servicios, vacío y error con reintento
+
+| Campo              | Contenido                                                                                                             |
+| ------------------ | --------------------------------------------------------------------------------------------------------------------- |
+| ID                 | CP-WEB-UI-106                                                                                                         |
+| Título             | Home cliente: servicio en curso, últimos servicios, vacío y error con reintento                                       |
+| Tipo / Nivel       | unitaria / componente                                                                                                 |
+| Prioridad          | P1                                                                                                                    |
+| Trazabilidad       | ui-review/web/REVIEW.md UI-WEB-007                                                                                    |
+| Precondiciones     | Vitest + jsdom + MSW.                                                                                                 |
+| Pasos              | Ver el test automatizado.                                                                                             |
+| Datos de prueba    | Fixtures de `src/test/msw/handlers`.                                                                                  |
+| Resultado esperado | Tarjeta del servicio IN_PROGRESS/ACCEPTED, lista de recientes, EmptyState de error con Reintentar que vuelve a pedir. |
+| Automatizado en    | `src/features/my-services/components/client-home-services.test.tsx`, `my-rating-stats-card.test.tsx`                  |
+
+### CP-WEB-UI-107 — Detalle de pago: enums traducidos, partes con nombre, description list y timeline
+
+| Campo              | Contenido                                                                                                                          |
+| ------------------ | ---------------------------------------------------------------------------------------------------------------------------------- |
+| ID                 | CP-WEB-UI-107                                                                                                                      |
+| Título             | Detalle de pago: enums traducidos, partes con nombre, description list y timeline                                                  |
+| Tipo / Nivel       | unitaria / componente                                                                                                              |
+| Prioridad          | P1                                                                                                                                 |
+| Trazabilidad       | ui-review/web/REVIEW.md UI-WEB-008                                                                                                 |
+| Precondiciones     | Vitest + jsdom + MSW.                                                                                                              |
+| Pasos              | Ver el test automatizado.                                                                                                          |
+| Datos de prueba    | Fixtures de `src/test/msw/handlers`.                                                                                               |
+| Resultado esperado | Sin valores crudos (CREDIT_CARD, STRIPE); Dinelco si la pasarela es DINELCO; nombres con link; total destacado; eventos ordenados. |
+| Automatizado en    | `src/features/payments/components/payment-detail-view.test.tsx`                                                                    |
+
+### CP-WEB-UI-108 — Detalle de profesional: un badge de estado y chips neutros, verificación traducida
+
+| Campo              | Contenido                                                                          |
+| ------------------ | ---------------------------------------------------------------------------------- |
+| ID                 | CP-WEB-UI-108                                                                      |
+| Título             | Detalle de profesional: un badge de estado y chips neutros, verificación traducida |
+| Tipo / Nivel       | unitaria / componente                                                              |
+| Prioridad          | P1                                                                                 |
+| Trazabilidad       | ui-review/web/REVIEW.md UI-WEB-009                                                 |
+| Precondiciones     | Vitest + jsdom + MSW.                                                              |
+| Pasos              | Ver el test automatizado.                                                          |
+| Datos de prueba    | Fixtures de `src/test/msw/handlers`.                                               |
+| Resultado esperado | Sin "VERIFIED" en inglés; un único badge con color semántico.                      |
+| Automatizado en    | `src/features/professionals/components/professional-detail-view.test.tsx`          |
+
+### CP-WEB-UI-109 — Dashboard admin: colas con contador y actividad reciente por permiso
+
+| Campo              | Contenido                                                                                                             |
+| ------------------ | --------------------------------------------------------------------------------------------------------------------- |
+| ID                 | CP-WEB-UI-109                                                                                                         |
+| Título             | Dashboard admin: colas con contador y actividad reciente por permiso                                                  |
+| Tipo / Nivel       | unitaria / componente                                                                                                 |
+| Prioridad          | P1                                                                                                                    |
+| Trazabilidad       | ui-review/web/REVIEW.md UI-WEB-010                                                                                    |
+| Precondiciones     | Vitest + jsdom + MSW.                                                                                                 |
+| Pasos              | Ver el test automatizado.                                                                                             |
+| Datos de prueba    | Fixtures de `src/test/msw/handlers`.                                                                                  |
+| Resultado esperado | 4 colas con contador y link; solo las permitidas; pagos recientes más nuevo primero; falla parcial muestra Sin datos. |
+| Automatizado en    | `src/features/analytics/components/overview-panels.test.tsx`                                                          |

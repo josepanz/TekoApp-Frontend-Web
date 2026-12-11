@@ -58,14 +58,16 @@
         "consentAudit": "Auditoría de consentimiento",
         "materialCatalog": "Catálogo de materiales",
         "contracts": "Contratos",
-        "auditLog": "Auditoría"
+        "auditLog": "Auditoría",
+        "disputes": "Disputas"
       },
       "client": {
         "home": "Inicio",
         "request": "Solicitar",
         "myServices": "Mis servicios",
         "professionals": "Profesionales",
-        "myPayments": "Mis pagos"
+        "myPayments": "Mis pagos",
+        "myContracts": "Mis contratos"
       },
       "pro": {
         "requests": "Solicitudes",
@@ -73,8 +75,17 @@
         "portfolio": "Mi portafolio",
         "ratings": "Calificaciones",
         "profile": "Perfil",
-        "myDocuments": "Mis documentos"
+        "myDocuments": "Mis documentos",
+        "contracts": "Contratos"
       }
+    },
+    "navGroups": {
+      "operation": "Operación",
+      "finance": "Finanzas",
+      "catalogs": "Catálogos",
+      "review": "Revisión",
+      "compliance": "Cumplimiento",
+      "system": "Sistema"
     },
     "modeSwitcher": {
       "groupLabel": "Cambiar de modo",
@@ -162,7 +173,7 @@
   "auth": {
     "login": {
       "pageTitle": "{brand}",
-      "pageSubtitle": "Portal de administración — iniciá sesión para continuar.",
+      "pageSubtitle": "Ingresá a tu cuenta para continuar.",
       "email": "Email",
       "password": "Contraseña",
       "rememberMe": "Mantener la sesión iniciada",
@@ -285,7 +296,8 @@
       },
       "payments": {
         "title": "Pagos",
-        "description": "Monitoreo y gestión de pagos: reembolsos y cancelaciones."
+        "description": "Monitoreo y gestión de pagos: reembolsos y cancelaciones.",
+        "manualRefunds": "Reembolsos manuales"
       },
       "paymentDetail": {
         "title": "Detalle del pago"
@@ -364,6 +376,14 @@
       "auditLog": {
         "title": "Auditoría",
         "description": "Rastro de auditoría de cambios en tablas de negocio: quién cambió qué, cuándo y con qué valores. Solo lectura."
+      },
+      "disputes": {
+        "title": "Disputas",
+        "description": "Cola de disputas de pagos: tomá una y resolvela con o sin reembolso."
+      },
+      "manualRefunds": {
+        "title": "Reembolsos manuales",
+        "description": "Reembolsos que la pasarela no pudo ejecutar: hacé la transferencia y confirmala con una nota."
       }
     },
     "client": {
@@ -372,6 +392,18 @@
         "description": "Solicitá un profesional, hacé seguimiento a tus servicios y calificá cuando termine el trabajo.",
         "requestCta": "Solicitar un profesional",
         "browseCta": "Buscar profesionales",
+        "services": {
+          "activeTitle": "Tu servicio en curso",
+          "withProfessional": "Con {name}",
+          "noProfessional": "Todavía sin profesional asignado",
+          "viewService": "Ver servicio",
+          "recentTitle": "Últimos servicios",
+          "viewAll": "Ver todos",
+          "emptyTitle": "Todavía no pediste ningún servicio",
+          "emptyDescription": "Cuando solicites un profesional vas a ver acá el estado de tu servicio.",
+          "loadError": "No se pudieron cargar tus servicios.",
+          "retry": "Reintentar"
+        },
         "adminCta": "Ir al panel de administración"
       },
       "myServices": {
@@ -391,7 +423,8 @@
       },
       "myPayments": {
         "title": "Mis pagos",
-        "description": "Seguimiento de los pagos que realizaste."
+        "description": "Seguimiento de los pagos que realizaste.",
+        "methods": "Métodos de pago"
       },
       "myPaymentDetail": {
         "title": "Detalle del pago"
@@ -399,6 +432,30 @@
       "applyAsProfessional": {
         "title": "Postularme como profesional",
         "description": "Completá tus datos para ofrecer tus servicios en la plataforma. Un administrador revisará tu postulación antes de que puedas recibir solicitudes."
+      },
+      "myServiceDetail": {
+        "title": "Detalle del servicio",
+        "description": "Ofertas, presupuesto, contrato y pago de este servicio."
+      },
+      "myContracts": {
+        "title": "Mis contratos",
+        "description": "Contratos de tus servicios: firmalos en orden y descargá el PDF."
+      },
+      "myContractDetail": {
+        "title": "Contrato",
+        "description": "Revisá el contenido, firmá cuando sea tu turno y descargá el PDF."
+      },
+      "checkout": {
+        "title": "Pagar servicio",
+        "description": "Pagá de forma segura con tarjeta. Tus datos los procesa la pasarela de pago."
+      },
+      "paymentMethods": {
+        "title": "Métodos de pago",
+        "description": "Tus tarjetas y medios guardados. Elegí uno predeterminado."
+      },
+      "receipt": {
+        "title": "Recibo del pago",
+        "description": "Comprobante de tu pago: imprimilo o guardalo como PDF."
       }
     },
     "pro": {
@@ -425,6 +482,18 @@
       "myDocuments": {
         "title": "Mis documentos",
         "description": "Subí los documentos de habilitación/antecedentes que pide tu categoría."
+      },
+      "budget": {
+        "title": "Presupuesto",
+        "description": "Armá una o más opciones con renglones de materiales, mano de obra y otros. El cliente las compara y elige."
+      },
+      "contracts": {
+        "title": "Contratos",
+        "description": "Contratos de tus servicios: el cliente firma primero y después vos."
+      },
+      "contractDetail": {
+        "title": "Contrato",
+        "description": "Revisá el contenido, firmá cuando sea tu turno y descargá el PDF."
       }
     },
     "accessDenied": {
@@ -440,6 +509,7 @@
   },
   "users": {
     "table": {
+      "quickView": "Vista rápida",
       "email": "Email",
       "name": "Nombre",
       "phone": "Teléfono",
@@ -474,6 +544,11 @@
       "actions": "Acciones",
       "empty": "No hay profesionales para mostrar",
       "loadError": "No se pudo cargar la lista de profesionales. Intentá recargar la página."
+    },
+    "verification": {
+      "UNVERIFIED": "Sin verificar",
+      "VERIFIED": "Verificado",
+      "REJECTED": "Verificación rechazada"
     },
     "status": {
       "PENDING": "Pendiente",
@@ -538,6 +613,7 @@
       "hourlyRate": "Tarifa por hora: {rate}",
       "experience": "{years} años de experiencia",
       "totalServices": "{count} servicios completados",
+      "unavailableLabel": "no disponible ahora",
       "availableLabel": "disponible ahora",
       "certifications": "Certificaciones",
       "memberSince": "Miembro desde {date}",
@@ -987,6 +1063,30 @@
     }
   },
   "payments": {
+    "method": {
+      "CASH": "Efectivo",
+      "CREDIT_CARD": "Tarjeta de crédito",
+      "DEBIT_CARD": "Tarjeta de débito",
+      "PREPAID_CARD": "Tarjeta prepaga",
+      "QR": "Código QR",
+      "LINK": "Link de pago",
+      "TRANSFER": "Transferencia",
+      "WALLET": "Billetera",
+      "MOBILE_WALLET": "Billetera móvil",
+      "CRYPTO": "Criptomoneda"
+    },
+    "provider": {
+      "STRIPE": "Stripe",
+      "BANCARD": "Bancard",
+      "INFONET": "Infonet",
+      "PAYPAL": "PayPal",
+      "MERCADO_PAGO": "Mercado Pago",
+      "RAPIPAGO": "Rapipago",
+      "PAGOFACIL": "Pago Fácil",
+      "CASH": "Efectivo",
+      "DINELCO": "Dinelco",
+      "BEPSA": "Bepsa"
+    },
     "status": {
       "PENDING": "Pendiente",
       "PROCESSING": "Procesando",
@@ -1037,9 +1137,35 @@
         "poor_service_quality": "Calidad de servicio deficiente",
         "technical_issue": "Problema técnico",
         "other": "Otro"
+      },
+      "outcome": {
+        "gateway": "El pago se reembolsó por la pasarela.",
+        "manual": "Reembolso registrado como manual: queda pendiente de confirmar en Reembolsos manuales."
       }
     },
     "detail": {
+      "customerLabel": "Cliente",
+      "amountsTitle": "Montos",
+      "identifiersTitle": "Identificadores",
+      "timelineTitle": "Historial del pago",
+      "methodLabel": "Método",
+      "providerLabel": "Pasarela",
+      "event": {
+        "created": "Pago creado",
+        "processed": "Pago procesado",
+        "paid": "Pago acreditado",
+        "failed": "Pago fallido",
+        "tip": "Propina agregada",
+        "refund": "Reembolso {status}: {amount}"
+      },
+      "refundStatus": {
+        "COMPLETED": "completado",
+        "PENDING_MANUAL": "pendiente de gestión manual"
+      },
+      "refundMethod": {
+        "GATEWAY": "por la pasarela",
+        "MANUAL": "manual"
+      },
       "back": "Volver a pagos",
       "loadError": "No se pudo cargar el detalle de este pago.",
       "title": "Pago {reference}",
@@ -1094,7 +1220,8 @@
       "totalLabel": "Total",
       "createdAtLabel": "Creado",
       "paidAtLabel": "Pagado",
-      "failureReasonLabel": "Motivo de falla"
+      "failureReasonLabel": "Motivo de falla",
+      "receipt": "Ver recibo"
     },
     "tip": {
       "trigger": "Dejar propina",
@@ -1315,6 +1442,24 @@
     }
   },
   "analytics": {
+    "overview": {
+      "queuesTitle": "Colas de revisión",
+      "queues": {
+        "documents": "Documentos por revisar",
+        "portfolio": "Portafolio por revisar",
+        "manualRefunds": "Reembolsos manuales",
+        "disputes": "Disputas abiertas"
+      },
+      "queueCount": "en cola",
+      "queueUnavailable": "Sin datos",
+      "recentTitle": "Actividad reciente",
+      "recentPayments": "Últimos pagos",
+      "recentServices": "Últimos servicios",
+      "recentEmpty": "Sin actividad reciente",
+      "recentError": "No se pudo cargar la actividad reciente.",
+      "retry": "Reintentar",
+      "viewAll": "Ver todo"
+    },
     "loadError": "No se pudieron cargar las métricas del panel. Intentá recargar la página.",
     "stats": {
       "totalUsers": "Usuarios totales",
@@ -1351,6 +1496,12 @@
   },
   "requestService": {
     "form": {
+      "locationHint": "Marcá el lugar en el mapa (arrastrá el pin o hacé clic) o usá tu ubicación actual.",
+      "useMyLocation": "Usar mi ubicación",
+      "locating": "Buscando tu ubicación...",
+      "locationDenied": "No pudimos obtener tu ubicación. Marcala en el mapa.",
+      "locationUnsupported": "Tu navegador no permite obtener la ubicación. Marcala en el mapa.",
+      "locationInvalid": "Elegí una ubicación válida en el mapa.",
       "title": "Título",
       "description": "Descripción",
       "category": "Categoría",
@@ -1358,9 +1509,6 @@
       "serviceType": "Tipo de servicio",
       "serviceTypePlaceholder": "Elegí un tipo",
       "address": "Dirección",
-      "locationHint": "Ingresá la latitud y longitud, o arrastrá el marcador del mapa.",
-      "latitude": "Latitud",
-      "longitude": "Longitud",
       "urgent": "Es urgente",
       "submitting": "Enviando...",
       "submit": "Solicitar profesional",
@@ -1370,7 +1518,7 @@
         "whereTitle": "Dónde es el trabajo",
         "whenTitle": "Cuándo"
       },
-      "mapLabel": "Mapa para elegir la ubicación. También podés cargarla con la latitud y la longitud."
+      "mapLabel": "Mapa para elegir la ubicación. Arrastrá el pin o hacé clic en el lugar."
     }
   },
   "rateProfessional": {
@@ -1478,6 +1626,7 @@
     }
   },
   "myRatings": {
+    "retry": "Reintentar",
     "givenLabel": "Calificaciones que diste",
     "receivedLabel": "Calificaciones que recibiste",
     "averageGivenLabel": "Promedio que diste",
@@ -1522,7 +1671,9 @@
       "accept": "Aceptar",
       "empty": "No hay solicitudes pendientes en tu categoría",
       "loadError": "No se pudieron cargar las solicitudes pendientes. Intentá recargar la página.",
-      "notApproved": "Tu perfil profesional todavía no está aprobado: no podés ver ni aceptar solicitudes hasta que el staff lo apruebe."
+      "notApproved": "Tu perfil profesional todavía no está aprobado: no podés ver ni aceptar solicitudes hasta que el staff lo apruebe.",
+      "budget": "Presupuestar",
+      "budgetNamed": "Presupuestar {title}"
     }
   },
   "professionalServices": {
@@ -1640,5 +1791,533 @@
   "uploads": {
     "imageUnavailable": "Imagen no disponible",
     "fileUnavailable": "No se pudo cargar el archivo."
+  },
+  "budgets": {
+    "unexpected": "Ocurrió un error inesperado. Intentá de nuevo.",
+    "builder": {
+      "back": "Volver a solicitudes",
+      "retry": "Reintentar",
+      "serviceLoadError": "No se pudo cargar el servicio.",
+      "loadError": "No se pudo cargar el presupuesto.",
+      "savedHint": "Guardar reemplaza todas las opciones de esta oferta por las que ves acá.",
+      "newHint": "Podés armar hasta {max} opciones. El cliente va a verlas lado a lado.",
+      "optionTitle": "Opción {n}",
+      "totalPreview": "total (vista previa)",
+      "label": "Nombre de la opción",
+      "description": "Descripción",
+      "estimatedHours": "Horas estimadas",
+      "lineItems": "Renglones",
+      "itemType": "Tipo",
+      "lineDescription": "Detalle",
+      "quantity": "Cantidad",
+      "unitPrice": "Precio unitario",
+      "subtotal": "Subtotal",
+      "type": {
+        "MATERIAL": "Material",
+        "LABOR": "Mano de obra",
+        "OTHER": "Otro"
+      },
+      "removeLine": "Quitar renglón {n}",
+      "addLine": "Agregar renglón",
+      "addOption": "Agregar opción",
+      "removeOption": "Quitar esta opción",
+      "maxReached": "Máximo de {max} opciones",
+      "save": "Guardar presupuesto",
+      "saving": "Guardando...",
+      "saved": "Presupuesto guardado.",
+      "errors": {
+        "required": "Este campo es obligatorio",
+        "positive": "Ingresá un número válido mayor o igual a cero",
+        "lineItems": "Agregá al menos un renglón",
+        "options": "Agregá al menos una opción"
+      },
+      "offer": {
+        "title": "Primero, tu oferta",
+        "description": "Para presupuestar necesitás ofertar sobre el servicio. Podés dejar el precio en blanco: el cliente va a ver el total de cada opción.",
+        "price": "Precio propuesto (opcional)",
+        "message": "Mensaje para el cliente",
+        "submit": "Crear oferta y armar presupuesto",
+        "submitting": "Creando oferta...",
+        "alreadyOffered": "Ya ofertaste sobre este servicio. Volvé a entrar desde el enlace de tu oferta."
+      }
+    },
+    "catalog": {
+      "trigger": "Agregar del catálogo",
+      "title": "Catálogo de materiales",
+      "description": "Elegí un material para precargar su detalle y precio de referencia.",
+      "search": "Buscar material",
+      "loadError": "No se pudo cargar el catálogo.",
+      "retry": "Reintentar",
+      "empty": "El catálogo todavía no tiene materiales activos",
+      "emptyHint": "Podés cargar el renglón a mano.",
+      "noResults": "Ningún material coincide con la búsqueda",
+      "add": "Agregar",
+      "addNamed": "Agregar {name}",
+      "tier": {
+        "BASIC": "Básico",
+        "STANDARD": "Estándar",
+        "PREMIUM": "Premium"
+      }
+    },
+    "compare": {
+      "loadError": "No se pudieron cargar las opciones de presupuesto.",
+      "retry": "Reintentar",
+      "empty": "Esta oferta todavía no tiene opciones de presupuesto",
+      "emptyHint": "El profesional puede estar armándolas. Volvé a revisar más tarde.",
+      "chosen": "Elegida",
+      "cheapest": "Menor precio",
+      "totalAria": "Total de {label}: {total}",
+      "hours": "{hours} h estimadas",
+      "type": {
+        "MATERIAL": "Material",
+        "LABOR": "Mano de obra",
+        "OTHER": "Otro"
+      },
+      "choose": "Elegir esta opción",
+      "chooseNamed": "Elegir {label}",
+      "confirmTitle": "¿Elegir la opción {label}?",
+      "confirmDescription": "Vas a aceptar la oferta por {total}. Las demás ofertas del servicio se rechazan automáticamente.",
+      "cancel": "Volver",
+      "confirm": "Sí, elegir",
+      "selected": "Opción elegida. Ya podés generar el contrato."
+    }
+  },
+  "serviceHub": {
+    "loadError": "No se pudo cargar el servicio.",
+    "retry": "Reintentar",
+    "back": "Volver a mis servicios",
+    "agreedAmount": "Monto acordado",
+    "professional": "Profesional",
+    "status": {
+      "PENDING": "Pendiente",
+      "ACCEPTED": "Aceptado",
+      "IN_PROGRESS": "En curso",
+      "COMPLETED": "Completado",
+      "CANCELLED": "Cancelado"
+    },
+    "offers": {
+      "title": "Ofertas recibidas",
+      "loadError": "No se pudieron cargar las ofertas.",
+      "retry": "Reintentar",
+      "empty": "Todavía no recibiste ofertas",
+      "emptyHint": "Cuando un profesional te ofrezca un presupuesto vas a poder compararlo acá.",
+      "professionalFallback": "un profesional",
+      "viewProfile": "Ver perfil del profesional",
+      "offerFrom": "Oferta de {name}",
+      "proposedPrice": "Precio propuesto: {price}",
+      "noProposedPrice": "Sin precio propuesto: mirá el total de cada opción",
+      "status": {
+        "PENDING": "Pendiente",
+        "ACCEPTED": "Aceptada",
+        "REJECTED": "Rechazada",
+        "EXPIRED": "Vencida"
+      }
+    },
+    "contract": {
+      "chosenHint": "Elegiste una opción. El siguiente paso es el contrato.",
+      "generate": "Ir al contrato",
+      "generating": "Abriendo contrato..."
+    },
+    "payment": {
+      "title": "Pago",
+      "locked": "El pago se habilita cuando el profesional complete el servicio.",
+      "readyHint": "El servicio está completado. Ya podés pagarlo.",
+      "pendingHint": "Tenés un pago pendiente de este servicio.",
+      "pay": "Pagar servicio",
+      "continue": "Continuar el pago",
+      "paid": "Pagado",
+      "paidHint": "Este servicio ya está pagado.",
+      "receipt": "Ver recibo"
+    }
+  },
+  "myContracts": {
+    "table": {
+      "service": "Servicio",
+      "status": "Estado",
+      "pdf": "PDF",
+      "pdfAvailable": "Disponible",
+      "date": "Fecha",
+      "empty": "Todavía no tenés contratos",
+      "loadError": "No se pudieron cargar tus contratos. Intentá recargar la página."
+    },
+    "detail": {
+      "back": "Volver a contratos",
+      "retry": "Reintentar",
+      "loadError": "No se pudo cargar el contrato.",
+      "forbidden": "No tenés acceso a este contrato o no existe.",
+      "unexpected": "No se pudo completar la acción. Intentá de nuevo.",
+      "status": {
+        "DRAFT": "Borrador",
+        "PENDING_CLIENT_SIGNATURE": "Falta la firma del cliente",
+        "PENDING_PROFESSIONAL_SIGNATURE": "Falta la firma del profesional",
+        "SIGNED": "Firmado",
+        "CANCELLED": "Cancelado"
+      },
+      "role": {
+        "CLIENT": "Sos el cliente",
+        "PROFESSIONAL": "Sos el profesional"
+      },
+      "stepsLabel": "Pasos de firma",
+      "steps": {
+        "client": "Firma del cliente",
+        "professional": "Firma del profesional"
+      },
+      "stepCurrent": "Es el turno de firmar",
+      "stepWaiting": "Pendiente",
+      "signedAt": "Firmó el {date}",
+      "allSigned": "El contrato está firmado por ambas partes.",
+      "waitingOther": "Esperando: {who}. Vas a poder firmar cuando le toque a tu parte.",
+      "contentTitle": "Contenido del contrato",
+      "chosenOption": "Opción elegida",
+      "hours": "{hours} h estimadas",
+      "type": {
+        "MATERIAL": "Material",
+        "LABOR": "Mano de obra",
+        "OTHER": "Otro"
+      },
+      "total": "Total",
+      "terms": "Términos legales (versión {version})",
+      "pdf": "Descargar PDF",
+      "pdfPreparing": "Preparando PDF...",
+      "pdfUnavailable": "El PDF se habilita cuando firmen ambas partes.",
+      "pdfError": "No se pudo descargar el PDF.",
+      "signed": "Contrato firmado.",
+      "sign": {
+        "yourTurn": "Es tu turno: firmá el contrato",
+        "fullName": "Nombre completo",
+        "accept": "Leí y acepto el contenido y los términos del contrato",
+        "submit": "Firmar contrato",
+        "signing": "Firmando...",
+        "errors": {
+          "fullName": "Ingresá tu nombre completo",
+          "accepted": "Tenés que aceptar para firmar"
+        }
+      }
+    }
+  },
+  "checkout": {
+    "back": "Volver al servicio",
+    "loadError": "No se pudo cargar el servicio a pagar.",
+    "retry": "Reintentar",
+    "status": {
+      "PENDING": "Pendiente",
+      "ACCEPTED": "Aceptado",
+      "IN_PROGRESS": "En curso",
+      "COMPLETED": "Completado",
+      "CANCELLED": "Cancelado"
+    },
+    "blocked": {
+      "title": "Todavía no podés pagar este servicio",
+      "description": "El pago se habilita cuando el profesional marque el servicio como completado. Estado actual: {status}."
+    },
+    "alreadyPaid": {
+      "title": "Este servicio ya está pagado",
+      "description": "No hace falta volver a pagarlo. Podés ver el comprobante.",
+      "receipt": "Ver recibo"
+    },
+    "summary": {
+      "amount": "Monto del servicio",
+      "pendingHint": "Ya tenés un pago pendiente de este servicio: lo retomamos.",
+      "pay": "Pagar {amount}",
+      "continue": "Continuar el pago de {amount}",
+      "starting": "Preparando el pago...",
+      "platformFee": "Comisión de la plataforma",
+      "fee": "Costo de la pasarela",
+      "tax": "Impuestos",
+      "total": "Total a pagar",
+      "feeNote": "Al confirmar se suma la comisión de la plataforma al total.",
+      "discount": "Descuento ({code})",
+      "couponLocked": "El cupón se aplica antes de crear el pago, y ya tenés un pago pendiente de este servicio: no se puede modificar su monto."
+    },
+    "errors": {
+      "gatewayNotConfigured": "El pago online no está disponible por el momento. Probá de nuevo más tarde.",
+      "notPending": "Este pago ya no está pendiente. Revisá el estado en Mis pagos.",
+      "noProfessional": "El servicio no tiene un profesional asignado.",
+      "unexpected": "No se pudo iniciar el pago. Intentá de nuevo."
+    },
+    "frame": {
+      "hint": "Completá el pago en el formulario seguro de abajo.",
+      "iframeTitle": "Formulario seguro de pago",
+      "processing": {
+        "title": "Procesando pago…",
+        "description": "Estamos confirmando tu pago con el banco. No cierres esta pantalla.",
+        "statusError": "No pudimos consultar el estado todavía; seguimos intentando."
+      },
+      "paid": {
+        "title": "¡Pago confirmado!",
+        "description": "Recibimos tu pago de {amount}.",
+        "receipt": "Ver recibo"
+      },
+      "failed": {
+        "title": "El pago no se completó",
+        "description": "La pasarela rechazó el pago. Podés intentar de nuevo.",
+        "retry": "Intentar de nuevo"
+      },
+      "timeout": {
+        "title": "Todavía no recibimos la confirmación",
+        "description": "La confirmación del banco está tardando más de lo normal. Si ya pagaste, no vuelvas a pagar: reintentá la verificación o revisá Mis pagos.",
+        "retry": "Reintentar verificación",
+        "myPayments": "Ir a Mis pagos"
+      }
+    }
+  },
+  "paymentMethods": {
+    "back": "Volver a mis pagos",
+    "add": "Agregar método",
+    "default": "Predeterminado",
+    "makeDefault": "Hacer predeterminado",
+    "makeDefaultNamed": "Hacer predeterminado {name}",
+    "delete": "Eliminar",
+    "deleteNamed": "Eliminar {name}",
+    "lastHint": "Es tu único método de pago: agregá otro antes de eliminarlo.",
+    "loadError": "No se pudieron cargar tus métodos de pago. Intentá recargar la página.",
+    "expires": "vence {date}",
+    "table": {
+      "name": "Nombre",
+      "type": "Tipo",
+      "details": "Detalle",
+      "actions": "Acciones"
+    },
+    "empty": {
+      "title": "Todavía no guardaste métodos de pago",
+      "description": "Agregá una tarjeta para pagar más rápido."
+    },
+    "type": {
+      "CASH": "Efectivo",
+      "CREDIT_CARD": "Tarjeta de crédito",
+      "DEBIT_CARD": "Tarjeta de débito",
+      "PREPAID_CARD": "Tarjeta prepaga",
+      "QR": "QR",
+      "LINK": "Link de pago",
+      "TRANSFER": "Transferencia",
+      "WALLET": "Billetera",
+      "MOBILE_WALLET": "Billetera móvil",
+      "CRYPTO": "Cripto"
+    },
+    "brand": {
+      "visa": "Visa",
+      "mastercard": "Mastercard",
+      "other": "Otra marca"
+    },
+    "confirmDelete": {
+      "title": "¿Eliminar {name}?",
+      "description": "Este método de pago deja de estar disponible. Podés volver a agregarlo cuando quieras.",
+      "cancel": "Volver",
+      "confirm": "Sí, eliminar"
+    },
+    "form": {
+      "title": "Agregar método de pago",
+      "description": "Guardamos solo la marca, los últimos 4 dígitos y el vencimiento. El número completo y el código de seguridad los ingresás en el checkout seguro, nunca acá.",
+      "name": "Nombre",
+      "type": "Tipo",
+      "brand": "Marca",
+      "brandPlaceholder": "Elegí una marca",
+      "last4": "Últimos 4 dígitos",
+      "expMonth": "Mes de vencimiento",
+      "expYear": "Año de vencimiento",
+      "isDefault": "Usar como predeterminado",
+      "submit": "Guardar método",
+      "saving": "Guardando...",
+      "errors": {
+        "required": "Este campo es obligatorio",
+        "tooLong": "Máximo 60 caracteres",
+        "last4": "Ingresá exactamente 4 dígitos",
+        "month": "Ingresá un mes entre 1 y 12",
+        "year": "Ingresá un año vigente",
+        "expired": "La tarjeta está vencida"
+      }
+    },
+    "toast": {
+      "created": "Método de pago agregado.",
+      "updated": "Método de pago actualizado.",
+      "deleted": "Método de pago eliminado.",
+      "unexpected": "No se pudo completar la acción. Intentá de nuevo."
+    }
+  },
+  "coupon": {
+    "label": "Cupón de descuento",
+    "placeholder": "Ej. BIENVENIDA10",
+    "validate": "Validar",
+    "validating": "Validando...",
+    "apply": "Aplicar cupón",
+    "applying": "Aplicando...",
+    "valid": "El cupón {code} es válido: te descuenta {amount}.",
+    "applied": "Cupón aplicado",
+    "saves": "te ahorra {amount}",
+    "remove": "Quitar cupón",
+    "invalidDefault": "El cupón no es válido para este servicio.",
+    "unexpected": "No se pudo validar el cupón. Intentá de nuevo.",
+    "errors": {
+      "required": "Ingresá el código del cupón."
+    }
+  },
+  "disputes": {
+    "title": "Disputas",
+    "open": "Abrir disputa",
+    "retry": "Reintentar",
+    "loadError": "No se pudieron cargar las disputas de este pago.",
+    "empty": {
+      "title": "No hay disputas sobre este pago",
+      "description": "Si hubo un problema con el servicio o el cobro, podés abrir una disputa.",
+      "notDisputable": "Solo se puede disputar un pago ya cobrado."
+    },
+    "openedAt": "Abierta el {date}",
+    "underReviewBy": "En revisión por {name}",
+    "refundAmount": "Reembolso acordado: {amount}",
+    "withdraw": "Retirar disputa",
+    "withdrawConfirm": {
+      "title": "¿Retirar la disputa?",
+      "description": "Dejás de reclamar sobre este pago. Podés abrir otra disputa más adelante si lo necesitás.",
+      "cancel": "Volver",
+      "confirm": "Sí, retirar"
+    },
+    "status": {
+      "OPEN": "Abierta",
+      "UNDER_REVIEW": "En revisión",
+      "RESOLVED": "Resuelta",
+      "REJECTED": "Rechazada",
+      "WITHDRAWN": "Retirada"
+    },
+    "reason": {
+      "SERVICE_NOT_PROVIDED": "Servicio no prestado",
+      "POOR_SERVICE_QUALITY": "Mala calidad del servicio",
+      "OVERCHARGE": "Cobro de más",
+      "DUPLICATE_PAYMENT": "Pago duplicado",
+      "FRAUD": "Fraude",
+      "OTHER": "Otro motivo"
+    },
+    "resolution": {
+      "title": "Resolución",
+      "FULL_REFUND": "Reembolso total",
+      "PARTIAL_REFUND": "Reembolso parcial",
+      "NO_REFUND": "Sin reembolso",
+      "OTHER_REMEDY": "Otra solución"
+    },
+    "form": {
+      "title": "Abrir una disputa",
+      "description": "Contanos qué pasó. El equipo de TekoApp la revisa y te avisa la resolución.",
+      "reason": "Motivo",
+      "description_label": "¿Qué pasó?",
+      "submit": "Abrir disputa",
+      "submitting": "Abriendo..."
+    },
+    "errors": {
+      "descriptionShort": "Contanos con al menos 10 caracteres",
+      "descriptionLong": "Máximo 2000 caracteres"
+    },
+    "toast": {
+      "opened": "Disputa abierta.",
+      "withdrawn": "Disputa retirada.",
+      "claimed": "Disputa tomada: ahora está en revisión.",
+      "resolved": "Disputa resuelta.",
+      "unexpected": "No se pudo completar la acción. Intentá de nuevo."
+    },
+    "queue": {
+      "payment": "Pago",
+      "reason": "Motivo",
+      "openedBy": "Abierta por",
+      "status": "Estado",
+      "date": "Fecha",
+      "actions": "Acciones",
+      "claim": "Tomar",
+      "claimNamed": "Tomar la disputa del pago {reference}",
+      "resolve": "Resolver",
+      "resolveNamed": "Resolver la disputa del pago {reference}",
+      "filterStatus": "Estado",
+      "all": "Todas",
+      "empty": "No hay disputas en la cola",
+      "loadError": "No se pudo cargar la cola de disputas."
+    },
+    "resolve": {
+      "title": "Resolver disputa",
+      "description": "Si resolvés con reembolso, el monto no puede superar lo cobrado ({total}).",
+      "descriptionNoPayment": "Elegí la resolución y dejá una nota para el cliente.",
+      "resolution": "Resolución",
+      "refundAmount": "Monto a reembolsar",
+      "notes": "Notas para el cliente",
+      "submit": "Resolver",
+      "submitting": "Resolviendo...",
+      "errors": {
+        "notesShort": "Escribí al menos 5 caracteres",
+        "descriptionLong": "Máximo 2000 caracteres",
+        "refundAmount": "Ingresá un monto mayor a cero y que no supere {max}"
+      }
+    }
+  },
+  "manualRefunds": {
+    "back": "Volver a pagos",
+    "confirm": "Confirmar transferencia",
+    "confirmNamed": "Confirmar la transferencia del pago {reference}",
+    "table": {
+      "payment": "Pago",
+      "amount": "Monto",
+      "reason": "Motivo",
+      "date": "Fecha",
+      "actions": "Acciones",
+      "empty": "No hay reembolsos manuales pendientes",
+      "emptyHint": "Cuando un reembolso no se pueda ejecutar por la pasarela va a aparecer acá.",
+      "loadError": "No se pudo cargar la cola de reembolsos manuales."
+    },
+    "dialog": {
+      "title": "Confirmar reembolso manual",
+      "description": "Confirmás que ya transferiste {amount} al cliente. Queda registrado en la auditoría.",
+      "note": "Nota de la transferencia",
+      "notePlaceholder": "Ej. Transferencia SIPAP del 21/11, comprobante 12345",
+      "submit": "Confirmar",
+      "submitting": "Confirmando...",
+      "errors": {
+        "noteShort": "Escribí al menos 5 caracteres",
+        "noteLong": "Máximo 1000 caracteres"
+      }
+    },
+    "toast": {
+      "confirmed": "Reembolso manual confirmado.",
+      "unexpected": "No se pudo confirmar el reembolso. Intentá de nuevo."
+    }
+  },
+  "tip": {
+    "title": "¿Querés dejar una propina?",
+    "description": "Es opcional y va directo al profesional. Elegí un porcentaje o ingresá un monto.",
+    "mandatory": "Esta plataforma pide propina en cada servicio.",
+    "percentages": "Porcentajes sugeridos",
+    "free": "Monto libre (Gs.)",
+    "submit": "Enviar propina",
+    "submitting": "Enviando...",
+    "given": "¡Gracias! Dejaste una propina de {amount}.",
+    "loadError": "No se pudo cargar la configuración de propinas.",
+    "retry": "Reintentar",
+    "errors": {
+      "choose": "Elegí un porcentaje o ingresá un monto.",
+      "amount": "Ingresá un monto válido, mayor o igual a 1."
+    }
+  },
+  "receipt": {
+    "back": "Volver al pago",
+    "print": "Imprimir o guardar PDF",
+    "retry": "Reintentar",
+    "loadError": "No se pudo cargar el recibo.",
+    "notIssued": {
+      "title": "Todavía no hay recibo",
+      "description": "El recibo está disponible cuando el pago se confirma."
+    },
+    "title": "Recibo de pago",
+    "reference": "Referencia {reference}",
+    "status": {
+      "COMPLETED": "Pagado",
+      "PAID": "Pagado",
+      "REFUNDED": "Reembolsado",
+      "PARTIAL_REFUNDED": "Reembolso parcial"
+    },
+    "paidAt": "Fecha",
+    "method": "Medio de pago",
+    "operation": "Nº de operación",
+    "authorization": "Código de autorización",
+    "amount": "Monto del servicio",
+    "platformFee": "Comisión de la plataforma",
+    "fee": "Costo de la pasarela",
+    "tax": "Impuestos",
+    "total": "Total pagado",
+    "tip": "Propina",
+    "refunded": "Reembolsado"
   }
 }

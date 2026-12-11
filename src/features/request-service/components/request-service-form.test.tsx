@@ -1,4 +1,8 @@
 import { QueryClientProvider } from '@tanstack/react-query';
+/**
+ * Ampliado (UI-WEB-005): ubicación sin latitud/longitud manual, "Usar mi ubicación" y CTA primario.
+ * Casos: CP-WEB-UI-105. Tipo: unitaria   Prioridad: P1
+ */
 import { render, screen } from '@/test/render';
 import userEvent from '@testing-library/user-event';
 import { HttpResponse, http } from 'msw';
@@ -65,10 +69,19 @@ describe('RequestServiceForm', () => {
     );
   });
 
-  it('permite fijar la ubicacion con Tab + type, sin ningun evento de mouse', async () => {
+  it('no pide latitud ni longitud: la ubicación se elige en el mapa o con "Usar mi ubicación" (UI-WEB-005)', async () => {
     // Arrange
     const user = userEvent.setup();
     let requestBody: { latitude?: number; longitude?: number } | undefined;
+    const getCurrentPosition = vi.fn((success: PositionCallback) =>
+      success({
+        coords: { latitude: -25.3, longitude: -57.6 },
+      } as GeolocationPosition),
+    );
+    Object.defineProperty(navigator, 'geolocation', {
+      value: { getCurrentPosition },
+      configurable: true,
+    });
     server.use(
       http.post('/api/backend/services', async ({ request }) => {
         requestBody = (await request.json()) as {
@@ -82,6 +95,8 @@ describe('RequestServiceForm', () => {
     );
     renderForm();
     await screen.findByLabelText('Título');
+    expect(screen.queryByLabelText('Latitud')).toBeNull();
+    expect(screen.queryByLabelText('Longitud')).toBeNull();
 
     await user.type(screen.getByLabelText('Título'), 'Arreglar canilla');
     await user.type(
@@ -94,29 +109,51 @@ describe('RequestServiceForm', () => {
     await user.click(
       await screen.findByRole('option', { name: 'Instalación' }),
     );
-    await user.click(screen.getByLabelText('Dirección'));
     await user.type(screen.getByLabelText('Dirección'), 'Av. España 1234');
 
-    // Act — fijar la ubicación solo con teclado, sin arrastrar ni hacer click en el mapa.
-    // El signo "-" se escribe al final, moviendo el cursor al inicio: un input type=number
-    // sanitiza un "-" suelto a "" apenas es el único carácter (regla de HTML, no un bug acá).
-    await user.tab();
-    const latitudeInput = screen.getByLabelText('Latitud');
-    await user.clear(latitudeInput);
-    await user.type(latitudeInput, '25.3');
-    await user.type(latitudeInput, '{Home}-');
-    await user.tab();
-    const longitudeInput = screen.getByLabelText('Longitud');
-    await user.clear(longitudeInput);
-    await user.type(longitudeInput, '57.6');
-    await user.type(longitudeInput, '{Home}-');
+    // Act
+    await user.click(screen.getByRole('button', { name: 'Usar mi ubicación' }));
     await user.click(
       screen.getByRole('button', { name: 'Solicitar profesional' }),
     );
 
     // Assert
     await vi.waitFor(() => expect(requestBody).toBeDefined());
+    expect(getCurrentPosition).toHaveBeenCalledTimes(1);
     expect(requestBody?.latitude).toBeCloseTo(-25.3);
     expect(requestBody?.longitude).toBeCloseTo(-57.6);
+  });
+
+  it('si el navegador deniega la ubicación, avisa y deja elegirla en el mapa', async () => {
+    // Arrange
+    const user = userEvent.setup();
+    Object.defineProperty(navigator, 'geolocation', {
+      value: {
+        getCurrentPosition: (
+          _ok: PositionCallback,
+          fail: PositionErrorCallback,
+        ) => fail({ code: 1 } as GeolocationPositionError),
+      },
+      configurable: true,
+    });
+    renderForm();
+    await screen.findByLabelText('Título');
+
+    // Act
+    await user.click(screen.getByRole('button', { name: 'Usar mi ubicación' }));
+
+    // Assert
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'No pudimos obtener tu ubicación',
+    );
+    expect(screen.getByTestId('location-picker-map')).toBeInTheDocument();
+  });
+
+  it('el CTA usa el token primario, no el acento (UI-WEB-005)', async () => {
+    renderForm();
+    const cta = await screen.findByRole('button', {
+      name: 'Solicitar profesional',
+    });
+    expect(cta.className).not.toMatch(/bg-accent/);
   });
 });
