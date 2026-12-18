@@ -1,7 +1,7 @@
 /**
  * Suite: W4-4 Cumplimiento y permisos (M9): consentimientos que bloquean la operacion, disclosure de IA,
  * baja de cuenta (pedir -> cancelar -> confirmar) y guards nuevos de analytics/roles, contra el backend REAL.
- * Casos: CP-WEB-CMP-321..327 (ver test/qa/casos/CP-CMP.md)
+ * Casos: CP-WEB-CMP-321..328 y CP-WEB-SEC-331 (ver test/qa/casos/CP-CMP.md y CP-SEC.md)
  * Tipo: e2e multi-rol (+ a11y + captura)   Prioridad: P1
  * Precondiciones: stack e2e del Backend arriba y sembrado; cliente_a, cliente_b, pro_aprobado, compliance y
  *   admin. Los usuarios que piden la baja o no tienen consentimientos son DESCARTABLES (registrados en el
@@ -510,5 +510,26 @@ test.describe('W4-4 Cumplimiento', () => {
     await staff.goto('/admin');
     await expect(staff).toHaveURL(/\/login/);
     await staff.context().close();
+  });
+
+  test('CP-WEB-SEC-331 la Web responde con los headers de seguridad y la CSP en Report-Only', async () => {
+    const anon = await pwRequestAnon(baseURL);
+    for (const path of ['/login', '/api/health']) {
+      const res = await anon.get(path);
+      const h = res.headers();
+      expect(h['x-content-type-options'], path).toBe('nosniff');
+      expect(h['x-frame-options'], path).toBe('DENY');
+      expect(h['referrer-policy'], path).toBe(
+        'strict-origin-when-cross-origin',
+      );
+      expect(h['permissions-policy'], path).toContain('camera=()');
+      expect(h['strict-transport-security'], path).toContain('max-age=');
+      expect(h['content-security-policy-report-only'], path).toContain(
+        "frame-ancestors 'none'",
+      );
+      // La CSP NO se aplica en modo enforce (ver src/lib/security-headers.ts).
+      expect(h['content-security-policy'], path).toBeUndefined();
+    }
+    await anon.dispose();
   });
 });
