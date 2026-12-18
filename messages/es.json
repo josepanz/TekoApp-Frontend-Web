@@ -2321,5 +2321,33 @@
     "total": "Total pagado",
     "tip": "Propina",
     "refunded": "Reembolsado"
+  },
+  "tracking": {
+    "title": "Seguimiento en vivo",
+    "description": "Ubicación exacta de {name} mientras dura el servicio.",
+    "descriptionAnonymous": "Ubicación exacta del profesional mientras dura el servicio.",
+    "status": {
+      "connecting": "Conectando",
+      "live": "En vivo",
+      "forbidden": "Sin acceso",
+      "ended": "Finalizado",
+      "unavailable": "No disponible"
+    },
+    "hint": {
+      "connecting": "Conectando con el seguimiento...",
+      "live": "Esperando la próxima actualización de ubicación.",
+      "forbidden": "No tenés permiso para ver la ubicación de este profesional.",
+      "ended": "El seguimiento terminó porque el servicio ya no está activo.",
+      "unavailable": "No se pudo conectar con el seguimiento en vivo. Intentá recargar la página."
+    },
+    "position": "Latitud {lat}, longitud {lng}",
+    "updatedAt": "Última actualización: {date}",
+    "openMap": "Ver en el mapa",
+    "admin": {
+      "title": "Seguimiento de un profesional",
+      "idLabel": "Id numérico del profesional",
+      "idInvalid": "Ingresá un número entero positivo.",
+      "follow": "Seguir"
+    }
   }
 }

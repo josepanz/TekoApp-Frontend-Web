@@ -19,6 +19,7 @@ import { useServiceOffersQuery } from '@/features/budgets/hooks';
 import type { ServiceOfferWithProfessional } from '@/features/budgets/api';
 import { useClientServiceQuery } from '../hooks';
 import type { ServiceStatus } from '@/features/services/api';
+import { ProfessionalTrackingCard } from '@/features/tracking/components/professional-tracking-card';
 import { formatCurrency } from '@/lib/formatters';
 import { ServiceContractAction } from './service-contract-action';
 import { ServicePaymentSection } from './service-payment-section';
@@ -105,6 +106,18 @@ export function ClientServiceView({ id }: { id: string }) {
           )}
         </CardContent>
       </Card>
+
+      {(service.status === 'ACCEPTED' || service.status === 'IN_PROGRESS') &&
+        service.professionalId !== undefined && (
+          <ProfessionalTrackingCard
+            professionalId={service.professionalId}
+            professionalName={
+              service.professional
+                ? `${service.professional.user.firstName} ${service.professional.user.lastName}`
+                : undefined
+            }
+          />
+        )}
 
       <OffersSection serviceId={id} status={service.status} />
 

@@ -1,4 +1,5 @@
 import { LocationsExplorer } from '@/features/locations/components/locations-explorer';
+import { AdminTrackingPanel } from '@/features/tracking/components/admin-tracking-panel';
 import { getTranslations } from 'next-intl/server';
 
 export default async function LocationsPage() {
@@ -12,6 +13,7 @@ export default async function LocationsPage() {
         <p className="text-muted-foreground">{t('description')}</p>
       </div>
       <LocationsExplorer />
+      <AdminTrackingPanel />
     </div>
   );
 }
