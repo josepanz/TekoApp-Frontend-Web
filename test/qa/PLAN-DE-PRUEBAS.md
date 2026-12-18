@@ -80,3 +80,7 @@ Ocho pantallas nuevas con su e2e real multi-rol (`e2e/real/w3b-*.spec.ts`, helpe
 | Timeouts intermitentes por contención de CPU                       | `testTimeout` 10 s; reportar flakies en el informe           |
 | Brechas sin test (p. ej. aviso de ubicación aproximada)            | Registradas en los CP- como "pendiente"                      |
 | Un solo usuario en el fake-backend impide probar permisos por rol  | Cubierto por unit con permisos mockeados; roles reales en W1 |
+
+## W4 — Calificaciones, seguimiento y cumplimiento (M7 + M8 + M9)
+
+Specs `e2e/real/w4-1-ratings`, `w4-2-propinas-disputas-idor`, `w4-3-tracking` y `w4-4-cumplimiento` (helpers en `e2e/real/support/w4.ts`: sockets socket.io contra `/locations`, cliente anónimo del BFF), contra el backend de la rama `test/e2e-w4-ratings-tracking-cumplimiento`. Contratos que la Web respeta: `/analytics/*` y roles/asignaciones exigen permiso (403 con estado propio en el dashboard), solo tokens de acceso autentican (también el WebSocket), calificación duplicada 409, anónima sin autor, `locationUpdated` aproximada global y `exactLocationUpdated` solo en la sala autorizada, baja de cuenta con sesión válida durante la gracia. Se agregó la tarjeta de seguimiento (cliente y staff) y la opción anónima al calificar, y headers de seguridad con la CSP en Report-Only. Casos: `casos/CP-RAT.md`, `CP-TRK.md`, `CP-CMP.md`, `CP-SEC.md` y `CP-PAY.md` (251..254). Defectos de Web: DEF-WEB-021 y DEF-WEB-022 (corregidos); observaciones de backend OBS-BE-W4-01..04 para Opus/José en los informes.
