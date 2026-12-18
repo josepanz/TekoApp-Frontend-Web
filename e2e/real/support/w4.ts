@@ -74,3 +74,11 @@ export function openProbe(token?: string): Probe {
 
 /** Pausa corta para afirmar que algo NO llega. */
 export const quiet = (ms = 1_500) => new Promise((r) => setTimeout(r, ms));
+
+/** Contexto API SIN sesion contra el BFF (para probar el 401). */
+export async function pwRequestAnon(
+  baseURL: string,
+): Promise<APIRequestContext> {
+  const { request } = await import('@playwright/test');
+  return request.newContext({ baseURL });
+}
