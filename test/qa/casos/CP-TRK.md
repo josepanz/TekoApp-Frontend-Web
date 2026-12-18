@@ -5,9 +5,8 @@ Oleada W4. Contra el backend real (socket.io `localhost:3100`, namespace `/locat
 ## Defectos y observaciones
 
 - **OBS-WEB-W4-01** (baja): el mapa de Google necesita `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY`, que el entorno e2e no tiene; el seguimiento muestra coordenadas, hora y un enlace "Ver en el mapa".
-- **Hallazgo de la Web (corregido en la misma feature):** al llegar `subscriptionRevoked` el estado podía pisarse con `Sin acceso` si el socket reconectaba y volvía a suscribirse; el hook cierra el socket en los estados terminales (test unitario).
+- **Hallazgo de la Web (corregido en la misma feature):** en CP-WEB-TRK-314, tras completarse el servicio la tarjeta quedaba en `Sin acceso` en vez de `Finalizado` (llegaba un `subscriptionError` posterior a la revocación; no se aisló si venía de una reconexión del socket). El hook ahora cierra el socket en los estados terminales y no se pisan (test unitario).
 - **OBS-BE-W4-04** (baja, backend): `subscribeToProfessional` toma el id NUMÉRICO del profesional (`professionalId` de `GET /services/:id`), mientras el resto de la API usa referenceId; la Web lo toma del detalle del servicio.
-- **OBS-BE-W4-05** (baja, backend, abierta): el cliente puede emitir `subscribeToProfessional` justo al conectar, antes de que `handleConnection` termine de cargar `client.data.user`, y recibe un error de suscripción espurio; la Web no reintenta (se verá como "Sin acceso" en un caso de carrera). No se reprodujo con el handshake del browser.
 
 ## Casos
 
