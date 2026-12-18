@@ -455,14 +455,9 @@ test.describe('W4-4 Cumplimiento', () => {
 
   // DEF-WEB-021: ante un 403 de /analytics/dashboard el dashboard mostraba "No se pudieron cargar las metricas...
   // Intenta recargar", como si fuera un fallo transitorio, en vez de un estado de permiso.
-  test('CP-WEB-CMP-327 el dashboard muestra un estado de permiso ante 403 y un error generico ante 500/404/409/422', async ({
+  test('CP-WEB-CMP-327 el dashboard muestra un estado de permiso (no el error generico) ante 403', async ({
     browser,
   }) => {
-    test.fail(
-      true,
-      'DEF-WEB-021: el dashboard no distingue 403 de un error de carga',
-    );
-    test.setTimeout(60_000);
     const staff = await asRole(browser, 'admin');
     await staff.route('**/api/backend/analytics/dashboard', (route) =>
       route.fulfill({
