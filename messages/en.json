@@ -1528,6 +1528,7 @@
       "description": "Rate your experience with this professional.",
       "ratingLabel": "Rating (1-5)",
       "commentLabel": "Comment (optional)",
+      "anonymousLabel": "Rate anonymously",
       "submitting": "Sending...",
       "submit": "Send rating"
     }
@@ -1649,6 +1650,7 @@
       "description": "Rate your experience working with this client.",
       "ratingLabel": "Rating (1-5)",
       "commentLabel": "Comment (optional)",
+      "anonymousLabel": "Rate anonymously",
       "submitting": "Sending...",
       "submit": "Send rating"
     },

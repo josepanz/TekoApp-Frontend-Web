@@ -138,17 +138,14 @@ test.describe('W4-1 Calificaciones', () => {
   test('CP-WEB-RAT-302 calificacion anonima: la UI la envia anonima y no expone la identidad en pantalla ni en las respuestas que consume', async ({
     browser,
   }) => {
-    test.fail(
-      true,
-      'DEF-WEB-022: el dialogo no ofrece calificar de forma anonima',
-    );
-    test.setTimeout(30_000);
     const svc = await completedService('ui-anonima');
     const comment = `Reseña anónima ${RUN}`;
     const page = await asRole(browser, 'cliente_a');
     const dialog = await openRateDialog(page, svc.title);
     await dialog.getByLabel('Comentario (opcional)').fill(comment);
-    await dialog.getByLabel('Calificar de forma anónima').check();
+    await dialog
+      .getByRole('checkbox', { name: 'Calificar de forma anónima' })
+      .click();
     await dialog.getByRole('button', { name: 'Enviar calificación' }).click();
     await expect(page.getByText('Calificación enviada')).toBeVisible();
     const list = (await json<RatingApi[]>(

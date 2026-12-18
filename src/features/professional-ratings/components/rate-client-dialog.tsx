@@ -3,8 +3,9 @@
 import { standardSchemaResolver } from '@hookform/resolvers/standard-schema';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
-import { useForm } from 'react-hook-form';
+import { Controller, useForm } from 'react-hook-form';
 import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
 import {
   Dialog,
   DialogContent,
@@ -37,11 +38,12 @@ export function RateClientDialog({
   const mutation = useRateClientMutation();
   const {
     register,
+    control,
     handleSubmit,
     formState: { errors },
   } = useForm<RateClientFormValues>({
     resolver: standardSchemaResolver(rateClientSchema),
-    defaultValues: { rating: 5 },
+    defaultValues: { rating: 5, isAnonymous: false },
   });
 
   function onSubmit(values: RateClientFormValues) {
@@ -51,7 +53,7 @@ export function RateClientDialog({
         serviceRequestId: serviceId,
         rating: values.rating,
         comment: values.comment,
-        isAnonymous: false,
+        isAnonymous: values.isAnonymous === true,
       },
       { onSuccess: () => setOpen(false) },
     );
@@ -91,6 +93,23 @@ export function RateClientDialog({
           <div className="flex flex-col gap-2">
             <Label htmlFor="comment">{t('commentLabel')}</Label>
             <Textarea id="comment" {...register('comment')} />
+          </div>
+
+          <div className="flex items-center gap-2">
+            <Controller
+              control={control}
+              name="isAnonymous"
+              render={({ field }) => (
+                <Checkbox
+                  id="isAnonymous"
+                  checked={field.value === true}
+                  onCheckedChange={(checked) =>
+                    field.onChange(checked === true)
+                  }
+                />
+              )}
+            />
+            <Label htmlFor="isAnonymous">{t('anonymousLabel')}</Label>
           </div>
 
           <DialogFooter>

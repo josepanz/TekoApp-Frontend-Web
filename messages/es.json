@@ -1528,6 +1528,7 @@
       "description": "Calificá tu experiencia con este profesional.",
       "ratingLabel": "Calificación (1-5)",
       "commentLabel": "Comentario (opcional)",
+      "anonymousLabel": "Calificar de forma anónima",
       "submitting": "Enviando...",
       "submit": "Enviar calificación"
     }
@@ -1649,6 +1650,7 @@
       "description": "Calificá tu experiencia trabajando con este cliente.",
       "ratingLabel": "Calificación (1-5)",
       "commentLabel": "Comentario (opcional)",
+      "anonymousLabel": "Calificar de forma anónima",
       "submitting": "Enviando...",
       "submit": "Enviar calificación"
     },
