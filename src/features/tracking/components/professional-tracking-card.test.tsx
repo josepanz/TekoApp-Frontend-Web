@@ -204,4 +204,25 @@ describe('ProfessionalTrackingCard', () => {
     // Assert
     expect(fake.close).toHaveBeenCalled();
   });
+
+  it('cierra el socket en los estados terminales para no volver a suscribir al reconectar', async () => {
+    // Arrange
+    withTicket();
+    const fake = fakeSocket();
+    render(
+      <ProfessionalTrackingCard
+        professionalId={2}
+        createSocket={() => fake.socket}
+      />,
+    );
+    await waitFor(() =>
+      expect(screen.getByTestId('tracking-hint')).toBeTruthy(),
+    );
+
+    // Act
+    await fake.fire('subscriptionRevoked');
+
+    // Assert
+    expect(fake.close).toHaveBeenCalled();
+  });
 });

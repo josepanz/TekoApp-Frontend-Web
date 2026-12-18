@@ -78,8 +78,16 @@ export function useProfessionalTracking(
           });
         });
         s.on('subscriptionConfirmed', () => setStatus('live'));
-        s.on('subscriptionError', () => setStatus('forbidden'));
-        s.on('subscriptionRevoked', () => setStatus('ended'));
+        // Estados terminales: se cierra el socket para que una reconexion no vuelva a suscribir (y a
+        // pisar `ended` con `forbidden` cuando el servicio ya se completo).
+        s.on('subscriptionError', () => {
+          setStatus('forbidden');
+          s.close();
+        });
+        s.on('subscriptionRevoked', () => {
+          setStatus('ended');
+          s.close();
+        });
         s.on('connect_error', () => setStatus('unavailable'));
         s.on('disconnect', (reason: string) => {
           // `io server disconnect`: el backend rechazo el JWT (ausente, invalido o de otro tipo).
