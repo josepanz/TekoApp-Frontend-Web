@@ -10,7 +10,7 @@
  * Trazabilidad: plan maestro M9; `/analytics/*` exige sesion + `dashboard:read`/`admin:all`; endpoints de roles
  *   y asignaciones con PermissionsGuard; bitacora con foto exige IMAGE_USAGE_CONSENT; revocar consentimiento
  *   ajeno -> 404; durante la ventana de gracia la sesion sigue valida; cuenta sin verificar ->
- *   DELETION_NOT_AVAILABLE; DEF-WEB-021 (el dashboard mostraba el error generico ante 403);
+ *   DELETION_NOT_AVAILABLE; el 403 de analytics va al error boundary (pantalla de sin acceso);
  *   OBS-BE-W4-03 (USER_CONTENT_LIABILITY no es exigido por el backend: decision legal pendiente de Jose).
  */
 import { expect, test, type APIRequestContext } from '@playwright/test';
@@ -453,9 +453,10 @@ test.describe('W4-4 Cumplimiento', () => {
     }
   });
 
-  // DEF-WEB-021: ante un 403 de /analytics/dashboard el dashboard mostraba "No se pudieron cargar las metricas...
-  // Intenta recargar", como si fuera un fallo transitorio, en vez de un estado de permiso.
-  test('CP-WEB-CMP-327 el dashboard muestra un estado de permiso (no el error generico) ante 403', async ({
+  // El QueryProvider propaga el 403 de una consulta al error boundary (`app/error.tsx`), que muestra la
+  // pantalla de "sin acceso" (no el error de carga generico). Se fija ese comportamiento ante el guard nuevo
+  // de analytics (DEF-WEB-021 fue un falso positivo: el comportamiento ya era correcto).
+  test('CP-WEB-CMP-327 el dashboard muestra la pantalla de sin acceso (no el error generico) ante 403', async ({
     browser,
   }) => {
     const staff = await asRole(browser, 'admin');
@@ -475,9 +476,14 @@ test.describe('W4-4 Cumplimiento', () => {
     );
     await staff.goto('/admin');
     await settle(staff);
+    await expect(staff.getByTestId('access-denied')).toBeVisible({
+      timeout: 15_000,
+    });
     await expect(
-      staff.getByText('No tenés permiso para ver las métricas del panel.'),
-    ).toBeVisible({ timeout: 5_000 });
+      staff.getByText(/No se pudieron cargar las métricas/),
+    ).toHaveCount(0);
+    await captureScreen(staff, 'admin-dashboard-sin-permiso');
+    await scanA11y(staff, 'admin-dashboard-sin-permiso');
     await staff.context().close();
   });
 

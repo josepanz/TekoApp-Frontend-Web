@@ -1461,7 +1461,6 @@
       "viewAll": "Ver todo"
     },
     "loadError": "No se pudieron cargar las métricas del panel. Intentá recargar la página.",
-    "forbidden": "No tenés permiso para ver las métricas del panel.",
     "stats": {
       "totalUsers": "Usuarios totales",
       "verifiedProfessionals": "Profesionales verificados",

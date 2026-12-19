@@ -3,7 +3,6 @@
 import { CreditCard, Star, UserCog, Users } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { Skeleton } from '@/components/ui/skeleton';
-import { ApiError } from '@/core/api-client/errors';
 import { useAppLocale } from '@/i18n/use-app-locale';
 import { formatCurrency, formatNumber, formatPercent } from '@/lib/formatters';
 import { useDashboardStatsQuery } from '../hooks';
@@ -12,7 +11,7 @@ import { StatCard } from './stat-card';
 export function Overview() {
   const t = useTranslations('analytics');
   const locale = useAppLocale();
-  const { data, error, isPending, isError } = useDashboardStatsQuery();
+  const { data, isPending, isError } = useDashboardStatsQuery();
 
   if (isPending) {
     return (
@@ -25,13 +24,7 @@ export function Overview() {
   }
 
   if (isError) {
-    // 403: falta `dashboard:read`/`admin:all` (el backend ya no expone analytics publicamente).
-    const forbidden = error instanceof ApiError && error.status === 403;
-    return (
-      <p className="text-muted-foreground" role="alert">
-        {forbidden ? t('forbidden') : t('loadError')}
-      </p>
-    );
+    return <p className="text-muted-foreground">{t('loadError')}</p>;
   }
 
   return (

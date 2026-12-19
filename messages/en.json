@@ -1461,7 +1461,6 @@
       "viewAll": "View all"
     },
     "loadError": "Couldn't load the dashboard metrics. Try reloading the page.",
-    "forbidden": "You don't have permission to view the dashboard metrics.",
     "stats": {
       "totalUsers": "Total users",
       "verifiedProfessionals": "Verified professionals",

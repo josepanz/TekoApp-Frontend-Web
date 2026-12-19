@@ -2,7 +2,7 @@
  * Suite: W4-1 Calificaciones (M7): crear, ver, editar, anonimato sin identidad, IDOR y matriz de errores
  * contra el backend REAL con los contratos W4 (409 duplicada, solo partes de un servicio COMPLETED,
  * anonima sin autor en ningun endpoint, borrada deja de ser visible, PATCH con comment sin 500).
- * Casos: CP-WEB-RAT-301..306 (ver test/qa/casos/CP-RAT.md)
+ * Casos: CP-WEB-RAT-301..307 (ver test/qa/casos/CP-RAT.md)
  * Tipo: e2e multi-rol (+ a11y + captura)   Prioridad: P1
  * Precondiciones: stack e2e del Backend arriba y sembrado; cliente_a, cliente_b, pro_aprobado y admin.
  *   El servicio COMPLETED se prepara por API. Ubicaciones: `/mis-servicios` (cliente), `/pro/calificaciones`
@@ -60,6 +60,16 @@ interface RatingApi {
   isAnonymous: boolean;
   rating: number;
   review: string | null;
+}
+
+interface ReviewApi {
+  review: string | null;
+  user?: {
+    id: number;
+    email?: string;
+    phoneNumber?: string;
+    firstName: string;
+  } | null;
 }
 
 async function completedService(label: string) {
@@ -155,12 +165,12 @@ test.describe('W4-1 Calificaciones', () => {
 
     await test.step('el profesional la ve como Anonimo y ninguna respuesta trae la identidad', async () => {
       const proPage = await asRole(browser, 'pro_aprobado');
-      const bodies: string[] = [];
+      const bodies: { url: string; text: string }[] = [];
       proPage.on('response', (res) => {
         if (res.url().includes('/api/backend/'))
           void res
             .text()
-            .then((t) => bodies.push(t))
+            .then((t) => bodies.push({ url: res.url(), text: t }))
             .catch(() => {});
       });
       await proPage.goto('/pro/calificaciones');
@@ -170,10 +180,27 @@ test.describe('W4-1 Calificaciones', () => {
       await expect(row).not.toContainText('Cliente A');
       await captureScreen(proPage, 'pro-calificaciones-anonima');
       await scanA11y(proPage, 'pro-calificaciones-anonima');
-      const joined = bodies.join('\n');
-      expect(joined).toContain(comment);
-      expect(joined).not.toContain('Cliente A');
-      expect(joined).not.toContain('cliente_a@e2e');
+      // Solo la calificacion anonima (por su comentario unico): la lista de resenas del profesional incluye
+      // tambien las NO anonimas de otras pruebas, cuyo autor si es visible (ver CP-WEB-RAT-307).
+      const rated = bodies.filter((b) =>
+        /\/(ratings|professionals\/\d+\/reviews)/.test(b.url),
+      );
+      expect(rated.length).toBeGreaterThan(0);
+      const mine = rated.filter((b) => b.text.includes(comment));
+      expect(mine.length).toBeGreaterThan(0);
+      for (const b of mine) {
+        const items = ((): ReviewApi[] => {
+          const d = (JSON.parse(b.text) as { data: unknown }).data;
+          return Array.isArray(d)
+            ? (d as ReviewApi[])
+            : ((d as { data: ReviewApi[] }).data ?? []);
+        })().filter((r) => r.review === comment);
+        expect(items.length, b.url).toBe(1);
+        expect(items[0].user ?? null, b.url).toBeNull();
+        expect(JSON.stringify(items[0]), b.url).not.toMatch(
+          /Cliente|cliente_a@|5959810/,
+        );
+      }
       await proPage.context().close();
     });
 
@@ -390,5 +417,34 @@ test.describe('W4-1 Calificaciones', () => {
       expect(text).not.toContain('Pro Aprobado');
       expect(text).toMatch(/"createdBy":null/);
     }
+  });
+
+  // DEF-BE-W4-01 (media, backend, abierto): `GET /professionals/:id/reviews` devuelve, para las resenas NO
+  // anonimas, el email, el telefono y el id numerico del autor. La Web solo usa nombre y apellido.
+  test('CP-WEB-RAT-307 DEF-BE-W4-01: las reseñas no anónimas no exponen el email ni el teléfono del autor', async () => {
+    test.fail(
+      true,
+      'DEF-BE-W4-01: /professionals/:id/reviews expone email y telefono del autor',
+    );
+    const svc = await completedService('pii');
+    expect(
+      (
+        await cliente.post(be('ratings'), { data: rateBody(svc.referenceId) })
+      ).status(),
+    ).toBe(201);
+    const proId = (await json<{ id: number }>(
+      await pro.get(be('professionals/me')),
+    ))!.id;
+    const text = await (
+      await clienteB.get(
+        be(`professionals/${proId}/reviews?page=1&pageSize=50`),
+      )
+    ).text();
+    test.info().annotations.push({
+      type: 'DEF-BE-W4-01',
+      description: `email visible en reviews: ${/cliente_a@e2e/.test(text)}; telefono visible: ${/"phoneNumber"/.test(text)}`,
+    });
+    expect(text).not.toMatch(/cliente_a@e2e/);
+    expect(text).not.toContain('"phoneNumber"');
   });
 });

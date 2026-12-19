@@ -1,10 +1,3 @@
-/**
- * Suite: Overview del dashboard admin (metricas de /analytics/dashboard)
- * Casos: CP-WEB-CMP-327..328 (ver test/qa/casos/CP-CMP.md)
- * Tipo: unitaria   Prioridad: P1
- * Precondiciones: MSW; mensajes es.json.
- * Trazabilidad: DEF-WEB-021 (403 mostraba el error de carga generico).
- */
 import { QueryClientProvider } from '@tanstack/react-query';
 import { render, screen } from '@/test/render';
 import { HttpResponse, http } from 'msw';
@@ -50,37 +43,5 @@ describe('Overview', () => {
         'No se pudieron cargar las métricas del panel. Intentá recargar la página.',
       ),
     ).toBeInTheDocument();
-  });
-
-  it('muestra un estado de permiso (no el error generico) si el backend responde 403', async () => {
-    // Arrange
-    server.use(
-      http.get('/api/backend/analytics/dashboard', () =>
-        HttpResponse.json(
-          {
-            success: false,
-            error: {
-              code: 403,
-              message: 'Forbidden resource',
-              error: 'Forbidden',
-            },
-          },
-          { status: 403 },
-        ),
-      ),
-    );
-
-    // Act
-    renderOverview();
-
-    // Assert
-    expect(
-      await screen.findByText(
-        'No tenés permiso para ver las métricas del panel.',
-      ),
-    ).toBeInTheDocument();
-    expect(
-      screen.queryByText(/No se pudieron cargar las métricas/),
-    ).not.toBeInTheDocument();
   });
 });
