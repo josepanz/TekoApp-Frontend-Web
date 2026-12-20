@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from 'next/server';
+import { contentSecurityPolicy } from '@/lib/security-headers';
 import { logger } from '@/core/logging/logger';
 import {
   resolveRequestId,
@@ -24,6 +25,14 @@ export function proxy(request: NextRequest): NextResponse {
 
   const withRequestId = (response: NextResponse): NextResponse => {
     response.headers.set(REQUEST_ID_HEADER, requestId);
+    // CSP en modo bloqueo, armada por request: el origen del backend es una variable de runtime.
+    response.headers.set(
+      'Content-Security-Policy',
+      contentSecurityPolicy({
+        isDev: process.env.NODE_ENV !== 'production',
+        backendOrigin: process.env.BACKEND_SOCKET_URL,
+      }),
+    );
     return response;
   };
 
