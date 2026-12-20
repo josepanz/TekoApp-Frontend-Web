@@ -3,8 +3,9 @@
 import { standardSchemaResolver } from '@hookform/resolvers/standard-schema';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
-import { useForm } from 'react-hook-form';
+import { Controller, useForm } from 'react-hook-form';
 import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
 import {
   Dialog,
   DialogContent,
@@ -43,11 +44,12 @@ export function RateProfessionalDialog({
   const mutation = useRateProfessionalMutation();
   const {
     register,
+    control,
     handleSubmit,
     formState: { errors },
   } = useForm<RateProfessionalFormValues>({
     resolver: standardSchemaResolver(rateProfessionalSchema),
-    defaultValues: { rating: 5 },
+    defaultValues: { rating: 5, isAnonymous: false },
   });
 
   function onSubmit(values: RateProfessionalFormValues) {
@@ -58,7 +60,7 @@ export function RateProfessionalDialog({
         type: 'CLIENT_TO_PROFESSIONAL',
         rating: values.rating,
         comment: values.comment,
-        isAnonymous: false,
+        isAnonymous: values.isAnonymous === true,
       },
       { onSuccess: () => setOpen(false) },
     );
@@ -100,6 +102,23 @@ export function RateProfessionalDialog({
           <div className="flex flex-col gap-2">
             <Label htmlFor="comment">{t('dialog.commentLabel')}</Label>
             <Textarea id="comment" {...register('comment')} />
+          </div>
+
+          <div className="flex items-center gap-2">
+            <Controller
+              control={control}
+              name="isAnonymous"
+              render={({ field }) => (
+                <Checkbox
+                  id="isAnonymous"
+                  checked={field.value === true}
+                  onCheckedChange={(checked) =>
+                    field.onChange(checked === true)
+                  }
+                />
+              )}
+            />
+            <Label htmlFor="isAnonymous">{t('dialog.anonymousLabel')}</Label>
           </div>
 
           <DialogFooter>

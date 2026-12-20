@@ -20,6 +20,10 @@ test/qa/
     CP-BUD.md          M5 presupuesto multi-opción: builder del pro y comparador del cliente (W3b-1/2) más W3 por BFF
     CP-CTR.md          M5 contrato: pantallas de ver/firmar/PDF (W3b-3), firma secuencial, tercero y /admin/contracts (backend real)
     CP-PAY.md          M6 pagos, métodos, cupón, propina y recibo, disputas, reembolsos manuales y promos (backend real)
+    CP-RAT.md          M7 calificaciones: crear, ver, editar, anónimo, IDOR y errores (backend real, W4)
+    CP-TRK.md          M8 mapa/seguimiento por WebSocket y acceso a locations (backend real, W4)
+    CP-CMP.md          M9 consentimientos, disclosure de IA, baja de cuenta y guards de analytics/roles (backend real, W4)
+    CP-SEC.md          Headers de seguridad y CSP en Report-Only (W4)
     CP-GW.md           W3b-4 checkout embebido (iframe + postMessage + polling) contra la pasarela fake
     CP-A11Y.md         escaneo axe por página (backend real)
     CP-VIS.md          regresión visual toHaveScreenshot (fake-backend, baselines Windows/Chromium)

@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from 'next/server';
+import { env } from '@/core/config/env';
 import { logger } from '@/core/logging/logger';
 import {
   resolveRequestId,
@@ -29,7 +30,11 @@ export function GET(request: NextRequest): Response {
     requestId,
     sessionId: deriveSessionId(accessToken),
   });
-  const response = NextResponse.json({ token: accessToken });
+  const response = NextResponse.json({
+    token: accessToken,
+    // Origen del backend para el namespace `/locations` de socket.io (no es un secreto).
+    url: env.BACKEND_SOCKET_URL,
+  });
   response.headers.set(REQUEST_ID_HEADER, requestId);
   return response;
 }

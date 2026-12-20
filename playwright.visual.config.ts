@@ -3,7 +3,7 @@ import { defineConfig, devices } from '@playwright/test';
 // Regresión visual (`pnpm test:visual`). Config aparte (no un proyecto de `playwright.config.ts`)
 // para no tocar el CI: levanta su PROPIO fake-backend (FAKE_SEED=visual, datos fijos) y su propio
 // build standalone en puertos distintos a los del e2e normal. Baselines: Windows/Chromium.
-const FAKE_BACKEND_PORT = 4100;
+const FAKE_BACKEND_PORT = Number(process.env.VISUAL_FAKE_BACKEND_PORT ?? 4100);
 const NEXT_PORT = 3101;
 const FAKE_BACKEND_URL = `http://127.0.0.1:${FAKE_BACKEND_PORT}/tekoapp-backend/api`;
 const TEST_JWT_PUBLIC_KEY =

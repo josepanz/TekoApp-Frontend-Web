@@ -180,6 +180,9 @@
       "submit": "Sign in",
       "submitting": "Signing in...",
       "genericError": "Couldn't sign in. Please try again.",
+      "accountLocked": "Your account is temporarily locked after too many failed attempts. Try again later.",
+      "accountLockedSeconds": "Your account is temporarily locked after too many failed attempts. Try again in {seconds} seconds.",
+      "accountLockedMinutes": "Your account is temporarily locked after too many failed attempts. Try again in {minutes, plural, one {# minute} other {# minutes}}.",
       "noAccount": "Don't have an account?",
       "signUp": "Sign up"
     },
@@ -1528,6 +1531,7 @@
       "description": "Rate your experience with this professional.",
       "ratingLabel": "Rating (1-5)",
       "commentLabel": "Comment (optional)",
+      "anonymousLabel": "Rate anonymously",
       "submitting": "Sending...",
       "submit": "Send rating"
     }
@@ -1649,6 +1653,7 @@
       "description": "Rate your experience working with this client.",
       "ratingLabel": "Rating (1-5)",
       "commentLabel": "Comment (optional)",
+      "anonymousLabel": "Rate anonymously",
       "submitting": "Sending...",
       "submit": "Send rating"
     },
@@ -2319,5 +2324,33 @@
     "total": "Total paid",
     "tip": "Tip",
     "refunded": "Refunded"
+  },
+  "tracking": {
+    "title": "Live tracking",
+    "description": "Exact location of {name} while the service lasts.",
+    "descriptionAnonymous": "Exact location of the professional while the service lasts.",
+    "status": {
+      "connecting": "Connecting",
+      "live": "Live",
+      "forbidden": "No access",
+      "ended": "Ended",
+      "unavailable": "Unavailable"
+    },
+    "hint": {
+      "connecting": "Connecting to tracking...",
+      "live": "Waiting for the next location update.",
+      "forbidden": "You are not allowed to see this professional's location.",
+      "ended": "Tracking ended because the service is no longer active.",
+      "unavailable": "Could not connect to live tracking. Try reloading the page."
+    },
+    "position": "Latitude {lat}, longitude {lng}",
+    "updatedAt": "Last update: {date}",
+    "openMap": "View on map",
+    "admin": {
+      "title": "Track a professional",
+      "idLabel": "Professional numeric id",
+      "idInvalid": "Enter a positive whole number.",
+      "follow": "Follow"
+    }
   }
 }

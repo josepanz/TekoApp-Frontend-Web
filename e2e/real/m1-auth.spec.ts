@@ -10,6 +10,7 @@
 import { expect, test } from '@playwright/test';
 import {
   BACKEND_API_URL,
+  registerViaApi,
   backendBasicAuth,
   loginUi,
   scanA11y,
@@ -257,5 +258,45 @@ test.describe('M1 Auth', () => {
     const jsCookies = await page.evaluate(() => document.cookie);
     expect(jsCookies).not.toContain('accessToken');
     expect(jsCookies).not.toContain('refreshToken');
+  });
+
+  // DEF-BE-070 corregido en backend (429 ACCOUNT_TEMPORARILY_LOCKED desde el 4.º fallo) y DEF-WEB-023
+  // (la pantalla de login mostraba solo el mensaje crudo del backend, sin decir cuánto esperar).
+  // Usuario DESCARTABLE creado en el test: nunca se bloquean los usuarios del seed.
+  test('CP-WEB-AUTH-130 cuatro logins fallidos muestran el bloqueo temporal con el tiempo de espera', async ({
+    page,
+    baseURL,
+  }) => {
+    const user = await registerViaApi(baseURL!, {
+      firstName: 'Bloqueo',
+      lastName: 'Descartable',
+    });
+    await page.goto('/login');
+    await page.getByLabel('Email').fill(user.email);
+    for (let i = 1; i <= 3; i++) {
+      await page
+        .getByLabel('Contraseña', { exact: true })
+        .fill(`Incorrecta-${i}!`);
+      await page.getByRole('button', { name: 'Ingresar' }).click();
+      await expect(
+        page.getByText('Email o contraseña incorrectos.'),
+      ).toBeVisible();
+    }
+    await page.getByLabel('Contraseña', { exact: true }).fill('Incorrecta-4!');
+    await page.getByRole('button', { name: 'Ingresar' }).click();
+    const alert = page.locator('[data-slot="alert"]');
+    await expect(alert).toContainText(/bloqueada temporalmente/i);
+    await expect(alert).toContainText(/\b[45] minutos|\b\d+ segundos/);
+    await expect(page).toHaveURL(/\/login/);
+    await captureScreen(page, 'login-bloqueo-temporal');
+    expect(
+      await scanA11y(page, 'login-bloqueo-temporal'),
+      'violaciones serious/critical',
+    ).toBe(0);
+    // Con la contraseña correcta tampoco entra mientras dura el bloqueo.
+    await page.getByLabel('Contraseña', { exact: true }).fill(user.password);
+    await page.getByRole('button', { name: 'Ingresar' }).click();
+    await expect(alert).toContainText(/bloqueada temporalmente/i);
+    await expect(page).toHaveURL(/\/login/);
   });
 });
