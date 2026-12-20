@@ -419,13 +419,9 @@ test.describe('W4-1 Calificaciones', () => {
     }
   });
 
-  // DEF-BE-W4-01 (media, backend, abierto): `GET /professionals/:id/reviews` devuelve, para las resenas NO
-  // anonimas, el email, el telefono y el id numerico del autor. La Web solo usa nombre y apellido.
-  test('CP-WEB-RAT-307 DEF-BE-W4-01: las reseñas no anónimas no exponen el email ni el teléfono del autor', async () => {
-    test.fail(
-      true,
-      'DEF-BE-W4-01: /professionals/:id/reviews expone email y telefono del autor',
-    );
+  // DEF-BE-081 (corregido en backend; antes DEF-BE-W4-01): `GET /professionals/:id/reviews` devuelve en `user`
+  // solo {firstName, lastName}. La Web solo usa nombre y apellido.
+  test('CP-WEB-RAT-307 DEF-BE-081: las reseñas no anónimas no exponen el email ni el teléfono del autor', async () => {
     const svc = await completedService('pii');
     expect(
       (
@@ -440,11 +436,8 @@ test.describe('W4-1 Calificaciones', () => {
         be(`professionals/${proId}/reviews?page=1&pageSize=50`),
       )
     ).text();
-    test.info().annotations.push({
-      type: 'DEF-BE-W4-01',
-      description: `email visible en reviews: ${/cliente_a@e2e/.test(text)}; telefono visible: ${/"phoneNumber"/.test(text)}`,
-    });
     expect(text).not.toMatch(/cliente_a@e2e/);
     expect(text).not.toContain('"phoneNumber"');
+    expect(text).not.toContain('"email"');
   });
 });
