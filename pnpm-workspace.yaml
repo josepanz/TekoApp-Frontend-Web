@@ -3,3 +3,10 @@ allowBuilds:
   msw: true
   sharp: true
   unrs-resolver: true
+
+# Fase S1 (2026-12-20): forzar versiones parcheadas de dependencias transitivas con
+# advisories high/critical cuyo padre aún no las sube (revisar y quitar cuando el padre actualice).
+overrides:
+  js-yaml@>=4.0.0 <4.3.2: ^4.3.2 # openapi-typescript > @redocly/openapi-core
+  zod@<4.6.6: ^4.6.6 # shadcn (CLI, solo dev)
+  ws@>=8.0.0 <8.23.0: ^8.23.0 # socket.io-client > engine.io-client
