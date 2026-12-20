@@ -153,7 +153,8 @@
       "submit": "Confirmar eliminación",
       "pending": "Enviando...",
       "success": "Listo. Tu cuenta se eliminará en 14 días — podés cancelarlo cuando quieras desde acá.",
-      "genericError": "No se pudo procesar la solicitud. Intentá de nuevo."
+      "genericError": "No se pudo procesar la solicitud. Intentá de nuevo.",
+      "notAvailable": "Solo una cuenta activa o sin verificar puede pedir la baja. Si tu cuenta está bloqueada o suspendida, contactá a soporte."
     },
     "blockers": {
       "ACTIVE_SERVICE": "{count, plural, one {Tenés # servicio en curso} other {Tenés # servicios en curso}}",

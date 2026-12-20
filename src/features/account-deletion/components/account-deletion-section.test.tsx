@@ -2,11 +2,14 @@ import { QueryClientProvider } from '@tanstack/react-query';
 import { render, screen, waitFor } from '@/test/render';
 import userEvent from '@testing-library/user-event';
 import { HttpResponse, http } from 'msw';
-import { describe, expect, it } from 'vitest';
+import { toast } from 'sonner';
+import { describe, expect, it, vi } from 'vitest';
 import type { SessionUser } from '@/core/auth/session';
 import { server } from '@/test/msw/server';
 import { createTestQueryClient } from '@/test/query-client';
 import { AccountDeletionSection } from './account-deletion-section';
+
+vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 
 const baseSession: SessionUser = {
   referenceId: 'ref-1',
@@ -165,6 +168,52 @@ describe('AccountDeletionSection', () => {
     ).toBeInTheDocument();
     expect(screen.getByText('Tenés 2 pagos pendientes')).toBeInTheDocument();
     expect(screen.getByText('Confirmá la eliminación')).toBeInTheDocument();
+  });
+
+  it('si el backend responde 409 DELETION_NOT_AVAILABLE, informa un mensaje específico y no el genérico', async () => {
+    // Arrange
+    server.use(
+      http.post('/api/backend/auth/me/deletion-request', () =>
+        HttpResponse.json(
+          {
+            success: false,
+            error: {
+              code: 409,
+              message:
+                'Solo una cuenta activa o sin verificar puede solicitar el borrado',
+              error: 'Conflict',
+              errorCode: 'DELETION_NOT_AVAILABLE',
+            },
+          },
+          { status: 409 },
+        ),
+      ),
+    );
+    const user = userEvent.setup();
+    renderSection();
+    await openConfirmStep(user);
+    await user.click(
+      screen.getByRole('checkbox', {
+        name: 'Entiendo que, pasado el plazo de gracia, esta acción no se puede deshacer.',
+      }),
+    );
+
+    // Act
+    await user.click(
+      screen.getByRole('button', { name: 'Confirmar eliminación' }),
+    );
+
+    // Assert
+    await waitFor(() =>
+      expect(toast.error).toHaveBeenCalledWith(
+        expect.stringMatching(
+          /Solo una cuenta activa o sin verificar puede pedir la baja/,
+        ),
+      ),
+    );
+    expect(toast.error).not.toHaveBeenCalledWith(
+      'No se pudo procesar la solicitud. Intentá de nuevo.',
+    );
   });
 
   it('al cancelar una solicitud activa, el banner desaparece y vuelve a mostrarse el botón de borrado', async () => {

@@ -20,7 +20,11 @@ import { Label } from '@/components/ui/label';
 import type { SessionUser } from '@/core/auth/session';
 import { useAppLocale } from '@/i18n/use-app-locale';
 import { formatDate } from '@/lib/formatters';
-import { extractDeletionBlockers, type DeletionBlocker } from '../api';
+import {
+  extractDeletionBlockers,
+  isDeletionNotAvailableError,
+  type DeletionBlocker,
+} from '../api';
 import {
   useCancelAccountDeletionMutation,
   useRequestAccountDeletionMutation,
@@ -98,6 +102,8 @@ export function AccountDeletionSection({
         const found = extractDeletionBlockers(error);
         if (found && found.length > 0) {
           setBlockers(found);
+        } else if (isDeletionNotAvailableError(error)) {
+          toast.error(t('confirm.notAvailable'));
         } else {
           toast.error(t('confirm.genericError'));
         }

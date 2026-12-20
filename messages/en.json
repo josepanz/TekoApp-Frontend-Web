@@ -153,7 +153,8 @@
       "submit": "Confirm deletion",
       "pending": "Submitting...",
       "success": "Done. Your account will be deleted in 14 days — you can cancel it any time from here.",
-      "genericError": "We couldn't process the request. Please try again."
+      "genericError": "We couldn't process the request. Please try again.",
+      "notAvailable": "Only an active or unverified account can request deletion. If your account is blocked or suspended, please contact support."
     },
     "blockers": {
       "ACTIVE_SERVICE": "{count, plural, one {You have # active service} other {You have # active services}}",
