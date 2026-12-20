@@ -92,7 +92,7 @@ function QueueLink({
   return (
     <Link
       href={href}
-      className="hover:bg-accent focus-visible:ring-ring/50 flex items-center justify-between gap-3 rounded-xl border p-4 transition-colors outline-none focus-visible:ring-3"
+      className="hover:bg-muted focus-visible:ring-ring/50 flex items-center justify-between gap-3 rounded-xl border p-4 transition-colors outline-none focus-visible:ring-3"
     >
       <span className="flex min-w-0 flex-col gap-1">
         <span className="text-muted-foreground text-sm">{label}</span>
@@ -246,7 +246,7 @@ function RecentPayments() {
           <li key={payment.referenceId}>
             <Link
               href={`/admin/payments/${payment.referenceId}`}
-              className="hover:bg-accent flex items-center justify-between gap-3 rounded-md px-1 py-2"
+              className="hover:bg-muted flex items-center justify-between gap-3 rounded-md px-1 py-2"
             >
               <span className="flex min-w-0 flex-col">
                 <span className="truncate text-sm font-medium">
@@ -283,7 +283,7 @@ function RecentServices() {
           <li key={service.referenceId}>
             <Link
               href={`/admin/services/${service.id}`}
-              className="hover:bg-accent flex items-center justify-between gap-3 rounded-md px-1 py-2"
+              className="hover:bg-muted flex items-center justify-between gap-3 rounded-md px-1 py-2"
             >
               <span className="flex min-w-0 flex-col">
                 <span className="truncate text-sm font-medium">
