@@ -2335,8 +2335,8 @@
     "openMap": "View on map",
     "admin": {
       "title": "Track a professional",
-      "idLabel": "Professional numeric id",
-      "idInvalid": "Enter a positive whole number.",
+      "idLabel": "Professional public ID (UUID)",
+      "idInvalid": "Enter the professional's UUID (format xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx).",
       "follow": "Follow"
     }
   },

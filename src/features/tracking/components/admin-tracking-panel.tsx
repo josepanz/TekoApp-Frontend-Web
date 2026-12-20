@@ -7,16 +7,19 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { ProfessionalTrackingCard } from './professional-tracking-card';
 
-// Staff sigue a un profesional por su id numerico (el mismo `professionalId` que emite el WebSocket).
+const UUID_PATTERN =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+// Staff sigue a un profesional por su `referenceId` (UUID): es lo que acepta `subscribeToProfessional`.
 export function AdminTrackingPanel() {
   const t = useTranslations('tracking.admin');
   const [draft, setDraft] = useState('');
-  const [professionalId, setProfessionalId] = useState<number | null>(null);
-  const invalid = draft !== '' && !/^[1-9]\d{0,9}$/.test(draft);
+  const [referenceId, setReferenceId] = useState<string | null>(null);
+  const invalid = draft !== '' && !UUID_PATTERN.test(draft);
 
   function onSubmit(event: FormEvent) {
     event.preventDefault();
-    if (/^[1-9]\d{0,9}$/.test(draft)) setProfessionalId(Number(draft));
+    if (UUID_PATTERN.test(draft)) setReferenceId(draft.toLowerCase());
   }
 
   return (
@@ -35,7 +38,6 @@ export function AdminTrackingPanel() {
           <Label htmlFor="tracking-professional-id">{t('idLabel')}</Label>
           <Input
             id="tracking-professional-id"
-            inputMode="numeric"
             value={draft}
             aria-invalid={invalid}
             onChange={(e) => setDraft(e.target.value.trim())}
@@ -50,10 +52,10 @@ export function AdminTrackingPanel() {
           {t('follow')}
         </Button>
       </form>
-      {professionalId !== null && (
+      {referenceId !== null && (
         <ProfessionalTrackingCard
-          key={professionalId}
-          professionalId={professionalId}
+          key={referenceId}
+          professionalReferenceId={referenceId}
         />
       )}
     </section>

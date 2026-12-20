@@ -19,7 +19,10 @@ import {
 } from '../use-professional-tracking';
 
 interface ProfessionalTrackingCardProps {
-  professionalId: number;
+  /** `referenceId` (UUID) del profesional, para suscribirse. */
+  professionalReferenceId: string;
+  /** Id numérico (filtra los eventos emitidos); opcional si solo se conoce el UUID. */
+  professionalId?: number;
   professionalName?: string;
   /** Solo para tests: doble del socket. */
   createSocket?: SocketFactory;
@@ -39,6 +42,7 @@ const STATUS_VARIANT: Record<
 // Seguimiento en vivo de la posicion exacta del profesional. No hay clave de Google Maps en todos los
 // entornos, asi que se muestran las coordenadas y un enlace al mapa en vez de un mapa embebido.
 export function ProfessionalTrackingCard({
+  professionalReferenceId,
   professionalId,
   professionalName,
   createSocket,
@@ -46,7 +50,7 @@ export function ProfessionalTrackingCard({
   const t = useTranslations('tracking');
   const locale = useAppLocale();
   const { status, position } = useProfessionalTracking(
-    professionalId,
+    { referenceId: professionalReferenceId, id: professionalId },
     createSocket,
   );
 

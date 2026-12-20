@@ -2335,8 +2335,8 @@
     "openMap": "Ver en el mapa",
     "admin": {
       "title": "Seguimiento de un profesional",
-      "idLabel": "Id numérico del profesional",
-      "idInvalid": "Ingresá un número entero positivo.",
+      "idLabel": "Id público (UUID) del profesional",
+      "idInvalid": "Ingresá el UUID del profesional (formato xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx).",
       "follow": "Seguir"
     }
   },
