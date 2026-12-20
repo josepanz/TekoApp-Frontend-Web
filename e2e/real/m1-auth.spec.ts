@@ -267,10 +267,6 @@ test.describe('M1 Auth', () => {
     page,
     baseURL,
   }) => {
-    test.fail(
-      true,
-      'DEF-WEB-023: el login no informa cuánto esperar durante el bloqueo temporal',
-    );
     const user = await registerViaApi(baseURL!, {
       firstName: 'Bloqueo',
       lastName: 'Descartable',

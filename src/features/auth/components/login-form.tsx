@@ -44,12 +44,24 @@ export function LoginForm() {
     });
   }
 
-  const errorMessage =
-    loginMutation.error instanceof ApiError
-      ? loginMutation.error.message
-      : loginMutation.error
-        ? 'No se pudo iniciar sesión. Intentá de nuevo.'
-        : null;
+  const errorMessage = resolveErrorMessage(loginMutation.error);
+
+  function resolveErrorMessage(error: unknown): string | null {
+    if (!error) return null;
+    if (!(error instanceof ApiError)) return t('genericError');
+    // Bloqueo temporal por intentos fallidos (429): dice cuánto esperar en vez del mensaje crudo.
+    if (
+      error.status === 429 &&
+      error.errorCode === 'ACCOUNT_TEMPORARILY_LOCKED'
+    ) {
+      const seconds = error.retryAfter;
+      if (seconds === undefined || seconds <= 0) return t('accountLocked');
+      return seconds < 60
+        ? t('accountLockedSeconds', { seconds })
+        : t('accountLockedMinutes', { minutes: Math.ceil(seconds / 60) });
+    }
+    return error.message;
+  }
 
   return (
     <form

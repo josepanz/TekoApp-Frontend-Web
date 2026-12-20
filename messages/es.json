@@ -180,6 +180,9 @@
       "submit": "Ingresar",
       "submitting": "Ingresando...",
       "genericError": "No se pudo iniciar sesión. Intentá de nuevo.",
+      "accountLocked": "Tu cuenta está bloqueada temporalmente por intentos fallidos. Intentá de nuevo más tarde.",
+      "accountLockedSeconds": "Tu cuenta está bloqueada temporalmente por intentos fallidos. Intentá de nuevo en {seconds} segundos.",
+      "accountLockedMinutes": "Tu cuenta está bloqueada temporalmente por intentos fallidos. Intentá de nuevo en {minutes, plural, one {# minuto} other {# minutos}}.",
       "noAccount": "¿No tenés cuenta?",
       "signUp": "Registrate"
     },

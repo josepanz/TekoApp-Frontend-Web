@@ -180,6 +180,9 @@
       "submit": "Sign in",
       "submitting": "Signing in...",
       "genericError": "Couldn't sign in. Please try again.",
+      "accountLocked": "Your account is temporarily locked after too many failed attempts. Try again later.",
+      "accountLockedSeconds": "Your account is temporarily locked after too many failed attempts. Try again in {seconds} seconds.",
+      "accountLockedMinutes": "Your account is temporarily locked after too many failed attempts. Try again in {minutes, plural, one {# minute} other {# minutes}}.",
       "noAccount": "Don't have an account?",
       "signUp": "Sign up"
     },

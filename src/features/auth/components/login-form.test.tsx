@@ -107,6 +107,54 @@ describe('LoginForm', () => {
     expect(mockPush).not.toHaveBeenCalled();
   });
 
+  // CP-WEB-AUTH-130 (DEF-WEB-023): el 429 de bloqueo temporal dice cuánto esperar.
+  describe('bloqueo temporal (429 ACCOUNT_TEMPORARILY_LOCKED)', () => {
+    async function submitLocked(retryAfter?: number) {
+      server.use(
+        http.post('/api/auth/login', () =>
+          HttpResponse.json(
+            {
+              success: false,
+              error: {
+                code: 429,
+                message:
+                  'Acceso bloqueado temporalmente por intentos fallidos.',
+                errorCode: 'ACCOUNT_TEMPORARILY_LOCKED',
+                retryAfter,
+              },
+            },
+            { status: 429 },
+          ),
+        ),
+      );
+      const user = userEvent.setup();
+      renderLoginForm();
+      await user.type(screen.getByLabelText('Email'), 'u@tekoapp.com.py');
+      await user.type(screen.getByLabelText('Contraseña'), 'loQueSea');
+      await user.click(screen.getByRole('button', { name: 'Ingresar' }));
+    }
+
+    it('informa los minutos de espera (redondeo hacia arriba)', async () => {
+      await submitLocked(299);
+      expect(
+        await screen.findByText(/bloqueada temporalmente.*en 5 minutos/),
+      ).toBeInTheDocument();
+      expect(mockPush).not.toHaveBeenCalled();
+    });
+
+    it('usa segundos cuando falta menos de un minuto', async () => {
+      await submitLocked(45);
+      expect(await screen.findByText(/en 45 segundos/)).toBeInTheDocument();
+    });
+
+    it('sin retryAfter muestra el aviso de bloqueo sin tiempo', async () => {
+      await submitLocked();
+      expect(
+        await screen.findByText(/bloqueada temporalmente.*más tarde/),
+      ).toBeInTheDocument();
+    });
+  });
+
   // Aterrizaje por rol (CP-WEB-AUTH-121..125): `from` manda; si no, rol del usuario.
   describe('aterrizaje por rol', () => {
     async function loginAs(options: {

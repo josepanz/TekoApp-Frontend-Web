@@ -467,8 +467,25 @@ Oleada W1. Incluye el login (401, `login:false`), el logout contra `POST /auth/l
 | Resultado esperado | `/admin` redirige a `/admin/legal/document-versions`; el sidebar muestra Documentos legales y Auditoría de consentimiento y no Usuarios, Resumen, Pagos ni Categorías. |
 | Automatizado en    | `e2e/real/m1-auth.spec.ts` — `CP-WEB-AUTH-129 ...`                                                                                                                     |
 
+### CP-WEB-AUTH-130 — Cuatro logins fallidos muestran el bloqueo temporal con el tiempo de espera
+
+| Campo              | Contenido                                                                                                                                                                                                                                                       |
+| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ID                 | CP-WEB-AUTH-130                                                                                                                                                                                                                                                 |
+| Título             | Cuatro logins fallidos muestran el bloqueo temporal con el tiempo de espera                                                                                                                                                                                     |
+| Tipo / Nivel       | e2e (backend real, UI) + a11y; unitaria del formulario                                                                                                                                                                                                          |
+| Prioridad          | P1                                                                                                                                                                                                                                                              |
+| Trazabilidad       | DEF-BE-070 (corregido en Backend: 429 `ACCOUNT_TEMPORARILY_LOCKED` desde el 4.º fallo); DEF-WEB-023 → Corregido; DEF-WEB-024 → Corregido (contraste del `Alert` destructivo en oscuro)                                                                          |
+| Precondiciones     | Stack e2e del Backend arriba. Usuario DESCARTABLE registrado en el test por `/api/auth/register` (nunca un usuario del seed, otras suites los usan).                                                                                                            |
+| Pasos              | 1. Registrar el usuario.<br>2. Ingresar 3 veces con contraseña incorrecta (mensaje genérico).<br>3. Un 4.º intento incorrecto.<br>4. Reintentar con la contraseña correcta.                                                                                     |
+| Datos de prueba    | Usuario nuevo, contraseña correcta `E2e-Passw0rd!`.                                                                                                                                                                                                             |
+| Resultado esperado | Al 4.º fallo el aviso dice "Tu cuenta está bloqueada temporalmente … Intentá de nuevo en 5 minutos." (minutos redondeados hacia arriba; segundos si < 60). Sigue en `/login`; axe sin serious/critical. Con la contraseña correcta tampoco entra mientras dure. |
+| Automatizado en    | `e2e/real/m1-auth.spec.ts` — `CP-WEB-AUTH-130`; `src/features/auth/components/login-form.test.tsx` — bloqueo temporal                                                                                                                                           |
+
 ## Estado de defectos
 
-| Defecto            | Estado              |
-| ------------------ | ------------------- |
-| DEF-WEB-001 (alta) | Corregido (3d32892) |
+| Defecto             | Estado                                                                           |
+| ------------------- | -------------------------------------------------------------------------------- |
+| DEF-WEB-001 (alta)  | Corregido (3d32892)                                                              |
+| DEF-WEB-023 (media) | Corregido (login: bloqueo temporal con tiempo de espera)                         |
+| DEF-WEB-024 (media) | Corregido (`Alert` destructivo con `text-destructive-text`, contraste en oscuro) |
