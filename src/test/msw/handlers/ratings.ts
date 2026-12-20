@@ -54,6 +54,10 @@ export const fakeRatings: Rating[] = [
 ];
 
 export const ratingsHandlers = [
+  // Por defecto el usuario todavía no calificó el servicio (los tests de edición lo pisan).
+  http.get('/api/backend/ratings/service/:serviceId', () =>
+    HttpResponse.json([]),
+  ),
   http.get('/api/backend/ratings', () => {
     return HttpResponse.json(fakeRatings);
   }),

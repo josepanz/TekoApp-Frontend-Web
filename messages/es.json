@@ -2338,5 +2338,19 @@
       "idInvalid": "Ingresá un número entero positivo.",
       "follow": "Seguir"
     }
+  },
+  "editRating": {
+    "trigger": "Editar calificación",
+    "title": "Editar tu calificación",
+    "description": "Podés cambiarla durante las 24 horas posteriores a enviarla.",
+    "ratingLabel": "Calificación (1-5)",
+    "ratingInvalid": "Ingresá un valor entre 1 y 5",
+    "commentLabel": "Comentario (opcional)",
+    "anonymousLabel": "Calificar de forma anónima",
+    "submitting": "Guardando...",
+    "submit": "Guardar cambios",
+    "success": "Calificación actualizada",
+    "yourRating": "Tu calificación: {rating}",
+    "locked": "Ya no se puede editar"
   }
 }

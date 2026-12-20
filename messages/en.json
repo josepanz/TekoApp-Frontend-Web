@@ -2338,5 +2338,19 @@
       "idInvalid": "Enter a positive whole number.",
       "follow": "Follow"
     }
+  },
+  "editRating": {
+    "trigger": "Edit rating",
+    "title": "Edit your rating",
+    "description": "You can change it during the 24 hours after sending it.",
+    "ratingLabel": "Rating (1-5)",
+    "ratingInvalid": "Enter a value between 1 and 5",
+    "commentLabel": "Comment (optional)",
+    "anonymousLabel": "Rate anonymously",
+    "submitting": "Saving...",
+    "submit": "Save changes",
+    "success": "Rating updated",
+    "yourRating": "Your rating: {rating}",
+    "locked": "It can no longer be edited"
   }
 }

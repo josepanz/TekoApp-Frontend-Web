@@ -8,6 +8,7 @@ export function useRateProfessionalMutation() {
     mutationFn: rateProfessional,
     onSuccess: () => {
       toast.success('Calificación enviada');
+      void queryClient.invalidateQueries({ queryKey: ['ratings', 'service'] });
       void queryClient.invalidateQueries({ queryKey: ['my-client-services'] });
     },
   });

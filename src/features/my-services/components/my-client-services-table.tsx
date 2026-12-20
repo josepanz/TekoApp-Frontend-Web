@@ -6,6 +6,7 @@ import { useTranslations } from 'next-intl';
 import { Badge } from '@/components/ui/badge';
 import { DataTable } from '@/components/data-table';
 import { Skeleton } from '@/components/ui/skeleton';
+import { ServiceRatingAction } from '@/features/edit-rating/components/service-rating-action';
 import { RateProfessionalDialog } from '@/features/rate-professional/components/rate-professional-dialog';
 import { formatCurrency } from '@/lib/formatters';
 import { useMyClientServicesQuery } from '../hooks';
@@ -81,13 +82,18 @@ export function MyClientServicesTable() {
         }
         if (service.status === 'COMPLETED' && service.professional) {
           return (
-            <RateProfessionalDialog
-              serviceRequestId={service.referenceId}
-              professionalUserReferenceId={
-                service.professional.user.referenceId
-              }
-              professionalName={`${service.professional.user.firstName} ${service.professional.user.lastName}`}
-            />
+            <ServiceRatingAction
+              serviceId={service.referenceId}
+              authoredType="CLIENT_TO_PROFESSIONAL"
+            >
+              <RateProfessionalDialog
+                serviceRequestId={service.referenceId}
+                professionalUserReferenceId={
+                  service.professional.user.referenceId
+                }
+                professionalName={`${service.professional.user.firstName} ${service.professional.user.lastName}`}
+              />
+            </ServiceRatingAction>
           );
         }
         return null;
