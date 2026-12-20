@@ -28,6 +28,7 @@ import {
 import { Skeleton } from '@/components/ui/skeleton';
 import { Textarea } from '@/components/ui/textarea';
 import { CategoryLabel } from '@/features/categories/components/category-label';
+import { useContentLiabilityGate } from '@/features/legal-consents/use-content-liability-gate';
 import {
   useActiveCategoriesQuery,
   useCreateServiceRequestMutation,
@@ -55,6 +56,7 @@ export function RequestServiceForm() {
   const { data: serviceTypes, isPending: serviceTypesPending } =
     useServiceTypesQuery();
   const createMutation = useCreateServiceRequestMutation();
+  const gate = useContentLiabilityGate();
   const [locating, setLocating] = useState(false);
   const [locationError, setLocationError] = useState<string | null>(null);
 
@@ -94,10 +96,19 @@ export function RequestServiceForm() {
   }
 
   function onSubmit(values: RequestServiceFormValues) {
-    createMutation.mutate(
-      { ...values },
-      { onSuccess: () => router.push('/mis-servicios') },
-    );
+    const submit = () =>
+      createMutation.mutate(
+        { ...values },
+        {
+          onSuccess: () => router.push('/mis-servicios'),
+          onError: (error) =>
+            void gate.handleError(
+              error,
+              'No se pudo enviar la solicitud. Intentá de nuevo.',
+            ),
+        },
+      );
+    void gate.guard(submit);
   }
 
   return (
@@ -337,6 +348,7 @@ export function RequestServiceForm() {
       <Button type="submit" size="lg" disabled={createMutation.isPending}>
         {createMutation.isPending ? t('form.submitting') : t('form.submit')}
       </Button>
+      {gate.dialog}
     </form>
   );
 }

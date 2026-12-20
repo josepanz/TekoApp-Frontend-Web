@@ -6,7 +6,7 @@ import {
   type ConsentDocumentType,
 } from './api';
 
-const PENDING_KEY = ['legal-consents', 'pending'];
+export const PENDING_KEY = ['legal-consents', 'pending'];
 
 export function usePendingConsentsQuery(enabled: boolean) {
   return useQuery({
