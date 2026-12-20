@@ -12,9 +12,3 @@ export type Rating = components['schemas']['RatingDetailResponseDTO'];
 export function getRatings(): Promise<Rating[]> {
   return apiFetch<Rating[]>('ratings');
 }
-
-// DELETE /ratings/{id} (RatingsController_remove) — el id es un UUID (string), responde 204 sin
-// body.
-export function deleteRating(id: string): Promise<void> {
-  return apiFetch<void>(`ratings/${id}`, { method: 'DELETE' });
-}

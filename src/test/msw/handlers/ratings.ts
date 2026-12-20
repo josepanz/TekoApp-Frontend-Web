@@ -57,7 +57,4 @@ export const ratingsHandlers = [
   http.get('/api/backend/ratings', () => {
     return HttpResponse.json(fakeRatings);
   }),
-  http.delete('/api/backend/ratings/:id', () => {
-    return new HttpResponse(null, { status: 204 });
-  }),
 ];
