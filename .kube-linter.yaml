@@ -1,0 +1,8 @@
+# Fase S1 — kube-linter sobre ci/*/ (manifiestos k8s de develop, qa y master).
+# Checks por defecto de kube-linter (seguridad y buenas prácticas básicas).
+checks:
+  doNotAutoAddDefaults: false
+  exclude:
+    # Sin acceso a la red del runner con CA propia / reproducible: el esquema se valida en el
+    # cluster (ArgoCD/kubectl). Descargar el JSON schema de GitHub en cada corrida es frágil.
+    - schema-validation

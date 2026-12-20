@@ -1,0 +1,15 @@
+# Fase S1 — configuración de gitleaks. Extiende las reglas por defecto.
+title = "tekoapp-frontend-web"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Falsos positivos revisados 2026-12-20"
+paths = [
+  # Par de claves RSA generado solo para el test unitario de cifrado (no es de ningún ambiente).
+  '''src/core/auth/rsa-encrypt\.test\.ts''',
+  # Caché de graphify: mapa ruta-de-archivo -> tamaño/mtime. Las rutas como "api.ts" o
+  # "auth.md" disparan la regla generic-api-key, pero no hay ningún secreto.
+  '''graphify-out/cache/.*''',
+]

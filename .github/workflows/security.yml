@@ -1,0 +1,158 @@
+name: Security
+
+# Fase S1 — análisis estático (SAST), dependencias, secretos, Dockerfile y manifiestos k8s.
+# Todo gratis en repos públicos. Los SARIF van a "code scanning" (pestaña Security).
+# Las acciones de terceros van fijadas por SHA (comentario con la versión); las
+# herramientas sin acción oficial corren por imagen Docker con versión fija.
+
+on:
+  push:
+    branches: [develop, qa, master]
+  pull_request:
+    branches: [develop, qa, master]
+  schedule:
+    - cron: '17 5 * * 1' # lunes 05:17 UTC — detecta CVEs nuevas sin cambios de código
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  codeql:
+    name: CodeQL (javascript-typescript)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      actions: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - uses: github/codeql-action/init@1ae25a2e63a270ed588caaa7e9f2d4e9e29179c2 # v4
+        with:
+          languages: javascript-typescript
+          build-mode: none
+          queries: security-extended
+
+      - uses: github/codeql-action/analyze@1ae25a2e63a270ed588caaa7e9f2d4e9e29179c2 # v4
+        with:
+          category: /language:javascript-typescript
+
+  semgrep:
+    name: Semgrep (OWASP, TypeScript, React, Next.js, secretos, XSS)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      security-events: write
+    env:
+      SEMGREP_IMAGE: semgrep/semgrep:1.190.0
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Semgrep scan (SARIF, todas las severidades)
+        run: |
+          docker run --rm -v "$PWD:/src" -w /src "$SEMGREP_IMAGE" \
+            semgrep scan \
+              --config p/owasp-top-ten --config p/typescript --config p/react \
+              --config p/nextjs --config p/secrets --config p/xss \
+              --metrics=off --sarif --output semgrep.sarif \
+              src e2e scripts next.config.ts Dockerfile ci .github
+
+      - name: Subir SARIF a code scanning
+        if: always() && hashFiles('semgrep.sarif') != ''
+        uses: github/codeql-action/upload-sarif@1ae25a2e63a270ed588caaa7e9f2d4e9e29179c2 # v4
+        with:
+          sarif_file: semgrep.sarif
+          category: semgrep
+
+      # Falla en severidad ERROR. WARNING/INFO quedan visibles en code scanning sin bloquear.
+      - name: Fallar si hay hallazgos ERROR
+        run: node scripts/ci/semgrep-gate.mjs semgrep.sarif
+
+  gitleaks:
+    name: gitleaks (historia completa)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+
+      # --redact: nunca imprime el valor del secreto en el log (el repo es público).
+      - name: gitleaks git (toda la historia)
+        run: |
+          docker run --rm -v "$PWD:/repo" -w /repo ghcr.io/gitleaks/gitleaks:v8.30.1 \
+            git /repo --config /repo/.gitleaks.toml --redact --no-banner --exit-code 1
+
+  dependencias:
+    name: Dependencias (pnpm audit + Trivy fs)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: pnpm audit (high y critical)
+        run: pnpm audit --audit-level high
+
+      # Lockfile + Dockerfile + manifiestos de ci/: vulnerabilidades, secretos y misconfig.
+      - name: Trivy fs (SARIF)
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          scan-type: fs
+          scan-ref: .
+          scanners: vuln,secret,misconfig
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          format: sarif
+          output: trivy-fs.sarif
+          exit-code: '0'
+
+      - name: Subir SARIF a code scanning
+        if: always() && hashFiles('trivy-fs.sarif') != ''
+        uses: github/codeql-action/upload-sarif@1ae25a2e63a270ed588caaa7e9f2d4e9e29179c2 # v4
+        with:
+          sarif_file: trivy-fs.sarif
+          category: trivy-fs
+
+      - name: Trivy fs (compuerta, exit-code 1)
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          scan-type: fs
+          scan-ref: .
+          scanners: vuln,secret,misconfig
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: '1'
+
+  infra:
+    name: Infra (hadolint + kube-linter)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: hadolint (Dockerfile)
+        run: |
+          docker run --rm -i -v "$PWD/.hadolint.yaml:/.hadolint.yaml:ro" hadolint/hadolint:v2.17.0 \
+            hadolint --config /.hadolint.yaml - < Dockerfile
+
+      - name: kube-linter (ci/*/ manifiestos)
+        run: |
+          docker run --rm -v "$PWD:/src:ro" -w /src stackrox/kube-linter:v0.8.3 \
+            lint ci --config .kube-linter.yaml
