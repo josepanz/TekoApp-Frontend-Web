@@ -301,7 +301,10 @@ test.describe('W3b-4 Checkout embebido', () => {
 
     // Mensaje forjado desde la propia pagina: su origin (Web) no es el `checkoutOrigin` del backend.
     await page.evaluate(() =>
-      window.postMessage({ paymentStatus: 'payment.success' }, '*'),
+      window.postMessage(
+        { paymentStatus: 'payment.success' },
+        window.location.origin,
+      ),
     );
     await page.waitForTimeout(1500);
     await expect(page.getByTestId('checkout-processing')).toHaveCount(0);
