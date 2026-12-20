@@ -155,6 +155,16 @@ test.describe('W4-3 Seguimiento', () => {
     }
     await anon.dispose();
 
+    // El profesional publica su posicion: sin coordenadas el endpoint responde 404 (no depende del
+    // estado que dejen otras corridas sobre el mismo seed).
+    expect(
+      (
+        await pro.post(be('locations/update'), {
+          data: { latitude: -25.28, longitude: -57.63 },
+        })
+      ).status(),
+      'el profesional publica su posicion',
+    ).toBe(200);
     const exact = be(`locations/professional/${svc.professionalId}`);
     expect((await clienteB.get(exact)).status(), 'otro cliente').toBe(403);
     expect(
