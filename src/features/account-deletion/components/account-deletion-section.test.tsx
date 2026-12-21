@@ -11,6 +11,12 @@ import { AccountDeletionSection } from './account-deletion-section';
 
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 
+const routerPush = vi.fn();
+const routerRefresh = vi.fn();
+vi.mock('next/navigation', () => ({
+  useRouter: () => ({ push: routerPush, refresh: routerRefresh }),
+}));
+
 const baseSession: SessionUser = {
   referenceId: 'ref-1',
   email: 'ana.gonzalez@example.com',
@@ -122,6 +128,45 @@ describe('AccountDeletionSection', () => {
     expect(
       screen.queryByText('Confirmá la eliminación'),
     ).not.toBeInTheDocument();
+  });
+
+  it('si la cuenta sin verificar se borra al instante (DELETED), cierra la sesión y va al login sin banner', async () => {
+    // Arrange
+    let logoutCalled = false;
+    server.use(
+      http.post('/api/backend/auth/me/deletion-request', () =>
+        HttpResponse.json({
+          status: 'DELETED',
+          deletionRequestedAt: '2026-12-21T00:00:00.000Z',
+          deletionScheduledAt: '2026-12-21T00:00:00.000Z',
+        }),
+      ),
+      http.post('/api/auth/logout', () => {
+        logoutCalled = true;
+        return new HttpResponse(null, { status: 204 });
+      }),
+    );
+    const user = userEvent.setup();
+    renderSection({ ...baseSession, userStatus: 'PENDING_VERIFICATION' });
+    await openConfirmStep(user);
+    await user.click(
+      screen.getByRole('checkbox', {
+        name: 'Entiendo que, pasado el plazo de gracia, esta acción no se puede deshacer.',
+      }),
+    );
+
+    // Act
+    await user.click(
+      screen.getByRole('button', { name: 'Confirmar eliminación' }),
+    );
+
+    // Assert
+    await waitFor(() => expect(routerPush).toHaveBeenCalledWith('/login'));
+    expect(logoutCalled).toBe(true);
+    expect(toast.success).toHaveBeenCalledWith(
+      'Tu cuenta fue eliminada. Como todavía no estaba verificada, no aplica el plazo de 14 días.',
+    );
+    expect(screen.queryByText('Eliminación pendiente')).not.toBeInTheDocument();
   });
 
   it('si el backend responde 409 DELETION_BLOCKED, muestra los bloqueantes y no cierra el diálogo', async () => {

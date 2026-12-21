@@ -153,6 +153,7 @@
       "submit": "Confirm deletion",
       "pending": "Submitting...",
       "success": "Done. Your account will be deleted in 14 days — you can cancel it any time from here.",
+      "deletedNow": "Your account was deleted. Since it was not verified yet, the 14-day period does not apply.",
       "genericError": "We couldn't process the request. Please try again.",
       "notAvailable": "Only an active or unverified account can request deletion. If your account is blocked or suspended, please contact support."
     },
