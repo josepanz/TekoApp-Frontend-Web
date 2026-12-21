@@ -153,7 +153,9 @@
       "submit": "Confirm deletion",
       "pending": "Submitting...",
       "success": "Done. Your account will be deleted in 14 days — you can cancel it any time from here.",
-      "genericError": "We couldn't process the request. Please try again."
+      "deletedNow": "Your account was deleted. Since it was not verified yet, the 14-day period does not apply.",
+      "genericError": "We couldn't process the request. Please try again.",
+      "notAvailable": "Only an active or unverified account can request deletion. If your account is blocked or suspended, please contact support."
     },
     "blockers": {
       "ACTIVE_SERVICE": "{count, plural, one {You have # active service} other {You have # active services}}",
@@ -1314,22 +1316,8 @@
       "reportedBadge": "Reported",
       "review": "Comment",
       "date": "Date",
-      "actions": "Actions",
       "empty": "No ratings to show",
       "loadError": "We couldn't load the ratings list. Try reloading the page."
-    },
-    "delete": {
-      "title": "Delete rating",
-      "description": "This can't be undone. The rating will be deleted permanently.",
-      "confirm": "Confirm deletion"
-    },
-    "bulkDelete": {
-      "cta": "Delete selected ({count})",
-      "confirmTitle": "Delete selected ratings",
-      "confirmDescription": "This will permanently delete {count} ratings. This can't be undone.",
-      "successAll": "{count} ratings deleted successfully.",
-      "partialResult": "{succeeded} of {total} ratings deleted. {failed} failed: {names}.",
-      "failedAll": "Couldn't delete any of the {count} selected ratings."
     }
   },
   "notifications": {
@@ -2348,9 +2336,23 @@
     "openMap": "View on map",
     "admin": {
       "title": "Track a professional",
-      "idLabel": "Professional numeric id",
-      "idInvalid": "Enter a positive whole number.",
+      "idLabel": "Professional public ID (UUID)",
+      "idInvalid": "Enter the professional's UUID (format xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx).",
       "follow": "Follow"
     }
+  },
+  "editRating": {
+    "trigger": "Edit rating",
+    "title": "Edit your rating",
+    "description": "You can change it during the 24 hours after sending it.",
+    "ratingLabel": "Rating (1-5)",
+    "ratingInvalid": "Enter a value between 1 and 5",
+    "commentLabel": "Comment (optional)",
+    "anonymousLabel": "Rate anonymously",
+    "submitting": "Saving...",
+    "submit": "Save changes",
+    "success": "Rating updated",
+    "yourRating": "Your rating: {rating}",
+    "locked": "It can no longer be edited"
   }
 }

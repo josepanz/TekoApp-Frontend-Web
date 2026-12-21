@@ -50,15 +50,28 @@ interface ExactLocationPayload {
  * Al cambiar `professionalId` el llamador debe remontar el componente (`key`) para reiniciar el estado.
  * El socket es un recurso de ciclo de vida del componente, no estado de servidor: por eso `useEffect`.
  */
+export interface TrackingTarget {
+  /** `referenceId` (UUID) del profesional: lo que esperan `subscribeToProfessional`/`unsubscribeFromProfessional`. */
+  referenceId: string;
+  /**
+   * Id NUMÉRICO del profesional: los eventos emitidos (`exactLocationUpdated`, `subscriptionRevoked`) siguen
+   * trayendo ese id y no el UUID. Si se conoce se filtran las posiciones de otro profesional; si no (staff
+   * que sigue por UUID) no se filtra, porque el socket solo tiene esa suscripción.
+   */
+  id?: number;
+}
+
 export function useProfessionalTracking(
-  professionalId: number | null,
+  target: TrackingTarget | null,
   createSocket: SocketFactory = defaultFactory,
 ) {
+  const referenceId = target?.referenceId ?? null;
+  const numericId = target?.id;
   const [status, setStatus] = useState<TrackingStatus>('connecting');
   const [position, setPosition] = useState<TrackingPosition | null>(null);
 
   useEffect(() => {
-    if (professionalId === null) return;
+    if (referenceId === null) return;
     let cancelled = false;
     let socket: TrackingSocket | null = null;
 
@@ -73,9 +86,7 @@ export function useProfessionalTracking(
         const s = createSocket(ticket);
         socket = s;
         s.on('connect', () => {
-          s.emit('subscribeToProfessional', {
-            professionalId: String(professionalId),
-          });
+          s.emit('subscribeToProfessional', { professionalId: referenceId });
         });
         s.on('subscriptionConfirmed', () => setStatus('live'));
         // Estados terminales: se cierra el socket para que una reconexion no vuelva a suscribir (y a
@@ -88,13 +99,23 @@ export function useProfessionalTracking(
           setStatus('ended');
           s.close();
         });
-        s.on('connect_error', () => setStatus('unavailable'));
+        // Token inválido: el handshake falla con `connect_error` y mensaje `unauthorized` (antes era un
+        // `disconnect` posterior). Se cierra para no reintentar con un token que no va a servir.
+        s.on('connect_error', (error: Error) => {
+          setStatus('unavailable');
+          if (error?.message === 'unauthorized') s.close();
+        });
         s.on('disconnect', (reason: string) => {
           // `io server disconnect`: el backend rechazo el JWT (ausente, invalido o de otro tipo).
           if (reason === 'io server disconnect') setStatus('unavailable');
         });
         s.on('exactLocationUpdated', (payload: ExactLocationPayload) => {
-          if (Number(payload.professionalId) !== professionalId) return;
+          if (
+            numericId !== undefined &&
+            Number(payload.professionalId) !== numericId
+          ) {
+            return;
+          }
           setPosition(payload.location);
         });
       } catch {
@@ -104,9 +125,12 @@ export function useProfessionalTracking(
 
     return () => {
       cancelled = true;
+      socket?.emit('unsubscribeFromProfessional', {
+        professionalId: referenceId,
+      });
       socket?.close();
     };
-  }, [professionalId, createSocket]);
+  }, [referenceId, numericId, createSocket]);
 
   return { status, position };
 }

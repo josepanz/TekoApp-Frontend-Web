@@ -108,14 +108,12 @@ export function ClientServiceView({ id }: { id: string }) {
       </Card>
 
       {(service.status === 'ACCEPTED' || service.status === 'IN_PROGRESS') &&
-        service.professionalId !== undefined && (
+        service.professionalId !== undefined &&
+        service.professional && (
           <ProfessionalTrackingCard
+            professionalReferenceId={service.professional.referenceId}
             professionalId={service.professionalId}
-            professionalName={
-              service.professional
-                ? `${service.professional.user.firstName} ${service.professional.user.lastName}`
-                : undefined
-            }
+            professionalName={`${service.professional.user.firstName} ${service.professional.user.lastName}`}
           />
         )}
 

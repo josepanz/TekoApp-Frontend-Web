@@ -60,3 +60,22 @@ describe('proxy', () => {
     expect(new URL(location!).pathname).toBe('/');
   });
 });
+
+describe('proxy: Content-Security-Policy', () => {
+  it('responde con CSP en modo bloqueo (no Report-Only) en rutas públicas y protegidas', () => {
+    // Arrange & Act
+    const publicResponse = proxy(makeRequest('/login'));
+    const privateResponse = proxy(makeRequest('/perfil', { hasSession: true }));
+    const redirect = proxy(makeRequest('/perfil'));
+
+    // Assert
+    for (const response of [publicResponse, privateResponse, redirect]) {
+      expect(response.headers.get('Content-Security-Policy')).toContain(
+        "frame-ancestors 'none'",
+      );
+      expect(
+        response.headers.get('Content-Security-Policy-Report-Only'),
+      ).toBeNull();
+    }
+  });
+});

@@ -550,3 +550,38 @@ Commit 07e40d7 (con el bug de casing, en paralelo).
 
 Verificado: `pnpm check:types` 0 errores, `pnpm lint` 0 errores / 0 warnings, `pnpm test -- --run`
 87 archivos / 283 tests en verde.
+
+## Decisiones del backlog W4 — implementado 2026-12-21 (rama `fix/w4-backlog-decisiones`)
+
+Contra el Backend `fix/w4-backlog-decisiones` (PR #64). Seis cambios:
+
+1. **A.3 — sin "Eliminar" en `/admin/ratings`.** El backend solo deja borrar al autor dentro de 24 h
+   (`DELETE /ratings/:id`; el admin recibe 403). Se quitaron el botón, el borrado en bloque, la selección
+   de filas, `deleteRating`, `useDeleteRatingMutation` y los textos `ratings.delete`/`ratings.bulkDelete`.
+2. **OBS-WEB-W4-02 — editar la calificación propia** (`features/edit-rating`). En las tablas de servicios
+   del cliente y del profesional, `ServiceRatingAction` consulta `GET /ratings/service/:id`: si el usuario
+   ya calificó muestra "Tu calificación" y "Editar" (PATCH `/ratings/:id`) mientras `createdAt` esté dentro
+   de 24 h; pasado ese plazo queda de solo lectura; si no calificó, ofrece "Calificar". Esto además
+   resuelve que "Calificar" siguiera visible tras calificar.
+3. **OBS-WEB-W4-03 — `DELETION_NOT_AVAILABLE`.** Corresponde a la baja de CUENTA (`/auth/me/deletion-request`),
+   no a calificaciones. Mensaje propio en es/en. Con el backend actual una cuenta sin verificar se borra de
+   inmediato (DEF-BE-077), así que el código solo llega para cuentas en otro estado.
+4. **A.6 — CSP en modo bloqueo.** `Content-Security-Policy` (ya no Report-Only), armada por request en
+   `proxy.ts` porque el origen del backend es una variable de runtime (`headers()` de `next.config.ts` se
+   evalúa en el build). `connect-src` lleva el origen del backend y su variante `ws:`/`wss:` en vez de un
+   `ws:`/`wss:` abierto; `frame-src` y `form-action` aceptan `https:` y el origen del backend (el
+   `checkoutOrigin` lo informa el backend en cada sesión de pago, no se conoce de antemano); sin
+   `unsafe-eval` en producción. **Límite conocido:** `script-src` conserva `'unsafe-inline'`: un nonce exige
+   renderizar dinámicamente todas las rutas (las estáticas como `/login` no pueden llevarlo). No hay endpoint
+   de reportes: nunca existió. Se quita la CSP de `securityHeaders()`.
+5. **Consentimiento `USER_CONTENT_LIABILITY_DISCLAIMER`.** `useContentLiabilityGate`
+   (`features/legal-consents`) reusa `ConsentRequiredDialog`: antes de enviar consulta
+   `/legal/consents/pending`; si hay un pendiente de ese tipo pide la aceptación, y ante `403 CONSENT_REQUIRED`
+   abre el mismo diálogo y reintenta al aceptar. Aplicado en crear servicio, calificar (cliente) y calificar
+   cliente (profesional). El 409 de `accept` cuenta como éxito. Un fallo al consultar pendientes no bloquea
+   (decide el backend). Los toasts de error de esas tres mutaciones pasaron del hook al componente.
+6. **WebSocket `/locations`.** Se suscribe con `professional.referenceId` (UUID); los eventos emitidos
+   siguen trayendo el id numérico, que se usa para filtrar `exactLocationUpdated` cuando se conoce. El panel
+   admin ahora sigue por UUID (sin numérico, no filtra: el socket solo tiene esa suscripción). `connect_error`
+   con `unauthorized` deja el seguimiento "No disponible" y cierra el socket. Al desmontar se emite
+   `unsubscribeFromProfessional` con el UUID.

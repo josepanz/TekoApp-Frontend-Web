@@ -6,7 +6,7 @@ Oleada W4. Contra el backend real (socket.io `localhost:3100`, namespace `/locat
 
 - **OBS-WEB-W4-01** (baja): el mapa de Google necesita `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY`, que el entorno e2e no tiene; el seguimiento muestra coordenadas, hora y un enlace "Ver en el mapa".
 - **Hallazgo de la Web (corregido en la misma feature):** en CP-WEB-TRK-314, tras completarse el servicio la tarjeta quedaba en `Sin acceso` en vez de `Finalizado` (llegaba un `subscriptionError` posterior a la revocación; no se aisló si venía de una reconexión del socket). El hook ahora cierra el socket en los estados terminales y no se pisan (test unitario).
-- **OBS-BE-W4-04** (baja, backend): `subscribeToProfessional` toma el id NUMÉRICO del profesional (`professionalId` de `GET /services/:id`), mientras el resto de la API usa referenceId; la Web lo toma del detalle del servicio.
+- **OBS-BE-W4-04** (CORREGIDA 2026-12-21): `subscribeToProfessional`/`unsubscribeFromProfessional` reciben el `referenceId` (UUID) del profesional (`professional.referenceId` del detalle del servicio); `subscriptionConfirmed`/`subscriptionError` devuelven el UUID. Los eventos emitidos (`exactLocationUpdated`, `locationUpdated`, `subscriptionRevoked`) siguen trayendo el id NUMÉRICO. El panel de staff sigue por UUID. Un token inválido ahora da `connect_error` con mensaje `unauthorized` (antes un `disconnect` posterior).
 
 ## Casos
 
@@ -22,7 +22,7 @@ Oleada W4. Contra el backend real (socket.io `localhost:3100`, namespace `/locat
 | Precondiciones     | Stack e2e del Backend arriba y sembrado (rama `test/e2e-w4-ratings-tracking-cumplimiento`, `PAYMENT_GATEWAY_PROVIDER=fake`) y Next en `http://localhost:3001` (`playwright.real.config.ts`); fixtures cliente_a, cliente_b, pro_aprobado, compliance y admin; datos únicos por corrida (`RUN`). |
 | Pasos              | 1. Conectar sin token, con token vacío, con basura y con el refresh token de la sesión.<br>2. Conectar con el token de acceso.                                                                                                                                                                  |
 | Datos de prueba    | Refresh token tomado de la cookie del BFF.                                                                                                                                                                                                                                                      |
-| Resultado esperado | Los cuatro primeros reciben `disconnect` del servidor y ningún evento de ubicación; el de acceso se mantiene conectado.                                                                                                                                                                         |
+| Resultado esperado | Los cuatro primeros reciben `connect_error` `unauthorized` (nunca conectan) y ningún evento de ubicación; el de acceso se mantiene conectado.                                                                                                                                                   |
 | Automatizado en    | `e2e/real/w4-3-tracking.spec.ts` — `CP-WEB-TRK-311`                                                                                                                                                                                                                                             |
 
 ### CP-WEB-TRK-312 — locations por REST: anónimo 401; otro usuario 403; cliente con servicio activo y admin 200; el módulo tracking no existe

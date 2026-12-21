@@ -29,7 +29,12 @@ import {
   USERS,
 } from './support';
 import { asRole, be, createServiceApi, json, RUN } from './support/w3';
-import { openProbe, quiet, ticketToken } from './support/w4';
+import {
+  acceptContentLiability,
+  openProbe,
+  quiet,
+  ticketToken,
+} from './support/w4';
 
 let cliente: APIRequestContext;
 let clienteB: APIRequestContext;
@@ -57,7 +62,7 @@ test.afterAll(async () => {
   await pro.patch(be('locations/online'), { data: { isOnline: false } });
 });
 
-/** Servicio de cliente_a aceptado por pro_aprobado (queda ACCEPTED). Devuelve ref e id numerico del pro. */
+/** Servicio de cliente_a aceptado por pro_aprobado (queda ACCEPTED). Devuelve ref, id numerico y UUID del pro. */
 async function acceptedService(
   label: string,
   owner: APIRequestContext = cliente,
@@ -65,13 +70,16 @@ async function acceptedService(
   const svc = await createServiceApi(owner, `E2E W4 ${RUN} ${label}`);
   const accept = await pro.post(be(`services/${svc.referenceId}/accept`));
   expect(accept.status(), 'accept').toBe(201);
-  const detail = (await json<{ professionalId: number }>(
-    await owner.get(be(`services/${svc.referenceId}`)),
-  ))!;
+  const detail = (await json<{
+    professionalId: number;
+    professional: { referenceId: string };
+  }>(await owner.get(be(`services/${svc.referenceId}`))))!;
   return {
     ref: svc.referenceId,
     title: svc.title,
     professionalId: detail.professionalId,
+    // `subscribeToProfessional` recibe el UUID; los eventos emitidos siguen trayendo el id numerico.
+    professionalRef: detail.professional.referenceId,
   };
 }
 
@@ -85,7 +93,10 @@ async function freshClient() {
     firstName: 'Seguimiento',
     lastName: RUN.slice(0, 6),
   });
-  return { creds, ctx: await newBffContextWith(baseURL, creds) };
+  const ctx = await newBffContextWith(baseURL, creds);
+  // Crear servicios exige el aviso de contenido de usuario (403 CONSENT_REQUIRED si falta).
+  await acceptContentLiability(ctx);
+  return { creds, ctx };
 }
 
 const emit = (
@@ -120,11 +131,10 @@ test.describe('W4-3 Seguimiento', () => {
       ['refresh token', refresh],
     ] as const) {
       const probe = openProbe(token);
-      await probe.waitFor('disconnect');
-      expect(
-        probe.has('connect') && probe.events[0].name !== 'connect',
-        label,
-      ).toBe(false);
+      // Token invalido/ausente: el handshake falla con `connect_error: unauthorized` (el socket nunca
+      // llega a conectar), ya no es un `disconnect` posterior.
+      expect(await probe.waitFor('connect_error'), label).toBe('unauthorized');
+      expect(probe.has('connect'), label).toBe(false);
       expect(
         probe.events.some(
           (e) =>
@@ -192,17 +202,25 @@ test.describe('W4-3 Seguimiento', () => {
     ]);
     for (const s of [clientSock, strangerSock]) {
       s.socket.emit('subscribeToProfessional', {
-        professionalId: String(svc.professionalId),
+        professionalId: svc.professionalRef,
       });
     }
-    await clientSock.waitFor('subscriptionConfirmed');
-    await strangerSock.waitFor('subscriptionError');
+    // La confirmacion devuelve el UUID tal como se mando.
+    expect(await clientSock.waitFor('subscriptionConfirmed')).toMatchObject({
+      professionalId: svc.professionalRef,
+    });
+    expect(await strangerSock.waitFor('subscriptionError')).toMatchObject({
+      professionalId: svc.professionalRef,
+    });
 
     emit(proSock, -25.28, -57.63);
     // el cliente recibe la exacta (coordenada tal cual) y la aproximada (distinta, ofuscada)
     const exact = (await clientSock.waitFor('exactLocationUpdated')) as {
+      professionalId: number;
       location: { latitude: number; longitude: number };
     };
+    // Los eventos emitidos SIGUEN trayendo el id numerico.
+    expect(exact.professionalId).toBe(svc.professionalId);
     expect(exact.location).toMatchObject({
       latitude: -25.28,
       longitude: -57.63,
@@ -321,16 +339,16 @@ test.describe('W4-3 Seguimiento', () => {
       const staff = await asRole(browser, 'admin');
       await staff.goto('/admin/locations');
       await settle(staff);
-      await staff.getByLabel('Id numérico del profesional').fill('abc');
+      await staff.getByLabel('Id público (UUID) del profesional').fill('abc');
       await expect(
-        staff.getByText('Ingresá un número entero positivo.'),
+        staff.getByText('Ingresá el UUID del profesional', { exact: false }),
       ).toBeVisible();
       await expect(
         staff.getByRole('button', { name: 'Seguir' }),
       ).toBeDisabled();
       await staff
-        .getByLabel('Id numérico del profesional')
-        .fill(String(svc.professionalId));
+        .getByLabel('Id público (UUID) del profesional')
+        .fill(svc.professionalRef);
       await staff.getByRole('button', { name: 'Seguir' }).click();
       await expect(staff.getByTestId('tracking-status')).toHaveText('En vivo');
       const proSock = openProbe(proTok);
@@ -357,6 +375,7 @@ test.describe('W4-3 Seguimiento', () => {
   test('CP-WEB-TRK-316 cliente sin servicio con ese profesional: la suscripcion exacta se deniega', async () => {
     const stranger = openProbe(await ticketToken(clienteB));
     await stranger.waitFor('connect');
+    // El id numerico ya no se acepta: solo el UUID publico.
     for (const id of ['2', 'abc', '-1', '1.5', '99999999']) {
       stranger.socket.emit('subscribeToProfessional', { professionalId: id });
     }

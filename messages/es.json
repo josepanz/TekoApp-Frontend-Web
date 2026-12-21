@@ -153,7 +153,9 @@
       "submit": "Confirmar eliminación",
       "pending": "Enviando...",
       "success": "Listo. Tu cuenta se eliminará en 14 días — podés cancelarlo cuando quieras desde acá.",
-      "genericError": "No se pudo procesar la solicitud. Intentá de nuevo."
+      "deletedNow": "Tu cuenta fue eliminada. Como todavía no estaba verificada, no aplica el plazo de 14 días.",
+      "genericError": "No se pudo procesar la solicitud. Intentá de nuevo.",
+      "notAvailable": "Solo una cuenta activa o sin verificar puede pedir la baja. Si tu cuenta está bloqueada o suspendida, contactá a soporte."
     },
     "blockers": {
       "ACTIVE_SERVICE": "{count, plural, one {Tenés # servicio en curso} other {Tenés # servicios en curso}}",
@@ -1314,22 +1316,8 @@
       "reportedBadge": "Reportada",
       "review": "Comentario",
       "date": "Fecha",
-      "actions": "Acciones",
       "empty": "No hay calificaciones para mostrar",
       "loadError": "No se pudo cargar la lista de calificaciones. Intentá recargar la página."
-    },
-    "delete": {
-      "title": "Eliminar calificación",
-      "description": "Esta acción no se puede deshacer. La calificación se eliminará permanentemente.",
-      "confirm": "Confirmar eliminación"
-    },
-    "bulkDelete": {
-      "cta": "Eliminar seleccionadas ({count})",
-      "confirmTitle": "Eliminar calificaciones seleccionadas",
-      "confirmDescription": "Esta acción eliminará permanentemente {count} calificaciones. No se puede deshacer.",
-      "successAll": "{count} calificaciones eliminadas correctamente.",
-      "partialResult": "{succeeded} de {total} calificaciones eliminadas. {failed} fallaron: {names}.",
-      "failedAll": "No se pudo eliminar ninguna de las {count} calificaciones seleccionadas."
     }
   },
   "notifications": {
@@ -2348,9 +2336,23 @@
     "openMap": "Ver en el mapa",
     "admin": {
       "title": "Seguimiento de un profesional",
-      "idLabel": "Id numérico del profesional",
-      "idInvalid": "Ingresá un número entero positivo.",
+      "idLabel": "Id público (UUID) del profesional",
+      "idInvalid": "Ingresá el UUID del profesional (formato xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx).",
       "follow": "Seguir"
     }
+  },
+  "editRating": {
+    "trigger": "Editar calificación",
+    "title": "Editar tu calificación",
+    "description": "Podés cambiarla durante las 24 horas posteriores a enviarla.",
+    "ratingLabel": "Calificación (1-5)",
+    "ratingInvalid": "Ingresá un valor entre 1 y 5",
+    "commentLabel": "Comentario (opcional)",
+    "anonymousLabel": "Calificar de forma anónima",
+    "submitting": "Guardando...",
+    "submit": "Guardar cambios",
+    "success": "Calificación actualizada",
+    "yourRating": "Tu calificación: {rating}",
+    "locked": "Ya no se puede editar"
   }
 }

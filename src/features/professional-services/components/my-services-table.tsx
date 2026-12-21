@@ -6,6 +6,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { DataTable } from '@/components/data-table';
 import { Skeleton } from '@/components/ui/skeleton';
+import { ServiceRatingAction } from '@/features/edit-rating/components/service-rating-action';
 import { RateClientDialog } from '@/features/professional-ratings/components/rate-client-dialog';
 import { formatCurrency } from '@/lib/formatters';
 import {
@@ -90,11 +91,16 @@ export function MyServicesTable() {
         }
         if (service.status === 'COMPLETED') {
           return (
-            <RateClientDialog
+            <ServiceRatingAction
               serviceId={service.referenceId}
-              clientReferenceId={service.users.referenceId}
-              clientName={`${service.users.firstName} ${service.users.lastName}`}
-            />
+              authoredType="PROFESSIONAL_TO_CLIENT"
+            >
+              <RateClientDialog
+                serviceId={service.referenceId}
+                clientReferenceId={service.users.referenceId}
+                clientName={`${service.users.firstName} ${service.users.lastName}`}
+              />
+            </ServiceRatingAction>
           );
         }
         return null;

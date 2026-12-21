@@ -1,6 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
-import { ApiError } from '@/core/api-client/errors';
 import {
   createServiceRequest,
   getActiveCategories,
@@ -30,13 +29,6 @@ export function useCreateServiceRequestMutation() {
       void queryClient.invalidateQueries({ queryKey: ['my-client-services'] });
       toast.success(
         'Solicitud enviada. Te avisaremos cuando un profesional la acepte.',
-      );
-    },
-    onError: (error) => {
-      toast.error(
-        error instanceof ApiError
-          ? error.message
-          : 'No se pudo enviar la solicitud. Intentá de nuevo.',
       );
     },
   });

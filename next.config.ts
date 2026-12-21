@@ -13,7 +13,7 @@ const nextConfig: NextConfig = {
     return Promise.resolve([
       {
         source: '/:path*',
-        headers: securityHeaders(process.env.NODE_ENV !== 'production'),
+        headers: securityHeaders(),
       },
     ]);
   },

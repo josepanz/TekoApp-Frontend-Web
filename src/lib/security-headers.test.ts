@@ -2,15 +2,15 @@
  * Suite: headers de seguridad de la Web
  * Casos: CP-WEB-SEC-331 (ver test/qa/casos/CP-SEC.md)
  * Tipo: unitaria   Prioridad: P2
- * Trazabilidad: W4 opcional; CSP en Report-Only (decision documentada en security-headers.ts).
+ * Trazabilidad: A.6 (CSP en modo bloqueo; se arma por request en proxy.ts con los origenes de runtime).
  */
 import { describe, expect, it } from 'vitest';
 import { contentSecurityPolicy, securityHeaders } from './security-headers';
 
 describe('securityHeaders', () => {
-  it('incluye los headers enforced y la CSP solo en modo Report-Only', () => {
+  it('incluye los headers estaticos enforced y ya no lleva la CSP (la arma el proxy)', () => {
     // Arrange & Act
-    const keys = securityHeaders(false).map((h) => h.key);
+    const keys = securityHeaders().map((h) => h.key);
 
     // Assert
     expect(keys).toEqual(
@@ -20,27 +20,90 @@ describe('securityHeaders', () => {
         'Referrer-Policy',
         'Permissions-Policy',
         'Strict-Transport-Security',
-        'Content-Security-Policy-Report-Only',
       ]),
     );
     expect(keys).not.toContain('Content-Security-Policy');
+    expect(keys).not.toContain('Content-Security-Policy-Report-Only');
   });
+});
 
-  it('la CSP prohibe ser embebida y permite el WebSocket y el iframe del checkout', () => {
+describe('contentSecurityPolicy', () => {
+  const backendOrigin = 'http://localhost:3100';
+
+  it('prohibe ser embebida y bloquea objetos y base-uri ajenos', () => {
     // Arrange & Act
-    const csp = contentSecurityPolicy(false);
+    const csp = contentSecurityPolicy({ isDev: false, backendOrigin });
 
     // Assert
     expect(csp).toContain("frame-ancestors 'none'");
     expect(csp).toContain("object-src 'none'");
-    expect(csp).toMatch(/connect-src [^;]*wss:/);
-    expect(csp).toMatch(/frame-src [^;]*https:/);
+    expect(csp).toContain("base-uri 'self'");
+  });
+
+  it('connect-src permite el WebSocket del backend (ws/wss segun el protocolo) y no un ws: abierto', () => {
+    // Arrange & Act
+    const dev = contentSecurityPolicy({ isDev: false, backendOrigin });
+    const prod = contentSecurityPolicy({
+      isDev: false,
+      backendOrigin: 'https://api.tekoapp.com.py',
+    });
+
+    // Assert
+    expect(dev).toMatch(
+      /connect-src [^;]*http:\/\/localhost:3100[^;]*ws:\/\/localhost:3100/,
+    );
+    expect(prod).toMatch(
+      /connect-src [^;]*https:\/\/api\.tekoapp\.com\.py[^;]*wss:\/\/api\.tekoapp\.com\.py/,
+    );
+    expect(prod).not.toMatch(/connect-src [^;]*(?:^|\s)wss?:(?:\s|;|$)/);
+  });
+
+  it('el iframe y el form POST del checkout se permiten hacia https y el origen del backend', () => {
+    // Arrange & Act
+    const csp = contentSecurityPolicy({ isDev: false, backendOrigin });
+
+    // Assert
+    expect(csp).toMatch(/frame-src [^;]*https:[^;]*http:\/\/localhost:3100/);
+    expect(csp).toMatch(/form-action [^;]*https:[^;]*http:\/\/localhost:3100/);
+  });
+
+  it('permite Google Maps (script, conexion, estilos/fuentes y workers blob)', () => {
+    // Arrange & Act
+    const csp = contentSecurityPolicy({ isDev: false, backendOrigin });
+
+    // Assert
+    expect(csp).toMatch(/script-src [^;]*https:\/\/maps\.googleapis\.com/);
+    expect(csp).toMatch(/connect-src [^;]*https:\/\/maps\.googleapis\.com/);
+    expect(csp).toMatch(/font-src [^;]*https:\/\/fonts\.gstatic\.com/);
+    expect(csp).toMatch(/worker-src [^;]*blob:/);
+  });
+
+  it('sin origen de backend configurado no abre nada extra', () => {
+    // Arrange & Act
+    const csp = contentSecurityPolicy({ isDev: false });
+
+    // Assert
+    expect(csp).not.toContain('localhost');
+    expect(csp).not.toContain('ws:');
+  });
+
+  it('img-src admite orígenes extra válidos (MinIO local) e ignora los inválidos', () => {
+    // Arrange & Act
+    const csp = contentSecurityPolicy({
+      isDev: false,
+      extraImgSrc: 'http://localhost:59000 basura javascript:alert(1)',
+    });
+
+    // Assert
+    expect(csp).toMatch(/img-src [^;]*http:\/\/localhost:59000/);
+    expect(csp).not.toContain('basura');
+    expect(csp).not.toContain('javascript:');
   });
 
   it('solo en desarrollo habilita unsafe-eval y localhost', () => {
     // Arrange & Act
-    const prod = contentSecurityPolicy(false);
-    const dev = contentSecurityPolicy(true);
+    const prod = contentSecurityPolicy({ isDev: false });
+    const dev = contentSecurityPolicy({ isDev: true });
 
     // Assert
     expect(prod).not.toContain('unsafe-eval');

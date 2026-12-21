@@ -82,3 +82,19 @@ export async function pwRequestAnon(
   const { request } = await import('@playwright/test');
   return request.newContext({ baseURL });
 }
+
+/** Acepta por API el aviso de responsabilidad por contenido (`USER_CONTENT_LIABILITY_DISCLAIMER`), si está pendiente. */
+export async function acceptContentLiability(
+  ctx: APIRequestContext,
+): Promise<void> {
+  const pending = (await (
+    await ctx.get('/api/backend/legal/consents/pending')
+  ).json()) as {
+    data?: { referenceId: string; documentType: string }[];
+  };
+  for (const v of (pending.data ?? []).filter(
+    (x) => x.documentType === 'USER_CONTENT_LIABILITY_DISCLAIMER',
+  )) {
+    await ctx.post(`/api/backend/legal/consents/${v.referenceId}/accept`);
+  }
+}

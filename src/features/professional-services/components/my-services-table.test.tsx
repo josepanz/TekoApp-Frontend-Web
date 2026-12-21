@@ -41,7 +41,7 @@ describe('MyServicesTable', () => {
       screen.getByRole('button', { name: 'Completar' }),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole('button', { name: 'Calificar cliente' }),
+      await screen.findByRole('button', { name: 'Calificar cliente' }),
     ).toBeInTheDocument();
   });
 

@@ -33,6 +33,8 @@ function fakeSocket() {
   return { socket, emit, close, fire };
 }
 
+const PRO_UUID = '5b0f1c0e-7a43-4d0e-9a55-0a1f6f2c9d11';
+
 function withTicket() {
   server.use(
     http.get('/api/realtime/ticket', () =>
@@ -48,6 +50,7 @@ describe('ProfessionalTrackingCard', () => {
     const fake = fakeSocket();
     render(
       <ProfessionalTrackingCard
+        professionalReferenceId={PRO_UUID}
         professionalId={2}
         professionalName="Pro Aprobado"
         createSocket={() => fake.socket}
@@ -72,7 +75,7 @@ describe('ProfessionalTrackingCard', () => {
 
     // Assert
     expect(fake.emit).toHaveBeenCalledWith('subscribeToProfessional', {
-      professionalId: '2',
+      professionalId: PRO_UUID,
     });
     expect(screen.getByTestId('tracking-status')).toHaveTextContent('En vivo');
     expect(screen.getByTestId('tracking-position')).toHaveTextContent(
@@ -86,6 +89,7 @@ describe('ProfessionalTrackingCard', () => {
     const fake = fakeSocket();
     render(
       <ProfessionalTrackingCard
+        professionalReferenceId={PRO_UUID}
         professionalId={2}
         createSocket={() => fake.socket}
       />,
@@ -119,6 +123,7 @@ describe('ProfessionalTrackingCard', () => {
     const fake = fakeSocket();
     render(
       <ProfessionalTrackingCard
+        professionalReferenceId={PRO_UUID}
         professionalId={2}
         createSocket={() => fake.socket}
       />,
@@ -138,12 +143,90 @@ describe('ProfessionalTrackingCard', () => {
     expect(screen.getByTestId('tracking-status')).toHaveTextContent(label);
   });
 
+  it('un token inválido (connect_error unauthorized) deja el seguimiento no disponible y cierra el socket', async () => {
+    // Arrange
+    withTicket();
+    const fake = fakeSocket();
+    render(
+      <ProfessionalTrackingCard
+        professionalReferenceId={PRO_UUID}
+        professionalId={2}
+        createSocket={() => fake.socket}
+      />,
+    );
+    await waitFor(() =>
+      expect(screen.getByTestId('tracking-hint')).toBeTruthy(),
+    );
+
+    // Act
+    await fake.fire('connect_error', new Error('unauthorized'));
+
+    // Assert
+    expect(screen.getByTestId('tracking-status')).toHaveTextContent(
+      'No disponible',
+    );
+    expect(fake.close).toHaveBeenCalled();
+  });
+
+  it('sin id numérico (solo UUID) acepta la posición emitida sin filtrar', async () => {
+    // Arrange
+    withTicket();
+    const fake = fakeSocket();
+    render(
+      <ProfessionalTrackingCard
+        professionalReferenceId={PRO_UUID}
+        createSocket={() => fake.socket}
+      />,
+    );
+    await waitFor(() =>
+      expect(screen.getByTestId('tracking-hint')).toBeTruthy(),
+    );
+
+    // Act
+    await fake.fire('exactLocationUpdated', {
+      professionalId: 7,
+      location: {
+        latitude: 1,
+        longitude: 2,
+        timestamp: '2026-12-18T22:00:00Z',
+      },
+    });
+
+    // Assert
+    expect(screen.getByTestId('tracking-position')).toBeTruthy();
+  });
+
+  it('cierra la suscripción con el UUID al desmontar', async () => {
+    // Arrange
+    withTicket();
+    const fake = fakeSocket();
+    const view = render(
+      <ProfessionalTrackingCard
+        professionalReferenceId={PRO_UUID}
+        professionalId={2}
+        createSocket={() => fake.socket}
+      />,
+    );
+    await waitFor(() =>
+      expect(screen.getByTestId('tracking-hint')).toBeTruthy(),
+    );
+
+    // Act
+    view.unmount();
+
+    // Assert
+    expect(fake.emit).toHaveBeenCalledWith('unsubscribeFromProfessional', {
+      professionalId: PRO_UUID,
+    });
+  });
+
   it('un JWT rechazado (io server disconnect) deja el seguimiento no disponible', async () => {
     // Arrange
     withTicket();
     const fake = fakeSocket();
     render(
       <ProfessionalTrackingCard
+        professionalReferenceId={PRO_UUID}
         professionalId={2}
         createSocket={() => fake.socket}
       />,
@@ -172,7 +255,11 @@ describe('ProfessionalTrackingCard', () => {
 
     // Act
     render(
-      <ProfessionalTrackingCard professionalId={2} createSocket={factory} />,
+      <ProfessionalTrackingCard
+        professionalReferenceId={PRO_UUID}
+        professionalId={2}
+        createSocket={factory}
+      />,
     );
 
     // Assert
@@ -190,6 +277,7 @@ describe('ProfessionalTrackingCard', () => {
     const fake = fakeSocket();
     const view = render(
       <ProfessionalTrackingCard
+        professionalReferenceId={PRO_UUID}
         professionalId={2}
         createSocket={() => fake.socket}
       />,
@@ -211,6 +299,7 @@ describe('ProfessionalTrackingCard', () => {
     const fake = fakeSocket();
     render(
       <ProfessionalTrackingCard
+        professionalReferenceId={PRO_UUID}
         professionalId={2}
         createSocket={() => fake.socket}
       />,

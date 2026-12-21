@@ -13,11 +13,22 @@ export function getPendingConsents(): Promise<PendingConsentVersion[]> {
 }
 
 // POST /legal/consents/:versionReferenceId/accept — registra la aceptación (IP y user-agent los
-// toma el backend de la request).
-export function acceptConsent(versionReferenceId: string): Promise<unknown> {
-  return apiFetch<unknown>(`legal/consents/${versionReferenceId}/accept`, {
-    method: 'POST',
-  });
+// toma el backend de la request). 201 al aceptar; 409 si ya estaba aceptada, que para el flujo es
+// un éxito (el usuario quería dejarla aceptada y lo está).
+export async function acceptConsent(
+  versionReferenceId: string,
+): Promise<unknown> {
+  try {
+    return await apiFetch<unknown>(
+      `legal/consents/${versionReferenceId}/accept`,
+      { method: 'POST' },
+    );
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 409) {
+      return undefined;
+    }
+    throw error;
+  }
 }
 
 /**
