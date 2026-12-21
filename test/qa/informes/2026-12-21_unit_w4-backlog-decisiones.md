@@ -2,10 +2,10 @@
 
 | Campo          | Valor                                                                                                                                                                                                                                                         |
 | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Fecha y hora   | 2026-12-20 20:32                                                                                                                                                                                                                                              |
+| Fecha y hora   | 2026-12-21 00:30                                                                                                                                                                                                                                              |
 | Repo           | TekoApp-Frontend-Web                                                                                                                                                                                                                                          |
 | Rama           | fix/w4-backlog-decisiones                                                                                                                                                                                                                                     |
-| Commit         | 811203e                                                                                                                                                                                                                                                       |
+| Commit         | 8c18205                                                                                                                                                                                                                                                       |
 | Entorno        | jsdom (local), Node v22.16.0, vitest vitest/4.1.10 win32-x64 node-v22.16.0, win32                                                                                                                                                                             |
 | Comando exacto | `pnpm qa:unit` → `pnpm exec vitest run --reporter=json --outputFile=test/qa/informes/artefactos/unit.json --coverage.enabled --coverage.reporter=json-summary --coverage.reporter=html --coverage.reportsDirectory=test/qa/informes/artefactos/unit-coverage` |
 | Ejecutor       | humano                                                                                                                                                                                                                                                        |
@@ -14,9 +14,9 @@
 
 | Pasaron | Fallaron | Omitidos | Flaky | Total | Duración |
 | ------- | -------- | -------- | ----- | ----- | -------- |
-| 566     | 0        | 0        | 0     | 566   | 1.4 min  |
+| 567     | 0        | 0        | 0     | 567   | 1.5 min  |
 
-Cobertura: v8 sobre `src/**` (config de `vitest.config.ts`): líneas 84.59% (4098/4844) · sentencias 83.46% (4230/5068) · funciones 78.31% (1690/2158) · ramas 73.9% (2625/3552).
+Cobertura: v8 sobre `src/**` (config de `vitest.config.ts`): líneas 84.63% (4103/4848) · sentencias 83.49% (4235/5072) · funciones 78.35% (1694/2162) · ramas 73.95% (2632/3559).
 
 Exit code del runner: 0.
 
@@ -26,7 +26,7 @@ Exit code del runner: 0.
 
 | Grupo                                    | Archivos | Casos | Pasaron | Fallaron | Omitidos |
 | ---------------------------------------- | -------- | ----- | ------- | -------- | -------- |
-| otros                                    | 10       | 44    | 44      | 0        | 0        |
+| otros                                    | 10       | 45    | 45      | 0        | 0        |
 | src/components/data-table                | 1        | 20    | 20      | 0        | 0        |
 | src/components/layout                    | 8        | 29    | 29      | 0        | 0        |
 | src/components/ui                        | 3        | 9     | 9       | 0        | 0        |
@@ -87,11 +87,11 @@ Exit code del runner: 0.
 | `src/hooks/use-debounced-value.test.ts` | —                                                 | 2     | 2       | 0        | 0        | PASÓ   |
 | `src/lib/formatters.test.ts`            | —                                                 | 8     | 8       | 0        | 0        | PASÓ   |
 | `src/lib/run-bulk-action.test.ts`       | —                                                 | 4     | 4       | 0        | 0        | PASÓ   |
-| `src/lib/security-headers.test.ts`      | CP-WEB-SEC-331                                    | 7     | 7       | 0        | 0        | PASÓ   |
+| `src/lib/security-headers.test.ts`      | CP-WEB-SEC-331, CP-WEB-SEC-332                    | 8     | 8       | 0        | 0        | PASÓ   |
 | `src/lib/trigger-file-download.test.ts` | —                                                 | 1     | 1       | 0        | 0        | PASÓ   |
 | `src/lib/utils.test.ts`                 | —                                                 | 2     | 2       | 0        | 0        | PASÓ   |
 | `src/lib/web-push.test.ts`              | —                                                 | 2     | 2       | 0        | 0        | PASÓ   |
-| `src/proxy.test.ts`                     | —                                                 | 5     | 5       | 0        | 0        | PASÓ   |
+| `src/proxy.test.ts`                     | CP-WEB-SEC-332                                    | 5     | 5       | 0        | 0        | PASÓ   |
 
 #### src/components/data-table
 
@@ -138,9 +138,9 @@ Exit code del runner: 0.
 
 #### src/features/account-deletion
 
-| Archivo                                        | CP- | Casos | Pasaron | Fallaron | Omitidos | Estado |
-| ---------------------------------------------- | --- | ----- | ------- | -------- | -------- | ------ |
-| `components/account-deletion-section.test.tsx` | —   | 7     | 7       | 0        | 0        | PASÓ   |
+| Archivo                                        | CP-            | Casos | Pasaron | Fallaron | Omitidos | Estado |
+| ---------------------------------------------- | -------------- | ----- | ------- | -------- | -------- | ------ |
+| `components/account-deletion-section.test.tsx` | CP-WEB-CMP-330 | 7     | 7       | 0        | 0        | PASÓ   |
 
 #### src/features/ai-disclosures
 
@@ -230,9 +230,9 @@ Exit code del runner: 0.
 
 #### src/features/edit-rating
 
-| Archivo                                     | CP- | Casos | Pasaron | Fallaron | Omitidos | Estado |
-| ------------------------------------------- | --- | ----- | ------- | -------- | -------- | ------ |
-| `components/service-rating-action.test.tsx` | —   | 4     | 4       | 0        | 0        | PASÓ   |
+| Archivo                                     | CP-            | Casos | Pasaron | Fallaron | Omitidos | Estado |
+| ------------------------------------------- | -------------- | ----- | ------- | -------- | -------- | ------ |
+| `components/service-rating-action.test.tsx` | CP-WEB-RAT-308 | 4     | 4       | 0        | 0        | PASÓ   |
 
 #### src/features/global-search
 
@@ -397,15 +397,15 @@ Exit code del runner: 0.
 
 #### src/features/rate-professional
 
-| Archivo                                        | CP- | Casos | Pasaron | Fallaron | Omitidos | Estado |
-| ---------------------------------------------- | --- | ----- | ------- | -------- | -------- | ------ |
-| `components/rate-professional-dialog.test.tsx` | —   | 4     | 4       | 0        | 0        | PASÓ   |
+| Archivo                                        | CP-            | Casos | Pasaron | Fallaron | Omitidos | Estado |
+| ---------------------------------------------- | -------------- | ----- | ------- | -------- | -------- | ------ |
+| `components/rate-professional-dialog.test.tsx` | CP-WEB-CMP-329 | 4     | 4       | 0        | 0        | PASÓ   |
 
 #### src/features/ratings
 
-| Archivo                             | CP-              | Casos | Pasaron | Fallaron | Omitidos | Estado |
-| ----------------------------------- | ---------------- | ----- | ------- | -------- | -------- | ------ |
-| `components/ratings-table.test.tsx` | CP-WEB-ADMIN-005 | 10    | 10      | 0        | 0        | PASÓ   |
+| Archivo                             | CP-                              | Casos | Pasaron | Fallaron | Omitidos | Estado |
+| ----------------------------------- | -------------------------------- | ----- | ------- | -------- | -------- | ------ |
+| `components/ratings-table.test.tsx` | CP-WEB-ADMIN-005, CP-WEB-RAT-309 | 10    | 10      | 0        | 0        | PASÓ   |
 
 #### src/features/request-service
 
