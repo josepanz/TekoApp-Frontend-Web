@@ -31,6 +31,7 @@ export function proxy(request: NextRequest): NextResponse {
       contentSecurityPolicy({
         isDev: process.env.NODE_ENV !== 'production',
         backendOrigin: process.env.BACKEND_SOCKET_URL,
+        extraImgSrc: process.env.CSP_EXTRA_IMG_SRC,
       }),
     );
     return response;

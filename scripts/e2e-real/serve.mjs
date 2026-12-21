@@ -78,6 +78,11 @@ const server = spawn(process.execPath, ['.next/standalone/server.js'], {
     BACKEND_CLIENT_SECRET: secret,
     BACKEND_JWT_PUBLIC_KEY: publicKey,
     BACKEND_SOCKET_URL: new URL(BACKEND_API_URL).origin,
+    // Las imagenes presignadas salen del MinIO local (http): la CSP enforced debe permitir ese origen.
+    CSP_EXTRA_IMG_SRC:
+      process.env.CSP_EXTRA_IMG_SRC ??
+      process.env.E2E_S3_ORIGIN ??
+      'http://localhost:59000',
   },
 });
 teeChild(server, nextLog);

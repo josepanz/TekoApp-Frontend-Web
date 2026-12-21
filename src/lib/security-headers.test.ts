@@ -87,6 +87,19 @@ describe('contentSecurityPolicy', () => {
     expect(csp).not.toContain('ws:');
   });
 
+  it('img-src admite orígenes extra válidos (MinIO local) e ignora los inválidos', () => {
+    // Arrange & Act
+    const csp = contentSecurityPolicy({
+      isDev: false,
+      extraImgSrc: 'http://localhost:59000 basura javascript:alert(1)',
+    });
+
+    // Assert
+    expect(csp).toMatch(/img-src [^;]*http:\/\/localhost:59000/);
+    expect(csp).not.toContain('basura');
+    expect(csp).not.toContain('javascript:');
+  });
+
   it('solo en desarrollo habilita unsafe-eval y localhost', () => {
     // Arrange & Act
     const prod = contentSecurityPolicy({ isDev: false });

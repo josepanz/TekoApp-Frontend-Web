@@ -29,7 +29,12 @@ import {
   USERS,
 } from './support';
 import { asRole, be, createServiceApi, json, RUN } from './support/w3';
-import { openProbe, quiet, ticketToken } from './support/w4';
+import {
+  acceptContentLiability,
+  openProbe,
+  quiet,
+  ticketToken,
+} from './support/w4';
 
 let cliente: APIRequestContext;
 let clienteB: APIRequestContext;
@@ -88,7 +93,10 @@ async function freshClient() {
     firstName: 'Seguimiento',
     lastName: RUN.slice(0, 6),
   });
-  return { creds, ctx: await newBffContextWith(baseURL, creds) };
+  const ctx = await newBffContextWith(baseURL, creds);
+  // Crear servicios exige el aviso de contenido de usuario (403 CONSENT_REQUIRED si falta).
+  await acceptContentLiability(ctx);
+  return { creds, ctx };
 }
 
 const emit = (

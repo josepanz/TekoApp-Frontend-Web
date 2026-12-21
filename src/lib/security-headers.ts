@@ -22,6 +22,11 @@ export interface CspOptions {
   isDev: boolean;
   /** `BACKEND_SOCKET_URL`: origen del backend (socket.io `/locations`, proveedor fake de checkout). */
   backendOrigin?: string;
+  /**
+   * `CSP_EXTRA_IMG_SRC`: orígenes extra (separados por espacios) para `img-src`. Las imágenes salen de S3 por
+   * URL presignada (https); en e2e/local el almacenamiento es MinIO por http y hay que declararlo.
+   */
+  extraImgSrc?: string;
 }
 
 function parseOrigin(url: string | undefined): URL | null {
@@ -39,9 +44,22 @@ function httpAndWsOrigins(url: URL): string[] {
   return [url.origin, `${ws}//${url.host}`];
 }
 
+/** Solo orígenes `http(s)://host[:puerto]` válidos: un valor mal escrito no debe abrir la política. */
+function parseExtraSources(raw: string | undefined): string[] {
+  return (raw ?? '')
+    .split(/\s+/)
+    .map((value) => parseOrigin(value))
+    .filter(
+      (url): url is URL =>
+        url !== null && (url.protocol === 'http:' || url.protocol === 'https:'),
+    )
+    .map((url) => url.origin);
+}
+
 export function contentSecurityPolicy({
   isDev,
   backendOrigin,
+  extraImgSrc,
 }: CspOptions): string {
   const backend = parseOrigin(backendOrigin);
   const backendSources = backend ? httpAndWsOrigins(backend) : [];
@@ -58,7 +76,14 @@ export function contentSecurityPolicy({
       ...(backend ? [backend.origin] : []),
       ...(isDev ? ['http://localhost:*'] : []),
     ],
-    'img-src': ["'self'", 'data:', 'blob:', 'https:'],
+    'img-src': [
+      "'self'",
+      'data:',
+      'blob:',
+      'https:',
+      ...parseExtraSources(extraImgSrc),
+      ...(isDev ? ['http://localhost:*'] : []),
+    ],
     'font-src': ["'self'", 'data:', 'https://fonts.gstatic.com'],
     'style-src': ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
     'script-src': [

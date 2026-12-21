@@ -98,7 +98,7 @@ async function openRateDialog(page: Page, title: string) {
 }
 
 test.describe('W4-1 Calificaciones', () => {
-  test('CP-WEB-RAT-301 el cliente califica desde la UI, el profesional ve la resena con el nombre y la duplicada da 409 con mensaje', async ({
+  test('CP-WEB-RAT-301 el cliente califica desde la UI, el profesional ve la resena con el nombre, la UI pasa a editar y la duplicada da 409 con mensaje', async ({
     browser,
   }) => {
     const svc = await completedService('ui-crear');
@@ -122,13 +122,20 @@ test.describe('W4-1 Calificaciones', () => {
       expect(list[0].rating).toBe(5);
     });
 
-    await test.step('calificar de nuevo el mismo servicio: 409 y mensaje claro en la UI', async () => {
-      const again = await openRateDialog(page, svc.title);
-      await again.getByRole('button', { name: 'Enviar calificación' }).click();
+    await test.step('ya calificada: la UI ofrece "Editar" en vez de "Calificar" y la duplicada por API da 409 con mensaje', async () => {
+      await page.goto('/mis-servicios');
+      await settle(page);
+      const row = page.getByRole('row').filter({ hasText: svc.title });
+      await expect(row.getByTestId('my-service-rating')).toContainText('5.0');
       await expect(
-        page.getByText('Ya has calificado este servicio'),
-      ).toBeVisible();
-      await captureScreen(page, 'mis-servicios-calificar-duplicada');
+        row.getByRole('button', { name: 'Calificar profesional' }),
+      ).toHaveCount(0);
+      await captureScreen(page, 'mis-servicios-calificada');
+      const again = await cliente.post(be('ratings'), {
+        data: rateBody(svc.referenceId),
+      });
+      expect(again.status()).toBe(409);
+      expect(await again.text()).toContain('Ya has calificado este servicio');
     });
 
     await test.step('el profesional la ve en /pro/calificaciones con el nombre del cliente', async () => {

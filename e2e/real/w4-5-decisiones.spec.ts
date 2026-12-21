@@ -1,7 +1,7 @@
 /**
  * Suite: W4-5 Decisiones del backlog W4 (A.3, A.6, OBS-WEB-W4-02/03, consentimiento de contenido)
  * contra el backend REAL con los contratos de `fix/w4-backlog-decisiones`.
- * Casos: CP-WEB-RAT-308, CP-WEB-RAT-309, CP-WEB-CMP-326, CP-WEB-CMP-327, CP-WEB-SEC-332
+ * Casos: CP-WEB-RAT-308, CP-WEB-RAT-309, CP-WEB-CMP-329, CP-WEB-CMP-330, CP-WEB-SEC-332
  * Tipo: e2e multi-rol (+ captura)   Prioridad: P1
  * Precondiciones: stack e2e del Backend arriba y sembrado (el seed deja el aviso de contenido
  *   publicado y aceptado por los usuarios fixture); los usuarios nuevos NO lo tienen aceptado.
@@ -59,7 +59,7 @@ function revokeLiability(email: string) {
 }
 
 test.describe('W4-5 Decisiones del backlog', () => {
-  test('CP-WEB-CMP-326 crear un servicio sin el aviso de contenido aceptado: el backend da 403 CONSENT_REQUIRED y la UI pide la aceptación y continúa', async ({
+  test('CP-WEB-CMP-329 crear un servicio sin el aviso de contenido aceptado: el backend da 403 CONSENT_REQUIRED y la UI pide la aceptación y continúa', async ({
     browser,
   }) => {
     const u = await freshUser('Consiente');
@@ -255,7 +255,7 @@ test.describe('W4-5 Decisiones del backlog', () => {
     await page.context().close();
   });
 
-  test('CP-WEB-CMP-327 baja de cuenta: DELETION_NOT_AVAILABLE muestra un mensaje específico, no el genérico', async ({
+  test('CP-WEB-CMP-330 baja de cuenta: DELETION_NOT_AVAILABLE muestra un mensaje específico, no el genérico', async ({
     browser,
   }) => {
     const u = await freshUser('NoDisponible');

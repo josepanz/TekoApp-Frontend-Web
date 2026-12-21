@@ -326,34 +326,20 @@ test.describe('W4-4 Cumplimiento', () => {
     await ctx.close();
   });
 
-  test('CP-WEB-CMP-325 baja de cuenta: una cuenta sin verificar no puede pedirla y un servicio activo la bloquea, con mensaje claro', async ({
+  test('CP-WEB-CMP-325 baja de cuenta: una cuenta sin verificar se borra de inmediato y un servicio activo la bloquea, con mensaje claro', async ({
     browser,
   }) => {
-    await test.step('PENDING_VERIFICATION -> 409 DELETION_NOT_AVAILABLE y la UI informa el error', async () => {
+    await test.step('PENDING_VERIFICATION -> borrado inmediato (DEF-BE-077): 200 con estado DELETED, sin gracia', async () => {
+      // El 409 DELETION_NOT_AVAILABLE que antes recibia una cuenta sin verificar ya no ocurre: se borra
+      // de inmediato. El mensaje de ese codigo se prueba en CP-WEB-CMP-330 (cuentas en otro estado).
       const creds = await registerViaApi(baseURL, {
         firstName: 'Sin',
         lastName: 'Verificar',
       });
       const api = await newBffContextWith(baseURL, creds);
       const res = await api.post(be('auth/me/deletion-request'));
-      expect(res.status()).toBe(409);
-      expect(await res.text()).toContain('DELETION_NOT_AVAILABLE');
-
-      const ctx = await browser.newContext({ locale: 'es-PY' });
-      const page = await ctx.newPage();
-      await setTheme(page, 'light');
-      await loginWith(page, creds);
-      await page.goto('/perfil');
-      await settle(page);
-      await page.getByRole('button', { name: 'Eliminar mi cuenta' }).click();
-      await page.getByRole('button', { name: 'Continuar' }).click();
-      await page.getByRole('dialog').getByRole('checkbox').click();
-      await page.getByRole('button', { name: 'Confirmar eliminación' }).click();
-      await expect(
-        page.getByText('No se pudo procesar la solicitud. Intentá de nuevo.'),
-      ).toBeVisible();
-      await captureScreen(page, 'perfil-eliminar-cuenta-no-disponible');
-      await ctx.close();
+      expect(res.status()).toBeLessThan(300);
+      expect(await res.text()).toContain('DELETED');
     });
 
     await test.step('servicio en curso -> 409 DELETION_BLOCKED y la UI lista el bloqueante', async () => {
@@ -518,7 +504,7 @@ test.describe('W4-4 Cumplimiento', () => {
     await staff.context().close();
   });
 
-  test('CP-WEB-SEC-331 la Web responde con los headers de seguridad y la CSP en Report-Only', async () => {
+  test('CP-WEB-SEC-331 la Web responde con los headers de seguridad estaticos (la CSP en bloqueo se prueba en CP-WEB-SEC-332)', async () => {
     const anon = await pwRequestAnon(baseURL);
     for (const path of ['/login', '/api/health']) {
       const res = await anon.get(path);
@@ -530,11 +516,8 @@ test.describe('W4-4 Cumplimiento', () => {
       );
       expect(h['permissions-policy'], path).toContain('camera=()');
       expect(h['strict-transport-security'], path).toContain('max-age=');
-      expect(h['content-security-policy-report-only'], path).toContain(
-        "frame-ancestors 'none'",
-      );
-      // La CSP NO se aplica en modo enforce (ver src/lib/security-headers.ts).
-      expect(h['content-security-policy'], path).toBeUndefined();
+      // Ya no hay Report-Only: la CSP se arma en proxy.ts y es enforced.
+      expect(h['content-security-policy-report-only'], path).toBeUndefined();
     }
     await anon.dispose();
   });
