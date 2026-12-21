@@ -11,7 +11,7 @@
  *   y asignaciones con PermissionsGuard; bitacora con foto exige IMAGE_USAGE_CONSENT; revocar consentimiento
  *   ajeno -> 404; durante la ventana de gracia la sesion sigue valida; cuenta sin verificar ->
  *   DELETION_NOT_AVAILABLE; el 403 de analytics va al error boundary (pantalla de sin acceso);
- *   OBS-BE-W4-03 (USER_CONTENT_LIABILITY no es exigido por el backend: decision legal pendiente de Jose).
+ *   OBS-BE-W4-03 (resuelta 2026-12-21: el backend exige USER_CONTENT_LIABILITY_DISCLAIMER, ver CP-WEB-CMP-329).
  */
 import { expect, test, type APIRequestContext } from '@playwright/test';
 import { resolve } from 'node:path';
@@ -27,7 +27,7 @@ import {
   settle,
 } from './support';
 import { asRole, be, createServiceApi, json, psql, RUN } from './support/w3';
-import { pwRequestAnon } from './support/w4';
+import { acceptContentLiability, pwRequestAnon } from './support/w4';
 
 let cliente: APIRequestContext;
 let clienteB: APIRequestContext;
@@ -166,7 +166,7 @@ test.describe('W4-4 Cumplimiento', () => {
     const types = pending.map((v) => v.documentType);
     expect(types).toContain('IMAGE_USAGE_CONSENT');
     expect(types).toContain('DATA_PROCESSING_CONSENT');
-    // OBS-BE-W4-03: USER_CONTENT_LIABILITY no es exigido por el backend (decision legal pendiente).
+    // OBS-BE-W4-03: el aviso de contenido de usuario ahora tambien es exigido (ver CP-WEB-CMP-329).
     test.info().annotations.push({
       type: 'OBS-BE-W4-03',
       description: `tipos pendientes: ${types.join(',')}`,
@@ -350,6 +350,7 @@ test.describe('W4-4 Cumplimiento', () => {
       psql(`UPDATE users SET status='ACTIVE' WHERE email='${creds.email}'`);
       const api = await newBffContextWith(baseURL, creds);
       const pro = await newBffContext(baseURL, 'pro_aprobado');
+      await acceptContentLiability(api);
       const svc = await createServiceApi(api, `E2E W4 ${RUN} baja-bloqueada`);
       expect(
         (await pro.post(be(`services/${svc.referenceId}/accept`))).status(),
