@@ -10,3 +10,5 @@ overrides:
   js-yaml@>=4.0.0 <4.3.2: ^4.3.2 # openapi-typescript > @redocly/openapi-core
   zod@<4.6.6: ^4.6.6 # shadcn (CLI, solo dev)
   ws@>=8.0.0 <8.23.0: ^8.23.0 # socket.io-client > engine.io-client
+  es-toolkit@>=1.26.0 <1.53.1: ^1.53.1 # commitlint (solo dev)
+  parse5@>=8.0.0 <8.1.1: ^8.1.1 # jsdom (solo tests)
