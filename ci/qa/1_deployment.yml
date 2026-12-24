@@ -35,6 +35,17 @@ spec:
       imagePullSecrets:
         - name: regcred
       enableServiceLinks: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      volumes:
+        - name: tmp
+          emptyDir: {}
+        - name: next-cache
+          emptyDir: {}
       containers:
         - image: ghcr.io/josepanz/tekoapp-frontend-web:1.0.0-qa.5
           resources:
@@ -46,6 +57,22 @@ spec:
               memory: 100Mi
           name: deploy-tekoapp-frontend-web
           imagePullPolicy: Always
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 1000
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ['ALL']
+            seccompProfile:
+              type: RuntimeDefault
+          # Raíz de solo lectura: Next.js standalone necesita escribir solo en /tmp y en la
+          # caché de .next.
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+            - name: next-cache
+              mountPath: /app/.next/cache
           ports:
             - containerPort: 3001
               name: http

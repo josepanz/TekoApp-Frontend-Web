@@ -1,0 +1,6 @@
+# Fase S1 — hadolint sobre el Dockerfile. Falla en warning o peor.
+failure-threshold: warning
+ignored:
+  # DL3066 (info): "USER node" es un usuario por nombre, no por uid numérico. La imagen
+  # node:alpine lo define con uid 1000; el manifiesto k8s fija runAsUser numérico (ver ci/).
+  - DL3066
