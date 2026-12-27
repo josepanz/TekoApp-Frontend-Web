@@ -37,6 +37,24 @@ plataforma, y un permiso específico permite esa separación sin refactor futuro
 `TekoApp-Backend/openspec/specs/` termine de definir el enum `PERMISSIONS` real antes de
 replicarlo acá.
 
+## IP del cliente, rutas del proxy y CSP del checkout (2026-12-27)
+
+1. **IP del navegador.** El BFF envía `X-Teko-Client-Ip` y `X-Teko-Bff-Key` en sus llamadas al backend
+   (proxy, login, registro, logout y scope de sesión) solo si `BFF_FORWARD_SECRET` está configurado y la
+   IP de `x-forwarded-for` / `x-real-ip` es válida. Los headers se arman desde cero: nunca se copian del
+   navegador.
+2. **Proxy genérico.** Responde 400 si un segmento de la ruta, crudo o decodificado, no es un nombre
+   simple.
+3. **CSP del checkout.** Reemplaza lo dicho en A.6 sobre `frame-src` y `form-action`: ya no aceptan
+   `https:`, solo `'self'`, los orígenes de `PAYMENT_GATEWAY_ORIGINS` y el origen del backend
+   (proveedor fake). El backend sigue informando `checkoutOrigin` por sesión: ambos deben coincidir.
+   Se respeta el esquema configurado; un origen `http` en producción genera un aviso al arrancar.
+4. **Sandbox del iframe.** `allow-top-navigation-by-user-activation`: el pago embebido avisa el
+   resultado por `postMessage` y no necesita navegar la ventana principal; las billeteras que sí lo
+   hacen parten de un clic del usuario.
+
+**Estado**: implementado. Pendiente verificar 3-D Secure contra el sandbox real de la pasarela.
+
 ## Qué NO se decidió todavía (pendiente explícito)
 
 - Si el panel de auditoría de consentimiento (`data-and-media-consent-admin.md`) necesita un rol
