@@ -203,6 +203,56 @@
       "genericError": "Couldn't create the account. Please try again.",
       "hasAccount": "Already have an account?",
       "signIn": "Sign in"
+    },
+    "links": {
+      "goToLogin": "Go to sign in",
+      "invalid": {
+        "title": "This link no longer works",
+        "description": "It expired, was already used or is not valid. Request a new one with your email."
+      },
+      "request": {
+        "email": "Email",
+        "invalidEmail": "Invalid email",
+        "submit": "Send a new link",
+        "submitting": "Sending...",
+        "sent": "If the email is registered, you will receive a new link in a few minutes.",
+        "error": "Couldn't send the link. Please try again."
+      },
+      "verify": {
+        "title": "Email verification",
+        "loading": "Verifying your email...",
+        "success": {
+          "title": "Email verified",
+          "description": "Your account is now active."
+        },
+        "error": "Couldn't verify your email. Please try again.",
+        "retry": "Retry"
+      },
+      "reset": {
+        "title": "Reset password",
+        "description": "Choose a new password for your account."
+      },
+      "set": {
+        "title": "Create password",
+        "description": "Choose the password you will sign in with."
+      },
+      "password": {
+        "password": "New password",
+        "confirmPassword": "Confirm password",
+        "submit": "Save password",
+        "submitting": "Saving...",
+        "success": {
+          "title": "Password saved",
+          "description": "You can now sign in with your new password."
+        },
+        "errors": {
+          "min": "Password must be at least 8 characters",
+          "required": "Confirm your password",
+          "mismatch": "Passwords don't match",
+          "rateLimited": "Too many attempts. Wait a few minutes and try again.",
+          "generic": "Couldn't save the password. Please try again."
+        }
+      }
     }
   },
   "categories": {

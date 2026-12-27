@@ -1,0 +1,71 @@
+'use client';
+
+import { standardSchemaResolver } from '@hookform/resolvers/standard-schema';
+import { useTranslations } from 'next-intl';
+import { useForm } from 'react-hook-form';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import type { AccountLinkKind } from '../api';
+import { useRequestLinkMutation } from '../hooks';
+import { requestLinkSchema, type RequestLinkFormValues } from '../schemas';
+
+// Pide un link nuevo. La confirmación es la misma exista o no la cuenta.
+export function RequestLinkForm({ kind }: { kind: AccountLinkKind }) {
+  const t = useTranslations('auth.links.request');
+  const mutation = useRequestLinkMutation(kind);
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = useForm<RequestLinkFormValues>({
+    resolver: standardSchemaResolver(
+      requestLinkSchema({ email: t('invalidEmail') }),
+    ),
+    defaultValues: { email: '' },
+  });
+
+  if (mutation.isSuccess) {
+    return (
+      <p role="status" className="text-sm">
+        {t('sent')}
+      </p>
+    );
+  }
+
+  return (
+    <form
+      onSubmit={(event) =>
+        void handleSubmit(({ email }) => mutation.mutate(email))(event)
+      }
+      className="flex flex-col gap-4 text-left"
+      noValidate
+    >
+      {mutation.isError && (
+        <Alert variant="destructive">
+          <AlertDescription>{t('error')}</AlertDescription>
+        </Alert>
+      )}
+      <div className="flex flex-col gap-2">
+        <Label htmlFor="email">{t('email')}</Label>
+        <Input
+          id="email"
+          type="email"
+          autoComplete="email"
+          aria-invalid={!!errors.email}
+          aria-describedby={errors.email ? 'email-error' : undefined}
+          {...register('email')}
+        />
+        {errors.email && (
+          <p id="email-error" className="text-destructive text-sm">
+            {errors.email.message}
+          </p>
+        )}
+      </div>
+      <Button type="submit" disabled={mutation.isPending}>
+        {mutation.isPending ? t('submitting') : t('submit')}
+      </Button>
+    </form>
+  );
+}

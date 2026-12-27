@@ -5,7 +5,11 @@ import {
 } from '@/core/api-client/client';
 import { resolvePostLoginPath } from '@/core/auth/landing';
 import { ApiError } from '@/core/api-client/errors';
-import type { LoginFormValues, RegisterFormValues } from './schemas';
+import type {
+  LoginFormValues,
+  NewPasswordFormValues,
+  RegisterFormValues,
+} from './schemas';
 
 export const INVALID_CREDENTIALS_MESSAGE = 'Email o contraseña incorrectos.';
 export const REQUIRED_NEW_PASSWORD_MESSAGE =
@@ -100,6 +104,73 @@ export async function getPostLoginPath(from?: string | null): Promise<string> {
         : [],
     isProfessional: professional.status === 'fulfilled' && !!professional.value,
   });
+}
+
+export type PasswordLinkKind = 'reset' | 'set';
+export type AccountLinkKind = 'verification' | PasswordLinkKind;
+
+const REQUEST_LINK_PATHS: Record<AccountLinkKind, string> = {
+  verification: 'auth/email/send-verification',
+  reset: 'auth/email/send-password-reset',
+  set: 'auth/email/send-create-password',
+};
+
+export async function verifyEmail(token: string): Promise<true> {
+  await apiFetch('auth/email/verify', {
+    method: 'POST',
+    body: JSON.stringify({ token }),
+  });
+  return true;
+}
+
+// Respuesta genérica: un 4xx (p. ej. correo desconocido) se trata igual que el éxito para que la
+// pantalla no revele qué cuentas existen. El límite de intentos (429) sí se informa.
+export async function requestAccountLink(
+  kind: AccountLinkKind,
+  email: string,
+): Promise<void> {
+  try {
+    await apiFetch(REQUEST_LINK_PATHS[kind], {
+      method: 'POST',
+      body: JSON.stringify({ email }),
+    });
+  } catch (error) {
+    if (
+      error instanceof ApiError &&
+      error.status >= 400 &&
+      error.status < 500 &&
+      error.status !== 429
+    ) {
+      return;
+    }
+    throw error;
+  }
+}
+
+// Rutas dedicadas del BFF: cifran la contraseña antes de reenviarla al backend.
+export async function setLinkPassword(
+  kind: PasswordLinkKind,
+  values: NewPasswordFormValues & { token: string },
+): Promise<void> {
+  const response = await fetch(`/api/auth/${kind}-password`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(values),
+  });
+  if (response.ok) return;
+
+  const body: unknown = await response.json().catch(() => null);
+  const { message, errorCode, details, fieldErrors, retryAfter } =
+    extractErrorInfo(body, 'No se pudo guardar la contraseña');
+  throw new ApiError(
+    response.status,
+    fieldErrors[0]?.message ?? message,
+    body,
+    errorCode,
+    details,
+    fieldErrors,
+    retryAfter,
+  );
 }
 
 export async function logout(): Promise<void> {

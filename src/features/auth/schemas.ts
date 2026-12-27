@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { PASSWORD_MIN_LENGTH } from './password-rules';
 
 export const loginSchema = z.object({
   email: z.string().min(1, 'El email es obligatorio').email('Email inválido'),
@@ -18,7 +19,10 @@ export const registerSchema = z
     phoneNumber: z.string().min(1, 'El teléfono es obligatorio'),
     password: z
       .string()
-      .min(8, 'La contraseña debe tener al menos 8 caracteres'),
+      .min(
+        PASSWORD_MIN_LENGTH,
+        'La contraseña debe tener al menos 8 caracteres',
+      ),
     confirmPassword: z.string().min(1, 'Confirmá tu contraseña'),
     acceptTerms: z.boolean().refine((value) => value === true, {
       message: 'Debés aceptar los términos y condiciones',
@@ -30,3 +34,32 @@ export const registerSchema = z
   });
 
 export type RegisterFormValues = z.infer<typeof registerSchema>;
+
+// Mismas reglas de contraseña que el registro; los mensajes llegan traducidos.
+export function newPasswordSchema(messages: {
+  min: string;
+  required: string;
+  mismatch: string;
+}) {
+  return z
+    .object({
+      password: z.string().min(PASSWORD_MIN_LENGTH, messages.min),
+      confirmPassword: z.string().min(1, messages.required),
+    })
+    .refine((data) => data.password === data.confirmPassword, {
+      message: messages.mismatch,
+      path: ['confirmPassword'],
+    });
+}
+
+export type NewPasswordFormValues = z.infer<
+  ReturnType<typeof newPasswordSchema>
+>;
+
+export function requestLinkSchema(messages: { email: string }) {
+  return z.object({ email: z.string().email(messages.email) });
+}
+
+export type RequestLinkFormValues = z.infer<
+  ReturnType<typeof requestLinkSchema>
+>;
