@@ -2,10 +2,10 @@
 
 | Campo          | Valor                                                                                                                                                                                                                                                         |
 | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Fecha y hora   | 2026-12-27 17:14                                                                                                                                                                                                                                              |
+| Fecha y hora   | 2026-12-27 17:31                                                                                                                                                                                                                                              |
 | Repo           | TekoApp-Frontend-Web                                                                                                                                                                                                                                          |
 | Rama           | feat/auth-pantallas-links                                                                                                                                                                                                                                     |
-| Commit         | 0a28e35                                                                                                                                                                                                                                                       |
+| Commit         | 2b867f8                                                                                                                                                                                                                                                       |
 | Entorno        | jsdom (local), Node v22.16.0, vitest vitest/4.1.10 win32-x64 node-v22.16.0, win32                                                                                                                                                                             |
 | Comando exacto | `pnpm qa:unit` → `pnpm exec vitest run --reporter=json --outputFile=test/qa/informes/artefactos/unit.json --coverage.enabled --coverage.reporter=json-summary --coverage.reporter=html --coverage.reportsDirectory=test/qa/informes/artefactos/unit-coverage` |
 | Ejecutor       | agente                                                                                                                                                                                                                                                        |
@@ -14,9 +14,9 @@
 
 | Pasaron | Fallaron | Omitidos | Flaky | Total | Duración |
 | ------- | -------- | -------- | ----- | ----- | -------- |
-| 661     | 0        | 0        | 0     | 661   | 1.7 min  |
+| 667     | 0        | 0        | 0     | 667   | 1.3 min  |
 
-Cobertura: v8 sobre `src/**` (config de `vitest.config.ts`): líneas 85.09% (4258/5004) · sentencias 83.97% (4406/5247) · funciones 78.83% (1743/2211) · ramas 74.32% (2712/3649).
+Cobertura: v8 sobre `src/**` (config de `vitest.config.ts`): líneas 85.14% (4269/5014) · sentencias 84.02% (4417/5257) · funciones 78.86% (1746/2214) · ramas 74.42% (2727/3664).
 
 Exit code del runner: 0.
 
@@ -35,7 +35,7 @@ Exit code del runner: 0.
 | src/features/ai-disclosures              | 1        | 5     | 5       | 0        | 0        |
 | src/features/analytics                   | 2        | 6     | 6       | 0        | 0        |
 | src/features/audit-log                   | 2        | 7     | 7       | 0        | 0        |
-| src/features/auth                        | 6        | 34    | 34      | 0        | 0        |
+| src/features/auth                        | 7        | 40    | 40      | 0        | 0        |
 | src/features/browse-professionals        | 2        | 4     | 4       | 0        | 0        |
 | src/features/budgets                     | 2        | 10    | 10      | 0        | 0        |
 | src/features/categories                  | 4        | 16    | 16      | 0        | 0        |
@@ -174,14 +174,15 @@ Exit code del runner: 0.
 
 #### src/features/auth
 
-| Archivo                                  | CP-                                                                | Casos | Pasaron | Fallaron | Omitidos | Estado |
-| ---------------------------------------- | ------------------------------------------------------------------ | ----- | ------- | -------- | -------- | ------ |
-| `api.test.ts`                            | CP-WEB-AUTH-001, CP-WEB-AUTH-002, CP-WEB-AUTH-003, CP-WEB-AUTH-004 | 4     | 4       | 0        | 0        | PASÓ   |
-| `components/link-password-view.test.tsx` | CP-WEB-AUTH-142, CP-WEB-AUTH-143                                   | 8     | 8       | 0        | 0        | PASÓ   |
-| `components/login-form.test.tsx`         | CP-WEB-AUTH-005, CP-WEB-AUTH-121, CP-WEB-AUTH-130                  | 12    | 12      | 0        | 0        | PASÓ   |
-| `components/register-form.test.tsx`      | —                                                                  | 4     | 4       | 0        | 0        | PASÓ   |
-| `components/verify-email-view.test.tsx`  | CP-WEB-AUTH-141                                                    | 4     | 4       | 0        | 0        | PASÓ   |
-| `use-link-token.test.tsx`                | CP-WEB-AUTH-140                                                    | 2     | 2       | 0        | 0        | PASÓ   |
+| Archivo                                    | CP-                                                                                 | Casos | Pasaron | Fallaron | Omitidos | Estado |
+| ------------------------------------------ | ----------------------------------------------------------------------------------- | ----- | ------- | -------- | -------- | ------ |
+| `api.test.ts`                              | CP-WEB-AUTH-001, CP-WEB-AUTH-002, CP-WEB-AUTH-003, CP-WEB-AUTH-004                  | 4     | 4       | 0        | 0        | PASÓ   |
+| `components/forgot-password-view.test.tsx` | CP-WEB-AUTH-148                                                                     | 4     | 4       | 0        | 0        | PASÓ   |
+| `components/link-password-view.test.tsx`   | CP-WEB-AUTH-142, CP-WEB-AUTH-143                                                    | 8     | 8       | 0        | 0        | PASÓ   |
+| `components/login-form.test.tsx`           | CP-WEB-AUTH-005, CP-WEB-AUTH-121, CP-WEB-AUTH-130, CP-WEB-AUTH-149, CP-WEB-AUTH-150 | 14    | 14      | 0        | 0        | PASÓ   |
+| `components/register-form.test.tsx`        | —                                                                                   | 4     | 4       | 0        | 0        | PASÓ   |
+| `components/verify-email-view.test.tsx`    | CP-WEB-AUTH-141                                                                     | 4     | 4       | 0        | 0        | PASÓ   |
+| `use-link-token.test.tsx`                  | CP-WEB-AUTH-140                                                                     | 2     | 2       | 0        | 0        | PASÓ   |
 
 #### src/features/browse-professionals
 
@@ -476,10 +477,11 @@ Ninguno.
 
 ## 4. Desvíos y observaciones
 
-- El e2e `e2e/real/s2-links-correo.spec.ts` quedó escrito y compila, sin ejecutar.
+- El e2e `e2e/real/s2-links-correo.spec.ts` y `s2-olvide-contrasena.spec.ts` quedaron escritos y compilan, sin ejecutar.
 - En una corrida previa de vitest, con la máquina cargada, 4 pruebas ajenas vencieron por tiempo;
   pasaron al repetirlas solas.
-- `test:visual` de login y registro: 17/17. Las pantallas nuevas no tienen baseline.
+- `test:visual`: login y registro 17/17; luego se actualizaron las 4 baselines de login por el enlace
+  nuevo (9/9). Las pantallas de `/auth/*` no tienen baseline.
 - Con el build standalone y un backend simulado: el token sale de la URL, el estado se conserva y
   `/auth/*` responde `Referrer-Policy: no-referrer`.
 
