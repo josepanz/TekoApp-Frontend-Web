@@ -107,6 +107,51 @@ describe('LoginForm', () => {
     expect(mockPush).not.toHaveBeenCalled();
   });
 
+  // CP-WEB-AUTH-149
+  it('enlaza a "olvidé mi contraseña"', () => {
+    renderLoginForm();
+
+    expect(
+      screen.getByRole('link', { name: '¿Olvidaste tu contraseña?' }),
+    ).toHaveAttribute('href', '/auth/forgot-password');
+  });
+
+  // CP-WEB-AUTH-150
+  it('a una cuenta sin contraseña le envía el enlace para crearla al correo ingresado', async () => {
+    let body: unknown;
+    server.use(
+      http.post('/api/auth/login', () =>
+        HttpResponse.json({
+          success: true,
+          data: { login: false, requiredNewPassword: true },
+        }),
+      ),
+      http.post(
+        '/api/backend/auth/email/send-create-password',
+        async ({ request }) => {
+          body = await request.json();
+          return HttpResponse.json({ message: 'ok' });
+        },
+      ),
+    );
+    const user = userEvent.setup();
+    renderLoginForm();
+
+    await user.type(screen.getByLabelText('Email'), 'legacy@tekoapp.com.py');
+    await user.type(screen.getByLabelText('Contraseña'), 'loQueSea');
+    await user.click(screen.getByRole('button', { name: 'Ingresar' }));
+    await user.click(
+      await screen.findByRole('button', {
+        name: 'Enviarme el enlace para crearla',
+      }),
+    );
+
+    expect(await screen.findByRole('status')).toHaveTextContent(
+      'Si el correo está registrado',
+    );
+    expect(body).toEqual({ email: 'legacy@tekoapp.com.py' });
+  });
+
   // CP-WEB-AUTH-130 (DEF-WEB-023): el 429 de bloqueo temporal dice cuánto esperar.
   describe('bloqueo temporal (429 ACCOUNT_TEMPORARILY_LOCKED)', () => {
     async function submitLocked(retryAfter?: number) {

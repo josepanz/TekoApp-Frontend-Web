@@ -12,7 +12,13 @@ import { useRequestLinkMutation } from '../hooks';
 import { requestLinkSchema, type RequestLinkFormValues } from '../schemas';
 
 // Pide un link nuevo. La confirmación es la misma exista o no la cuenta.
-export function RequestLinkForm({ kind }: { kind: AccountLinkKind }) {
+export function RequestLinkForm({
+  kind,
+  submitLabel,
+}: {
+  kind: AccountLinkKind;
+  submitLabel?: string;
+}) {
   const t = useTranslations('auth.links.request');
   const mutation = useRequestLinkMutation(kind);
   const {
@@ -64,7 +70,7 @@ export function RequestLinkForm({ kind }: { kind: AccountLinkKind }) {
         )}
       </div>
       <Button type="submit" disabled={mutation.isPending}>
-        {mutation.isPending ? t('submitting') : t('submit')}
+        {mutation.isPending ? t('submitting') : (submitLabel ?? t('submit'))}
       </Button>
     </form>
   );

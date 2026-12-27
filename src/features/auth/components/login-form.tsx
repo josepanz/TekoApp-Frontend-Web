@@ -16,6 +16,7 @@ import { ApiError } from '@/core/api-client/errors';
 import { getPostLoginPath } from '../api';
 import { useLoginMutation } from '../hooks';
 import { loginSchema, type LoginFormValues } from '../schemas';
+import { CreatePasswordPrompt } from './create-password-prompt';
 
 export function LoginForm() {
   const t = useTranslations('auth.login');
@@ -44,7 +45,13 @@ export function LoginForm() {
     });
   }
 
-  const errorMessage = resolveErrorMessage(loginMutation.error);
+  // Cuenta sin contraseña: en vez de un error se ofrece el link para crearla.
+  const needsPassword =
+    loginMutation.error instanceof ApiError &&
+    loginMutation.error.errorCode === 'REQUIRED_NEW_PASSWORD';
+  const errorMessage = needsPassword
+    ? null
+    : resolveErrorMessage(loginMutation.error);
 
   function resolveErrorMessage(error: unknown): string | null {
     if (!error) return null;
@@ -69,6 +76,13 @@ export function LoginForm() {
       className="flex w-full max-w-sm flex-col gap-5"
       noValidate
     >
+      {needsPassword && loginMutation.variables && (
+        <CreatePasswordPrompt
+          key={loginMutation.submittedAt}
+          email={loginMutation.variables.email}
+        />
+      )}
+
       {errorMessage && (
         <Alert variant="destructive">
           <AlertCircle />
@@ -101,6 +115,12 @@ export function LoginForm() {
         {errors.password && (
           <p className="text-destructive text-sm">{errors.password.message}</p>
         )}
+        <Link
+          href="/auth/forgot-password"
+          className="text-primary self-end text-sm underline"
+        >
+          {t('forgotPassword')}
+        </Link>
       </div>
 
       <Controller

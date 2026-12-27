@@ -17,7 +17,9 @@ Reemplaza lo que esta spec dice sobre `user-verify`, rutas BFF y rutas de págin
 - El token se lee una vez, se quita de la URL y vive solo en memoria; `/auth/*` responde con
   `Referrer-Policy: no-referrer` y se puede abrir con o sin sesión.
 - Ante un 401 se ofrece pedir otro link; la confirmación es la misma exista o no la cuenta.
-- Pendiente: pantalla "olvidé mi contraseña" enlazada desde el login.
+- `/auth/forgot-password` (enlazada desde el login) pide el link de recuperación.
+- Si el login responde que la cuenta no tiene contraseña, el formulario ofrece enviar el link para
+  crearla (`auth/email/send-create-password`).
 - `types.generated.ts` se editó a mano para este contrato: regenerar con `pnpm generate:api-types`.
 
 ## Objetivo

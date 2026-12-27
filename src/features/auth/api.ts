@@ -13,7 +13,7 @@ import type {
 
 export const INVALID_CREDENTIALS_MESSAGE = 'Email o contraseña incorrectos.';
 export const REQUIRED_NEW_PASSWORD_MESSAGE =
-  'Tu cuenta necesita crear una contraseña. Usá la opción de recuperar contraseña o contactá a soporte.';
+  'Tu cuenta necesita crear una contraseña.';
 
 interface LoginResult {
   login: boolean;
@@ -73,8 +73,7 @@ export async function login(values: LoginFormValues): Promise<LoginResult> {
   // tratarlo como exito. Mocks "pelados" sin el campo `login` se consideran exito (compat).
   if (result.login === false) {
     if (result.requiredNewPassword) {
-      // Usuario legacy sin credencial. Web todavia no tiene pantalla de "crear contraseña"
-      // (el endpoint `auth/create-password` existe en el backend) -> se informa como error.
+      // Cuenta sin credencial: el formulario ofrece pedir el link para crear la contraseña.
       throw new ApiError(
         200,
         REQUIRED_NEW_PASSWORD_MESSAGE,

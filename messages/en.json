@@ -186,7 +186,12 @@
       "accountLockedSeconds": "Your account is temporarily locked after too many failed attempts. Try again in {seconds} seconds.",
       "accountLockedMinutes": "Your account is temporarily locked after too many failed attempts. Try again in {minutes, plural, one {# minute} other {# minutes}}.",
       "noAccount": "Don't have an account?",
-      "signUp": "Sign up"
+      "signUp": "Sign up",
+      "forgotPassword": "Forgot your password?",
+      "requiredPassword": {
+        "description": "Your account still needs a password.",
+        "send": "Email me the link to create it"
+      }
     },
     "register": {
       "pageTitle": "{brand}",
@@ -252,6 +257,11 @@
           "rateLimited": "Too many attempts. Wait a few minutes and try again.",
           "generic": "Couldn't save the password. Please try again."
         }
+      },
+      "forgot": {
+        "title": "Recover password",
+        "description": "Enter your email and we'll send you a link to choose a new password.",
+        "submit": "Send link"
       }
     }
   },

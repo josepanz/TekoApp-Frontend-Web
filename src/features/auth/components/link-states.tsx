@@ -31,7 +31,7 @@ function LinkResult({
   );
 }
 
-function LoginLink() {
+export function LoginLink() {
   const t = useTranslations('auth.links');
   return (
     <Link href="/login" className={buttonVariants({ variant: 'link' })}>
