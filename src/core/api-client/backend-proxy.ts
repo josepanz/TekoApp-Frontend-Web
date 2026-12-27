@@ -8,6 +8,7 @@ import {
   REQUEST_ID_HEADER,
 } from '@/core/logging/request-context';
 import { resolveBackendPath, requiresBasicAuth } from './backend-paths';
+import { clientIpHeaders } from './client-ip';
 
 /**
  * Proxy reverso genérico y autenticado hacia TekoApp-Backend. Ver
@@ -30,7 +31,7 @@ export async function proxyToBackend(
   const backendPath = resolveBackendPath(path);
   const targetUrl = `${env.BACKEND_API_URL}/${backendPath}${request.nextUrl.search}`;
 
-  const headers = new Headers();
+  const headers = new Headers(clientIpHeaders(request.headers));
   const contentType = request.headers.get('content-type');
   if (contentType) headers.set('content-type', contentType);
   const accept = request.headers.get('accept');

@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { env } from '@/core/config/env';
 import { encryptPassword } from '@/core/auth/rsa-encrypt';
 import { resolveBackendPath } from '@/core/api-client/backend-paths';
+import { clientIpHeaders } from '@/core/api-client/client-ip';
 import { logger } from '@/core/logging/logger';
 import {
   resolveRequestId,
@@ -67,6 +68,7 @@ export async function POST(request: NextRequest): Promise<Response> {
         headers: {
           'Content-Type': 'application/json',
           Authorization: `Basic ${basicAuth}`,
+          ...clientIpHeaders(request.headers),
         },
         body: JSON.stringify({
           firstName,

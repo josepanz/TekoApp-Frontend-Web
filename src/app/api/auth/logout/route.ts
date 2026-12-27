@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { env } from '@/core/config/env';
 import { resolveBackendPath } from '@/core/api-client/backend-paths';
+import { clientIpHeaders } from '@/core/api-client/client-ip';
 import { logger } from '@/core/logging/logger';
 import {
   resolveRequestId,
@@ -23,6 +24,7 @@ export async function POST(request: NextRequest): Promise<Response> {
     ).toString('base64');
     const headers: Record<string, string> = {
       Authorization: `Basic ${basicAuth}`,
+      ...clientIpHeaders(request.headers),
     };
     // Solo se reenvia la cookie del refresh (no el accessToken ni otras cookies del browser).
     if (refreshToken) {
