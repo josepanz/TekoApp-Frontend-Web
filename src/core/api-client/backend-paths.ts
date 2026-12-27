@@ -5,6 +5,7 @@ const BASIC_AUTH_PATHS = new Set([
   'auth/forgot-password',
   'auth/refresh-token',
   'auth/verification-status',
+  'auth/email/verify',
   'auth/email/send-verification',
   'auth/email/send-create-password',
   'auth/email/send-password-reset',

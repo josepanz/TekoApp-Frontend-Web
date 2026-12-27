@@ -5,7 +5,11 @@
  * Trazabilidad: A.6 (CSP en modo bloqueo; se arma por request en proxy.ts con los origenes de runtime).
  */
 import { describe, expect, it } from 'vitest';
-import { contentSecurityPolicy, securityHeaders } from './security-headers';
+import {
+  contentSecurityPolicy,
+  linkPageHeaders,
+  securityHeaders,
+} from './security-headers';
 
 describe('securityHeaders', () => {
   it('incluye los headers estaticos enforced y ya no lleva la CSP (la arma el proxy)', () => {
@@ -24,6 +28,14 @@ describe('securityHeaders', () => {
     );
     expect(keys).not.toContain('Content-Security-Policy');
     expect(keys).not.toContain('Content-Security-Policy-Report-Only');
+  });
+});
+
+describe('linkPageHeaders', () => {
+  it('las páginas de links de correo no envían Referer', () => {
+    expect(linkPageHeaders()).toEqual([
+      { key: 'Referrer-Policy', value: 'no-referrer' },
+    ]);
   });
 });
 

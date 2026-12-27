@@ -1,6 +1,6 @@
 import type { NextConfig } from 'next';
 import createNextIntlPlugin from 'next-intl/plugin';
-import { securityHeaders } from './src/lib/security-headers';
+import { linkPageHeaders, securityHeaders } from './src/lib/security-headers';
 
 // Apunta al archivo de configuración de request de next-intl (resolución de locale por request).
 const withNextIntl = createNextIntlPlugin('./src/i18n/request.ts');
@@ -15,6 +15,8 @@ const nextConfig: NextConfig = {
         source: '/:path*',
         headers: securityHeaders(),
       },
+      // Va después: ante la misma clave gana la última entrada.
+      { source: '/auth/:path*', headers: linkPageHeaders() },
     ]);
   },
   images: {

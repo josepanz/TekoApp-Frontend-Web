@@ -16,6 +16,8 @@ import {
 // `/api`, así que este middleware NO corre para los route handlers — cada uno bajo `app/api/**`
 // resuelve su propio request-id con `resolveRequestId` (ver core/logging/request-context.ts).
 const PUBLIC_PATHS = ['/login', '/register'];
+// Links de correo: se abren con o sin sesión (nunca redirigen).
+const LINK_PATH_PREFIX = '/auth/';
 
 export function proxy(request: NextRequest): NextResponse {
   const { pathname } = request.nextUrl;
@@ -38,7 +40,9 @@ export function proxy(request: NextRequest): NextResponse {
     return response;
   };
 
-  if (!hasSession && !isPublicPath) {
+  const isLinkPath = pathname.startsWith(LINK_PATH_PREFIX);
+
+  if (!hasSession && !isPublicPath && !isLinkPath) {
     logger.info('Ruta protegida sin sesión: redirigiendo a /login', {
       requestId,
       path: pathname,

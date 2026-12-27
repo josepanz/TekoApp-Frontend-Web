@@ -115,6 +115,11 @@ export function contentSecurityPolicy({
     .join('; ');
 }
 
+/** Páginas de `/auth/*`: su URL llega con un token, así que no se envía `Referer`. */
+export function linkPageHeaders(): HeaderEntry[] {
+  return [{ key: 'Referrer-Policy', value: 'no-referrer' }];
+}
+
 export function securityHeaders(): HeaderEntry[] {
   return [
     { key: 'X-Content-Type-Options', value: 'nosniff' },

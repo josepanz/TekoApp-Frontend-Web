@@ -237,20 +237,20 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/tekoapp-backend/api/v1/auth/user-verify": {
+    "/tekoapp-backend/api/v1/auth/email/verify": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
+        get?: never;
+        put?: never;
         /**
          * Verifica el email del usuario.
-         * @description Verifica el email del usuario y lo activa para que tenga acceso al sistema.
+         * @description Consume el link de verificación y activa al usuario pendiente.
          */
-        get: operations["AuthApiController_userVerify"];
-        put?: never;
-        post?: never;
+        post: operations["AuthApiController_verifyEmail"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3522,12 +3522,19 @@ export interface components {
             requiredNewPassword?: boolean;
         };
         UnauthorizedException: Record<string, never>;
+        VerifyEmailDTO: {
+            /**
+             * @description Valor del parámetro `token` del link de verificación.
+             * @example eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9...
+             */
+            token: string;
+        };
         CreatePasswordDTO: {
             /**
-             * @description Email del usuario
+             * @description Opcional: el usuario sale del link. Si se envía, debe ser el del link.
              * @example usuario@example.com
              */
-            email: string;
+            email?: string;
             /**
              * @description Contraseña encriptada
              * @example encryptedPasswordString
@@ -8415,20 +8422,26 @@ export interface operations {
             };
         };
     };
-    AuthApiController_userVerify: {
+    AuthApiController_verifyEmail: {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VerifyEmailDTO"];
+            };
+        };
         responses: {
-            200: {
+            201: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["PasswordOnlyMessageResponseDTO"];
+                };
             };
         };
     };
