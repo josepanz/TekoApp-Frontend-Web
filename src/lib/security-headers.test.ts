@@ -58,13 +58,34 @@ describe('contentSecurityPolicy', () => {
     expect(prod).not.toMatch(/connect-src [^;]*(?:^|\s)wss?:(?:\s|;|$)/);
   });
 
-  it('el iframe y el form POST del checkout se permiten hacia https y el origen del backend', () => {
+  it('el iframe y el form POST del checkout se limitan a los orígenes configurados y al backend', () => {
     // Arrange & Act
-    const csp = contentSecurityPolicy({ isDev: false, backendOrigin });
+    const csp = contentSecurityPolicy({
+      isDev: false,
+      backendOrigin,
+      gatewayOrigins:
+        'https://checkout.example.test,http://pasarela.test:8080,basura',
+    });
 
     // Assert
-    expect(csp).toMatch(/frame-src [^;]*https:[^;]*http:\/\/localhost:3100/);
-    expect(csp).toMatch(/form-action [^;]*https:[^;]*http:\/\/localhost:3100/);
+    const expected =
+      "'self' https://checkout.example.test http://pasarela.test:8080 http://localhost:3100";
+    expect(csp.split('; ')).toEqual(
+      expect.arrayContaining([
+        `frame-src ${expected}`,
+        `form-action ${expected}`,
+      ]),
+    );
+  });
+
+  it("sin pasarela ni backend configurados, iframe y form POST quedan en 'self'", () => {
+    // Arrange & Act
+    const directives = contentSecurityPolicy({ isDev: false }).split('; ');
+
+    // Assert
+    expect(directives).toEqual(
+      expect.arrayContaining(["frame-src 'self'", "form-action 'self'"]),
+    );
   });
 
   it('permite Google Maps (script, conexion, estilos/fuentes y workers blob)', () => {

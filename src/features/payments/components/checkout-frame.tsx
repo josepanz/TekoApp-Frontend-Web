@@ -231,7 +231,7 @@ export function CheckoutFrame({
           title={t('iframeTitle')}
           className="min-h-[480px] w-full rounded-lg border"
           allow="payment"
-          sandbox="allow-scripts allow-same-origin allow-popups allow-forms allow-top-navigation"
+          sandbox="allow-scripts allow-same-origin allow-popups allow-forms allow-top-navigation-by-user-activation"
           onLoad={() => setIframeLoaded(true)}
         />
       </div>

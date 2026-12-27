@@ -9,10 +9,12 @@
 // - `script-src` mantiene `'unsafe-inline'`: Next inyecta los scripts de arranque inline y un nonce exige
 //   renderizado dinámico de TODAS las rutas (las páginas estáticas, como /login, no pueden llevar nonce).
 //   Queda como mejora futura; sin `'unsafe-eval'` en producción.
-// - El origen del checkout de la pasarela lo informa el backend en cada sesión de pago (`checkoutOrigin`),
-//   no se conoce de antemano: `frame-src` y `form-action` aceptan `https:` (la pasarela real es https) y el
-//   origen del backend (donde vive el proveedor fake de e2e/local).
+// - `frame-src` y `form-action` solo permiten los orígenes de `PAYMENT_GATEWAY_ORIGINS` (deben coincidir con
+//   el `checkoutOrigin` que informa el backend) y el origen del backend (donde vive el proveedor fake de
+//   e2e/local). Sin configuración, una pasarela externa queda bloqueada.
 // - No hay endpoint de reportes (`report-uri`/`report-to`) en la Web: nunca existió.
+import { parseGatewayOrigins } from './payment-gateway-origins';
+
 export interface HeaderEntry {
   key: string;
   value: string;
@@ -27,6 +29,8 @@ export interface CspOptions {
    * URL presignada (https); en e2e/local el almacenamiento es MinIO por http y hay que declararlo.
    */
   extraImgSrc?: string;
+  /** `PAYMENT_GATEWAY_ORIGINS`: orígenes de la pasarela, separados por comas. */
+  gatewayOrigins?: string;
 }
 
 function parseOrigin(url: string | undefined): URL | null {
@@ -60,9 +64,17 @@ export function contentSecurityPolicy({
   isDev,
   backendOrigin,
   extraImgSrc,
+  gatewayOrigins,
 }: CspOptions): string {
   const backend = parseOrigin(backendOrigin);
   const backendSources = backend ? httpAndWsOrigins(backend) : [];
+  // Iframe del checkout y form POST que lo abre (`target`): mismos destinos.
+  const checkoutSources = [
+    "'self'",
+    ...parseGatewayOrigins(gatewayOrigins).origins,
+    ...(backend ? [backend.origin] : []),
+    ...(isDev ? ['http://localhost:*'] : []),
+  ];
   const directives: Record<string, string[]> = {
     'default-src': ["'self'"],
     'base-uri': ["'self'"],
@@ -70,12 +82,7 @@ export function contentSecurityPolicy({
     // La Web no se embebe en ningun sitio (el checkout fake se embebe EN la Web, no al reves).
     'frame-ancestors': ["'none'"],
     // El form POST del checkout apunta a la pasarela (con `target` al iframe): `form-action` también lo valida.
-    'form-action': [
-      "'self'",
-      'https:',
-      ...(backend ? [backend.origin] : []),
-      ...(isDev ? ['http://localhost:*'] : []),
-    ],
+    'form-action': checkoutSources,
     'img-src': [
       "'self'",
       'data:',
@@ -101,13 +108,7 @@ export function contentSecurityPolicy({
       'https://maps.googleapis.com',
       ...(isDev ? ['http://localhost:*', 'ws://localhost:*'] : []),
     ],
-    // Iframe de checkout de la pasarela (origen definido por el backend en la sesion de pago).
-    'frame-src': [
-      "'self'",
-      'https:',
-      ...(backend ? [backend.origin] : []),
-      ...(isDev ? ['http://localhost:*'] : []),
-    ],
+    'frame-src': checkoutSources,
   };
   return Object.entries(directives)
     .map(([name, values]) => `${name} ${values.join(' ')}`)

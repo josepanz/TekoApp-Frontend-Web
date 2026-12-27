@@ -32,6 +32,7 @@ export function proxy(request: NextRequest): NextResponse {
         isDev: process.env.NODE_ENV !== 'production',
         backendOrigin: process.env.BACKEND_SOCKET_URL,
         extraImgSrc: process.env.CSP_EXTRA_IMG_SRC,
+        gatewayOrigins: process.env.PAYMENT_GATEWAY_ORIGINS,
       }),
     );
     return response;
