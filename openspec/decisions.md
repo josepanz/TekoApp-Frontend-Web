@@ -612,3 +612,5 @@ Contra el Backend `fix/w4-backlog-decisiones` (PR #64). Seis cambios:
    en el seguimiento. Reemplaza el punto sobre WebSocket `/locations` de la entrada anterior.
 3. **Reconexión.** La maneja el hook (no socket.io) porque cada intento necesita un ticket nuevo: hasta 3
    seguidos con espera de 1, 2 y 4 s; una suscripción de más de 30 s reinicia la cuenta.
+4. **Renovación silenciosa.** El BFF renueva el access con la cookie `refreshToken` (`core/auth/refresh.ts`):
+   proxy genérico, ruta del ticket y `proxy.ts` en la navegación. Un intento y un reintento por request.

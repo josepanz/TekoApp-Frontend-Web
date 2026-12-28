@@ -119,3 +119,41 @@ describe('proxyToBackend', () => {
     expect(sent.has('x-teko-otro')).toBe(false);
   });
 });
+
+describe('proxyToBackend: renovación del access token', () => {
+  const NEW_COOKIE = 'accessToken=nuevo; Path=/; HttpOnly';
+
+  beforeEach(() => vi.restoreAllMocks());
+
+  it('CP-WEB-AUTH-317: reintenta con el access renovado conservando el body y propaga la cookie', async () => {
+    // Arrange
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(new Response(null, { status: 401 }))
+      .mockResolvedValueOnce(
+        Response.json(
+          { success: true, data: { accessToken: 'nuevo' } },
+          { status: 201, headers: { 'set-cookie': NEW_COOKIE } },
+        ),
+      )
+      .mockResolvedValueOnce(Response.json({ ok: true }));
+    vi.stubGlobal('fetch', fetchMock);
+    const request = new NextRequest('http://localhost:3000/api/backend/users', {
+      method: 'POST',
+      headers: { cookie: 'accessToken=viejo; refreshToken=rt' },
+      body: '{"a":1}',
+    });
+
+    // Act
+    const response = await proxyToBackend(request, 'users');
+
+    // Assert
+    expect(response.status).toBe(200);
+    expect(response.headers.getSetCookie()).toEqual([NEW_COOKIE]);
+    const retry = fetchMock.mock.calls[2]?.[1] as RequestInit;
+    const headers = retry.headers as Headers;
+    expect(headers.get('authorization')).toBe('Bearer nuevo');
+    expect(headers.get('cookie')).toBe('accessToken=nuevo; refreshToken=rt');
+    expect(new TextDecoder().decode(retry.body as ArrayBuffer)).toBe('{"a":1}');
+  });
+});

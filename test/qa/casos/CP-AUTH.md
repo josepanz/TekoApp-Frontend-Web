@@ -684,3 +684,25 @@ Oleada W1. Incluye el login (401, `login:false`), el logout contra `POST /auth/l
 | Datos de prueba    | Usuarios nuevos por corrida.                             |
 | Resultado esperado | Llega el correo con el link para crearla.                |
 | Automatizado en    | `e2e/real/s2-olvide-contrasena.spec.ts`                  |
+
+### CP-WEB-AUTH-310..317 — renovación silenciosa del access token en el BFF
+
+| Campo              | Contenido                                                                                                                                                                 |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Tipo / Nivel       | unitaria                                                                                                                                                                  |
+| Prioridad          | P0                                                                                                                                                                        |
+| Precondiciones     | `fetch`, `env` y `logger` mockeados                                                                                                                                       |
+| Pasos              | 1. Llamar con access rechazado, ausente o por vencer, con y sin refresh.<br>2. Simular refresh 201, 401, 429, 500 y caída.<br>3. Navegar a una ruta protegida sin access. |
+| Resultado esperado | Un solo refresh y un solo reintento; con refresh 401 se limpian las cookies; sin refresh no se intenta; la navegación entra o va a `/login`.                              |
+| Automatizado en    | `src/core/auth/refresh.test.ts`, `src/core/api-client/backend-proxy.test.ts`, `src/proxy.test.ts`                                                                         |
+
+### CP-WEB-AUTH-318..320 — renovación contra el backend real
+
+| Campo              | Contenido                                                                                                                                                            |
+| ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Tipo / Nivel       | e2e                                                                                                                                                                  |
+| Prioridad          | P0                                                                                                                                                                   |
+| Precondiciones     | Stack e2e del Backend arriba y sembrado; cliente_a                                                                                                                   |
+| Pasos              | 1. Pedir `auth/scope` y el ticket con access inválido y refresh válido.<br>2. Repetir con refresh inválido.<br>3. Quitar la cookie del access y navegar a `/perfil`. |
+| Resultado esperado | 200 con cookie nueva; 401 con cookies limpiadas; `/perfil` sin pasar por login.                                                                                      |
+| Automatizado en    | `e2e/real/m1-renovacion-sesion.spec.ts`                                                                                                                              |

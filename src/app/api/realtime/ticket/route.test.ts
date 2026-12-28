@@ -139,4 +139,34 @@ describe('GET /api/realtime/ticket', () => {
     // Assert
     expect(response.status).toBe(502);
   });
+
+  it('CP-WEB-TRK-324: con el access por vencer lo renueva antes de pedir el ticket', async () => {
+    // Arrange
+    const exp = Math.floor(Date.now() / 1000) + 5;
+    const expiring = `h.${Buffer.from(JSON.stringify({ exp })).toString('base64url')}.f`;
+    const fetchMock = vi
+      .spyOn(globalThis, 'fetch')
+      .mockResolvedValueOnce(
+        Response.json(
+          { success: true, data: { accessToken: 'at-nuevo' } },
+          { headers: { 'set-cookie': 'accessToken=at-nuevo; Path=/' } },
+        ),
+      )
+      .mockResolvedValueOnce(envelope({ ticket: 'tk', expiresIn: 60 }));
+
+    // Act
+    const response = await GET(
+      makeRequest(`accessToken=${expiring}; refreshToken=rt`),
+    );
+
+    // Assert
+    expect(response.status).toBe(200);
+    expect(response.headers.getSetCookie()).toEqual([
+      'accessToken=at-nuevo; Path=/',
+    ]);
+    const [, init] = fetchMock.mock.calls[1] as [string, RequestInit];
+    expect(new Headers(init.headers).get('authorization')).toBe(
+      'Bearer at-nuevo',
+    );
+  });
 });

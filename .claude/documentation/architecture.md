@@ -87,8 +87,20 @@ El access token vive en una cookie httpOnly y no sale del servidor. Para abrir e
 - La suscripción y todos los eventos identifican al profesional por `professionalReferenceId` (UUID); el
   hook descarta los de otro profesional. La Web no publica ubicación, así que `locationUpdateError` no se
   muestra.
-- La Web no renueva el access token: cuando vence, el seguimiento queda "No disponible" hasta iniciar
-  sesión de nuevo.
+- Si el access está por vencer, la ruta lo renueva antes de pedir el ticket (el socket hereda su
+  vencimiento).
+
+## Renovación del access token (`core/auth/refresh.ts`)
+
+La cookie `accessToken` vence junto con el token. Si hay cookie `refreshToken`, el BFF renueva de forma
+silenciosa cuando el access falta, vence en menos de 30 s o el backend responde 401: un solo
+`POST /auth/refresh-token` (Basic Auth + cookie) y un solo reintento. Los `Set-Cookie` del backend se
+reenvían tal cual (mismos atributos que el login, incluida una posible rotación del refresh). Si el
+refresh responde 401 se limpian ambas cookies; ante otro fallo se conservan.
+
+- Lo usan el proxy genérico, la ruta del ticket y `proxy.ts` (navegación). Los Server Components no pueden
+  escribir cookies, por eso la renovación de las páginas ocurre en `proxy.ts`.
+- El proxy genérico guarda el body en memoria cuando hay refresh, para poder reintentar.
 
 ## Riesgos conocidos del backend (documentados, no arreglados desde acá)
 

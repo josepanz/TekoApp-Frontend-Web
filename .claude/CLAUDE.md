@@ -18,7 +18,7 @@ real del backend, el secret de Basic Auth de cliente y el cifrado RSA del passwo
 - `src/app/` — SOLO routing/HTTP (paralelo a `api/*` del backend). Sin lógica de negocio acá.
   - `src/app/api/backend/[...path]/route.ts` — proxy reverso genérico autenticado hacia el backend
   - `src/app/api/auth/{login,refresh,logout}/route.ts` — rutas de auth dedicadas (cifrado RSA, cookies)
-  - `src/app/api/realtime/ticket/route.ts` — emite el access token para el handshake de socket.io
+  - `src/app/api/realtime/ticket/route.ts` — pide al backend un ticket de un solo uso para el socket
 - `src/features/<dominio>/` — lógica + UI por dominio (paralelo a `modules/*` del backend): `api.ts`,
   `hooks.ts`, `schemas.ts` (zod), `components/`
 - `src/components/ui/` — primitivos shadcn/ui (Base UI) — código copiado al repo, no una dependencia opaca

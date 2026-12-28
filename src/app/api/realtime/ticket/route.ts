@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { resolveBackendPath } from '@/core/api-client/backend-paths';
 import { isBackendEnvelope } from '@/core/api-client/client';
 import { clientIpHeaders } from '@/core/api-client/client-ip';
+import { fetchWithSession } from '@/core/auth/refresh';
 import { env } from '@/core/config/env';
 import { logger } from '@/core/logging/logger';
 import {
@@ -30,12 +31,13 @@ async function readTicket(response: Response): Promise<string | null> {
 
 export async function GET(request: NextRequest): Promise<Response> {
   const requestId = resolveRequestId(request.headers);
+  let setCookies: string[] = [];
   const respond = (
     body: object,
     status: number,
     headers: Record<string, string> = {},
-  ) =>
-    NextResponse.json(body, {
+  ) => {
+    const reply = NextResponse.json(body, {
       status,
       headers: {
         ...headers,
@@ -43,9 +45,15 @@ export async function GET(request: NextRequest): Promise<Response> {
         [REQUEST_ID_HEADER]: requestId,
       },
     });
+    for (const cookie of setCookies) {
+      reply.headers.append('set-cookie', cookie);
+    }
+    return reply;
+  };
 
   const accessToken = request.cookies.get('accessToken')?.value;
-  if (!accessToken) {
+  const refreshToken = request.cookies.get('refreshToken')?.value;
+  if (!accessToken && !refreshToken) {
     logger.warn('Ticket de realtime solicitado sin sesión', { requestId });
     return respond({ message: PROPAGATED_ERRORS[401] }, 401);
   }
@@ -55,17 +63,22 @@ export async function GET(request: NextRequest): Promise<Response> {
 
   let response: Response;
   try {
-    response = await fetch(
-      `${env.BACKEND_API_URL}/${resolveBackendPath('realtime/ticket')}`,
-      {
-        method: 'POST',
-        headers: {
-          Authorization: `Bearer ${accessToken}`,
-          ...clientIpHeaders(request.headers),
-        },
-        cache: 'no-store',
-      },
-    );
+    // Renueva antes si el access está por vencer: el socket hereda su vencimiento.
+    ({ response, setCookies } = await fetchWithSession(
+      { accessToken, refreshToken, headers: request.headers },
+      (token) =>
+        fetch(
+          `${env.BACKEND_API_URL}/${resolveBackendPath('realtime/ticket')}`,
+          {
+            method: 'POST',
+            headers: {
+              Authorization: `Bearer ${token}`,
+              ...clientIpHeaders(request.headers),
+            },
+            cache: 'no-store',
+          },
+        ),
+    ));
   } catch (error) {
     logger.error('Fallo de conexión con el backend al pedir el ticket', {
       requestId,
