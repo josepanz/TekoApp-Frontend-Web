@@ -4,6 +4,24 @@ Backend: `TekoApp-Backend/openspec/specs/user-registration-and-account-emails.md
 ahí está el contrato completo de endpoints, DTOs, y el riesgo explícito de `GET /auth/user-verify`
 requiriendo sesión activa).
 
+## Implementado: pantallas de los links de correo (2026-12-27)
+
+Reemplaza lo que esta spec dice sobre `user-verify`, rutas BFF y rutas de páginas de estos links.
+
+| Página                              | Llamada                                                       |
+| ----------------------------------- | ------------------------------------------------------------- |
+| `/auth/verify-email/confirm?token=` | `POST /api/backend/auth/email/verify` (proxy, Basic Auth)     |
+| `/auth/reset-password?token=`       | `POST /api/auth/reset-password` → `PUT /auth/forgot-password` |
+| `/auth/set-password?token=`         | `POST /api/auth/set-password` → `POST /auth/create-password`  |
+
+- El token se lee una vez, se quita de la URL y vive solo en memoria; `/auth/*` responde con
+  `Referrer-Policy: no-referrer` y se puede abrir con o sin sesión.
+- Ante un 401 se ofrece pedir otro link; la confirmación es la misma exista o no la cuenta.
+- `/auth/forgot-password` (enlazada desde el login) pide el link de recuperación.
+- Si el login responde que la cuenta no tiene contraseña, el formulario ofrece enviar el link para
+  crearla (`auth/email/send-create-password`).
+- `types.generated.ts` se editó a mano para este contrato: regenerar con `pnpm generate:api-types`.
+
 ## Objetivo
 
 Hoy `src/app/(auth)/` solo tiene `login/` — no existe ninguna forma de que un usuario nuevo se

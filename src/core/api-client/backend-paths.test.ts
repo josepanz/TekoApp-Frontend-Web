@@ -4,7 +4,11 @@
  * Tipo: unitaria   Prioridad: P1
  */
 import { describe, expect, it } from 'vitest';
-import { isSafePathSegment, resolveBackendPath } from './backend-paths';
+import {
+  isSafePathSegment,
+  requiresBasicAuth,
+  resolveBackendPath,
+} from './backend-paths';
 
 describe('isSafePathSegment', () => {
   it.each([
@@ -49,4 +53,15 @@ describe('resolveBackendPath', () => {
       expect(() => resolveBackendPath(path)).toThrow();
     },
   );
+});
+
+describe('requiresBasicAuth', () => {
+  it.each([
+    'auth/email/verify',
+    'auth/email/send-verification',
+    'auth/email/send-password-reset',
+    'auth/email/send-create-password',
+  ])('la ruta pública %s usa las credenciales del cliente', (path) => {
+    expect(requiresBasicAuth(path)).toBe(true);
+  });
 });

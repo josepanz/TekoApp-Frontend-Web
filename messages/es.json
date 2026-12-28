@@ -186,7 +186,12 @@
       "accountLockedSeconds": "Tu cuenta está bloqueada temporalmente por intentos fallidos. Intentá de nuevo en {seconds} segundos.",
       "accountLockedMinutes": "Tu cuenta está bloqueada temporalmente por intentos fallidos. Intentá de nuevo en {minutes, plural, one {# minuto} other {# minutos}}.",
       "noAccount": "¿No tenés cuenta?",
-      "signUp": "Registrate"
+      "signUp": "Registrate",
+      "forgotPassword": "¿Olvidaste tu contraseña?",
+      "requiredPassword": {
+        "description": "Tu cuenta todavía necesita crear una contraseña.",
+        "send": "Enviarme el enlace para crearla"
+      }
     },
     "register": {
       "pageTitle": "{brand}",
@@ -203,6 +208,61 @@
       "genericError": "No se pudo crear la cuenta. Intentá de nuevo.",
       "hasAccount": "¿Ya tenés cuenta?",
       "signIn": "Iniciá sesión"
+    },
+    "links": {
+      "goToLogin": "Ir a iniciar sesión",
+      "invalid": {
+        "title": "Este enlace ya no sirve",
+        "description": "Venció, ya se usó o no es válido. Pedí uno nuevo con tu correo."
+      },
+      "request": {
+        "email": "Email",
+        "invalidEmail": "Email inválido",
+        "submit": "Enviar enlace nuevo",
+        "submitting": "Enviando...",
+        "sent": "Si el correo está registrado, vas a recibir un enlace nuevo en unos minutos.",
+        "error": "No se pudo enviar el enlace. Intentá de nuevo."
+      },
+      "verify": {
+        "title": "Verificación de correo",
+        "loading": "Verificando tu correo...",
+        "success": {
+          "title": "Correo verificado",
+          "description": "Tu cuenta ya está activa."
+        },
+        "error": "No se pudo verificar tu correo. Intentá de nuevo.",
+        "retry": "Reintentar"
+      },
+      "reset": {
+        "title": "Restablecer contraseña",
+        "description": "Elegí una contraseña nueva para tu cuenta."
+      },
+      "set": {
+        "title": "Crear contraseña",
+        "description": "Elegí la contraseña con la que vas a ingresar."
+      },
+      "password": {
+        "password": "Nueva contraseña",
+        "confirmPassword": "Confirmar contraseña",
+        "submit": "Guardar contraseña",
+        "submitting": "Guardando...",
+        "success": {
+          "title": "Contraseña guardada",
+          "description": "Ya podés ingresar con tu contraseña nueva."
+        },
+        "errors": {
+          "min": "La contraseña debe tener al menos 8 caracteres",
+          "required": "Confirmá tu contraseña",
+          "mismatch": "Las contraseñas no coinciden",
+          "rateLimited": "Demasiados intentos. Esperá unos minutos y probá de nuevo.",
+          "generic": "No se pudo guardar la contraseña. Intentá de nuevo."
+        }
+      },
+      "forgot": {
+        "title": "Recuperar contraseña",
+        "description": "Ingresá tu correo y te enviamos un enlace para elegir una contraseña nueva.",
+        "submit": "Enviar enlace"
+      }
     }
   },
   "categories": {

@@ -489,3 +489,198 @@ Oleada W1. Incluye el login (401, `login:false`), el logout contra `POST /auth/l
 | DEF-WEB-001 (alta)  | Corregido (3d32892)                                                              |
 | DEF-WEB-023 (media) | Corregido (login: bloqueo temporal con tiempo de espera)                         |
 | DEF-WEB-024 (media) | Corregido (`Alert` destructivo con `text-destructive-text`, contraste en oscuro) |
+
+### CP-WEB-AUTH-140 — el token del link se lee una vez y se quita de la URL
+
+| Campo              | Contenido                                                                       |
+| ------------------ | ------------------------------------------------------------------------------- |
+| ID                 | CP-WEB-AUTH-140                                                                 |
+| Título             | el token del link se lee una vez y se quita de la URL                           |
+| Tipo / Nivel       | unitaria + e2e                                                                  |
+| Prioridad          | P0                                                                              |
+| Trazabilidad       | openspec/specs/user-registration-and-account-recovery.md                        |
+| Precondiciones     | Unitarias: MSW. e2e: stack e2e del Backend con MailHog.                         |
+| Pasos              | Ver la automatización.                                                          |
+| Datos de prueba    | Usuarios nuevos por corrida.                                                    |
+| Resultado esperado | La URL queda sin `token` y la pantalla lo conserva en memoria.                  |
+| Automatizado en    | `src/features/auth/use-link-token.test.tsx`, `e2e/real/s2-links-correo.spec.ts` |
+
+### CP-WEB-AUTH-141 — verificar el correo desde el link
+
+| Campo              | Contenido                                                                                     |
+| ------------------ | --------------------------------------------------------------------------------------------- |
+| ID                 | CP-WEB-AUTH-141                                                                               |
+| Título             | verificar el correo desde el link                                                             |
+| Tipo / Nivel       | unitaria + e2e                                                                                |
+| Prioridad          | P0                                                                                            |
+| Trazabilidad       | openspec/specs/user-registration-and-account-recovery.md                                      |
+| Precondiciones     | Unitarias: MSW. e2e: stack e2e del Backend con MailHog.                                       |
+| Pasos              | Ver la automatización.                                                                        |
+| Datos de prueba    | Usuarios nuevos por corrida.                                                                  |
+| Resultado esperado | Carga y éxito; ante 401 o sin token ofrece reenviar; ante otro error permite reintentar.      |
+| Automatizado en    | `src/features/auth/components/verify-email-view.test.tsx`, `e2e/real/s2-links-correo.spec.ts` |
+
+### CP-WEB-AUTH-142 — restablecer la contraseña desde el link
+
+| Campo              | Contenido                                                                                      |
+| ------------------ | ---------------------------------------------------------------------------------------------- |
+| ID                 | CP-WEB-AUTH-142                                                                                |
+| Título             | restablecer la contraseña desde el link                                                        |
+| Tipo / Nivel       | unitaria + e2e                                                                                 |
+| Prioridad          | P0                                                                                             |
+| Trazabilidad       | openspec/specs/user-registration-and-account-recovery.md                                       |
+| Precondiciones     | Unitarias: MSW. e2e: stack e2e del Backend con MailHog.                                        |
+| Pasos              | Ver la automatización.                                                                         |
+| Datos de prueba    | Usuarios nuevos por corrida.                                                                   |
+| Resultado esperado | Misma regla de contraseña que el registro; ante 401 ofrece otro link.                          |
+| Automatizado en    | `src/features/auth/components/link-password-view.test.tsx`, `e2e/real/s2-links-correo.spec.ts` |
+
+### CP-WEB-AUTH-143 — crear la contraseña desde el link
+
+| Campo              | Contenido                                                                                      |
+| ------------------ | ---------------------------------------------------------------------------------------------- |
+| ID                 | CP-WEB-AUTH-143                                                                                |
+| Título             | crear la contraseña desde el link                                                              |
+| Tipo / Nivel       | unitaria + e2e                                                                                 |
+| Prioridad          | P0                                                                                             |
+| Trazabilidad       | openspec/specs/user-registration-and-account-recovery.md                                       |
+| Precondiciones     | Unitarias: MSW. e2e: stack e2e del Backend con MailHog.                                        |
+| Pasos              | Ver la automatización.                                                                         |
+| Datos de prueba    | Usuarios nuevos por corrida.                                                                   |
+| Resultado esperado | No se envía el correo; ante 401 ofrece otro link.                                              |
+| Automatizado en    | `src/features/auth/components/link-password-view.test.tsx`, `e2e/real/s2-links-correo.spec.ts` |
+
+### CP-WEB-AUTH-144 — el BFF cifra la contraseña de los links y no la loguea
+
+| Campo              | Contenido                                                                                      |
+| ------------------ | ---------------------------------------------------------------------------------------------- |
+| ID                 | CP-WEB-AUTH-144                                                                                |
+| Título             | el BFF cifra la contraseña de los links y no la loguea                                         |
+| Tipo / Nivel       | unitaria                                                                                       |
+| Prioridad          | P0                                                                                             |
+| Trazabilidad       | openspec/specs/user-registration-and-account-recovery.md                                       |
+| Precondiciones     | Unitarias: MSW. e2e: stack e2e del Backend con MailHog.                                        |
+| Pasos              | Ver la automatización.                                                                         |
+| Datos de prueba    | Usuarios nuevos por corrida.                                                                   |
+| Resultado esperado | Llama al backend con Basic Auth; ni token ni contraseña aparecen en los logs.                  |
+| Automatizado en    | `src/app/api/auth/reset-password/route.test.ts`, `src/app/api/auth/set-password/route.test.ts` |
+
+### CP-WEB-AUTH-145 — el link de verificación activa la cuenta y no sirve dos veces
+
+| Campo              | Contenido                                                                           |
+| ------------------ | ----------------------------------------------------------------------------------- |
+| ID                 | CP-WEB-AUTH-145                                                                     |
+| Título             | el link de verificación activa la cuenta y no sirve dos veces                       |
+| Tipo / Nivel       | e2e + a11y                                                                          |
+| Prioridad          | P0                                                                                  |
+| Trazabilidad       | openspec/specs/user-registration-and-account-recovery.md                            |
+| Precondiciones     | Unitarias: MSW. e2e: stack e2e del Backend con MailHog.                             |
+| Pasos              | Ver la automatización.                                                              |
+| Datos de prueba    | Usuarios nuevos por corrida.                                                        |
+| Resultado esperado | Éxito, URL limpia, `Referrer-Policy: no-referrer`; la segunda apertura es inválida. |
+| Automatizado en    | `e2e/real/s2-links-correo.spec.ts`                                                  |
+
+### CP-WEB-AUTH-146 — el link de recuperación cambia la contraseña una sola vez
+
+| Campo              | Contenido                                                  |
+| ------------------ | ---------------------------------------------------------- |
+| ID                 | CP-WEB-AUTH-146                                            |
+| Título             | el link de recuperación cambia la contraseña una sola vez  |
+| Tipo / Nivel       | e2e + a11y                                                 |
+| Prioridad          | P0                                                         |
+| Trazabilidad       | openspec/specs/user-registration-and-account-recovery.md   |
+| Precondiciones     | Unitarias: MSW. e2e: stack e2e del Backend con MailHog.    |
+| Pasos              | Ver la automatización.                                     |
+| Datos de prueba    | Usuarios nuevos por corrida.                               |
+| Resultado esperado | Login con la contraseña nueva; el segundo uso es inválido. |
+| Automatizado en    | `e2e/real/s2-links-correo.spec.ts`                         |
+
+### CP-WEB-AUTH-147 — un token inválido al crear la contraseña ofrece otro link
+
+| Campo              | Contenido                                                 |
+| ------------------ | --------------------------------------------------------- |
+| ID                 | CP-WEB-AUTH-147                                           |
+| Título             | un token inválido al crear la contraseña ofrece otro link |
+| Tipo / Nivel       | e2e                                                       |
+| Prioridad          | P0                                                        |
+| Trazabilidad       | openspec/specs/user-registration-and-account-recovery.md  |
+| Precondiciones     | Unitarias: MSW. e2e: stack e2e del Backend con MailHog.   |
+| Pasos              | Ver la automatización.                                    |
+| Datos de prueba    | Usuarios nuevos por corrida.                              |
+| Resultado esperado | Pantalla de enlace inválido con el formulario de reenvío. |
+| Automatizado en    | `e2e/real/s2-links-correo.spec.ts`                        |
+
+### CP-WEB-AUTH-148 — pedir el link de recuperación con confirmación neutra
+
+| Campo              | Contenido                                                                |
+| ------------------ | ------------------------------------------------------------------------ |
+| ID                 | CP-WEB-AUTH-148                                                          |
+| Título             | pedir el link de recuperación con confirmación neutra                    |
+| Tipo / Nivel       | unitaria                                                                 |
+| Prioridad          | P0                                                                       |
+| Trazabilidad       | openspec/specs/user-registration-and-account-recovery.md                 |
+| Precondiciones     | Unitarias: MSW. e2e: stack e2e del Backend con MailHog.                  |
+| Pasos              | Ver la automatización.                                                   |
+| Datos de prueba    | Usuarios nuevos por corrida.                                             |
+| Resultado esperado | Misma confirmación exista o no la cuenta; ante error del servidor avisa. |
+| Automatizado en    | `src/features/auth/components/forgot-password-view.test.tsx`             |
+
+### CP-WEB-AUTH-149 — el login enlaza a "olvidé mi contraseña"
+
+| Campo              | Contenido                                                |
+| ------------------ | -------------------------------------------------------- |
+| ID                 | CP-WEB-AUTH-149                                          |
+| Título             | el login enlaza a "olvidé mi contraseña"                 |
+| Tipo / Nivel       | unitaria                                                 |
+| Prioridad          | P0                                                       |
+| Trazabilidad       | openspec/specs/user-registration-and-account-recovery.md |
+| Precondiciones     | Unitarias: MSW. e2e: stack e2e del Backend con MailHog.  |
+| Pasos              | Ver la automatización.                                   |
+| Datos de prueba    | Usuarios nuevos por corrida.                             |
+| Resultado esperado | Enlace a `/auth/forgot-password`.                        |
+| Automatizado en    | `src/features/auth/components/login-form.test.tsx`       |
+
+### CP-WEB-AUTH-150 — una cuenta sin contraseña puede pedir el link desde el login
+
+| Campo              | Contenido                                                    |
+| ------------------ | ------------------------------------------------------------ |
+| ID                 | CP-WEB-AUTH-150                                              |
+| Título             | una cuenta sin contraseña puede pedir el link desde el login |
+| Tipo / Nivel       | unitaria                                                     |
+| Prioridad          | P0                                                           |
+| Trazabilidad       | openspec/specs/user-registration-and-account-recovery.md     |
+| Precondiciones     | Unitarias: MSW. e2e: stack e2e del Backend con MailHog.      |
+| Pasos              | Ver la automatización.                                       |
+| Datos de prueba    | Usuarios nuevos por corrida.                                 |
+| Resultado esperado | Envía `send-create-password` con el correo ingresado.        |
+| Automatizado en    | `src/features/auth/components/login-form.test.tsx`           |
+
+### CP-WEB-AUTH-151 — pedir el link desde el login
+
+| Campo              | Contenido                                                        |
+| ------------------ | ---------------------------------------------------------------- |
+| ID                 | CP-WEB-AUTH-151                                                  |
+| Título             | pedir el link desde el login                                     |
+| Tipo / Nivel       | e2e + a11y                                                       |
+| Prioridad          | P0                                                               |
+| Trazabilidad       | openspec/specs/user-registration-and-account-recovery.md         |
+| Precondiciones     | Unitarias: MSW. e2e: stack e2e del Backend con MailHog.          |
+| Pasos              | Ver la automatización.                                           |
+| Datos de prueba    | Usuarios nuevos por corrida.                                     |
+| Resultado esperado | Llega el correo; un correo desconocido ve la misma confirmación. |
+| Automatizado en    | `e2e/real/s2-olvide-contrasena.spec.ts`                          |
+
+### CP-WEB-AUTH-152 — cuenta sin contraseña desde el login
+
+| Campo              | Contenido                                                |
+| ------------------ | -------------------------------------------------------- |
+| ID                 | CP-WEB-AUTH-152                                          |
+| Título             | cuenta sin contraseña desde el login                     |
+| Tipo / Nivel       | e2e                                                      |
+| Prioridad          | P0                                                       |
+| Trazabilidad       | openspec/specs/user-registration-and-account-recovery.md |
+| Precondiciones     | Unitarias: MSW. e2e: stack e2e del Backend con MailHog.  |
+| Pasos              | Ver la automatización.                                   |
+| Datos de prueba    | Usuarios nuevos por corrida.                             |
+| Resultado esperado | Llega el correo con el link para crearla.                |
+| Automatizado en    | `e2e/real/s2-olvide-contrasena.spec.ts`                  |

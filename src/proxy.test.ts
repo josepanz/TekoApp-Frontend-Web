@@ -37,6 +37,23 @@ describe('proxy', () => {
     vi.unstubAllEnvs();
   });
 
+  it.each([false, true])(
+    'deja abrir los links de correo con hasSession=%s',
+    (hasSession) => {
+      // Arrange
+      const request = makeRequest('/auth/reset-password?token=abc', {
+        hasSession,
+      });
+
+      // Act
+      const response = proxy(request);
+
+      // Assert
+      expect(response.headers.get('location')).toBeNull();
+      expect(response.headers.get('Content-Security-Policy')).toBeTruthy();
+    },
+  );
+
   it('deja pasar /login sin sesión', () => {
     // Arrange
     const request = makeRequest('/login');
