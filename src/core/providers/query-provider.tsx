@@ -39,6 +39,8 @@ export function QueryProvider({ children }: { children: React.ReactNode }) {
       const { pathname } = window.location;
       if (redirected || isPublicPage(pathname)) return;
       redirected = true;
+      // Navegación dura a propósito: el router conservaría la caché de la sesión vencida.
+      // eslint-disable-next-line @next/next/no-location-assign-relative-destination
       window.location.assign(`/login?from=${encodeURIComponent(pathname)}`);
     };
     return new QueryClient({
