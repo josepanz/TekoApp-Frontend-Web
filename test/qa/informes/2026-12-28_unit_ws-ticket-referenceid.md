@@ -2,10 +2,10 @@
 
 | Campo          | Valor                                                                                                                                                                                                                                                         |
 | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Fecha y hora   | 2026-12-28 17:46                                                                                                                                                                                                                                              |
+| Fecha y hora   | 2026-12-28 18:03                                                                                                                                                                                                                                              |
 | Repo           | TekoApp-Frontend-Web                                                                                                                                                                                                                                          |
 | Rama           | feat/ws-ticket-referenceid                                                                                                                                                                                                                                    |
-| Commit         | 23ab031                                                                                                                                                                                                                                                       |
+| Commit         | 9c46bdc                                                                                                                                                                                                                                                       |
 | Entorno        | jsdom (local), Node v22.16.0, vitest vitest/4.1.10 win32-x64 node-v22.16.0, win32                                                                                                                                                                             |
 | Comando exacto | `pnpm qa:unit` → `pnpm exec vitest run --reporter=json --outputFile=test/qa/informes/artefactos/unit.json --coverage.enabled --coverage.reporter=json-summary --coverage.reporter=html --coverage.reportsDirectory=test/qa/informes/artefactos/unit-coverage` |
 | Ejecutor       | agente WEB (Claude Sonnet 5.6)                                                                                                                                                                                                                                |
@@ -14,9 +14,9 @@
 
 | Pasaron | Fallaron | Omitidos | Flaky | Total | Duración |
 | ------- | -------- | -------- | ----- | ----- | -------- |
-| 682     | 0        | 0        | 0     | 682   | 3.0 min  |
+| 696     | 0        | 0        | 0     | 696   | 2.0 min  |
 
-Cobertura: v8 sobre `src/**` (config de `vitest.config.ts`): líneas 85.21% (4307/5054) · sentencias 84.09% (4461/5305) · funciones 78.97% (1758/2226) · ramas 74.53% (2739/3675).
+Cobertura: v8 sobre `src/**` (config de `vitest.config.ts`): líneas 85.41% (4374/5121) · sentencias 84.35% (4533/5374) · funciones 79.03% (1764/2232) · ramas 74.87% (2793/3730).
 
 Exit code del runner: 0.
 
@@ -26,11 +26,11 @@ Exit code del runner: 0.
 
 | Grupo                                    | Archivos | Casos | Pasaron | Fallaron | Omitidos |
 | ---------------------------------------- | -------- | ----- | ------- | -------- | -------- |
-| otros                                    | 18       | 91    | 91      | 0        | 0        |
+| otros                                    | 18       | 94    | 94      | 0        | 0        |
 | src/components/data-table                | 1        | 20    | 20      | 0        | 0        |
 | src/components/layout                    | 8        | 29    | 29      | 0        | 0        |
 | src/components/ui                        | 3        | 9     | 9       | 0        | 0        |
-| src/core                                 | 14       | 95    | 95      | 0        | 0        |
+| src/core                                 | 15       | 106   | 106     | 0        | 0        |
 | src/features/account-deletion            | 1        | 8     | 8       | 0        | 0        |
 | src/features/ai-disclosures              | 1        | 5     | 5       | 0        | 0        |
 | src/features/analytics                   | 2        | 6     | 6       | 0        | 0        |
@@ -89,7 +89,7 @@ Exit code del runner: 0.
 | `src/app/api/auth/reset-password/route.test.ts` | CP-WEB-AUTH-144                                   | 6     | 6       | 0        | 0        | PASÓ   |
 | `src/app/api/auth/set-password/route.test.ts`   | CP-WEB-AUTH-144                                   | 6     | 6       | 0        | 0        | PASÓ   |
 | `src/app/api/backend/[...path]/route.test.ts`   | CP-WEB-SEC-334                                    | 8     | 8       | 0        | 0        | PASÓ   |
-| `src/app/api/realtime/ticket/route.test.ts`     | CP-WEB-TRK-317                                    | 8     | 8       | 0        | 0        | PASÓ   |
+| `src/app/api/realtime/ticket/route.test.ts`     | CP-WEB-TRK-317                                    | 9     | 9       | 0        | 0        | PASÓ   |
 | `src/hooks/use-debounced-value.test.ts`         | —                                                 | 2     | 2       | 0        | 0        | PASÓ   |
 | `src/instrumentation.test.ts`                   | CP-WEB-SEC-335                                    | 2     | 2       | 0        | 0        | PASÓ   |
 | `src/lib/formatters.test.ts`                    | —                                                 | 8     | 8       | 0        | 0        | PASÓ   |
@@ -99,7 +99,7 @@ Exit code del runner: 0.
 | `src/lib/trigger-file-download.test.ts`         | —                                                 | 1     | 1       | 0        | 0        | PASÓ   |
 | `src/lib/utils.test.ts`                         | —                                                 | 2     | 2       | 0        | 0        | PASÓ   |
 | `src/lib/web-push.test.ts`                      | —                                                 | 2     | 2       | 0        | 0        | PASÓ   |
-| `src/proxy.test.ts`                             | CP-WEB-SEC-332                                    | 8     | 8       | 0        | 0        | PASÓ   |
+| `src/proxy.test.ts`                             | CP-WEB-AUTH-310, CP-WEB-SEC-332                   | 10    | 10      | 0        | 0        | PASÓ   |
 
 #### src/components/data-table
 
@@ -133,12 +133,13 @@ Exit code del runner: 0.
 | Archivo                             | CP-                                               | Casos | Pasaron | Fallaron | Omitidos | Estado |
 | ----------------------------------- | ------------------------------------------------- | ----- | ------- | -------- | -------- | ------ |
 | `api-client/backend-paths.test.ts`  | CP-WEB-SEC-334                                    | 29    | 29      | 0        | 0        | PASÓ   |
-| `api-client/backend-proxy.test.ts`  | —                                                 | 4     | 4       | 0        | 0        | PASÓ   |
+| `api-client/backend-proxy.test.ts`  | CP-WEB-AUTH-310                                   | 5     | 5       | 0        | 0        | PASÓ   |
 | `api-client/client-ip.test.ts`      | CP-WEB-SEC-333                                    | 6     | 6       | 0        | 0        | PASÓ   |
 | `api-client/client.test.ts`         | —                                                 | 5     | 5       | 0        | 0        | PASÓ   |
 | `api-client/form-errors.test.ts`    | CP-WEB-AUTH-009, CP-WEB-AUTH-010, CP-WEB-AUTH-011 | 3     | 3       | 0        | 0        | PASÓ   |
 | `auth/landing.test.ts`              | CP-WEB-AUTH-116                                   | 7     | 7       | 0        | 0        | PASÓ   |
 | `auth/permissions.test.ts`          | CP-WEB-AUTH-112                                   | 12    | 12      | 0        | 0        | PASÓ   |
+| `auth/refresh.test.ts`              | CP-WEB-AUTH-310                                   | 10    | 10      | 0        | 0        | PASÓ   |
 | `auth/rsa-encrypt.test.ts`          | —                                                 | 2     | 2       | 0        | 0        | PASÓ   |
 | `auth/session.test.ts`              | —                                                 | 7     | 7       | 0        | 0        | PASÓ   |
 | `config/env.test.ts`                | —                                                 | 3     | 3       | 0        | 0        | PASÓ   |
@@ -481,7 +482,8 @@ Ninguno.
 
 - Los e2e reales `e2e/real/w4-3-tracking.spec.ts` se actualizaron al contrato nuevo y se listan con Playwright, pero **no se ejecutaron**: necesitan el backend con ese contrato y el stack local.
 - La respuesta de `POST /realtime/ticket` está tipada a mano hasta regenerar `types.generated.ts`.
-- La Web no renueva el access token: al vencer, el seguimiento queda "No disponible" hasta iniciar sesión de nuevo.
+- El BFF renueva el access token con el refresh. `e2e/real/m1-renovacion-sesion.spec.ts` (CP-WEB-AUTH-318..320) está escrito y listado, **no ejecutado**.
+- No hay redirección global a `/login` ante un 401 en el navegador: ocurre en la siguiente navegación.
 - `pnpm check:types`, `eslint`, `prettier --check` y `pnpm build` sin errores.
 
 ## 5. Evidencia
@@ -491,7 +493,7 @@ Ninguno.
 
 ## 6. Veredicto
 
-APROBADO CON OBSERVACIONES: 682/682 unitarios en verde; falta la corrida e2e contra el backend real.
+APROBADO CON OBSERVACIONES: 696/696 unitarios en verde; falta la corrida e2e contra el backend real.
 
 ## 7. Logs de servicios
 
