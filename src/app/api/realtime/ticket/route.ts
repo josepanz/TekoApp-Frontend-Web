@@ -65,7 +65,12 @@ export async function GET(request: NextRequest): Promise<Response> {
   try {
     // Renueva antes si el access está por vencer: el socket hereda su vencimiento.
     ({ response, setCookies } = await fetchWithSession(
-      { accessToken, refreshToken, headers: request.headers },
+      {
+        path: 'realtime/ticket',
+        accessToken,
+        refreshToken,
+        headers: request.headers,
+      },
       (token) =>
         fetch(
           `${env.BACKEND_API_URL}/${resolveBackendPath('realtime/ticket')}`,

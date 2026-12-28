@@ -706,3 +706,14 @@ Oleada W1. Incluye el login (401, `login:false`), el logout contra `POST /auth/l
 | Pasos              | 1. Pedir `auth/scope` y el ticket con access inválido y refresh válido.<br>2. Repetir con refresh inválido.<br>3. Quitar la cookie del access y navegar a `/perfil`. |
 | Resultado esperado | 200 con cookie nueva; 401 con cookies limpiadas; `/perfil` sin pasar por login.                                                                                      |
 | Automatizado en    | `e2e/real/m1-renovacion-sesion.spec.ts`                                                                                                                              |
+
+### CP-WEB-AUTH-321..324 — alcance de la renovación y redirección ante 401
+
+| Campo              | Contenido                                                                                                                                                                           |
+| ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Tipo / Nivel       | unitaria                                                                                                                                                                            |
+| Prioridad          | P0                                                                                                                                                                                  |
+| Precondiciones     | `fetch`, `env` y `window.location` simulados                                                                                                                                        |
+| Pasos              | 1. Llamar a endpoints `auth/*` con 401 y refresh.<br>2. Provocar 401 en una query y una mutation, en página privada y pública.<br>3. Abrir `/login?from=` con la cookie del access. |
+| Resultado esperado | Sin renovación salvo la sesión propia; una sola redirección a `/login?from=`; ninguna en páginas públicas; sin rebote al home.                                                      |
+| Automatizado en    | `refresh.test.ts`, `query-provider.test.tsx`, `proxy.test.ts`                                                                                                                       |

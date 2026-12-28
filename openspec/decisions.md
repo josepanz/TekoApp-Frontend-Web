@@ -614,3 +614,10 @@ Contra el Backend `fix/w4-backlog-decisiones` (PR #64). Seis cambios:
    seguidos con espera de 1, 2 y 4 s; una suscripción de más de 30 s reinicia la cuenta.
 4. **Renovación silenciosa.** El BFF renueva el access con la cookie `refreshToken` (`core/auth/refresh.ts`):
    proxy genérico, ruta del ticket y `proxy.ts` en la navegación. Un intento y un reintento por request.
+5. **Alcance de la renovación.** Bajo `auth/` solo se renueva para la sesión propia (`auth/scope`,
+   `auth/me` y sus subrutas); el resto de `auth/*` nunca se renueva ni reintenta.
+6. **401 en el navegador.** `QueryProvider` redirige una sola vez a `/login?from=<ruta>` (no en páginas
+   públicas); `proxy.ts` no rebota `/login?from=` al home.
+
+**Pendiente (ola de auth):** si el backend pasa a rotar el refresh token, las requests en paralelo deben
+compartir una sola renovación.

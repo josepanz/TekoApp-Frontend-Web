@@ -75,7 +75,9 @@ export async function proxy(request: NextRequest): Promise<NextResponse> {
     return withRequestId(NextResponse.redirect(loginUrl));
   }
 
-  if (hasSession && isPublicPath) {
+  // Con `from` se llegó a /login porque la sesión fue rechazada: no rebotar al home (haría un bucle
+  // si la cookie del access sigue presente).
+  if (hasSession && isPublicPath && !request.nextUrl.searchParams.has('from')) {
     return withRequestId(NextResponse.redirect(new URL('/', request.url)));
   }
 

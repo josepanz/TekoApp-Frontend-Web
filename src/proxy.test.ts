@@ -165,3 +165,16 @@ describe('proxy: renovación del access token al navegar', () => {
     );
   });
 });
+
+describe('proxy: regreso a /login con sesión rechazada', () => {
+  it('CP-WEB-AUTH-324: /login?from=... no rebota al home aunque quede la cookie del access', async () => {
+    // Arrange
+    const request = makeRequest('/login?from=%2Fperfil', { hasSession: true });
+
+    // Act
+    const response = await proxy(request);
+
+    // Assert
+    expect(response.headers.get('location')).toBeNull();
+  });
+});

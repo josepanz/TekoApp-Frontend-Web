@@ -1,14 +1,15 @@
 /**
  * Suite: `QueryProvider` - 429 muestra toast con `retryAfter`; 403 de un query se propaga al
  * error boundary (`throwOnError`) y otros errores no.
- * Casos: CP-WEB-AUTH-012..013 (ver test/qa/casos/CP-AUTH.md)
+ * Casos: CP-WEB-AUTH-012..013 y 322..323 (ver test/qa/casos/CP-AUTH.md)
  * Tipo: unitaria   Prioridad: P1
  * Precondiciones: `sonner` mockeado; sin backend.
  */
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import { render, screen, waitFor } from '@/test/render';
 import { Component, type ReactNode } from 'react';
-import { describe, expect, it, vi } from 'vitest';
+import { useEffect } from 'react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ApiError } from '@/core/api-client/errors';
 import { QueryProvider } from './query-provider';
 
@@ -57,7 +58,60 @@ function Probe({
   return <p>probe</p>;
 }
 
+function FailingMutation() {
+  const { mutate, isError } = useMutation({
+    mutationFn: () => Promise.reject(new ApiError(401, 'x', null)),
+  });
+  useEffect(() => mutate(), [mutate]);
+  return <p>{isError ? 'mutacion fallida' : 'mutando'}</p>;
+}
+
+function visit(pathname: string) {
+  const assign = vi.fn();
+  vi.stubGlobal('location', { pathname, assign });
+  return assign;
+}
+
 describe('QueryProvider', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('CP-WEB-AUTH-322: ante 401 redirige a /login con la ruta actual, una sola vez', async () => {
+    // Arrange
+    const assign = visit('/mis-servicios/abc');
+
+    // Act
+    render(
+      <QueryProvider>
+        <Probe status={401} />
+        <FailingMutation />
+      </QueryProvider>,
+    );
+    await screen.findByText('mutacion fallida');
+
+    // Assert
+    await waitFor(() => expect(assign).toHaveBeenCalled());
+    expect(assign.mock.calls).toEqual([['/login?from=%2Fmis-servicios%2Fabc']]);
+  });
+
+  it.each(['/login', '/register', '/auth/verify-email'])(
+    'CP-WEB-AUTH-323: en la página pública %s un 401 no redirige',
+    async (pathname) => {
+      // Arrange
+      const assign = visit(pathname);
+
+      // Act
+      render(
+        <QueryProvider>
+          <FailingMutation />
+        </QueryProvider>,
+      );
+      await screen.findByText('mutacion fallida');
+
+      // Assert
+      expect(assign).not.toHaveBeenCalled();
+    },
+  );
+
   it('CP-WEB-AUTH-012: 429 -> toast con los segundos de retryAfter', async () => {
     render(
       <QueryProvider>

@@ -93,7 +93,7 @@ export async function proxyToBackend(
   let setCookies: string[];
   try {
     ({ response: backendResponse, setCookies } = await fetchWithSession(
-      { accessToken, refreshToken, headers: request.headers },
+      { path, accessToken, refreshToken, headers: request.headers },
       send,
     ));
   } catch (error) {

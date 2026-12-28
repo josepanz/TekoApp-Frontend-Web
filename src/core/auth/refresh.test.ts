@@ -45,7 +45,8 @@ const incoming = new Headers({ 'x-forwarded-for': '203.0.113.7' });
 const run = (
   session: { accessToken?: string; refreshToken?: string },
   send: (token: string | undefined) => Promise<Response>,
-) => fetchWithSession({ ...session, headers: incoming }, send);
+  path = 'users',
+) => fetchWithSession({ ...session, path, headers: incoming }, send);
 
 const status = (code: number) => new Response(null, { status: code });
 
@@ -202,4 +203,42 @@ describe('fetchWithSession', () => {
     expect(result.response.status).toBe(502);
     expect(send).not.toHaveBeenCalled();
   });
+
+  it.each([
+    'auth/login',
+    'auth/logout',
+    'auth/change-password',
+    'auth/refresh-token',
+    'auth/email/verify',
+  ])('CP-WEB-AUTH-321: en %s no renueva ni reintenta', async (path) => {
+    // Arrange
+    const send = vi.fn().mockResolvedValue(status(401));
+
+    // Act
+    const result = await run(
+      { accessToken: jwt(5), refreshToken: 'rt' },
+      send,
+      path,
+    );
+
+    // Assert
+    expect(result.response.status).toBe(401);
+    expect(send).toHaveBeenCalledTimes(1);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it.each(['auth/scope', 'auth/me', 'auth/me/deletion-request'])(
+    'CP-WEB-AUTH-321: la sesión propia (%s) sí se renueva',
+    async (path) => {
+      // Arrange
+      fetchMock.mockResolvedValue(refreshOk());
+      const send = vi.fn().mockResolvedValue(status(200));
+
+      // Act
+      await run({ refreshToken: 'rt' }, send, path);
+
+      // Assert
+      expect(send.mock.calls).toEqual([['nuevo']]);
+    },
+  );
 });

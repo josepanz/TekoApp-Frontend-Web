@@ -83,7 +83,21 @@ export async function refreshSession(
   return { kind: 'unavailable' };
 }
 
+// Bajo `auth/` un 401 puede ser del propio dato enviado (credenciales, link, contraseña): no se
+// renueva ni se reintenta. La excepción son los endpoints de la sesión propia, que solo dan 401 por
+// el access.
+function isRenewable(path: string): boolean {
+  return (
+    !path.startsWith('auth/') ||
+    path === 'auth/scope' ||
+    path === 'auth/me' ||
+    path.startsWith('auth/me/')
+  );
+}
+
 interface Session {
+  /** Path del backend sin versión (ej. `users`, `auth/scope`). */
+  path: string;
   accessToken?: string;
   refreshToken?: string;
   /** Headers de la request entrante (IP del navegador). */
@@ -96,9 +110,10 @@ interface Session {
  * `setCookies` debe agregarse a la respuesta al navegador. Los fallos de red de `send` se propagan.
  */
 export async function fetchWithSession(
-  { accessToken, refreshToken, headers }: Session,
+  { path, accessToken, refreshToken: cookie, headers }: Session,
   send: (accessToken: string | undefined) => Promise<Response>,
 ): Promise<{ response: Response; setCookies: string[] }> {
+  const refreshToken = isRenewable(path) ? cookie : undefined;
   let token = accessToken;
   let setCookies: string[] = [];
   let attempted = false;
