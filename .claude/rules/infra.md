@@ -41,3 +41,25 @@
     (`GET /repos/.../rulesets` devuelve `[]`) ni como branch protection clásica (`master` figura
     como "Branch not protected"). `allow_merge_commit` sigue en `true`. No hay nada que hoy exija
     squash — si en algún momento se agrega esa regla, hay que revisar de nuevo esta convención.
+
+## Seguridad en CI (Fase S1)
+
+- `.github/workflows/security.yml` (push a develop/qa/master, PR y cron semanal del lunes):
+  **CodeQL** (`security-extended`), **Semgrep** (`p/owasp-top-ten`, `typescript`, `react`,
+  `nextjs`, `secrets`, `xss`; falla en severidad ERROR vía `scripts/ci/semgrep-gate.mjs`),
+  **gitleaks** sobre toda la historia (`.gitleaks.toml`), **pnpm audit** (high/critical),
+  **Trivy fs** (lockfile + Dockerfile + `ci/`), **hadolint** (`.hadolint.yaml`) y
+  **kube-linter** (`.kube-linter.yaml`). Los SARIF van a code scanning.
+- `pipeline.yml`: `docker-validate` construye la imagen y la escanea con **Trivy image**
+  (HIGH/CRITICAL con fix, `exit-code 1`) y genera el **SBOM CycloneDX** (artefacto); el job
+  `release` repite el escaneo y el SBOM sobre la imagen publicada.
+- `.github/dependabot.yml`: npm (pnpm), github-actions y docker, semanal, minors/patches agrupados,
+  prefijo `chore(deps)` / `ci(deps)` (compatible con commitlint).
+- Acciones fijadas por SHA con comentario de versión; `permissions:` mínimos por job. Dependabot
+  actualiza esos SHA.
+- Supresiones: siempre puntuales y con motivo (`// nosemgrep: <regla> — motivo`, `.trivyignore`
+  con fecha de revisión, allowlist de `.gitleaks.toml` por ruta). Nunca reglas enteras sin motivo.
+- `pnpm-workspace.yaml` lleva `overrides` y `allowBuilds`: el Dockerfile lo copia junto al
+  lockfile (sin él, `pnpm install --frozen-lockfile` falla).
+- Manifiestos `ci/*/1_deployment.yml`: `securityContext` (no root, raíz de solo lectura,
+  sin capabilities, seccomp RuntimeDefault) con `emptyDir` para `/tmp` y `.next/cache`.

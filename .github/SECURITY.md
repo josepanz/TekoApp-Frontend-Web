@@ -21,3 +21,10 @@ Incluí, si es posible:
 ## Alcance
 
 Rama `develop` y la última versión publicada. Las credenciales nunca se versionan: si encontrás un secreto en el historial, reportalo por este mismo canal.
+
+## Controles automáticos
+
+Cada push y PR corre análisis estático (CodeQL y Semgrep), detección de secretos (gitleaks sobre
+toda la historia), auditoría de dependencias (`pnpm audit`, Trivy), escaneo de la imagen Docker
+(Trivy, con SBOM CycloneDX) y lint de Dockerfile y manifiestos k8s. Dependabot propone las
+actualizaciones cada semana. Los resultados se ven en la pestaña **Security** del repositorio.
