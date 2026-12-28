@@ -5,7 +5,7 @@
  * Tipo: e2e multi-rol (+ a11y + captura)   Prioridad: P1
  * Precondiciones: stack e2e del Backend arriba y sembrado; cliente_a, cliente_b, pro_aprobado y admin. El
  *   profesional se pone en linea y emite ubicacion por su propio socket; el servicio se prepara por API.
- * Trazabilidad: plan maestro M8; WS sin JWT / JWT invalido / token que no es de acceso -> rechazo;
+ * Trazabilidad: plan maestro M8; WS sin credencial, invalida o ticket reusado -> rechazo;
  *   `locationUpdated` = aproximada global; `exactLocationUpdated` solo en la sala `professional:<id>` por
  *   `subscribeToProfessional` autorizado; al completarse el servicio el cliente deja de recibir la exacta;
  *   el modulo REST `tracking` ya no existe. OBS-WEB-W4-01: el mapa de Google necesita API key (no hay en e2e),
@@ -31,9 +31,10 @@ import {
 import { asRole, be, createServiceApi, json, RUN } from './support/w3';
 import {
   acceptContentLiability,
+  emitLocation as emit,
   openProbe,
   quiet,
-  ticketToken,
+  ticketAuth,
 } from './support/w4';
 
 let cliente: APIRequestContext;
@@ -41,7 +42,6 @@ let clienteB: APIRequestContext;
 let pro: APIRequestContext;
 let admin: APIRequestContext;
 let baseURL: string;
-let proTok: string;
 
 test.beforeAll(async ({}, testInfo) => {
   baseURL = String(testInfo.project.use.baseURL);
@@ -49,7 +49,6 @@ test.beforeAll(async ({}, testInfo) => {
   clienteB = await newBffContext(baseURL, 'cliente_b');
   pro = await newBffContext(baseURL, 'pro_aprobado');
   admin = await newBffContext(baseURL, 'admin');
-  proTok = await ticketToken(pro);
   // En linea: sin esto no hay difusion aproximada global.
   expect(
     (
@@ -62,7 +61,7 @@ test.afterAll(async () => {
   await pro.patch(be('locations/online'), { data: { isOnline: false } });
 });
 
-/** Servicio de cliente_a aceptado por pro_aprobado (queda ACCEPTED). Devuelve ref, id numerico y UUID del pro. */
+/** Servicio de cliente_a aceptado por pro_aprobado (queda ACCEPTED). Devuelve ref, id numerico (REST) y UUID del pro. */
 async function acceptedService(
   label: string,
   owner: APIRequestContext = cliente,
@@ -71,14 +70,11 @@ async function acceptedService(
   const accept = await pro.post(be(`services/${svc.referenceId}/accept`));
   expect(accept.status(), 'accept').toBe(201);
   const detail = (await json<{
-    professionalId: number;
     professional: { referenceId: string };
   }>(await owner.get(be(`services/${svc.referenceId}`))))!;
   return {
     ref: svc.referenceId,
     title: svc.title,
-    professionalId: detail.professionalId,
-    // `subscribeToProfessional` recibe el UUID; los eventos emitidos siguen trayendo el id numerico.
     professionalRef: detail.professional.referenceId,
   };
 }
@@ -99,14 +95,8 @@ async function freshClient() {
   return { creds, ctx };
 }
 
-const emit = (
-  probe: ReturnType<typeof openProbe>,
-  latitude: number,
-  longitude: number,
-) => probe.socket.emit('updateLocation', { location: { latitude, longitude } });
-
 test.describe('W4-3 Seguimiento', () => {
-  test('CP-WEB-TRK-311 el WebSocket rechaza sin JWT, con JWT invalido y con un token que no es de acceso', async () => {
+  test('CP-WEB-TRK-311 el WebSocket rechaza sin credencial, con credencial invalida y con un ticket ya usado', async () => {
     // refresh token real de la sesion (cookie del BFF): no sirve como credencial del socket.
     const login = await pwRequest.newContext({ baseURL });
     const res = await login.post('/api/auth/login', {
@@ -124,13 +114,20 @@ test.describe('W4-3 Seguimiento', () => {
     await login.dispose();
     expect(refresh, 'el BFF emite cookie refreshToken').toBeTruthy();
 
-    for (const [label, token] of [
-      ['sin token', undefined],
-      ['token vacio', ''],
-      ['basura', 'abc.def.ghi'],
-      ['refresh token', refresh],
+    const used = await ticketAuth(cliente);
+    const first = openProbe(used);
+    await first.waitFor('connect');
+    first.close();
+
+    for (const [label, auth] of [
+      ['sin credencial', {}],
+      ['token vacio', { token: '' }],
+      ['token basura', { token: 'abc.def.ghi' }],
+      ['refresh token', { token: refresh }],
+      ['ticket basura', { ticket: 'no-existe' }],
+      ['ticket ya usado', used],
     ] as const) {
-      const probe = openProbe(token);
+      const probe = openProbe(auth);
       // Token invalido/ausente: el handshake falla con `connect_error: unauthorized` (el socket nunca
       // llega a conectar), ya no es un `disconnect` posterior.
       expect(await probe.waitFor('connect_error'), label).toBe('unauthorized');
@@ -145,8 +142,8 @@ test.describe('W4-3 Seguimiento', () => {
       probe.close();
     }
 
-    // El de acceso valido conecta y se mantiene.
-    const ok = openProbe(await ticketToken(cliente));
+    // Un ticket recien emitido conecta y se mantiene.
+    const ok = openProbe(await ticketAuth(cliente));
     await ok.waitFor('connect');
     await quiet(800);
     expect(ok.has('disconnect')).toBe(false);
@@ -157,7 +154,7 @@ test.describe('W4-3 Seguimiento', () => {
     const svc = await acceptedService('rest');
     const anon = await pwRequest.newContext({ baseURL });
     for (const path of [
-      `locations/professional/${svc.professionalId}`,
+      `locations/professional/${svc.professionalRef}`,
       'locations/nearby?latitude=-25.26&longitude=-57.57',
       'locations/online-count',
     ]) {
@@ -175,7 +172,7 @@ test.describe('W4-3 Seguimiento', () => {
       ).status(),
       'el profesional publica su posicion',
     ).toBe(200);
-    const exact = be(`locations/professional/${svc.professionalId}`);
+    const exact = be(`locations/professional/${svc.professionalRef}`);
     expect((await clienteB.get(exact)).status(), 'otro cliente').toBe(403);
     expect(
       (await cliente.get(exact)).status(),
@@ -192,9 +189,12 @@ test.describe('W4-3 Seguimiento', () => {
   test('CP-WEB-TRK-313 canales WS: la aproximada es global, la exacta solo en la sala autorizada y se corta al completarse el servicio', async () => {
     const owner = await freshClient();
     const svc = await acceptedService('ws', owner.ctx);
-    const proSock = openProbe(proTok);
-    const clientSock = openProbe(await ticketToken(owner.ctx));
-    const strangerSock = openProbe(await ticketToken(clienteB));
+    // La aproximada se difunde como mucho cada 15 s por profesional y la autorizacion de la sala exacta
+    // se reevalua cada 30 s: el caso espera esas ventanas.
+    test.slow();
+    const proSock = openProbe(await ticketAuth(pro));
+    const clientSock = openProbe(await ticketAuth(owner.ctx));
+    const strangerSock = openProbe(await ticketAuth(clienteB));
     await Promise.all([
       proSock.waitFor('connect'),
       clientSock.waitFor('connect'),
@@ -202,25 +202,27 @@ test.describe('W4-3 Seguimiento', () => {
     ]);
     for (const s of [clientSock, strangerSock]) {
       s.socket.emit('subscribeToProfessional', {
-        professionalId: svc.professionalRef,
+        professionalReferenceId: svc.professionalRef,
       });
     }
     // La confirmacion devuelve el UUID tal como se mando.
     expect(await clientSock.waitFor('subscriptionConfirmed')).toMatchObject({
-      professionalId: svc.professionalRef,
+      professionalReferenceId: svc.professionalRef,
     });
     expect(await strangerSock.waitFor('subscriptionError')).toMatchObject({
-      professionalId: svc.professionalRef,
+      professionalReferenceId: svc.professionalRef,
     });
 
-    emit(proSock, -25.28, -57.63);
+    await quiet(15_100);
+    await emit(proSock, -25.28, -57.63);
     // el cliente recibe la exacta (coordenada tal cual) y la aproximada (distinta, ofuscada)
     const exact = (await clientSock.waitFor('exactLocationUpdated')) as {
-      professionalId: number;
+      professionalReferenceId: string;
       location: { latitude: number; longitude: number };
     };
-    // Los eventos emitidos SIGUEN trayendo el id numerico.
-    expect(exact.professionalId).toBe(svc.professionalId);
+    // Los eventos identifican al profesional solo por su UUID publico.
+    expect(exact.professionalReferenceId).toBe(svc.professionalRef);
+    expect(exact).not.toHaveProperty('professionalId');
     expect(exact.location).toMatchObject({
       latitude: -25.28,
       longitude: -57.63,
@@ -230,7 +232,11 @@ test.describe('W4-3 Seguimiento', () => {
     };
     expect(approx.location.latitude).not.toBe(-25.28);
     // el ajeno solo recibe la aproximada: nunca la exacta.
-    await strangerSock.waitFor('locationUpdated');
+    const seen = await strangerSock.waitFor('locationUpdated');
+    expect(seen).toMatchObject({
+      professionalReferenceId: svc.professionalRef,
+    });
+    expect(seen).not.toHaveProperty('professionalId');
     await quiet();
     expect(strangerSock.has('exactLocationUpdated')).toBe(false);
 
@@ -242,7 +248,8 @@ test.describe('W4-3 Seguimiento', () => {
       const before = clientSock.events.filter(
         (e) => e.name === 'exactLocationUpdated',
       ).length;
-      emit(proSock, -25.29, -57.64);
+      await quiet(30_100);
+      await emit(proSock, -25.29, -57.64);
       await clientSock.waitFor('subscriptionRevoked');
       await quiet();
       expect(
@@ -256,6 +263,7 @@ test.describe('W4-3 Seguimiento', () => {
   test('CP-WEB-TRK-314 UI cliente: la tarjeta de seguimiento sigue al profesional en vivo y se cierra al completarse el servicio', async ({
     browser,
   }) => {
+    test.slow();
     const owner = await freshClient();
     const svc = await acceptedService('ui-cliente', owner.ctx);
     const ctx = await browser.newContext({ locale: 'es-PY' });
@@ -271,15 +279,15 @@ test.describe('W4-3 Seguimiento', () => {
     await captureScreen(page, 'mis-servicios-detalle-seguimiento-espera');
     await scanA11y(page, 'mis-servicios-detalle-seguimiento-espera');
 
-    const proSock = openProbe(proTok);
+    const proSock = openProbe(await ticketAuth(pro));
     await proSock.waitFor('connect');
-    emit(proSock, -25.28, -57.63);
+    await emit(proSock, -25.28, -57.63);
     await expect(page.getByTestId('tracking-position')).toContainText(
       'Latitud -25.28000, longitud -57.63000',
     );
     await captureScreen(page, 'mis-servicios-detalle-seguimiento-en-vivo');
     await scanA11y(page, 'mis-servicios-detalle-seguimiento-en-vivo');
-    emit(proSock, -25.3, -57.6);
+    await emit(proSock, -25.3, -57.6);
     await expect(page.getByTestId('tracking-position')).toContainText(
       'Latitud -25.30000, longitud -57.60000',
     );
@@ -288,7 +296,8 @@ test.describe('W4-3 Seguimiento', () => {
       expect((await pro.post(be(`services/${svc.ref}/${step}`))).status()).toBe(
         201,
       );
-    emit(proSock, -25.31, -57.61);
+    await quiet(30_100);
+    await emit(proSock, -25.31, -57.61);
     await expect(page.getByTestId('tracking-status')).toHaveText('Finalizado');
     await captureScreen(page, 'mis-servicios-detalle-seguimiento-finalizado');
     // Recargar: el servicio ya esta COMPLETED y no se ofrece seguimiento.
@@ -351,9 +360,9 @@ test.describe('W4-3 Seguimiento', () => {
         .fill(svc.professionalRef);
       await staff.getByRole('button', { name: 'Seguir' }).click();
       await expect(staff.getByTestId('tracking-status')).toHaveText('En vivo');
-      const proSock = openProbe(proTok);
+      const proSock = openProbe(await ticketAuth(pro));
       await proSock.waitFor('connect');
-      emit(proSock, -25.4, -57.5);
+      await emit(proSock, -25.4, -57.5);
       await expect(staff.getByTestId('tracking-position')).toContainText(
         'Latitud -25.40000, longitud -57.50000',
       );
@@ -373,11 +382,13 @@ test.describe('W4-3 Seguimiento', () => {
   });
 
   test('CP-WEB-TRK-316 cliente sin servicio con ese profesional: la suscripcion exacta se deniega', async () => {
-    const stranger = openProbe(await ticketToken(clienteB));
+    const stranger = openProbe(await ticketAuth(clienteB));
     await stranger.waitFor('connect');
     // El id numerico ya no se acepta: solo el UUID publico.
     for (const id of ['2', 'abc', '-1', '1.5', '99999999']) {
-      stranger.socket.emit('subscribeToProfessional', { professionalId: id });
+      stranger.socket.emit('subscribeToProfessional', {
+        professionalReferenceId: id,
+      });
     }
     await stranger.waitFor('subscriptionError');
     await quiet();

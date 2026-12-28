@@ -1,5 +1,6 @@
 import 'server-only';
 import type { NextRequest } from 'next/server';
+import { fetchWithSession } from '@/core/auth/refresh';
 import { env } from '@/core/config/env';
 import { logger } from '@/core/logging/logger';
 import {
@@ -20,6 +21,8 @@ import { clientIpHeaders } from './client-ip';
  * - Basic Auth de cliente: inyectado solo en los paths que lo requieren (BASIC_AUTH_PATHS).
  * - Cookies del browser (incluida `refreshToken`) se reenvían tal cual en el header `Cookie`.
  * - Los `Set-Cookie` de la respuesta del backend se reenvían tal cual al browser.
+ * - Access ausente, por vencer o rechazado: se renueva con el refresh y se reintenta una vez
+ *   (`core/auth/refresh.ts`). Para poder reintentar, el body se guarda en memoria si hay refresh.
  */
 export async function proxyToBackend(
   request: NextRequest,
@@ -40,29 +43,59 @@ export async function proxyToBackend(
   const cookieHeader = request.headers.get('cookie');
   if (cookieHeader) headers.set('cookie', cookieHeader);
 
-  const accessToken = request.cookies.get('accessToken')?.value;
-  if (accessToken) headers.set('authorization', `Bearer ${accessToken}`);
-
-  if (requiresBasicAuth(path)) {
+  const basicOnly = requiresBasicAuth(path);
+  if (basicOnly) {
     const basic = Buffer.from(
       `${env.BACKEND_CLIENT_ID}:${env.BACKEND_CLIENT_SECRET}`,
     ).toString('base64');
     headers.set('authorization', `Basic ${basic}`);
   }
 
+  // Las rutas con Basic Auth no usan el access del usuario: no hay nada que renovar.
+  const accessToken = request.cookies.get('accessToken')?.value;
+  const refreshToken = basicOnly
+    ? undefined
+    : request.cookies.get('refreshToken')?.value;
+
   const isBodylessMethod =
     request.method === 'GET' || request.method === 'HEAD';
+  let body: BodyInit | null | undefined;
+  if (!isBodylessMethod) {
+    body = refreshToken ? await request.arrayBuffer() : request.body;
+  }
 
-  let backendResponse: Response;
-  try {
-    backendResponse = await fetch(targetUrl, {
+  const send = (token: string | undefined): Promise<Response> => {
+    const sent = new Headers(headers);
+    if (token && !basicOnly) {
+      sent.set('authorization', `Bearer ${token}`);
+      // Tras renovar, la cookie reenviada no debe seguir llevando el access anterior.
+      if (cookieHeader && token !== accessToken) {
+        sent.set(
+          'cookie',
+          cookieHeader.replace(
+            /(^|;\s*)accessToken=[^;]*/,
+            `$1accessToken=${token}`,
+          ),
+        );
+      }
+    }
+    return fetch(targetUrl, {
       method: request.method,
-      headers,
-      body: isBodylessMethod ? undefined : request.body,
+      headers: sent,
+      body,
       // @ts-expect-error -- 'duplex' es requerido por fetch cuando el body es un stream, todavía no está en el tipo de RequestInit de TS
       duplex: isBodylessMethod ? undefined : 'half',
       redirect: 'manual',
     });
+  };
+
+  let backendResponse: Response;
+  let setCookies: string[];
+  try {
+    ({ response: backendResponse, setCookies } = await fetchWithSession(
+      { path, accessToken, refreshToken, headers: request.headers },
+      send,
+    ));
   } catch (error) {
     // No relanzar: Next lo convertiría en un 500 opaco sin cuerpo, indistinguible para el caller
     // de un backend que respondió mal. Acá el backend directamente no respondió (caído, DNS,
@@ -87,13 +120,18 @@ export async function proxyToBackend(
   responseHeaders.delete('content-encoding');
   responseHeaders.delete('content-length');
 
+  responseHeaders.delete('set-cookie');
   const response = new Response(backendResponse.body, {
     status: backendResponse.status,
     statusText: backendResponse.statusText,
     headers: responseHeaders,
   });
 
-  for (const setCookie of backendResponse.headers.getSetCookie()) {
+  // Primero las de la renovación; las del endpoint llamado tienen la última palabra.
+  for (const setCookie of [
+    ...setCookies,
+    ...backendResponse.headers.getSetCookie(),
+  ]) {
     response.headers.append('set-cookie', setCookie);
   }
 

@@ -21,8 +21,6 @@ import {
 interface ProfessionalTrackingCardProps {
   /** `referenceId` (UUID) del profesional, para suscribirse. */
   professionalReferenceId: string;
-  /** Id numérico (filtra los eventos emitidos); opcional si solo se conoce el UUID. */
-  professionalId?: number;
   professionalName?: string;
   /** Solo para tests: doble del socket. */
   createSocket?: SocketFactory;
@@ -43,14 +41,13 @@ const STATUS_VARIANT: Record<
 // entornos, asi que se muestran las coordenadas y un enlace al mapa en vez de un mapa embebido.
 export function ProfessionalTrackingCard({
   professionalReferenceId,
-  professionalId,
   professionalName,
   createSocket,
 }: ProfessionalTrackingCardProps) {
   const t = useTranslations('tracking');
   const locale = useAppLocale();
   const { status, position } = useProfessionalTracking(
-    { referenceId: professionalReferenceId, id: professionalId },
+    professionalReferenceId,
     createSocket,
   );
 

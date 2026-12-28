@@ -2,16 +2,30 @@
  * Helpers de la ola W4 (M8 seguimiento por WebSocket, M9 cumplimiento) para los specs `e2e/real/w4-*`.
  * Todo contra el stack e2e LOCAL del backend (socket.io en `localhost:3100`, namespace `/locations`).
  */
-import type { APIRequestContext } from '@playwright/test';
+import { expect, type APIRequestContext } from '@playwright/test';
 import { io, type Socket } from 'socket.io-client';
 import { BACKEND_API_URL } from '../support';
 
 export const SOCKET_URL = `${new URL(BACKEND_API_URL).origin}/locations`;
 
-/** Access token en memoria, igual que lo obtiene el browser para el handshake (`/api/realtime/ticket`). */
-export async function ticketToken(ctx: APIRequestContext): Promise<string> {
+/** Credencial del handshake: ticket de un solo uso (Web) o token (Mobile). */
+export type SocketAuth = { ticket?: string; token?: string };
+
+/** Ticket nuevo, igual que lo obtiene el browser. Sirve para UNA sola conexión. */
+export async function ticketAuth(ctx: APIRequestContext): Promise<SocketAuth> {
   const res = await ctx.get('/api/realtime/ticket');
-  return ((await res.json()) as { token: string }).token;
+  expect(res.status(), 'ticket').toBe(200);
+  return { ticket: ((await res.json()) as { ticket: string }).ticket };
+}
+
+/** El gateway limita la frecuencia de `updateLocation` (3 s por defecto): espera antes de emitir. */
+export async function emitLocation(
+  probe: Probe,
+  latitude: number,
+  longitude: number,
+): Promise<void> {
+  await quiet(3_100);
+  probe.socket.emit('updateLocation', { location: { latitude, longitude } });
 }
 
 export interface Probe {
@@ -28,9 +42,9 @@ export interface Probe {
 }
 
 /** Abre un socket al namespace `/locations` registrando TODOS los eventos recibidos. */
-export function openProbe(token?: string): Probe {
+export function openProbe(auth: SocketAuth = {}): Probe {
   const socket = io(SOCKET_URL, {
-    auth: token === undefined ? {} : { token },
+    auth,
     transports: ['websocket'],
     reconnection: false,
   });

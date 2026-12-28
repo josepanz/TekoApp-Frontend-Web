@@ -13,60 +13,64 @@ export interface TrackingPosition {
 }
 
 interface Ticket {
-  token: string;
+  ticket: string;
   url: string;
 }
 
 /** Subconjunto de `Socket` que usa el hook; permite inyectar un doble en los tests. */
-export type TrackingSocket = Pick<Socket, 'on' | 'emit' | 'close' | 'connect'>;
+export type TrackingSocket = Pick<Socket, 'on' | 'emit' | 'close'>;
 
 export type SocketFactory = (ticket: Ticket) => TrackingSocket;
 
-const defaultFactory: SocketFactory = ({ token, url }) =>
+// Sin reconexión automática de socket.io: el ticket es de un solo uso y cada intento necesita uno nuevo.
+const defaultFactory: SocketFactory = ({ ticket, url }) =>
   io(`${url}/locations`, {
-    auth: { token },
+    auth: { ticket },
     transports: ['websocket'],
-    reconnectionAttempts: 3,
+    reconnection: false,
   });
 
-// El access token vive en una cookie httpOnly: el browser lo obtiene en memoria de `/api/realtime/ticket`
-// solo para el handshake del socket (ver documentation/architecture.md, "Realtime").
-async function fetchTicket(): Promise<Ticket | null> {
-  const response = await fetch('/api/realtime/ticket');
-  if (!response.ok) return null;
-  const body = (await response.json()) as Partial<Ticket>;
-  return body.token && body.url ? { token: body.token, url: body.url } : null;
+const MAX_RECONNECTS = 3;
+const RECONNECT_DELAY_MS = 1_000;
+// Una suscripción que duró esto se considera estable y reinicia la cuenta de reintentos.
+const STABLE_CONNECTION_MS = 30_000;
+
+/** `denied`: sin sesión, no tiene sentido reintentar. `retry`: fallo transitorio. */
+async function fetchTicket(): Promise<Ticket | 'denied' | 'retry'> {
+  try {
+    const response = await fetch('/api/realtime/ticket');
+    if (response.status === 401) return 'denied';
+    if (!response.ok) return 'retry';
+    const body = (await response.json()) as Partial<Ticket>;
+    return body.ticket && body.url
+      ? { ticket: body.ticket, url: body.url }
+      : 'retry';
+  } catch {
+    return 'retry';
+  }
 }
 
-interface ExactLocationPayload {
-  professionalId: number | string;
+/** Los eventos de la sala llevan el `referenceId` del profesional al que se refieren. */
+interface ProfessionalEvent {
+  professionalReferenceId?: string;
+}
+
+interface ExactLocationPayload extends ProfessionalEvent {
   location: TrackingPosition;
 }
 
 /**
  * Seguimiento de la posicion EXACTA de un profesional por el WebSocket del backend. Solo recibe la sala
- * `professional:<id>` si el backend autoriza la suscripcion (servicio activo del cliente, el propio
- * profesional o admin); al completarse el servicio el backend expulsa al suscriptor (`subscriptionRevoked`).
- * Al cambiar `professionalId` el llamador debe remontar el componente (`key`) para reiniciar el estado.
+ * exacta si el backend autoriza la suscripcion (servicio activo del cliente, el propio profesional o
+ * admin); al completarse el servicio el backend expulsa al suscriptor (`subscriptionRevoked`). Cuando la
+ * sesion del socket vence (`sessionExpired`) o se corta el transporte, reconecta con un ticket nuevo.
+ * Al cambiar `referenceId` el llamador debe remontar el componente (`key`) para reiniciar el estado.
  * El socket es un recurso de ciclo de vida del componente, no estado de servidor: por eso `useEffect`.
  */
-export interface TrackingTarget {
-  /** `referenceId` (UUID) del profesional: lo que esperan `subscribeToProfessional`/`unsubscribeFromProfessional`. */
-  referenceId: string;
-  /**
-   * Id NUMÉRICO del profesional: los eventos emitidos (`exactLocationUpdated`, `subscriptionRevoked`) siguen
-   * trayendo ese id y no el UUID. Si se conoce se filtran las posiciones de otro profesional; si no (staff
-   * que sigue por UUID) no se filtra, porque el socket solo tiene esa suscripción.
-   */
-  id?: number;
-}
-
 export function useProfessionalTracking(
-  target: TrackingTarget | null,
+  referenceId: string | null,
   createSocket: SocketFactory = defaultFactory,
 ) {
-  const referenceId = target?.referenceId ?? null;
-  const numericId = target?.id;
   const [status, setStatus] = useState<TrackingStatus>('connecting');
   const [position, setPosition] = useState<TrackingPosition | null>(null);
 
@@ -74,63 +78,109 @@ export function useProfessionalTracking(
     if (referenceId === null) return;
     let cancelled = false;
     let socket: TrackingSocket | null = null;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let attempts = 0;
+    let liveSince: number | null = null;
 
-    void (async () => {
-      try {
-        const ticket = await fetchTicket();
-        if (cancelled) return;
-        if (!ticket) {
-          setStatus('unavailable');
-          return;
-        }
-        const s = createSocket(ticket);
-        socket = s;
-        s.on('connect', () => {
-          s.emit('subscribeToProfessional', { professionalId: referenceId });
-        });
-        s.on('subscriptionConfirmed', () => setStatus('live'));
-        // Estados terminales: se cierra el socket para que una reconexion no vuelva a suscribir (y a
-        // pisar `ended` con `forbidden` cuando el servicio ya se completo).
-        s.on('subscriptionError', () => {
-          setStatus('forbidden');
-          s.close();
-        });
-        s.on('subscriptionRevoked', () => {
-          setStatus('ended');
-          s.close();
-        });
-        // Token inválido: el handshake falla con `connect_error` y mensaje `unauthorized` (antes era un
-        // `disconnect` posterior). Se cierra para no reintentar con un token que no va a servir.
-        s.on('connect_error', (error: Error) => {
-          setStatus('unavailable');
-          if (error?.message === 'unauthorized') s.close();
-        });
-        s.on('disconnect', (reason: string) => {
-          // `io server disconnect`: el backend rechazo el JWT (ausente, invalido o de otro tipo).
-          if (reason === 'io server disconnect') setStatus('unavailable');
-        });
-        s.on('exactLocationUpdated', (payload: ExactLocationPayload) => {
-          if (
-            numericId !== undefined &&
-            Number(payload.professionalId) !== numericId
-          ) {
-            return;
-          }
-          setPosition(payload.location);
-        });
-      } catch {
-        if (!cancelled) setStatus('unavailable');
+    const isTarget = (payload: ProfessionalEvent | undefined) =>
+      payload?.professionalReferenceId?.toLowerCase() ===
+      referenceId.toLowerCase();
+
+    // Al soltar el socket, sus eventos pendientes dejan de tener efecto.
+    const release = () => {
+      const current = socket;
+      socket = null;
+      current?.close();
+    };
+
+    const stop = (next: TrackingStatus) => {
+      release();
+      setStatus(next);
+    };
+
+    const reconnect = (next: TrackingStatus) => {
+      release();
+      if (
+        liveSince !== null &&
+        Date.now() - liveSince >= STABLE_CONNECTION_MS
+      ) {
+        attempts = 0;
       }
-    })();
+      liveSince = null;
+      if (attempts >= MAX_RECONNECTS) {
+        setStatus('unavailable');
+        return;
+      }
+      setStatus(next);
+      timer = setTimeout(
+        () => void open(),
+        RECONNECT_DELAY_MS * 2 ** attempts++,
+      );
+    };
+
+    const open = async () => {
+      const ticket = await fetchTicket();
+      if (cancelled) return;
+      if (ticket === 'denied') return stop('unavailable');
+      if (ticket === 'retry') return reconnect('unavailable');
+
+      let s: TrackingSocket;
+      try {
+        s = createSocket(ticket);
+      } catch {
+        return stop('unavailable');
+      }
+      socket = s;
+      const on = <T>(event: string, handler: (payload: T) => void) => {
+        s.on(event, (payload: T) => {
+          if (socket === s) handler(payload);
+        });
+      };
+
+      on('connect', () => {
+        s.emit('subscribeToProfessional', {
+          professionalReferenceId: referenceId,
+        });
+      });
+      on<ProfessionalEvent>('subscriptionConfirmed', (payload) => {
+        if (!isTarget(payload)) return;
+        liveSince = Date.now();
+        setStatus('live');
+      });
+      // Estados terminales: se cierra el socket para que nada vuelva a pisarlos.
+      on<ProfessionalEvent>('subscriptionError', (payload) => {
+        if (isTarget(payload)) stop('forbidden');
+      });
+      on<ProfessionalEvent>('subscriptionRevoked', (payload) => {
+        if (isTarget(payload)) stop('ended');
+      });
+      on<ExactLocationPayload>('exactLocationUpdated', (payload) => {
+        if (isTarget(payload)) setPosition(payload.location);
+      });
+      on('sessionExpired', () => reconnect('connecting'));
+      on<Error>('connect_error', (error) => {
+        // `unauthorized` con un ticket recién emitido: reintentar no lo va a arreglar.
+        if (error?.message === 'unauthorized') stop('unavailable');
+        else reconnect('unavailable');
+      });
+      on<string>('disconnect', (reason) => {
+        // Sin `sessionExpired` previo, un corte del servidor es un rechazo.
+        if (reason === 'io server disconnect') stop('unavailable');
+        else reconnect('connecting');
+      });
+    };
+
+    void open();
 
     return () => {
       cancelled = true;
+      clearTimeout(timer);
       socket?.emit('unsubscribeFromProfessional', {
-        professionalId: referenceId,
+        professionalReferenceId: referenceId,
       });
-      socket?.close();
+      release();
     };
-  }, [referenceId, numericId, createSocket]);
+  }, [referenceId, createSocket]);
 
   return { status, position };
 }

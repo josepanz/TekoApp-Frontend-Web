@@ -123,8 +123,8 @@ export interface paths {
         };
         get?: never;
         /**
-         * Olvide mi contraseña. Cambio de credenciales y password del usuario.
-         * @description Olvide mi contraseña. Cambio de credenciales y password del usuario.
+         * Olvidé mi contraseña. Cambio de credenciales y password del usuario.
+         * @description Olvidé mi contraseña. Cambio de credenciales y password del usuario.
          */
         put: operations["AuthApiController_forgotPassword"];
         post?: never;
@@ -1492,7 +1492,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/tekoapp-backend/api/v1/locations/professional/{id}": {
+    "/tekoapp-backend/api/v1/locations/professional/{professionalReferenceId}": {
         parameters: {
             query?: never;
             header?: never;
@@ -1554,6 +1554,26 @@ export interface paths {
         get: operations["LocationsController_calculateDistance"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/tekoapp-backend/api/v1/realtime/ticket": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Emitir un ticket de un solo uso para el WebSocket /locations
+         * @description La sesión del socket abierto con el ticket termina cuando vence el access token usado para pedirlo.
+         */
+        post: operations["RealtimeController_createTicket"];
         delete?: never;
         options?: never;
         head?: never;
@@ -5595,6 +5615,18 @@ export interface components {
              * @example km
              */
             unit: string;
+        };
+        CreateRealtimeTicketResponseDTO: {
+            /**
+             * @description Ticket opaco de un solo uso para `auth.ticket` del WebSocket
+             * @example q3XkP0v9m2b7s1tYwZ4cJ8nR6aH5dL0eF2gU9iK7oAs
+             */
+            ticket: string;
+            /**
+             * @description Vida del ticket en segundos
+             * @example 60
+             */
+            expiresIn: number;
         };
         PaymentDetailsDto: {
             /**
@@ -11201,8 +11233,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description ID Único del Profesional (UUIDv4) */
-                id: number;
+                /** @description referenceId (UUID) del profesional */
+                professionalReferenceId: string;
             };
             cookie?: never;
         };
@@ -11218,6 +11250,13 @@ export interface operations {
             };
             /** @description Solo el propio profesional, un admin o un cliente con servicio activo. */
             403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Profesional inexistente. */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -11297,6 +11336,46 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["DistanceResponseDTO"];
                 };
+            };
+        };
+    };
+    RealtimeController_createTicket: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CreateRealtimeTicketResponseDTO"];
+                };
+            };
+            /** @description Sin access token válido */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Demasiados tickets pedidos */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Servicio no disponible */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

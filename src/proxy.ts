@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from 'next/server';
+import { isExpiring, refreshSession } from '@/core/auth/refresh';
 import { contentSecurityPolicy } from '@/lib/security-headers';
 import { logger } from '@/core/logging/logger';
 import {
@@ -19,14 +20,36 @@ const PUBLIC_PATHS = ['/login', '/register'];
 // Links de correo: se abren con o sin sesión (nunca redirigen).
 const LINK_PATH_PREFIX = '/auth/';
 
-export function proxy(request: NextRequest): NextResponse {
+export async function proxy(request: NextRequest): Promise<NextResponse> {
   const { pathname } = request.nextUrl;
   const requestId = resolveRequestId(request.headers);
-  const hasSession = Boolean(request.cookies.get('accessToken')?.value);
+  const accessToken = request.cookies.get('accessToken')?.value;
+  let hasSession = Boolean(accessToken);
+  let setCookies: string[] = [];
+
+  // La cookie del access vence junto con el token: se renueva acá, antes de renderizar, porque un
+  // Server Component no puede escribir cookies.
+  const refreshToken = request.cookies.get('refreshToken')?.value;
+  if (refreshToken && (!accessToken || isExpiring(accessToken))) {
+    const result = await refreshSession(refreshToken, request.headers);
+    if (result.kind === 'ok') {
+      request.cookies.set('accessToken', result.accessToken);
+      hasSession = true;
+      setCookies = result.setCookies;
+    } else if (result.kind === 'expired') {
+      request.cookies.delete('accessToken');
+      request.cookies.delete('refreshToken');
+      hasSession = false;
+      setCookies = result.setCookies;
+    }
+  }
   const isPublicPath = PUBLIC_PATHS.some((path) => pathname.startsWith(path));
 
   const withRequestId = (response: NextResponse): NextResponse => {
     response.headers.set(REQUEST_ID_HEADER, requestId);
+    for (const cookie of setCookies) {
+      response.headers.append('set-cookie', cookie);
+    }
     // CSP en modo bloqueo, armada por request: el origen del backend es una variable de runtime.
     response.headers.set(
       'Content-Security-Policy',
@@ -52,7 +75,9 @@ export function proxy(request: NextRequest): NextResponse {
     return withRequestId(NextResponse.redirect(loginUrl));
   }
 
-  if (hasSession && isPublicPath) {
+  // Con `from` se llegó a /login porque la sesión fue rechazada: no rebotar al home (haría un bucle
+  // si la cookie del access sigue presente).
+  if (hasSession && isPublicPath && !request.nextUrl.searchParams.has('from')) {
     return withRequestId(NextResponse.redirect(new URL('/', request.url)));
   }
 
