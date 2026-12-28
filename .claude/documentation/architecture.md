@@ -72,18 +72,23 @@ suficiente dado que el access token expira en 15 minutos de cualquier forma.
 
 ## Realtime — el "ticket" de socket (`app/api/realtime/ticket/route.ts`)
 
-`LocationsGateway` del backend (namespace `/locations`) espera el JWT en
-`handshake.auth.token` — pero el access token vive en una cookie httpOnly, invisible para el JS
-del browser que abre el socket. Solución pragmática (no la más "pura" pero sí la más simple —
-KISS):
+El access token vive en una cookie httpOnly y no sale del servidor. Para abrir el socket del namespace
+`/locations` el browser usa un ticket:
 
-- `GET /api/realtime/ticket`, autenticado por la cookie de sesión (server-side), devuelve el valor
-  actual del access token en el body de la respuesta JSON.
-- El cliente lo usa **una sola vez, en memoria**, para el handshake de `socket.io-client` — nunca
-  se persiste (ni localStorage ni estado global de larga vida).
-- Mejora futura, no implementada ahora por KISS: reemplazar esto por un proxy real de WebSocket a
-  través de un servidor Node custom (Next.js App Router no soporta upgrade de WebSocket en Route
-  Handlers) si el "ticket" resulta insuficiente en producción.
+- `GET /api/realtime/ticket`, autenticado por la cookie de sesión, llama a `POST /realtime/ticket` del
+  backend y devuelve `{ ticket, url }`. Propaga 401 y 429; cualquier otro fallo es 502. Respuesta
+  `no-store`; ni el token ni el ticket se loguean.
+- El ticket es de un solo uso y vida corta: se envía en `handshake.auth.ticket`, solo en memoria. Por eso
+  `useProfessionalTracking` desactiva la reconexión automática de socket.io y pide un ticket nuevo en cada
+  intento.
+- `sessionExpired` o un corte del transporte: reconecta con espera creciente (1, 2 y 4 s). Tras 3
+  intentos seguidos, o sin sesión, queda "No disponible". `connect_error: unauthorized` y un
+  `io server disconnect` sin `sessionExpired` previo no se reintentan.
+- La suscripción y todos los eventos identifican al profesional por `professionalReferenceId` (UUID); el
+  hook descarta los de otro profesional. La Web no publica ubicación, así que `locationUpdateError` no se
+  muestra.
+- La Web no renueva el access token: cuando vence, el seguimiento queda "No disponible" hasta iniciar
+  sesión de nuevo.
 
 ## Riesgos conocidos del backend (documentados, no arreglados desde acá)
 

@@ -8,21 +8,23 @@ Oleada W4. Contra el backend real (socket.io `localhost:3100`, namespace `/locat
 - **Hallazgo de la Web (corregido en la misma feature):** en CP-WEB-TRK-314, tras completarse el servicio la tarjeta quedaba en `Sin acceso` en vez de `Finalizado` (llegaba un `subscriptionError` posterior a la revocación; no se aisló si venía de una reconexión del socket). El hook ahora cierra el socket en los estados terminales y no se pisan (test unitario).
 - **OBS-BE-W4-04** (CORREGIDA 2026-12-21): `subscribeToProfessional`/`unsubscribeFromProfessional` reciben el `referenceId` (UUID) del profesional (`professional.referenceId` del detalle del servicio); `subscriptionConfirmed`/`subscriptionError` devuelven el UUID. Los eventos emitidos (`exactLocationUpdated`, `locationUpdated`, `subscriptionRevoked`) siguen trayendo el id NUMÉRICO. El panel de staff sigue por UUID. Un token inválido ahora da `connect_error` con mensaje `unauthorized` (antes un `disconnect` posterior).
 
+- **Contrato del socket (2026-12-28):** el handshake de la Web usa un ticket de un solo uso, la suscripción y todos los eventos identifican al profesional por `professionalReferenceId`, y `sessionExpired` o un corte del transporte reconectan con un ticket nuevo (hasta 3 intentos). Reemplaza lo dicho sobre el id numérico en OBS-BE-W4-04.
+
 ## Casos
 
-### CP-WEB-TRK-311 — el WebSocket rechaza sin JWT, con JWT inválido y con un token que no es de acceso
+### CP-WEB-TRK-311 — el WebSocket rechaza sin credencial, con credencial inválida y con un ticket ya usado
 
 | Campo              | Contenido                                                                                                                                                                                                                                                                                       |
 | ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | ID                 | CP-WEB-TRK-311                                                                                                                                                                                                                                                                                  |
-| Título             | el WebSocket rechaza sin JWT, con JWT inválido y con un token que no es de acceso                                                                                                                                                                                                               |
+| Título             | el WebSocket rechaza sin credencial, con credencial inválida y con un ticket ya usado                                                                                                                                                                                                           |
 | Tipo / Nivel       | e2e (backend real, UI) + a11y                                                                                                                                                                                                                                                                   |
 | Prioridad          | P0                                                                                                                                                                                                                                                                                              |
 | Trazabilidad       | M8 handshake; solo tokens de acceso                                                                                                                                                                                                                                                             |
 | Precondiciones     | Stack e2e del Backend arriba y sembrado (rama `test/e2e-w4-ratings-tracking-cumplimiento`, `PAYMENT_GATEWAY_PROVIDER=fake`) y Next en `http://localhost:3001` (`playwright.real.config.ts`); fixtures cliente_a, cliente_b, pro_aprobado, compliance y admin; datos únicos por corrida (`RUN`). |
-| Pasos              | 1. Conectar sin token, con token vacío, con basura y con el refresh token de la sesión.<br>2. Conectar con el token de acceso.                                                                                                                                                                  |
+| Pasos              | 1. Conectar sin credencial, con token vacío o basura, con el refresh token, con un ticket inventado y con uno ya usado.<br>2. Conectar con un ticket nuevo.                                                                                                                                     |
 | Datos de prueba    | Refresh token tomado de la cookie del BFF.                                                                                                                                                                                                                                                      |
-| Resultado esperado | Los cuatro primeros reciben `connect_error` `unauthorized` (nunca conectan) y ningún evento de ubicación; el de acceso se mantiene conectado.                                                                                                                                                   |
+| Resultado esperado | Los intentos del paso 1 reciben `connect_error` `unauthorized` (nunca conectan) y ningún evento de ubicación; el ticket nuevo se mantiene conectado.                                                                                                                                            |
 | Automatizado en    | `e2e/real/w4-3-tracking.spec.ts` — `CP-WEB-TRK-311`                                                                                                                                                                                                                                             |
 
 ### CP-WEB-TRK-312 — locations por REST: anónimo 401; otro usuario 403; cliente con servicio activo y admin 200; el módulo tracking no existe
@@ -99,3 +101,25 @@ Oleada W4. Contra el backend real (socket.io `localhost:3100`, namespace `/locat
 | Datos de prueba    | '2', 'abc', '-1', '1.5', '99999999'.                                                                                                                                                                                                                                                            |
 | Resultado esperado | Solo `subscriptionError`; nunca `subscriptionConfirmed`.                                                                                                                                                                                                                                        |
 | Automatizado en    | `e2e/real/w4-3-tracking.spec.ts` — `CP-WEB-TRK-316`                                                                                                                                                                                                                                             |
+
+### CP-WEB-TRK-317..319 — la ruta del ticket no expone el access token y traduce los errores
+
+| Campo              | Contenido                                                                                                                                           |
+| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Tipo / Nivel       | unitaria                                                                                                                                            |
+| Prioridad          | P0                                                                                                                                                  |
+| Precondiciones     | `fetch`, `env` y `logger` mockeados                                                                                                                 |
+| Pasos              | 1. Pedir el ticket con y sin cookie de sesión.<br>2. Simular 401, 429, 403, 500, caída y respuesta sin ticket del backend.                          |
+| Resultado esperado | 200 con `{ ticket, url }` sin el access token; 401 sin sesión; 401 y 429 se propagan (con `Retry-After`); el resto 502. Ni token ni ticket en logs. |
+| Automatizado en    | `src/app/api/realtime/ticket/route.test.ts`                                                                                                         |
+
+### CP-WEB-TRK-320..323 — filtrado por referenceId y reconexión con ticket nuevo
+
+| Campo              | Contenido                                                                                                                                                    |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Tipo / Nivel       | unitaria                                                                                                                                                     |
+| Prioridad          | P1                                                                                                                                                           |
+| Precondiciones     | MSW para `/api/realtime/ticket`; un socket doble por conexión; timers falsos                                                                                 |
+| Pasos              | 1. Recibir eventos de otro profesional.<br>2. Recibir `sessionExpired`, `disconnect` o `connect_error`.<br>3. Recibir `locationUpdateError` con `THROTTLED`. |
+| Resultado esperado | Los eventos ajenos se ignoran; cada reconexión usa un ticket nuevo (máximo 3 seguidas; sin sesión queda "No disponible"); `THROTTLED` no cambia el estado.   |
+| Automatizado en    | `src/features/tracking/use-professional-tracking.test.tsx`                                                                                                   |

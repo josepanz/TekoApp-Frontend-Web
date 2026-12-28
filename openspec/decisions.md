@@ -603,3 +603,12 @@ Contra el Backend `fix/w4-backlog-decisiones` (PR #64). Seis cambios:
    admin ahora sigue por UUID (sin numérico, no filtra: el socket solo tiene esa suscripción). `connect_error`
    con `unauthorized` deja el seguimiento "No disponible" y cierra el socket. Al desmontar se emite
    `unsubscribeFromProfessional` con el UUID.
+
+## 2026-12-28 — Seguimiento en vivo: ticket de un solo uso y `referenceId`
+
+1. **Ticket.** `GET /api/realtime/ticket` pide `POST /realtime/ticket` al backend y devuelve `{ ticket, url }`
+   en lugar del access token. La respuesta se tipa a mano hasta regenerar `types.generated.ts`.
+2. **Identificador.** Suscripción y eventos usan `professionalReferenceId`; la Web ya no usa el id numérico
+   en el seguimiento. Reemplaza el punto sobre WebSocket `/locations` de la entrada anterior.
+3. **Reconexión.** La maneja el hook (no socket.io) porque cada intento necesita un ticket nuevo: hasta 3
+   seguidos con espera de 1, 2 y 4 s; una suscripción de más de 30 s reinicia la cuenta.
