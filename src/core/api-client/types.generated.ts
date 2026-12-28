@@ -17,6 +17,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/tekoapp-backend/api/healthcheck/details": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Detalle del estado por dependencia y versión */
+        get: operations["HealthController_details"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/tekoapp-backend/api/v1/auth/login": {
         parameters: {
             query?: never;
@@ -247,8 +264,8 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Verifica el email del usuario.
-         * @description Consume el link de verificación y activa al usuario pendiente.
+         * Verifica el email con el token del link enviado por correo.
+         * @description Consume el link (un solo uso) y activa al usuario pendiente. No requiere sesión.
          */
         post: operations["AuthApiController_verifyEmail"];
         delete?: never;
@@ -3327,7 +3344,7 @@ export interface paths {
         put?: never;
         /**
          * Solicitar el borrado de la propia cuenta
-         * @description Valida bloqueantes (servicio activo, pago pendiente, contrato sin firmar). Si no hay ninguno, inicia la ventana de gracia configurada.
+         * @description Valida bloqueantes (servicio activo, pago pendiente, contrato sin firmar). Si no hay ninguno, inicia la ventana de gracia configurada. Una cuenta sin verificar se borra de inmediato (borrado lógico, status DELETED).
          */
         post: operations["AccountDeletionController_requestDeletion"];
         delete?: never;
@@ -3522,13 +3539,6 @@ export interface components {
             requiredNewPassword?: boolean;
         };
         UnauthorizedException: Record<string, never>;
-        VerifyEmailDTO: {
-            /**
-             * @description Valor del parámetro `token` del link de verificación.
-             * @example eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9...
-             */
-            token: string;
-        };
         CreatePasswordDTO: {
             /**
              * @description Opcional: el usuario sale del link. Si se envía, debe ser el del link.
@@ -3734,6 +3744,13 @@ export interface components {
             user: Record<string, never>;
             roles: components["schemas"]["RoleScopeDTO"][];
             permissions: components["schemas"]["PermissionScopeDTO"][];
+        };
+        VerifyEmailDTO: {
+            /**
+             * @description Valor del parámetro `token` del link de verificación.
+             * @example eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9...
+             */
+            token: string;
         };
         EmailSendRequestDTO: {
             /**
@@ -4813,11 +4830,20 @@ export interface components {
             data: components["schemas"]["ServiceSummaryResponseDTO"][];
             pagination: components["schemas"]["PaginationResponseDTO"];
         };
+        ReviewAuthorResponseDTO: {
+            /** @example Juan */
+            firstName: string;
+            /** @example Pérez */
+            lastName: string;
+        };
         ReviewSummaryResponseDTO: {
             /** @example uuid-string */
             id: string;
-            /** @example 3 */
-            userId: number;
+            /**
+             * @description null cuando la reseña es anónima y quien consulta no es el autor
+             * @example 3
+             */
+            userId: number | null;
             /** @example 4.5 */
             rating: number;
             /** @example Excelente trabajo, muy puntual */
@@ -4831,7 +4857,7 @@ export interface components {
             isAnonymous: boolean;
             /** Format: date-time */
             createdAt: string;
-            user?: components["schemas"]["UserSummaryResponseDTO"];
+            user?: components["schemas"]["ReviewAuthorResponseDTO"] | null;
         };
         ProfessionalReviewsListResponseDTO: {
             data: components["schemas"]["ReviewSummaryResponseDTO"][];
@@ -7929,7 +7955,7 @@ export interface components {
             deletionRequestedAt: string;
             /**
              * Format: date-time
-             * @description Fecha en la que se anonimizará la cuenta si no se cancela antes.
+             * @description Fecha en la que se anonimizará la cuenta si no se cancela antes. En una cuenta sin verificar (status DELETED) el borrado es inmediato y coincide con deletionRequestedAt.
              */
             deletionScheduledAt: string;
         };
@@ -8124,6 +8150,23 @@ export interface operations {
                         };
                     };
                 };
+            };
+        };
+    };
+    HealthController_details: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -8435,13 +8478,11 @@ export interface operations {
             };
         };
         responses: {
-            201: {
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content: {
-                    "application/json": components["schemas"]["PasswordOnlyMessageResponseDTO"];
-                };
+                content?: never;
             };
         };
     };
