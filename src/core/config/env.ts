@@ -13,6 +13,11 @@ const serverEnvSchema = z.object({
   BACKEND_CLIENT_SECRET: z.string().min(1),
   BACKEND_JWT_PUBLIC_KEY: z.string().min(1),
   BACKEND_SOCKET_URL: z.string().url(),
+  // Opcional: sin este secreto el BFF no informa la IP del cliente al backend.
+  BFF_FORWARD_SECRET: z.preprocess(
+    (value) => (value === '' ? undefined : value),
+    z.string().min(1).optional(),
+  ),
 });
 
 type ServerEnv = z.infer<typeof serverEnvSchema>;
@@ -26,6 +31,7 @@ function loadEnv(): ServerEnv {
     BACKEND_CLIENT_SECRET: process.env.BACKEND_CLIENT_SECRET,
     BACKEND_JWT_PUBLIC_KEY: process.env.BACKEND_JWT_PUBLIC_KEY,
     BACKEND_SOCKET_URL: process.env.BACKEND_SOCKET_URL,
+    BFF_FORWARD_SECRET: process.env.BFF_FORWARD_SECRET,
   });
   return cached;
 }

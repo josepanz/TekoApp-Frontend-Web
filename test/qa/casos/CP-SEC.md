@@ -37,3 +37,48 @@ Oleada W4. `next.config.ts` aplica los headers de `src/lib/security-headers.ts`.
 | Datos de prueba    | —                                                                                                                                                                                                                                                                               |
 | Resultado esperado | `Content-Security-Policy` presente con `frame-ancestors 'none'` y `ws://localhost:3100` en `connect-src`; sin `unsafe-eval`; sin Report-Only. Los flujos legítimos (checkout en iframe, seguimiento WS, mapas) siguen funcionando en la corrida completa.                       |
 | Automatizado en    | `e2e/real/w4-5-decisiones.spec.ts` — `CP-WEB-SEC-332`; unitarias `src/lib/security-headers.test.ts`, `src/proxy.test.ts`                                                                                                                                                        |
+
+### CP-WEB-SEC-333 — el BFF informa al backend la IP del navegador
+
+| Campo              | Contenido                                                                                                                                       |
+| ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| ID                 | CP-WEB-SEC-333                                                                                                                                  |
+| Título             | el BFF informa al backend la IP del navegador                                                                                                   |
+| Tipo / Nivel       | unitaria                                                                                                                                        |
+| Prioridad          | P1                                                                                                                                              |
+| Trazabilidad       | openspec/decisions.md (2026-12-27)                                                                                                              |
+| Precondiciones     | Unitarias: `fetch` y `env` mockeados. e2e: stack e2e del Backend arriba y sembrado.                                                             |
+| Pasos              | Ver la automatización.                                                                                                                          |
+| Datos de prueba    | —                                                                                                                                               |
+| Resultado esperado | Con secreto e IP válida se envían `X-Teko-Client-Ip` y `X-Teko-Bff-Key`; sin ellos no se envía nada; los `X-Teko-*` del navegador no se copian. |
+| Automatizado en    | `src/core/api-client/client-ip.test.ts` y los tests de proxy, rutas de auth, sesión y env                                                       |
+
+### CP-WEB-SEC-334 — el proxy rechaza segmentos de ruta que no son un nombre simple
+
+| Campo              | Contenido                                                                                                                     |
+| ------------------ | ----------------------------------------------------------------------------------------------------------------------------- |
+| ID                 | CP-WEB-SEC-334                                                                                                                |
+| Título             | el proxy rechaza segmentos de ruta que no son un nombre simple                                                                |
+| Tipo / Nivel       | unitaria + e2e                                                                                                                |
+| Prioridad          | P1                                                                                                                            |
+| Trazabilidad       | openspec/decisions.md (2026-12-27)                                                                                            |
+| Precondiciones     | Unitarias: `fetch` y `env` mockeados. e2e: stack e2e del Backend arriba y sembrado.                                           |
+| Pasos              | Ver la automatización.                                                                                                        |
+| Datos de prueba    | —                                                                                                                             |
+| Resultado esperado | 400 sin llamar al backend.                                                                                                    |
+| Automatizado en    | `src/core/api-client/backend-paths.test.ts`, `src/app/api/backend/[...path]/route.test.ts`, `e2e/real/s1-bff-limites.spec.ts` |
+
+### CP-WEB-SEC-335 — el checkout solo admite los orígenes de la pasarela configurados
+
+| Campo              | Contenido                                                                                                                                       |
+| ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| ID                 | CP-WEB-SEC-335                                                                                                                                  |
+| Título             | el checkout solo admite los orígenes de la pasarela configurados                                                                                |
+| Tipo / Nivel       | unitaria + e2e                                                                                                                                  |
+| Prioridad          | P1                                                                                                                                              |
+| Trazabilidad       | openspec/decisions.md (2026-12-27)                                                                                                              |
+| Precondiciones     | Unitarias: `fetch` y `env` mockeados. e2e: stack e2e del Backend arriba y sembrado.                                                             |
+| Pasos              | Ver la automatización.                                                                                                                          |
+| Datos de prueba    | —                                                                                                                                               |
+| Resultado esperado | `frame-src` y `form-action` sin `https:` abierto; aviso al arrancar ante un origen http en producción.                                          |
+| Automatizado en    | `src/lib/payment-gateway-origins.test.ts`, `src/lib/security-headers.test.ts`, `src/instrumentation.test.ts`, `e2e/real/s1-bff-limites.spec.ts` |

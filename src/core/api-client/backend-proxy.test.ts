@@ -7,7 +7,10 @@ const { loggerErrorMock, loggerInfoMock } = vi.hoisted(() => ({
 }));
 
 vi.mock('@/core/config/env', () => ({
-  env: { BACKEND_API_URL: 'http://backend.test' },
+  env: {
+    BACKEND_API_URL: 'http://backend.test',
+    BFF_FORWARD_SECRET: 'secreto-bff',
+  },
 }));
 
 vi.mock('@/core/logging/logger', () => ({
@@ -91,5 +94,28 @@ describe('proxyToBackend', () => {
     // Assert
     expect(response.status).toBe(401);
     expect(loggerErrorMock).not.toHaveBeenCalled();
+  });
+
+  it('envía la IP real del navegador y la clave del BFF, sin copiar los X-Teko-* recibidos', async () => {
+    // Arrange
+    const fetchMock = vi.fn().mockResolvedValue(new Response(null));
+    vi.stubGlobal('fetch', fetchMock);
+    const request = new NextRequest('http://localhost:3000/api/backend/users', {
+      headers: {
+        'x-forwarded-for': '203.0.113.7',
+        'x-teko-client-ip': '1.2.3.4',
+        'x-teko-bff-key': 'inventado',
+        'x-teko-otro': 'x',
+      },
+    });
+
+    // Act
+    await proxyToBackend(request, 'users');
+
+    // Assert
+    const sent = fetchMock.mock.calls[0]?.[1].headers as Headers;
+    expect(sent.get('x-teko-client-ip')).toBe('203.0.113.7');
+    expect(sent.get('x-teko-bff-key')).toBe('secreto-bff');
+    expect(sent.has('x-teko-otro')).toBe(false);
   });
 });

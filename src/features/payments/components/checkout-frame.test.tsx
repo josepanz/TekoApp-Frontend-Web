@@ -80,6 +80,18 @@ describe('CheckoutFrame', () => {
     expect(submit).toHaveBeenCalledTimes(1);
   });
 
+  it('el iframe solo puede navegar la ventana principal tras una acción del usuario', () => {
+    server.use(status('PENDING'));
+    renderFrame();
+
+    const tokens = screen
+      .getByTitle('Formulario seguro de pago')
+      .getAttribute('sandbox')
+      ?.split(' ');
+    expect(tokens).toContain('allow-top-navigation-by-user-activation');
+    expect(tokens).not.toContain('allow-top-navigation');
+  });
+
   it('ignora mensajes de otro origen: no cambia de estado ni consulta el estado', async () => {
     let polled = 0;
     server.use(

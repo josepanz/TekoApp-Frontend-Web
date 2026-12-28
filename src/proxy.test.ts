@@ -1,5 +1,5 @@
 import { NextRequest } from 'next/server';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { proxy } from './proxy';
 
 function makeRequest(pathname: string, { hasSession = false } = {}) {
@@ -20,6 +20,21 @@ describe('proxy', () => {
 
     // Assert
     expect(response.headers.get('location')).toBeNull();
+  });
+
+  it('arma la CSP con los orígenes de PAYMENT_GATEWAY_ORIGINS', () => {
+    // Arrange
+    vi.stubEnv('PAYMENT_GATEWAY_ORIGINS', 'https://checkout.example.test');
+
+    // Act
+    const csp = proxy(makeRequest('/login')).headers.get(
+      'Content-Security-Policy',
+    );
+
+    // Assert
+    expect(csp).toMatch(/frame-src [^;]*https:\/\/checkout\.example\.test/);
+    expect(csp).toMatch(/form-action [^;]*https:\/\/checkout\.example\.test/);
+    vi.unstubAllEnvs();
   });
 
   it('deja pasar /login sin sesión', () => {

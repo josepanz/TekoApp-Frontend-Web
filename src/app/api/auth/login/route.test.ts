@@ -1,0 +1,59 @@
+/**
+ * Suite: BFF `POST /api/auth/login` - headers enviados al backend.
+ * Casos: CP-WEB-SEC-333 (ver test/qa/casos/CP-SEC.md)
+ * Tipo: unitaria   Prioridad: P1
+ * Precondiciones: `fetch`, `env` y el cifrado RSA mockeados; sin backend real.
+ */
+import { NextRequest } from 'next/server';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+vi.mock('@/core/config/env', () => ({
+  env: {
+    BACKEND_API_URL: 'http://backend.test/api',
+    BACKEND_CLIENT_ID: 'tekoapp-web',
+    BACKEND_CLIENT_SECRET: 's3cret',
+    BFF_FORWARD_SECRET: 'secreto-bff',
+  },
+}));
+vi.mock('@/core/auth/rsa-encrypt', () => ({
+  encryptPassword: () => 'cifrado',
+}));
+vi.mock('@/core/logging/logger', () => ({
+  logger: { error: vi.fn(), info: vi.fn(), warn: vi.fn(), debug: vi.fn() },
+}));
+
+import { POST } from './route';
+
+describe('POST /api/auth/login', () => {
+  beforeEach(() => vi.restoreAllMocks());
+
+  it('envía la IP real y la clave del BFF, no los X-Teko-* del navegador', async () => {
+    // Arrange
+    const fetchMock = vi
+      .spyOn(globalThis, 'fetch')
+      .mockImplementation(
+        async () => new Response(JSON.stringify({ nonce: 'n-1' })),
+      );
+    const request = new NextRequest('http://localhost:3000/api/auth/login', {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json',
+        'x-forwarded-for': '203.0.113.7',
+        'x-teko-client-ip': '1.2.3.4',
+        'x-teko-bff-key': 'inventado',
+      },
+      body: JSON.stringify({ email: 'a@b.com', password: 'x' }),
+    });
+
+    // Act
+    await POST(request);
+
+    // Assert
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    for (const [, init] of fetchMock.mock.calls) {
+      const headers = new Headers(init?.headers);
+      expect(headers.get('x-teko-client-ip')).toBe('203.0.113.7');
+      expect(headers.get('x-teko-bff-key')).toBe('secreto-bff');
+    }
+  });
+});

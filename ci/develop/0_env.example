@@ -13,6 +13,10 @@ BACKEND_CLIENT_ID=tekoapp-web
 BACKEND_CLIENT_SECRET=
 BACKEND_JWT_PUBLIC_KEY="-----BEGIN PUBLIC KEY-----\n...\n-----END PUBLIC KEY-----\n"
 BACKEND_SOCKET_URL=https://dev-tekoapp.com.py
+# Opcional: secreto compartido con el backend para informar la IP del cliente
+BFF_FORWARD_SECRET=
+# Orígenes de la pasarela permitidos por la CSP (separados por comas)
+PAYMENT_GATEWAY_ORIGINS=https://test-checkout.dinelco.com.py
 
 NEXT_PUBLIC_APP_URL=https://dev-tekoapp.com.py
 NEXT_PUBLIC_GOOGLE_MAPS_API_KEY=AIzaSy...

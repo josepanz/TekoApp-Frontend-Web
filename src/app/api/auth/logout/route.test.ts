@@ -13,6 +13,7 @@ vi.mock('@/core/config/env', () => ({
     BACKEND_API_URL: 'http://backend.test/api',
     BACKEND_CLIENT_ID: 'tekoapp-web',
     BACKEND_CLIENT_SECRET: 's3cret',
+    BFF_FORWARD_SECRET: 'secreto-bff',
   },
 }));
 vi.mock('@/core/logging/logger', () => ({
@@ -57,6 +58,28 @@ describe('POST /api/auth/logout', () => {
     expect(headers.Cookie).toBe('refreshToken=rt-123');
     expect(response.status).toBe(200);
     expect(clearedCookies(response)).toHaveLength(2);
+  });
+
+  it('CP-WEB-SEC-333: envía la IP real y la clave del BFF, no los X-Teko-* del navegador', async () => {
+    const fetchMock = vi
+      .spyOn(globalThis, 'fetch')
+      .mockResolvedValue(new Response(null, { status: 204 }));
+
+    await POST(
+      new NextRequest('http://localhost:3000/api/auth/logout', {
+        method: 'POST',
+        headers: {
+          'x-forwarded-for': '203.0.113.7',
+          'x-teko-client-ip': '1.2.3.4',
+          'x-teko-bff-key': 'inventado',
+        },
+      }),
+    );
+
+    const [, init] = fetchMock.mock.calls[0] as [string, RequestInit];
+    const headers = new Headers(init.headers);
+    expect(headers.get('x-teko-client-ip')).toBe('203.0.113.7');
+    expect(headers.get('x-teko-bff-key')).toBe('secreto-bff');
   });
 
   it('CP-WEB-AUTH-007: limpia las cookies aunque el backend responda 500', async () => {

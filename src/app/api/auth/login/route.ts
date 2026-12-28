@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { env } from '@/core/config/env';
 import { encryptPassword } from '@/core/auth/rsa-encrypt';
 import { resolveBackendPath } from '@/core/api-client/backend-paths';
+import { clientIpHeaders } from '@/core/api-client/client-ip';
 import { isBackendEnvelope } from '@/core/api-client/client';
 import { logger } from '@/core/logging/logger';
 import {
@@ -22,12 +23,15 @@ const loginSchema = z.object({
 // Pide al backend un nonce anti-replay de uso único (TTL corto) y lo devuelve. Se manda
 // DENTRO del payload cifrado (ver más abajo) — el backend lo consume atómicamente antes de
 // validar la contraseña, así que un request de login capturado no puede reenviarse tal cual.
-async function fetchLoginNonce(basicAuth: string): Promise<string> {
+async function fetchLoginNonce(
+  basicAuth: string,
+  clientHeaders: Record<string, string>,
+): Promise<string> {
   const response = await fetch(
     `${env.BACKEND_API_URL}/${resolveBackendPath('auth/nonce')}`,
     {
       method: 'POST',
-      headers: { Authorization: `Basic ${basicAuth}` },
+      headers: { Authorization: `Basic ${basicAuth}`, ...clientHeaders },
     },
   );
 
@@ -77,9 +81,11 @@ export async function POST(request: NextRequest): Promise<Response> {
     `${env.BACKEND_CLIENT_ID}:${env.BACKEND_CLIENT_SECRET}`,
   ).toString('base64');
 
+  const clientHeaders = clientIpHeaders(request.headers);
+
   let nonce: string;
   try {
-    nonce = await fetchLoginNonce(basicAuth);
+    nonce = await fetchLoginNonce(basicAuth, clientHeaders);
   } catch (error) {
     logger.error('No se pudo obtener el nonce de login', {
       requestId,
@@ -105,6 +111,7 @@ export async function POST(request: NextRequest): Promise<Response> {
         headers: {
           'Content-Type': 'application/json',
           Authorization: `Basic ${basicAuth}`,
+          ...clientHeaders,
         },
         body: JSON.stringify({
           email,

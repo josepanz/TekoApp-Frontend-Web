@@ -20,7 +20,31 @@ const BASIC_AUTH_PATHS = new Set([
  * esa lista.
  */
 export function resolveBackendPath(path: string): string {
+  if (!path.split('/').every(isSafePathSegment)) {
+    throw new Error('Ruta de backend inválida');
+  }
   return `v1/${path}`;
+}
+
+// Separadores, `?`, `#`, caracteres de control (el parser de URLs los descarta) y puntos o barras
+// que sigan codificados después de una vuelta de decodificación.
+const FORBIDDEN_IN_SEGMENT = /[/\\?#\u0000-\u001f]|%(?:2e|2f|5c)/i;
+
+/** Un segmento de ruta no puede cambiar el destino de la llamada, ni crudo ni decodificado. */
+export function isSafePathSegment(segment: string): boolean {
+  let decoded: string;
+  try {
+    decoded = decodeURIComponent(segment);
+  } catch {
+    return false;
+  }
+  return [segment, decoded].every(
+    (value) =>
+      value !== '' &&
+      value !== '.' &&
+      value !== '..' &&
+      !FORBIDDEN_IN_SEGMENT.test(value),
+  );
 }
 
 export function requiresBasicAuth(path: string): boolean {
