@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { resolveBackendPath } from '@/core/api-client/backend-paths';
 import { isBackendEnvelope } from '@/core/api-client/client';
+import type { components } from '@/core/api-client/types.generated';
 import { clientIpHeaders } from '@/core/api-client/client-ip';
 import { fetchWithSession } from '@/core/auth/refresh';
 import { env } from '@/core/config/env';
@@ -21,12 +22,16 @@ const PROPAGATED_ERRORS: Record<number, string> = {
   429: 'Demasiadas solicitudes',
 };
 
-// TODO: tipar con `types.generated.ts` cuando se regenere con el endpoint nuevo.
+type RealtimeTicketResponse =
+  components['schemas']['CreateRealtimeTicketResponseDTO'];
+
+// El cuerpo se valida igual en runtime: un ticket vacío o ausente es un fallo del backend.
 async function readTicket(response: Response): Promise<string | null> {
   const body: unknown = await response.json().catch(() => null);
   const data: unknown = isBackendEnvelope(body) ? body.data : body;
-  if (!data || typeof data !== 'object' || !('ticket' in data)) return null;
-  return typeof data.ticket === 'string' && data.ticket ? data.ticket : null;
+  if (!data || typeof data !== 'object') return null;
+  const { ticket } = data as Partial<RealtimeTicketResponse>;
+  return typeof ticket === 'string' && ticket ? ticket : null;
 }
 
 export async function GET(request: NextRequest): Promise<Response> {

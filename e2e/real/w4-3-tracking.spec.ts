@@ -70,13 +70,11 @@ async function acceptedService(
   const accept = await pro.post(be(`services/${svc.referenceId}/accept`));
   expect(accept.status(), 'accept').toBe(201);
   const detail = (await json<{
-    professionalId: number;
     professional: { referenceId: string };
   }>(await owner.get(be(`services/${svc.referenceId}`))))!;
   return {
     ref: svc.referenceId,
     title: svc.title,
-    professionalId: detail.professionalId,
     professionalRef: detail.professional.referenceId,
   };
 }
@@ -156,7 +154,7 @@ test.describe('W4-3 Seguimiento', () => {
     const svc = await acceptedService('rest');
     const anon = await pwRequest.newContext({ baseURL });
     for (const path of [
-      `locations/professional/${svc.professionalId}`,
+      `locations/professional/${svc.professionalRef}`,
       'locations/nearby?latitude=-25.26&longitude=-57.57',
       'locations/online-count',
     ]) {
@@ -174,7 +172,7 @@ test.describe('W4-3 Seguimiento', () => {
       ).status(),
       'el profesional publica su posicion',
     ).toBe(200);
-    const exact = be(`locations/professional/${svc.professionalId}`);
+    const exact = be(`locations/professional/${svc.professionalRef}`);
     expect((await clienteB.get(exact)).status(), 'otro cliente').toBe(403);
     expect(
       (await cliente.get(exact)).status(),
