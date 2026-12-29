@@ -85,7 +85,7 @@ test.describe('W5-1 Solicitudes de reembolso', () => {
       'Rechazar',
       'El servicio figura completado',
     );
-    await expect(staff.getByText('Rechazada')).toBeVisible();
+    await expect(staff.getByText('Rechazada', { exact: true })).toBeVisible();
 
     await client.reload();
     await expect(
@@ -109,12 +109,12 @@ test.describe('W5-1 Solicitudes de reembolso', () => {
       'Aprobar',
       'Verificado con el profesional',
     );
-    await expect(staff.getByText('Aprobada')).toBeVisible();
+    await expect(staff.getByText('Aprobada', { exact: true })).toBeVisible();
     await captureScreen(staff, 'admin-refund-request-aprobada');
     await scanA11y(staff, 'admin-refund-request-aprobada');
 
     await client.reload();
-    await expect(client.getByText('Aprobada')).toBeVisible();
+    await expect(client.getByText('Aprobada', { exact: true })).toBeVisible();
     await expect(
       client.getByText('Reembolsado', { exact: true }),
     ).toBeVisible();

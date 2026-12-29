@@ -384,9 +384,9 @@ test.describe('W4-4 Cumplimiento', () => {
   }) => {
     const anon = await pwRequestAnon(baseURL);
     for (const path of [
-      'analytics/dashboard',
-      'analytics/categories',
-      'roles',
+      'admin/analytics/dashboard',
+      'admin/analytics/categories',
+      'admin/roles',
     ]) {
       expect((await anon.get(be(path))).status(), `anonimo ${path}`).toBe(401);
     }
@@ -396,9 +396,9 @@ test.describe('W4-4 Cumplimiento', () => {
       [clienteB, 'cliente_b'],
     ] as const) {
       for (const path of [
-        'analytics/dashboard',
-        'analytics/categories',
-        'roles',
+        'admin/analytics/dashboard',
+        'admin/analytics/categories',
+        'admin/roles',
       ]) {
         expect((await who.get(be(path))).status(), `${label} ${path}`).toBe(
           403,
