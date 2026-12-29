@@ -56,11 +56,11 @@ La documentación compartida por los tres repos vive en [`openspec/ecosystem/`](
 
 ## Ecosistema de repositorios
 
-| Componente                  | Repositorio                                                           | Stack                                     |
-| --------------------------- | --------------------------------------------------------------------- | ----------------------------------------- |
-| **Backend Core**            | [TekoApp-Backend](https://github.com/josepanz/TekoApp-Backend)        | NestJS 10, Prisma, Mongoose, Redis, Sharp |
-| **Mobile App**              | [TekoApp-Mobile](https://github.com/josepanz/TekoApp-Frontend-Mobile) | Flutter 3, Riverpod, go_router, dio       |
-| **Web Admin** _(este repo)_ | TekoApp-Web                                                           | Next.js 16, shadcn/ui, TanStack Query     |
+| Componente                  | Repositorio                                                          | Stack                                     |
+| --------------------------- | -------------------------------------------------------------------- | ----------------------------------------- |
+| **Backend Core**            | [TekoApp-Backend](https://github.com/tekoapp/TekoApp-Backend)        | NestJS 10, Prisma, Mongoose, Redis, Sharp |
+| **Mobile App**              | [TekoApp-Mobile](https://github.com/tekoapp/TekoApp-Frontend-Mobile) | Flutter 3, Riverpod, go_router, dio       |
+| **Web Admin** _(este repo)_ | TekoApp-Web                                                          | Next.js 16, shadcn/ui, TanStack Query     |
 
 ---
 
@@ -146,7 +146,7 @@ backend, riesgos conocidos a validar con el equipo de backend) en
 **Requisitos:** Node.js 22+, pnpm 10+, y `TekoApp-Backend` corriendo (ver su propio README).
 
 ```bash
-git clone https://github.com/josepanz/TekoApp-Frontend-Web.git
+git clone https://github.com/tekoapp/TekoApp-Frontend-Web.git
 cd TekoApp-Frontend-Web
 pnpm install
 
