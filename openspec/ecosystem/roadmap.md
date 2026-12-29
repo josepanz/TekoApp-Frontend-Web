@@ -23,7 +23,7 @@ eje del trabajo. La Fase S corre **en paralelo**, sin frenarlas, y cada oleada a
 Cada oleada W suma sus casos de seguridad: IDOR negativo, auth de WebSockets, límites y rate
 limit en los módulos que toca. Ninguna oleada arranca sin la orden de José.
 
-**Roles:** el orquestador audita y valida contra el código, el agente de código implementa y el de documentación documenta.
+**Roles:** Opus audita y valida contra el código, Sonnet implementa y Haiku documenta.
 
 ---
 
@@ -107,7 +107,7 @@ Recomendada antes de promover a `master` y antes de activar Dinelco real.
 
 ### S2. Revisión manual guiada por OWASP Top 10 (2021) y API Top 10 (2023)
 
-El orquestador audita contra el código; un hallazgo por tarea.
+Opus audita contra el código; un hallazgo por tarea.
 
 - [ ] **A01 / API1 / API5 — Control de acceso e IDOR**
   - [ ] Matriz endpoint × rol × dueño: cada endpoint con `referenceId` probado con otro usuario,
@@ -183,7 +183,7 @@ El orquestador audita contra el código; un hallazgo por tarea.
 
 ### S3. Calidad de diseño: SOLID, KISS, DRY y YAGNI
 
-El orquestador audita, el agente de código refactoriza con tests.
+Opus audita, Sonnet refactoriza con tests.
 
 - [ ] Reglas de arquitectura automáticas con `dependency-cruiser` en Backend y Web:
   - [ ] `api/*` nunca importa Prisma.
@@ -201,7 +201,7 @@ El orquestador audita, el agente de código refactoriza con tests.
 
 ### S4. Correr, clasificar y crear tareas
 
-El agente de documentación documenta; el orquestador valida cada hallazgo contra el código.
+Haiku documenta; Opus valida cada hallazgo contra el código.
 
 - [ ] Primera corrida completa de S1 en los tres repos, con su informe en `test/qa/informes/`
   según [`qa-doc-standard.md`](qa-doc-standard.md).
@@ -269,7 +269,7 @@ Todo lo necesario para arrancar una oleada en frío, sin depender de una convers
    de trailers `Co-Authored-By`.
 6. Cierre:
    - 3 corridas consecutivas en verde e informes en `test/qa/informes/`;
-   - El orquestador valida contra el código, no contra el reporte del agente;
+   - Opus valida contra el código, no contra el reporte del agente;
    - PRs enlazados, backend primero, squash con título `feat:` o `fix:`;
    - merge con el ok de José.
 7. Al cerrar, actualizar `current-state.md` (oleadas, números, defectos) y marcar este roadmap.
@@ -281,8 +281,9 @@ Todo lo necesario para arrancar una oleada en frío, sin depender de una convers
   acceso anónimo y con otro usuario a `locations` y al WebSocket.
 - M8 en Mobile requiere emulador y mock de GPS (`adb emu geo fix`); sin dispositivo, los flujos
   Maestro quedan escritos pero sin correr, como en W1–W3.
-- M9: `USER_CONTENT_LIABILITY` no se exige hoy. Es un hallazgo ya conocido y su corrección espera
-  la decisión del equipo legal; registrarlo, no "arreglarlo" por cuenta propia.
+- M9: `USER_CONTENT_LIABILITY` se exige desde 2026-12-21 (decisión de José): `403 CONSENT_REQUIRED` al
+  crear servicios y calificaciones, salvo `CONSENT_USER_CONTENT_LIABILITY_REQUIRED=false` o que staff
+  no haya publicado ninguna versión activa.
 - Pendiente de Mobile que pasa a W5: aplicar el cupón con el mismo precio que calcula
   el servidor (oferta aceptada o precio fijo), no con `finalAmount ?? totalAmount`.
 - Sumar desde la Fase S: IDOR negativo en ratings, propinas y disputas, y auth del WebSocket.
@@ -398,7 +399,7 @@ Obligatoria para facturar en Paraguay. Hoy `TaxConfig` tiene el IVA en 0 y no ha
 
 ## Decisiones de José o de terceros
 
-- [ ] **Legal:** exigir `USER_CONTENT_LIABILITY`, más una política de privacidad y retención
+- [ ] **Legal:** (`USER_CONTENT_LIABILITY` ya se exige por defecto desde 2026-12-21; falta el texto legal real), más una política de privacidad y retención
   alineada con los datos sensibles de S0.
 - [ ] **Producto:** permiso del rol compliance para listar usuarios.
 - [ ] **Fiscal:** `TaxConfig` y SIFEN (sección anterior).
