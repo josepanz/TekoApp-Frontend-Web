@@ -24,6 +24,7 @@ permissions:
 jobs:
   codeql:
     name: CodeQL (javascript-typescript)
+    if: vars.ACTIONS_ENABLED != 'false' && (github.event.repository.private != true || vars.ACTIONS_ON_PRIVATE == 'true') && vars.SECURITY_SCAN_ENABLED != 'false' && (github.event_name != 'schedule' || vars.SECURITY_SCHEDULE_ENABLED == 'true')
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
@@ -45,6 +46,7 @@ jobs:
 
   semgrep:
     name: Semgrep (OWASP, TypeScript, React, Next.js, secretos, XSS)
+    if: vars.ACTIONS_ENABLED != 'false' && (github.event.repository.private != true || vars.ACTIONS_ON_PRIVATE == 'true') && vars.SECURITY_SCAN_ENABLED != 'false' && (github.event_name != 'schedule' || vars.SECURITY_SCHEDULE_ENABLED == 'true')
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
@@ -77,6 +79,7 @@ jobs:
 
   gitleaks:
     name: gitleaks (historia completa)
+    if: vars.ACTIONS_ENABLED != 'false' && (github.event.repository.private != true || vars.ACTIONS_ON_PRIVATE == 'true') && vars.SECURITY_SCAN_ENABLED != 'false' && (github.event_name != 'schedule' || vars.SECURITY_SCHEDULE_ENABLED == 'true')
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -92,6 +95,7 @@ jobs:
 
   dependencias:
     name: Dependencias (pnpm audit + Trivy fs)
+    if: vars.ACTIONS_ENABLED != 'false' && (github.event.repository.private != true || vars.ACTIONS_ON_PRIVATE == 'true') && vars.SECURITY_SCAN_ENABLED != 'false' && (github.event_name != 'schedule' || vars.SECURITY_SCHEDULE_ENABLED == 'true')
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -141,6 +145,7 @@ jobs:
 
   infra:
     name: Infra (hadolint + kube-linter)
+    if: vars.ACTIONS_ENABLED != 'false' && (github.event.repository.private != true || vars.ACTIONS_ON_PRIVATE == 'true') && vars.SECURITY_SCAN_ENABLED != 'false' && (github.event_name != 'schedule' || vars.SECURITY_SCHEDULE_ENABLED == 'true')
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
