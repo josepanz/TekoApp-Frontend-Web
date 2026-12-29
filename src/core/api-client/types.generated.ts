@@ -7815,7 +7815,7 @@ export interface components {
             isActive?: boolean;
         };
         CreateProfessionalDocumentRequestDTO: {
-            /** @description referenceId (UUID) del ProfessionalDocumentTypes del catálogo — nunca el id interno, ver .claude/rules/database-conventions.md */
+            /** @description referenceId (UUID) del ProfessionalDocumentTypes del catálogo — nunca el id interno, ver .agents/rules/database-conventions.md */
             professionalDocumentTypeReferenceId: string;
             /** @description Fecha de emisión declarada del documento */
             issuedAt?: string;

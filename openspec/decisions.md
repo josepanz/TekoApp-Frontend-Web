@@ -101,7 +101,7 @@ estaban expuestos por la Fase 0005 del backend (mismo día).
 
 **Resolución de enlace a la entidad — solo 2 `entityType` con ruta real hoy**, igual criterio que
 la Fase 0005 del backend y la 0011 de mobile: `SERVICE_DESCRIPTION` → `/admin/services/:id`
-(`Services.id` YA ES el UUID, no `referenceId` — ver `TekoApp-Backend/.claude/rules/database-conventions.md`)
+(`Services.id` YA ES el UUID, no `referenceId` — ver `TekoApp-Backend/.agents/rules/database-conventions.md`)
 y `PROFESSIONAL_DESCRIPTION` → `/admin/professionals/:referenceId`. `BUDGET_OPTION`/`PROGRESS_NOTE`/
 `IMAGE`/`OTHER` caen al fallback "Ver detalle no disponible" (spec explícita) hasta que exista un
 admin para ese tipo de contenido.

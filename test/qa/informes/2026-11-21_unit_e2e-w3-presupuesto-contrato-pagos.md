@@ -439,7 +439,7 @@ Ninguno en esta corrida unitaria. Los defectos de la ola W3b se detallan en el i
 
 - 507 pruebas en 126 archivos (68 casos nuevos de W3b con encabezado §4 y CP- en `casos/`), 0 flaky. Código bajo prueba f2ad396.
 - El aviso de jsdom "Not implemented: navigation to another Document" es ruido previo (no sale de los archivos nuevos, verificado uno por uno).
-- Ejecutado por el agente Sonnet 5.5 (Claude Code).
+- Ejecución local automatizada.
 
 ## 5. Evidencia
 

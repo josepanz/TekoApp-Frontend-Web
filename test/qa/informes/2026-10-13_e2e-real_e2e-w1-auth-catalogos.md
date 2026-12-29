@@ -8,7 +8,7 @@
 | Commit         | 1d62658                                                                                                                                                                                                                                                                                      |
 | Entorno        | local: backend REAL de e2e (TekoApp-Backend `pnpm e2e:up/e2e:seed/e2e:serve`, http://localhost:3100) + build standalone de Next en 127.0.0.1:3002 (`scripts/e2e-real/serve.mjs`), Chromium (Version 1.61.1), Node v22.16.0, win32. Claves RSA y secret leídos en el arranque, no commiteados |
 | Comando exacto | `pnpm qa:e2e-real` → `pnpm exec playwright test -c playwright.real.config.ts --reporter=html,json`                                                                                                                                                                                           |
-| Ejecutor       | Claude Sonnet 5.5 (agente)                                                                                                                                                                                                                                                                   |
+| Ejecutor       | ejecución local automatizada                                                                                                                                                                                                                                                                 |
 
 ## 1. Resumen
 

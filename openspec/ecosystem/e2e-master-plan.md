@@ -1,6 +1,6 @@
 # TekoApp — Plan maestro E2E real (frontend ↔ backend) + auditoría de ingeniería y UI/UX
 
-Fecha: 2026-10-12 · Orquestador: Opus · Ejecutores: Sonnet (infra/código/fixes) y Haiku (flujos declarativos, capturas, checklists, docs).
+Fecha: 2026-10-12 · Orquestador: agente principal · Ejecutores: agentes de código (infra/código/fixes) y de documentación (flujos declarativos, capturas, checklists, docs).
 
 Complementa (no reemplaza) los planes por tier ya existentes:
 `TekoApp-Backend/openspec/specs/e2e-test-plan.md`, `TekoApp-Frontend-Web/openspec/specs/e2e-test-plan.md`,
@@ -38,7 +38,7 @@ Riesgos ya conocidos que **deben** convertirse en casos de prueba (ver M-IDs aba
 1. **Entorno aislado y descartable.** Nunca correr E2E contra Supabase compartido (tiene datos reales).
    El stack se levanta con `docker compose` local, se siembra y se destruye.
 2. **Bloqueante primero y solo.** M0 (entorno) y M1 (auth) congelan todo lo demás hasta cerrar.
-3. **Una sesión por workflow, un agente Sonnet por repo.** Opus valida contra el código (`git show --stat`,
+3. **Una sesión por workflow, un agente de código por repo.** El orquestador valida contra el código (`git show --stat`,
    grep, reportes de Playwright o Maestro), nunca contra lo que dice el agente.
 4. **Datos por API, no por DB.** Cada suite arma sus precondiciones con llamadas HTTP (fixtures de API),
    así el test también valida el contrato. Seed solo para catálogos, roles y el admin.
@@ -52,13 +52,13 @@ Riesgos ya conocidos que **deben** convertirse en casos de prueba (ver M-IDs aba
 
 | Capa | Herramienta | Por qué | Quién la escribe |
 |---|---|---|---|
-| Backend API | Jest + supertest contra el stack de compose (`test/e2e-real/`, config `jest-e2e-real.json`) | Mismo runner del repo, sin dependencia nueva | Sonnet |
-| Web ↔ Backend | Playwright, **proyecto nuevo** `playwright.real.config.ts` (webServer = Next standalone + backend real). Se reutilizan los specs actuales vía fixtures; el fake-backend queda para CI rápido | El BFF y las cookies solo se prueban de verdad con el backend real | Sonnet (infra), Haiku (specs simples con page objects ya hechos) |
-| Mobile ↔ Backend | **Maestro** (flujos YAML) sobre emulador Android → `API_BASE_URL=http://10.0.2.2:3000/...`. `integration_test` solo si Maestro no alcanza (GPS mock, socket) | El YAML es barato y lo escribe bien Haiku; da capturas y video nativos | Haiku (flujos), Sonnet (infra, `testID`/`Semantics` faltantes) |
-| Cross-client | Orquestador Node (`e2e-cross/`) que corre Playwright y Maestro en secuencia sobre el mismo stack, compartiendo un `run-context.json` (ids creados) | Es el único lugar donde se prueba "cliente en Mobile → profesional en Web → admin en Web" | Sonnet |
-| Performance | k6 (API, carga ligera), Lighthouse CI + `@next/bundle-analyzer` (Web), Flutter DevTools / `flutter drive --profile` (frames), `EXPLAIN ANALYZE` (Postgres) | Mediciones baratas y reproducibles | Sonnet corre, Opus analiza |
-| a11y | `@axe-core/playwright` en cada página de Web; Maestro `assertVisible` por label + Accessibility Scanner en Android | La a11y de Mobile hoy es baja (~15 usos de Semantics) | Haiku |
-| Visual | Capturas de Playwright y Maestro por pantalla, en claro/oscuro, mobile/desktop → `artifacts/ui/<modulo>/` | Insumo para la auditoría UI/UX (§6) | Haiku captura, Opus audita |
+| Backend API | Jest + supertest contra el stack de compose (`test/e2e-real/`, config `jest-e2e-real.json`) | Mismo runner del repo, sin dependencia nueva | Código |
+| Web ↔ Backend | Playwright, **proyecto nuevo** `playwright.real.config.ts` (webServer = Next standalone + backend real). Se reutilizan los specs actuales vía fixtures; el fake-backend queda para CI rápido | El BFF y las cookies solo se prueban de verdad con el backend real | Código (infra), Documentación (specs simples con page objects ya hechos) |
+| Mobile ↔ Backend | **Maestro** (flujos YAML) sobre emulador Android → `API_BASE_URL=http://10.0.2.2:3000/...`. `integration_test` solo si Maestro no alcanza (GPS mock, socket) | El YAML es barato y lo escribe bien el agente de documentación; da capturas y video nativos | Documentación (flujos), Código (infra, `testID`/`Semantics` faltantes) |
+| Cross-client | Orquestador Node (`e2e-cross/`) que corre Playwright y Maestro en secuencia sobre el mismo stack, compartiendo un `run-context.json` (ids creados) | Es el único lugar donde se prueba "cliente en Mobile → profesional en Web → admin en Web" | Código |
+| Performance | k6 (API, carga ligera), Lighthouse CI + `@next/bundle-analyzer` (Web), Flutter DevTools / `flutter drive --profile` (frames), `EXPLAIN ANALYZE` (Postgres) | Mediciones baratas y reproducibles | Código corre, el orquestador analiza |
+| a11y | `@axe-core/playwright` en cada página de Web; Maestro `assertVisible` por label + Accessibility Scanner en Android | La a11y de Mobile hoy es baja (~15 usos de Semantics) | Documentación |
+| Visual | Capturas de Playwright y Maestro por pantalla, en claro/oscuro, mobile/desktop → `artifacts/ui/<modulo>/` | Insumo para la auditoría UI/UX (§6) | Documentación captura, el orquestador audita |
 
 ---
 
@@ -102,14 +102,14 @@ frío (Render: skeleton y timeout razonable).
 
 | Oleada | Contenido | Agentes en paralelo | DoD |
 |---|---|---|---|
-| **W0** | M0 completo + smoke (health, login admin por API, por Web y por Mobile) | 1 Sonnet (Backend), luego 1 Sonnet (Web) + 1 Sonnet (Mobile: Maestro, appId, `testID`) | `e2e:up && e2e:seed` idempotente; los 3 smoke en verde 3 corridas seguidas |
-| **W1** | M1 + M2 en B, W y M | 3 Sonnet (uno por repo) | matriz de error de auth en verde; 403 renderizado |
-| **W2** | M3 + M4 + harness cross-client | Sonnet (cross) + Haiku (flujos Maestro) | flujo "postulación → aprobación → servicio completado" cross-client verde |
-| **W3** | M5 + M6 (+ k6 de pagos) | Sonnet Backend + Sonnet Web + Haiku Mobile | idempotencia y race 20/20; IDOR negativo |
-| **W4** | M7 + M8 + M9 | Haiku (flujos) + Sonnet (WS y GPS) | anonimato verificado en todas las respuestas; WS sin JWT rechazado |
-| **W5** | M10 + M11 + a11y y capturas completas | Haiku | axe sin violaciones *serious/critical*; set de capturas completo |
-| **W6** | Auditoría de performance + UI/UX (§5, §6) → backlog priorizado | Opus analiza, Haiku documenta | backlog en `openspec/changes/` de cada repo |
-| **W7** | CI: e2e-real nightly (compose en GitHub Actions) en Backend y Web; Maestro manual. **Aprobado por José el 2026-12-10, al final.** Detalle en §8c | Sonnet | job nightly verde, artefactos subidos, switch on/off probado |
+| **W0** | M0 completo + smoke (health, login admin por API, por Web y por Mobile) | 1 agente (Backend), luego 1 agente (Web) + 1 agente (Mobile: Maestro, appId, `testID`) | `e2e:up && e2e:seed` idempotente; los 3 smoke en verde 3 corridas seguidas |
+| **W1** | M1 + M2 en B, W y M | 3 agentes de código (uno por repo) | matriz de error de auth en verde; 403 renderizado |
+| **W2** | M3 + M4 + harness cross-client | Código (cross) + Documentación (flujos Maestro) | flujo "postulación → aprobación → servicio completado" cross-client verde |
+| **W3** | M5 + M6 (+ k6 de pagos) | Código Backend + Código Web + Documentación Mobile | idempotencia y race 20/20; IDOR negativo |
+| **W4** | M7 + M8 + M9 | Documentación (flujos) + Código (WS y GPS) | anonimato verificado en todas las respuestas; WS sin JWT rechazado |
+| **W5** | M10 + M11 + a11y y capturas completas | Documentación | axe sin violaciones *serious/critical*; set de capturas completo |
+| **W6** | Auditoría de performance + UI/UX (§5, §6) → backlog priorizado | El orquestador analiza, documentación documenta | backlog en `openspec/changes/` de cada repo |
+| **W7** | CI: e2e-real nightly (compose en GitHub Actions) en Backend y Web; Maestro manual. **Aprobado por José el 2026-12-10, al final.** Detalle en §8c | Código | job nightly verde, artefactos subidos, switch on/off probado |
 
 ### §8c W7 — e2e nightly configurable (decisión de José, 2026-12-10)
 - Workflow `.github/workflows/e2e-nightly.yml` en Backend y Web: `schedule` (cron `0 6 * * *` = 03:00 PY) + `workflow_dispatch` (manual).
@@ -169,7 +169,7 @@ encontrados se registran como hallazgos (§7) y **no** se arreglan dentro del ag
 | U8 | Ambos | Contratos y bitácora con UI de staff mínima | warn | contrato: visor PDF + timeline de firmas; bitácora: timeline con fotos (estilo Uber) |
 | U9 | Web | Filtros de consent-audit son inputs de id plano | warn | combobox con búsqueda (usuario/país) |
 
-### 6.3 Checklist por pantalla (lo completa Haiku con las capturas y lo valida Opus)
+### 6.3 Checklist por pantalla (lo completa el agente de documentación con las capturas y lo valida el orquestador)
 
 Jerarquía visual (1 CTA primario) · espaciado en la escala de tokens · tipografía (máx. 3 tamaños por vista) · estados
 loading/vacío/error/éxito · feedback < 100 ms al tocar · formularios (validación inline, teclado correcto, autofill) ·
@@ -185,7 +185,7 @@ Puntaje por pantalla de 1 a 5 en cada ítem → heatmap de pantallas peor puntua
 
 - Cada agente escribe `e2e-reports/<oleada>/<repo>.md` con: casos (✅/❌), evidencia (ruta del artefacto),
   hallazgos `F-<módulo>-<n>` con severidad, repro y archivo sospechoso.
-- Opus valida cada ❌ y cada "cerrado" contra el código y los artefactos, y consolida en `e2e-reports/BACKLOG.md`.
+- El orquestador valida cada ❌ y cada "cerrado" contra el código y los artefactos, y consolida en `e2e-reports/BACKLOG.md`.
 - Los hallazgos de producto pasan a `openspec/changes/` del repo dueño, siguiendo la convención existente.
 
 ---
@@ -196,7 +196,7 @@ Puntaje por pantalla de 1 a 5 en cada ítem → heatmap de pantallas peor puntua
 > por oleada: [`roadmap.md`](roadmap.md), sección "Cómo retomar cada oleada".
 
 ```
-Repo: <ruta> · Rama: test/e2e-w<N>-<tema> (misma en los 3 repos, desde develop actualizado) · Modelo: <sonnet|haiku>
+Repo: <ruta> · Rama: test/e2e-w<N>-<tema> (misma en los 3 repos, desde develop actualizado) · Rol: <código|documentación>
 Contexto ya verificado (no re-explorar): <3-5 líneas de current-state.md y de §3 relevantes>
 Objetivo: <casos del módulo M#> en <herramienta>, contra el stack e2e local (`pnpm e2e:up` + `pnpm e2e:seed`).
 Trampas: <de la tabla §3 y de las notas de la oleada en roadmap.md>
@@ -206,7 +206,7 @@ NO tocar: otros repos, Supabase ni Dinelco real, .env reales, ramas develop/qa/m
 QA: documento en test/qa/ según openspec/ecosystem/qa-doc-standard.md (casos CP-*, informe por corrida,
   comentario de trazabilidad en cada test nuevo o tocado).
 DoD: <criterio de la oleada>; 3 corridas verdes seguidas; 0 errores en lint, types y tests.
-Commits: Conventional Commits en español, sin Co-Authored-By. Sin push ni PR: los abre Opus tras validar.
+Commits: Conventional Commits en español, sin Co-Authored-By. Sin push ni PR: los abre el orquestador tras validar.
 Al terminar: matar solo los PIDs propios y dejar el stack abajo si se pide (`pnpm e2e:down`).
 ```
 

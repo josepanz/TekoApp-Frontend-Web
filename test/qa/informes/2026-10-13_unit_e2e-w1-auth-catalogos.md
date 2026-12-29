@@ -8,7 +8,7 @@
 | Commit         | 1d62658                                                                                                                                                                                                                                                       |
 | Entorno        | jsdom (local), Node v22.16.0, vitest vitest/4.1.10 win32-x64 node-v22.16.0, win32                                                                                                                                                                             |
 | Comando exacto | `pnpm qa:unit` → `pnpm exec vitest run --reporter=json --outputFile=test/qa/informes/artefactos/unit.json --coverage.enabled --coverage.reporter=json-summary --coverage.reporter=html --coverage.reportsDirectory=test/qa/informes/artefactos/unit-coverage` |
-| Ejecutor       | Claude Sonnet 5.5 (agente)                                                                                                                                                                                                                                    |
+| Ejecutor       | ejecución local automatizada                                                                                                                                                                                                                                  |
 
 ## 1. Resumen
 

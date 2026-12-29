@@ -7,7 +7,7 @@
 | Rama           | test/e2e-w3-presupuesto-contrato-pagos                                                               |
 | Entorno        | Windows 11, Chromium (Playwright), Node v22.16.0; fake-backend `FAKE_SEED=visual` + build standalone |
 | Comando exacto | `pnpm test:visual` (×3 seguidas, sin cambios) — `playwright test -c playwright.visual.config.ts`     |
-| Ejecutor       | agente Sonnet 5.5 (Claude Code)                                                                      |
+| Ejecutor       | ejecución local automatizada                                                                         |
 | Baselines      | 92 PNG en `e2e/visual/__screenshots__/`, generadas con `pnpm test:visual:update` en Windows/Chromium |
 
 ## 1. Resumen

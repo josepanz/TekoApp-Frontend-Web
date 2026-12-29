@@ -23,7 +23,7 @@ eje del trabajo. La Fase S corre **en paralelo**, sin frenarlas, y cada oleada a
 Cada oleada W suma sus casos de seguridad: IDOR negativo, auth de WebSockets, límites y rate
 limit en los módulos que toca. Ninguna oleada arranca sin la orden de José.
 
-**Roles:** Opus audita y valida contra el código, Sonnet implementa y Haiku documenta.
+**Roles:** el orquestador audita y valida contra el código, el agente de código implementa y el de documentación documenta.
 
 ---
 
@@ -107,7 +107,7 @@ Recomendada antes de promover a `master` y antes de activar Dinelco real.
 
 ### S2. Revisión manual guiada por OWASP Top 10 (2021) y API Top 10 (2023)
 
-Opus audita contra el código; un hallazgo por tarea.
+El orquestador audita contra el código; un hallazgo por tarea.
 
 - [ ] **A01 / API1 / API5 — Control de acceso e IDOR**
   - [ ] Matriz endpoint × rol × dueño: cada endpoint con `referenceId` probado con otro usuario,
@@ -183,7 +183,7 @@ Opus audita contra el código; un hallazgo por tarea.
 
 ### S3. Calidad de diseño: SOLID, KISS, DRY y YAGNI
 
-Opus audita, Sonnet refactoriza con tests.
+El orquestador audita, el agente de código refactoriza con tests.
 
 - [ ] Reglas de arquitectura automáticas con `dependency-cruiser` en Backend y Web:
   - [ ] `api/*` nunca importa Prisma.
@@ -201,7 +201,7 @@ Opus audita, Sonnet refactoriza con tests.
 
 ### S4. Correr, clasificar y crear tareas
 
-Haiku documenta; Opus valida cada hallazgo contra el código.
+El agente de documentación documenta; el orquestador valida cada hallazgo contra el código.
 
 - [ ] Primera corrida completa de S1 en los tres repos, con su informe en `test/qa/informes/`
   según [`qa-doc-standard.md`](qa-doc-standard.md).
@@ -253,7 +253,7 @@ Todo lo necesario para arrancar una oleada en frío, sin depender de una convers
 | Estado real, defectos ya corregidos y decisiones | [`current-state.md`](current-state.md) |
 | Cómo documentar cada corrida | [`qa-doc-standard.md`](qa-doc-standard.md) y `test/qa/` de cada repo |
 | Ramas, PRs y versiones | [`gitflow.md`](gitflow.md) |
-| Reglas técnicas de cada repo | `.github/CONTRIBUTING.md` y `.claude/rules/` |
+| Reglas técnicas de cada repo | `.github/CONTRIBUTING.md` y `.agents/rules/` |
 
 **Checklist de arranque (cada oleada)**
 
@@ -269,7 +269,7 @@ Todo lo necesario para arrancar una oleada en frío, sin depender de una convers
    de trailers `Co-Authored-By`.
 6. Cierre:
    - 3 corridas consecutivas en verde e informes en `test/qa/informes/`;
-   - Opus valida contra el código, no contra el reporte del agente;
+   - El orquestador valida contra el código, no contra el reporte del agente;
    - PRs enlazados, backend primero, squash con título `feat:` o `fix:`;
    - merge con el ok de José.
 7. Al cerrar, actualizar `current-state.md` (oleadas, números, defectos) y marcar este roadmap.
@@ -295,7 +295,7 @@ Todo lo necesario para arrancar una oleada en frío, sin depender de una convers
 - [ ] Borrar las ramas ya mergeadas.
 - [ ] Cambiar el puerto 58025 de MailHog en `docker-compose.e2e.yml`: Windows lo reserva para
   Hyper-V.
-- [ ] Actualizar `.claude/rules/test.md` del backend: menciona una carpeta `test/mocks/` que no
+- [ ] Actualizar `.agents/rules/test.md` del backend: menciona una carpeta `test/mocks/` que no
   existe.
 
 ## Tokens y repos privados (los configura José)

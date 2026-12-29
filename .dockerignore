@@ -11,4 +11,4 @@ test-results
 .storybook-static
 *.md
 !README.md
-.claude
+.agents

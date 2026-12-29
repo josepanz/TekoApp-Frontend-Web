@@ -3,7 +3,7 @@
 ## Qué se hizo
 
 **Fase 1 (andamiaje):** Next.js 16 + Tailwind 4 + shadcn/ui (Base UI), design tokens propios
-(Style Dictionary), `.claude/` completo (CLAUDE.md, rules, agents, memory, docs), CI/CD (GitHub
+(Style Dictionary), `.agents/` completo (AGENTS.md, rules, agents, memory, docs), CI/CD (GitHub
 Actions + semantic-release + husky/commitlint, mismo patrón que el backend), Dockerfile +
 manifiestos K8s para develop/qa/master, README real.
 
@@ -59,7 +59,7 @@ autorización explícita en cada paso):**
 
 Ver `documentation/context.md` para el estado completo — demasiados archivos para listar
 individualmente en esta sesión de scaffold (fases 1 y 2 completas). Puntos de entrada clave:
-`.claude/documentation/architecture.md` (razonamiento profundo), `src/core/api-client/backend-proxy.ts`,
+`.agents/documentation/architecture.md` (razonamiento profundo), `src/core/api-client/backend-proxy.ts`,
 `src/core/auth/rsa-encrypt.ts` (+ su test), `src/app/(dashboard)/layout.tsx`.
 
 En `TekoApp-Backend`: `.env`, `.env.example`, `ci/*/0_env.example`, `prisma/seed.ts`.

@@ -229,7 +229,7 @@ Exit code del runner: 0.
 - Escaneo axe: 59 páginas por corrida, 0 violaciones serious/critical en las 3 corridas finales (DEF-WEB-018 detectado y corregido durante el desarrollo).
 - Logs (§7, 3 corridas, copias en `artefactos/logs-run1..3`): 0 ERROR/FATAL, 0 5xx y 0 no manejados en backend, Next y los 5 contenedores; los WARN son 4xx de casos negativos esperados.
 - Fake-backend `pnpm test:e2e` 14/14; `pnpm test:visual` 141/141 en 3 corridas consecutivas con 0 diferencias.
-- Ejecutado por el agente Sonnet 5.5 (Claude Code) en modo no interactivo.
+- Ejecución local automatizada en modo no interactivo.
 
 ### Revisión visual
 

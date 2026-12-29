@@ -8,7 +8,7 @@
 | Commit         | df78fa2 (árbol con cambios sin commitear)                                                                                                                                                                                                                                                    |
 | Entorno        | local: backend REAL de e2e (TekoApp-Backend `pnpm e2e:up/e2e:seed/e2e:serve`, http://localhost:3100) + build standalone de Next en 127.0.0.1:3002 (`scripts/e2e-real/serve.mjs`), Chromium (Version 1.61.1), Node v22.16.0, win32. Claves RSA y secret leídos en el arranque, no commiteados |
 | Comando exacto | `pnpm qa:e2e-real` → `pnpm exec playwright test -c playwright.real.config.ts --reporter=html,json`                                                                                                                                                                                           |
-| Ejecutor       | agente Sonnet 5.5 (Claude Code)                                                                                                                                                                                                                                                              |
+| Ejecutor       | ejecución local automatizada                                                                                                                                                                                                                                                                 |
 
 ## 1. Resumen
 
@@ -160,7 +160,7 @@ DEF-BE-049 y DEF-BE-050 ya figuran como abiertos en el repo del backend (promos 
 - Logs (§7, revisados en las 3 corridas, copias en `artefactos/logs-run1..3`): 0 ERROR/FATAL, 0 5xx y 0 no manejados en backend, Next y los 5 contenedores. Los ~220 WARN del backend son 4xx de casos negativos esperados (401 de login inválido, 403/409/400 de los CP- de IDOR, firma fuera de orden, doble pago, segunda disputa) y 404 de `GET /professionals/me` que la Web consulta para cada usuario sin perfil profesional; los 3 WARN de Next son el rechazo del logout y los 401 esperados.
 - Datos: el backend e2e acumula servicios, pagos y promos entre corridas; los specs usan títulos/códigos con sufijo único y `findRowAcrossPages`.
 - Fake-backend: `pnpm test:e2e` 14/14 en verde.
-- Ejecutado por el agente Sonnet 5.5 (Claude Code) en modo no interactivo.
+- Ejecución local automatizada en modo no interactivo.
 
 ## 5. Evidencia
 

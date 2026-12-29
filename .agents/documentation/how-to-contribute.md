@@ -100,7 +100,7 @@ pnpm generate:feature promotion --paginated
 Esto crea automáticamente `api.ts`, `hooks.ts`, `schemas.ts`, la tabla, el diálogo de
 crear/editar, el botón, y la página en `src/app/admin/promotions/page.tsx` — con campos de
 ejemplo (`name`/`description`) que después ajustás a los campos reales del DTO. Ver
-`.claude/rules/typescript.md` sección "Generador de scaffolding" para las opciones completas.
+`.agents/rules/typescript.md` sección "Generador de scaffolding" para las opciones completas.
 
 ### Si es algo distinto de un CRUD tabla (ej. lo que se armó en esta sesión: "mi perfil")
 
@@ -155,9 +155,9 @@ español por default) — no hay URLs tipo `/en/...`, es el mismo patrón en tod
 
 | Pregunta                                                   | Dónde mirar                                             |
 | ---------------------------------------------------------- | ------------------------------------------------------- |
-| "¿Por qué se decidió X arquitectura?"                      | `.claude/documentation/architecture.md`                 |
+| "¿Por qué se decidió X arquitectura?"                      | `.agents/documentation/architecture.md`                 |
 | "¿Cómo hago Y en el día a día?"                            | Este archivo                                            |
-| "¿Cuál es la regla exacta para Z?" (colores, tests, tipos) | `.claude/rules/*.md`                                    |
+| "¿Cuál es la regla exacta para Z?" (colores, tests, tipos) | `.agents/rules/*.md`                                    |
 | "¿Qué decisión de marca se tomó y quién la definió?"       | `brand/` (assets + manual de marca)                     |
 | "¿Qué endpoints expone el backend y qué forma tienen?"     | `src/core/api-client/types.generated.ts` (nunca a mano) |
 
