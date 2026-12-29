@@ -17,6 +17,7 @@ import {
   Sparkles,
   Star,
   UserCog,
+  Undo2,
   Users,
   Wrench,
 } from 'lucide-react';
@@ -93,6 +94,12 @@ export const NAV_ITEMS: NavItem[] = [
     titleKey: 'layout.nav.admin.payments',
     href: '/admin/payments',
     icon: CreditCard,
+    group: 'finance',
+  },
+  {
+    titleKey: 'layout.nav.admin.refundRequests',
+    href: '/admin/refund-requests',
+    icon: Undo2,
     group: 'finance',
   },
   {

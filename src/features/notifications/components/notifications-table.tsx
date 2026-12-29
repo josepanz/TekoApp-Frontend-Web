@@ -29,6 +29,8 @@ const TYPE_VARIANT: Record<
   contract_awaiting_signature: 'outline',
   contract_signed: 'default',
   payment_refunded: 'outline',
+  refund_request_approved: 'default',
+  refund_request_rejected: 'destructive',
   document_approved: 'default',
   document_rejected: 'destructive',
   dispute_opened: 'destructive',
@@ -83,8 +85,11 @@ export function NotificationsTable() {
       accessorKey: 'type',
       header: t('table.type'),
       cell: ({ row }) => (
-        <Badge variant={TYPE_VARIANT[row.original.type]}>
-          {t(`type.${row.original.type}`)}
+        // Un tipo que el portal todavía no conoce se muestra tal cual, sin romper la tabla.
+        <Badge variant={TYPE_VARIANT[row.original.type] ?? 'outline'}>
+          {row.original.type in TYPE_VARIANT
+            ? t(`type.${row.original.type}`)
+            : row.original.type}
         </Badge>
       ),
     },

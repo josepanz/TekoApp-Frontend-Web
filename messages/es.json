@@ -59,7 +59,8 @@
         "materialCatalog": "Catálogo de materiales",
         "contracts": "Contratos",
         "auditLog": "Auditoría",
-        "disputes": "Disputas"
+        "disputes": "Disputas",
+        "refundRequests": "Solicitudes de reembolso"
       },
       "client": {
         "home": "Inicio",
@@ -449,6 +450,10 @@
       "manualRefunds": {
         "title": "Reembolsos manuales",
         "description": "Reembolsos que la pasarela no pudo ejecutar: hacé la transferencia y confirmala con una nota."
+      },
+      "refundRequests": {
+        "title": "Solicitudes de reembolso",
+        "description": "Pedidos de reembolso de los clientes: se aprueban o rechazan con motivo."
       }
     },
     "client": {
@@ -1406,7 +1411,9 @@
       "rating_received": "Calificación recibida",
       "promotion": "Promoción",
       "system": "Sistema",
-      "document_expired": "Documento vencido"
+      "document_expired": "Documento vencido",
+      "refund_request_approved": "Reembolso aprobado",
+      "refund_request_rejected": "Reembolso rechazado"
     },
     "channel": {
       "in_app": "In-app",
@@ -2414,5 +2421,88 @@
     "success": "Calificación actualizada",
     "yourRating": "Tu calificación: {rating}",
     "locked": "Ya no se puede editar"
+  },
+  "refundRequests": {
+    "status": {
+      "PENDING": "Pendiente",
+      "APPROVED": "Aprobada",
+      "REJECTED": "Rechazada",
+      "CANCELLED": "Cancelada"
+    },
+    "admin": {
+      "requestedBy": "Solicitante",
+      "amount": "Monto",
+      "fullAmount": "Todo lo reembolsable",
+      "status": "Estado",
+      "allStatuses": "Todos los estados",
+      "from": "Desde",
+      "to": "Hasta",
+      "invalidRange": "La fecha final no puede ser anterior a la inicial",
+      "date": "Fecha",
+      "actions": "Acciones",
+      "view": "Ver",
+      "empty": "No hay solicitudes de reembolso",
+      "loadError": "No se pudieron cargar las solicitudes de reembolso."
+    },
+    "detail": {
+      "title": "Detalle de la solicitud",
+      "back": "Volver a solicitudes",
+      "requestedBy": "Solicitante",
+      "createdAt": "Solicitada",
+      "amount": "Monto pedido",
+      "fullAmount": "Todo lo reembolsable",
+      "paymentTotal": "Total del pago",
+      "refundable": "Saldo reembolsable",
+      "paymentStatus": "Estado del pago",
+      "reason": "Motivo del cliente",
+      "decisionReason": "Motivo de la decisión",
+      "decidedAt": "Decidida",
+      "decidedBy": "Decidida por",
+      "transaction": "Transacción de reembolso",
+      "viewPayment": "Ver el pago",
+      "approve": "Aprobar",
+      "reject": "Rechazar",
+      "loadError": "No se pudo cargar la solicitud.",
+      "retry": "Reintentar"
+    },
+    "decide": {
+      "approve": "Aprobar",
+      "reject": "Rechazar",
+      "approveTitle": "Aprobar el reembolso",
+      "approveDescription": "Se ejecuta el reembolso. El cliente va a ver el motivo.",
+      "rejectTitle": "Rechazar la solicitud",
+      "rejectDescription": "No se reembolsa nada. El cliente va a ver el motivo.",
+      "reason": "Motivo de la decisión"
+    },
+    "request": {
+      "trigger": "Solicitar reembolso",
+      "title": "Solicitar reembolso",
+      "description": "El equipo revisa tu pedido. Saldo reembolsable: {max}.",
+      "reason": "¿Por qué pedís el reembolso?",
+      "amount": "Monto (opcional: vacío pide todo)",
+      "submit": "Enviar solicitud"
+    },
+    "section": {
+      "title": "Reembolsos",
+      "fullAmount": "Todo lo reembolsable",
+      "decision": "Respuesta del equipo: {reason}",
+      "cancel": "Cancelar solicitud"
+    },
+    "errors": {
+      "reasonShort": "Escribí al menos 10 caracteres",
+      "reasonLong": "Usá como máximo 1000 caracteres",
+      "amountInvalid": "Ingresá un monto mayor a cero",
+      "amountExceeds": "El máximo es {max}",
+      "conflict": "La solicitud ya fue decidida o se está procesando.",
+      "amountRejected": "El monto supera lo que todavía se puede reembolsar.",
+      "unexpected": "Ocurrió un error. Intentá de nuevo."
+    },
+    "toast": {
+      "requested": "Enviamos tu solicitud de reembolso.",
+      "cancelled": "Cancelaste la solicitud.",
+      "approved": "Reembolso aprobado.",
+      "rejected": "Solicitud rechazada.",
+      "unexpected": "Ocurrió un error. Intentá de nuevo."
+    }
   }
 }

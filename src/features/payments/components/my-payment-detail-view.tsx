@@ -12,6 +12,7 @@ import { useAppLocale } from '@/i18n/use-app-locale';
 import { usePaymentDetailQuery } from '../hooks';
 import type { PaymentStatus } from '../api';
 import { PaymentDisputesSection } from '@/features/disputes/components/payment-disputes-section';
+import { PaymentRefundRequestsSection } from '@/features/refund-requests/components/payment-refund-requests-section';
 import { CancelPaymentDialog } from './cancel-payment-dialog';
 import { TipDialog } from './tip-dialog';
 
@@ -42,7 +43,7 @@ const TIPPABLE_STATUSES: PaymentStatus[] = ['PAID', 'COMPLETED'];
 
 // Vista de detalle del pago propio del cliente/profesional — a diferencia de
 // `PaymentDetailView` (admin, `/admin/payments/[id]`), acá no se muestran IDs internos
-// (`userId`/`professionalId`) ni la acción de reembolso (exclusiva de staff), y sí se ofrece
+// (`userId`/`professionalId`) ni el reembolso directo (exclusivo de staff: acá solo se solicita), y sí se ofrece
 // dejar propina cuando corresponde.
 export function MyPaymentDetailView({ id }: { id: string }) {
   const t = useTranslations('myPayments');
@@ -58,6 +59,11 @@ export function MyPaymentDetailView({ id }: { id: string }) {
   }
 
   const isTippable = !payment.tip && TIPPABLE_STATUSES.includes(payment.status);
+
+  const refunded = Number(
+    (payment.refundDetails as { refundedAmount?: number } | undefined)
+      ?.refundedAmount ?? 0,
+  );
 
   return (
     <div className="flex max-w-2xl flex-col gap-6">
@@ -143,6 +149,13 @@ export function MyPaymentDetailView({ id }: { id: string }) {
           )}
         </CardContent>
       </Card>
+
+      <PaymentRefundRequestsSection
+        paymentId={payment.referenceId}
+        paymentStatus={payment.status}
+        refundableAmount={payment.totalAmount - refunded}
+        currencyCode={payment.currencyCode}
+      />
 
       <PaymentDisputesSection
         paymentId={payment.referenceId}
