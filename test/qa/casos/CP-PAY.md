@@ -1221,3 +1221,78 @@ Oleada W4. Complementa W3b-7/W3b-8 (flujos felices por UI) con validaciones, IDO
 | Datos de prueba    | Cuerpos de error del envelope.                                                                                                                                                                                                                                                                  |
 | Resultado esperado | El título sigue visible y se informa el error; sin sesión redirige a `/login`.                                                                                                                                                                                                                  |
 | Automatizado en    | `e2e/real/w4-2-propinas-disputas-idor.spec.ts` — `CP-WEB-PAY-254`                                                                                                                                                                                                                               |
+
+### CP-WEB-PAY-500..501 — valida el motivo y el monto de un reembolso
+
+| Campo              | Contenido                                                                                         |
+| ------------------ | ------------------------------------------------------------------------------------------------- |
+| ID                 | CP-WEB-PAY-500..501                                                                               |
+| Título             | valida el motivo y el monto de un reembolso                                                       |
+| Tipo / Nivel       | unitaria                                                                                          |
+| Prioridad          | P1                                                                                                |
+| Trazabilidad       | openspec/decisions.md (rutas de staff y solicitudes de reembolso, 2026-12-28)                     |
+| Precondiciones     | Vitest                                                                                            |
+| Pasos              | 1. Validar motivos cortos, largos y montos fuera de rango.                                        |
+| Datos de prueba    | Fixtures de `src/test/msw/handlers/refund-requests.ts`; en e2e, datos únicos por corrida (`RUN`). |
+| Resultado esperado | Motivo 10..1000; monto opcional, mayor a cero y hasta lo reembolsable.                            |
+| Automatizado en    | `src/features/refund-requests/schemas.test.ts`                                                    |
+
+### CP-WEB-PAY-502..503 — el staff lista y filtra las solicitudes de reembolso
+
+| Campo              | Contenido                                                                                                   |
+| ------------------ | ----------------------------------------------------------------------------------------------------------- |
+| ID                 | CP-WEB-PAY-502..503                                                                                         |
+| Título             | el staff lista y filtra las solicitudes de reembolso                                                        |
+| Tipo / Nivel       | integración                                                                                                 |
+| Prioridad          | P1                                                                                                          |
+| Trazabilidad       | openspec/decisions.md (rutas de staff y solicitudes de reembolso, 2026-12-28)                               |
+| Precondiciones     | Vitest + jsdom + MSW                                                                                        |
+| Pasos              | 1. Abrir el listado.<br>2. Filtrar por estado y fechas.<br>3. Invertir el rango.                            |
+| Datos de prueba    | Fixtures de `src/test/msw/handlers/refund-requests.ts`; en e2e, datos únicos por corrida (`RUN`).           |
+| Resultado esperado | Filas con enlace al detalle; la consulta lleva status, startDate y endDate; el rango invertido no consulta. |
+| Automatizado en    | `src/features/refund-requests/components/admin-refund-requests-table.test.tsx`                              |
+
+### CP-WEB-PAY-504..506 — el staff aprueba o rechaza con motivo obligatorio
+
+| Campo              | Contenido                                                                                         |
+| ------------------ | ------------------------------------------------------------------------------------------------- |
+| ID                 | CP-WEB-PAY-504..506                                                                               |
+| Título             | el staff aprueba o rechaza con motivo obligatorio                                                 |
+| Tipo / Nivel       | integración                                                                                       |
+| Prioridad          | P0                                                                                                |
+| Trazabilidad       | openspec/decisions.md (rutas de staff y solicitudes de reembolso, 2026-12-28)                     |
+| Precondiciones     | Vitest + jsdom + MSW                                                                              |
+| Pasos              | 1. Abrir el detalle.<br>2. Decidir sin motivo y con motivo.<br>3. Responder 409 y 400.            |
+| Datos de prueba    | Fixtures de `src/test/msw/handlers/refund-requests.ts`; en e2e, datos únicos por corrida (`RUN`). |
+| Resultado esperado | Sin motivo no se envía; 409 y 400 se explican en el diálogo; una decidida no ofrece decidir.      |
+| Automatizado en    | `src/features/refund-requests/components/refund-request-detail-view.test.tsx`                     |
+
+### CP-WEB-PAY-507..510 — el pagador solicita, sigue y cancela su reembolso
+
+| Campo              | Contenido                                                                                                     |
+| ------------------ | ------------------------------------------------------------------------------------------------------------- |
+| ID                 | CP-WEB-PAY-507..510                                                                                           |
+| Título             | el pagador solicita, sigue y cancela su reembolso                                                             |
+| Tipo / Nivel       | integración                                                                                                   |
+| Prioridad          | P0                                                                                                            |
+| Trazabilidad       | openspec/decisions.md (rutas de staff y solicitudes de reembolso, 2026-12-28)                                 |
+| Precondiciones     | Vitest + jsdom + MSW                                                                                          |
+| Pasos              | 1. Solicitar con motivo.<br>2. Ver una pendiente y cancelarla.<br>3. Ver una rechazada.<br>4. Pago sin saldo. |
+| Datos de prueba    | Fixtures de `src/test/msw/handlers/refund-requests.ts`; en e2e, datos únicos por corrida (`RUN`).             |
+| Resultado esperado | POST con motivo; una sola pendiente; se ve el motivo del staff; sin saldo no se muestra nada.                 |
+| Automatizado en    | `src/features/refund-requests/components/payment-refund-requests-section.test.tsx`                            |
+
+### CP-WEB-PAY-511..512 — solicitud de reembolso de punta a punta: aprobar y rechazar
+
+| Campo              | Contenido                                                                                                                                          |
+| ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ID                 | CP-WEB-PAY-511..512                                                                                                                                |
+| Título             | solicitud de reembolso de punta a punta: aprobar y rechazar                                                                                        |
+| Tipo / Nivel       | e2e (backend real, UI) + a11y                                                                                                                      |
+| Prioridad          | P0                                                                                                                                                 |
+| Trazabilidad       | openspec/decisions.md (rutas de staff y solicitudes de reembolso, 2026-12-28)                                                                      |
+| Precondiciones     | Stack e2e del Backend con solicitudes de reembolso; cliente_a, pro_aprobado y admin                                                                |
+| Pasos              | 1. El cliente solicita desde `/mis-pagos/[id]`.<br>2. El admin rechaza o aprueba desde `/admin/refund-requests`.<br>3. El cliente ve el resultado. |
+| Datos de prueba    | Fixtures de `src/test/msw/handlers/refund-requests.ts`; en e2e, datos únicos por corrida (`RUN`).                                                  |
+| Resultado esperado | Estado y motivo visibles en ambos lados; al aprobar, el pago queda reembolsado.                                                                    |
+| Automatizado en    | `e2e/real/w5-1-reembolsos.spec.ts`                                                                                                                 |

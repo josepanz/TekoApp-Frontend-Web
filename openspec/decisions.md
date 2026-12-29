@@ -621,3 +621,19 @@ Contra el Backend `fix/w4-backlog-decisiones` (PR #64). Seis cambios:
 
 **Pendiente (ola de auth):** si el backend pasa a rotar el refresh token, las requests en paralelo deben
 compartir una sola renovación.
+
+## 2026-12-28 — Rutas de staff bajo `/admin` y solicitudes de reembolso
+
+1. **Rutas.** El backoffice del portal llama a `/admin/*` (analytics, categorías, pagos, profesionales,
+   promociones, calificaciones, roles y usuarios). No quedan alias. La sesión sigue siendo la del usuario.
+2. **403.** Un 403 en una ruta de staff no es sesión vencida: el BFF solo renueva ante 401 y el navegador
+   solo redirige a `/login` ante 401; el 403 muestra la pantalla de sin acceso.
+3. **Reembolsos.** Solo el staff reembolsa. El pagador solicita desde el detalle de su pago (motivo y monto
+   opcional) y puede cancelar mientras esté pendiente; el staff aprueba o rechaza con motivo en
+   `/admin/refund-requests` (sección propia, permiso `payments.refund:manage`, separada de la auditoría de
+   pagos). El reembolso directo del backoffice se mantiene.
+4. **Estado en el detalle del pago.** Se toma de `GET /refund-requests/me` (hasta 100 solicitudes) y se
+   filtra por pago: no hay consulta por pago.
+
+**Pendiente:** regenerar `types.generated.ts` y quitar los tipos a mano de `features/refund-requests/api.ts`
+y `features/notifications/api.ts`.
