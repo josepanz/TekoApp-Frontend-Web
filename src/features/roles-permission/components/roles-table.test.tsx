@@ -35,7 +35,7 @@ describe('RolesTable', () => {
   it('muestra un mensaje vacío cuando el backend no devuelve roles', async () => {
     // Arrange
     server.use(
-      http.get('/api/backend/roles', () =>
+      http.get('/api/backend/admin/roles', () =>
         HttpResponse.json({ roles: [], total: 0, active: 0, inactive: 0 }),
       ),
     );
@@ -52,7 +52,7 @@ describe('RolesTable', () => {
   it('muestra un mensaje de error si la carga falla', async () => {
     // Arrange
     server.use(
-      http.get('/api/backend/roles', () =>
+      http.get('/api/backend/admin/roles', () =>
         HttpResponse.json({ message: 'Error interno' }, { status: 500 }),
       ),
     );

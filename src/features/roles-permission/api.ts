@@ -14,7 +14,7 @@ export type UpdateRoleRequest = components['schemas']['UpdateRoleRequestDTO'];
 // total/active/inactive. No hay página/totalPages que pasarle al DataTable con lo que devuelve
 // hoy el backend, así que se pide la lista completa sin parámetros y se renderiza sin paginación.
 export function getRoles(): Promise<RoleListResponse> {
-  return apiFetch<RoleListResponse>('roles');
+  return apiFetch<RoleListResponse>('admin/roles');
 }
 
 // CreateRoleRequestDTO / UpdateRoleRequestDTO (confirmados en types.generated.ts) SOLO aceptan
@@ -25,14 +25,14 @@ export function getRoles(): Promise<RoleListResponse> {
 // dominio). El formulario arma igual el selector de permisos (PermissionsPicker) para cuando el
 // backend lo soporte, pero el payload real que viaja acá nunca incluye `permissions`.
 export function createRole(dto: CreateRoleRequest): Promise<Role> {
-  return apiFetch<Role>('roles', {
+  return apiFetch<Role>('admin/roles', {
     method: 'POST',
     body: JSON.stringify(dto),
   });
 }
 
 export function updateRole(id: number, dto: UpdateRoleRequest): Promise<Role> {
-  return apiFetch<Role>(`roles/${id}`, {
+  return apiFetch<Role>(`admin/roles/${id}`, {
     method: 'PUT',
     body: JSON.stringify(dto),
   });
@@ -41,7 +41,7 @@ export function updateRole(id: number, dto: UpdateRoleRequest): Promise<Role> {
 // GET /roles/{id} devuelve el rol junto con sus permisos asignados (RoleWithPermissionsResponseDTO)
 // -- distinto del RoleResponseDTO plano que usa el listado.
 export function getRoleById(id: number): Promise<RoleWithPermissions> {
-  return apiFetch<RoleWithPermissions>(`roles/${id}`);
+  return apiFetch<RoleWithPermissions>(`admin/roles/${id}`);
 }
 
 // No existe DELETE /roles/{id} en types.generated.ts (la ruta "/roles/{id}" solo declara

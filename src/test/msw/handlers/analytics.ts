@@ -26,7 +26,7 @@ export const fakeDashboardStats: DashboardStats = {
 };
 
 export const analyticsHandlers = [
-  http.get('/api/backend/analytics/dashboard', () => {
+  http.get('/api/backend/admin/analytics/dashboard', () => {
     return HttpResponse.json(fakeDashboardStats);
   }),
 ];

@@ -39,7 +39,7 @@ describe('CategoryFormDialog', () => {
     const user = userEvent.setup();
     const onRequest = vi.fn();
     server.use(
-      http.post('/api/backend/categories', async ({ request }) => {
+      http.post('/api/backend/admin/categories', async ({ request }) => {
         const body = await request.json();
         onRequest(body);
         return HttpResponse.json(buildCategory({ id: 50 }), { status: 201 });
@@ -119,7 +119,7 @@ describe('CategoryFormDialog', () => {
       requiresVerification: true,
     });
     server.use(
-      http.patch('/api/backend/categories/:id', async ({ request }) => {
+      http.patch('/api/backend/admin/categories/:id', async ({ request }) => {
         const body = await request.json();
         onRequest(body);
         return HttpResponse.json({ ...category, ...(body as object) });

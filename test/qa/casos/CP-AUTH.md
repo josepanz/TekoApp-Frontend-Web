@@ -717,3 +717,18 @@ Oleada W1. Incluye el login (401, `login:false`), el logout contra `POST /auth/l
 | Pasos              | 1. Llamar a endpoints `auth/*` con 401 y refresh.<br>2. Provocar 401 en una query y una mutation, en página privada y pública.<br>3. Abrir `/login?from=` con la cookie del access. |
 | Resultado esperado | Sin renovación salvo la sesión propia; una sola redirección a `/login?from=`; ninguna en páginas públicas; sin rebote al home.                                                      |
 | Automatizado en    | `refresh.test.ts`, `query-provider.test.tsx`, `proxy.test.ts`                                                                                                                       |
+
+### CP-WEB-AUTH-330..331 — un 403 no renueva la sesión ni redirige a /login
+
+| Campo              | Contenido                                                                                              |
+| ------------------ | ------------------------------------------------------------------------------------------------------ |
+| ID                 | CP-WEB-AUTH-330..331                                                                                   |
+| Título             | un 403 no renueva la sesión ni redirige a /login                                                       |
+| Tipo / Nivel       | unitaria                                                                                               |
+| Prioridad          | P0                                                                                                     |
+| Trazabilidad       | openspec/decisions.md (rutas de staff y solicitudes de reembolso, 2026-12-28)                          |
+| Precondiciones     | `fetch` y `window.location` simulados                                                                  |
+| Pasos              | 1. Responder 403 al BFF con refresh disponible.<br>2. Provocar 403 en una query de una página privada. |
+| Datos de prueba    | Fixtures de `src/test/msw/handlers/refund-requests.ts`; en e2e, datos únicos por corrida (`RUN`).      |
+| Resultado esperado | Un solo envío, sin refresh ni cambio de cookies; sin redirección (pantalla de sin acceso).             |
+| Automatizado en    | `refresh.test.ts`, `query-provider.test.tsx`                                                           |

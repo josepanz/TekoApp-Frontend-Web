@@ -32,7 +32,7 @@ describe('SuspendProfessionalDialog', () => {
     const onRequest = vi.fn();
     server.use(
       http.post(
-        '/api/backend/professionals/:id/suspend',
+        '/api/backend/admin/professionals/:id/suspend',
         async ({ request, params }) => {
           const body = await request.json();
           onRequest(params.id, body);
@@ -65,7 +65,7 @@ describe('SuspendProfessionalDialog', () => {
     const user = userEvent.setup();
     const onRequest = vi.fn();
     server.use(
-      http.post('/api/backend/professionals/:id/suspend', async () => {
+      http.post('/api/backend/admin/professionals/:id/suspend', async () => {
         onRequest();
         return HttpResponse.json(buildProfessional({ status: 'SUSPENDED' }));
       }),
@@ -90,7 +90,7 @@ describe('SuspendProfessionalDialog', () => {
     const user = userEvent.setup();
     const onRequest = vi.fn();
     server.use(
-      http.post('/api/backend/professionals/:id/suspend', async () => {
+      http.post('/api/backend/admin/professionals/:id/suspend', async () => {
         onRequest();
         return HttpResponse.json(buildProfessional({ status: 'SUSPENDED' }));
       }),

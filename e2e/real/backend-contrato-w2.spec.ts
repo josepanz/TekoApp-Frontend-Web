@@ -359,7 +359,7 @@ test.describe('M3 contrato de profesionales (via BFF)', () => {
     for (const reason of ['', '   ']) {
       expect(
         (
-          await admin.post(be(`professionals/${me.id}/suspend`), {
+          await admin.post(be(`admin/professionals/${me.id}/suspend`), {
             data: { reason },
           })
         ).status(),
@@ -403,7 +403,7 @@ test.describe('M3 contrato de profesionales (via BFF)', () => {
     const admin = await as('admin');
     expect(
       (
-        await admin.post(be(`professionals/${id}/verify`), {
+        await admin.post(be(`admin/professionals/${id}/verify`), {
           data: { isVerified: true },
         })
       ).status(),
@@ -411,7 +411,7 @@ test.describe('M3 contrato de profesionales (via BFF)', () => {
     ).toBe(201);
     expect(
       (
-        await admin.post(be(`professionals/${id}/suspend`), {
+        await admin.post(be(`admin/professionals/${id}/suspend`), {
           data: { reason },
         })
       ).status(),
@@ -423,7 +423,7 @@ test.describe('M3 contrato de profesionales (via BFF)', () => {
     const admin = await as('admin');
     const { ctx, id } = await throwawayPro('Reactivacion');
     await approveAndSuspend(id, 'Motivo e2e');
-    const verify = await admin.post(be(`professionals/${id}/verify`), {
+    const verify = await admin.post(be(`admin/professionals/${id}/verify`), {
       data: { isVerified: true },
     });
     const after = (await json<{ status: string }>(
@@ -441,7 +441,7 @@ test.describe('M3 contrato de profesionales (via BFF)', () => {
     const admin = await as('admin');
     const { ctx, id } = await throwawayPro('Resuspension');
     await approveAndSuspend(id, 'Primer motivo');
-    const second = await admin.post(be(`professionals/${id}/suspend`), {
+    const second = await admin.post(be(`admin/professionals/${id}/suspend`), {
       data: { reason: 'Segundo motivo' },
     });
     await ctx.dispose();

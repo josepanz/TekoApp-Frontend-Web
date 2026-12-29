@@ -480,7 +480,7 @@ test.describe('M6 Pagos', () => {
       await record('cancel', await clienteB.post(be(`payments/${ref}/cancel`)));
       await record(
         'refund',
-        await clienteB.post(be(`payments/${ref}/refund`), {
+        await clienteB.post(be(`admin/payments/${ref}/refund`), {
           data: { amount: 1000, reason: 'customer_request' },
         }),
       );
@@ -742,7 +742,7 @@ test.describe('M6 Promos', () => {
       expect(promo, 'promo en el listado de admin').toBeTruthy();
       expect(
         (
-          await clienteA.post(be('promotions'), {
+          await clienteA.post(be('admin/promotions'), {
             data: {
               code: `HACK${RUN}`.toUpperCase(),
               name: 'x',
@@ -756,13 +756,13 @@ test.describe('M6 Promos', () => {
       ).toBe(403);
       expect(
         (
-          await clienteA.put(be(`promotions/${promo.id}`), {
+          await clienteA.put(be(`admin/promotions/${promo.id}`), {
             data: { name: 'pwned' },
           })
         ).status(),
       ).toBe(403);
       expect(
-        (await clienteA.delete(be(`promotions/${promo.id}`))).status(),
+        (await clienteA.delete(be(`admin/promotions/${promo.id}`))).status(),
       ).toBe(403);
     });
 

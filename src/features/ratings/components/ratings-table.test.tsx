@@ -83,7 +83,7 @@ describe('RatingsTable', () => {
   it('muestra "Anónimo" en vez de "#null" cuando la calificación es anónima y no hay ids', async () => {
     // Arrange
     server.use(
-      http.get('/api/backend/ratings', () =>
+      http.get('/api/backend/admin/ratings', () =>
         HttpResponse.json([
           buildRating({
             userId: null,
@@ -109,7 +109,7 @@ describe('RatingsTable', () => {
     // incluso en una calificación anónima — la UI igual respeta la elección de anonimato del
     // usuario y no expone el nombre.
     server.use(
-      http.get('/api/backend/ratings', () =>
+      http.get('/api/backend/admin/ratings', () =>
         HttpResponse.json([
           buildRating({
             userId: 7,
@@ -138,7 +138,7 @@ describe('RatingsTable', () => {
   it('muestra el nombre real del usuario y del profesional cuando la calificación no es anónima', async () => {
     // Arrange
     server.use(
-      http.get('/api/backend/ratings', () =>
+      http.get('/api/backend/admin/ratings', () =>
         HttpResponse.json([
           buildRating({
             userId: 7,
@@ -165,7 +165,7 @@ describe('RatingsTable', () => {
     // Arrange: caso defensivo — no debería pasar para admin/staff según el contrato del DTO,
     // pero el tipo sigue siendo nullable y no queremos romper la fila si pasa.
     server.use(
-      http.get('/api/backend/ratings', () =>
+      http.get('/api/backend/admin/ratings', () =>
         HttpResponse.json([
           buildRating({
             userId: 7,
@@ -189,7 +189,9 @@ describe('RatingsTable', () => {
   it('muestra un mensaje vacío cuando el backend no devuelve calificaciones', async () => {
     // Arrange
     server.use(
-      http.get('/api/backend/ratings', () => HttpResponse.json({ data: [] })),
+      http.get('/api/backend/admin/ratings', () =>
+        HttpResponse.json({ data: [] }),
+      ),
     );
 
     // Act
@@ -204,7 +206,7 @@ describe('RatingsTable', () => {
   it('muestra un mensaje de error si la carga falla', async () => {
     // Arrange
     server.use(
-      http.get('/api/backend/ratings', () =>
+      http.get('/api/backend/admin/ratings', () =>
         HttpResponse.json({ message: 'Error interno' }, { status: 500 }),
       ),
     );

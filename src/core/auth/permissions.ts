@@ -78,6 +78,7 @@ export const PERMISSIONS = {
   },
   PAYMENTS: {
     AUDIT_VIEW: 'payments.audit:read',
+    REFUND_DECIDE: 'payments.refund:manage',
   },
   DISPUTES: {
     ADJUDICATE: 'disputes.adjudication:manage',
@@ -132,6 +133,11 @@ export const ADMIN_SECTIONS = [
     id: 'payments',
     href: '/admin/payments',
     permissions: [ADMIN, PERMISSIONS.PAYMENTS.AUDIT_VIEW],
+  },
+  {
+    id: 'refundRequests',
+    href: '/admin/refund-requests',
+    permissions: [ADMIN, PERMISSIONS.PAYMENTS.REFUND_DECIDE],
   },
   { id: 'promotions', href: '/admin/promotions', permissions: GENERAL },
   {

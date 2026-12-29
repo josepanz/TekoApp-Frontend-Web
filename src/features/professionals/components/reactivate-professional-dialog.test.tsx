@@ -73,7 +73,7 @@ describe('ReactivateProfessionalDialog', () => {
     const onRequest = vi.fn();
     server.use(
       http.post(
-        '/api/backend/professionals/:id/reactivate',
+        '/api/backend/admin/professionals/:id/reactivate',
         async ({ request, params }) => {
           onRequest(params.id, await request.json());
           return HttpResponse.json(buildProfessional({ status: 'APPROVED' }));
@@ -101,7 +101,7 @@ describe('ReactivateProfessionalDialog', () => {
     // Arrange
     const onRequest = vi.fn();
     server.use(
-      http.post('/api/backend/professionals/:id/reactivate', () => {
+      http.post('/api/backend/admin/professionals/:id/reactivate', () => {
         onRequest();
         return HttpResponse.json(buildProfessional({ status: 'APPROVED' }));
       }),
@@ -121,7 +121,7 @@ describe('ReactivateProfessionalDialog', () => {
   it('CP-WEB-ONB-009 mapea el 400 del backend al campo motivo, sin toast', async () => {
     // Arrange
     server.use(
-      http.post('/api/backend/professionals/:id/reactivate', () =>
+      http.post('/api/backend/admin/professionals/:id/reactivate', () =>
         errorEnvelope(400, 'Validación fallida', [
           {
             field: 'reason',
@@ -145,7 +145,7 @@ describe('ReactivateProfessionalDialog', () => {
   it('CP-WEB-ONB-009 ante un 409 avisa con un mensaje claro de que el estado cambió', async () => {
     // Arrange
     server.use(
-      http.post('/api/backend/professionals/:id/reactivate', () =>
+      http.post('/api/backend/admin/professionals/:id/reactivate', () =>
         errorEnvelope(409, 'conflicto'),
       ),
     );

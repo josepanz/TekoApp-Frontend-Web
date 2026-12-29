@@ -17,7 +17,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/tekoapp-backend/api/healthcheck/details": {
+    "/tekoapp-backend/api/v1/admin/healthcheck/details": {
         parameters: {
             query?: never;
             header?: never;
@@ -463,7 +463,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/tekoapp-backend/api/v1/roles": {
+    "/tekoapp-backend/api/v1/admin/roles": {
         parameters: {
             query?: never;
             header?: never;
@@ -474,20 +474,20 @@ export interface paths {
          * Listar todos los roles
          * @description Obtiene una lista de todos los roles con filtros opcionales por estado y búsqueda.
          */
-        get: operations["RolesApiController_getAllRoles"];
+        get: operations["AdminRolesApiController_getAllRoles"];
         put?: never;
         /**
          * Crear un nuevo rol
          * @description Crea un nuevo rol en el sistema con nombre y descripción.
          */
-        post: operations["RolesApiController_createRole"];
+        post: operations["AdminRolesApiController_createRole"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/tekoapp-backend/api/v1/roles/{id}": {
+    "/tekoapp-backend/api/v1/admin/roles/{id}": {
         parameters: {
             query?: never;
             header?: never;
@@ -498,12 +498,12 @@ export interface paths {
          * Obtener un rol por ID
          * @description Obtiene los detalles de un rol específico por su ID, incluyendo los permisos asignados.
          */
-        get: operations["RolesApiController_getRoleById"];
+        get: operations["AdminRolesApiController_getRoleById"];
         /**
          * Actualizar un rol
          * @description Actualiza los datos de un rol existente (nombre, descripción, estado).
          */
-        put: operations["RolesApiController_updateRole"];
+        put: operations["AdminRolesApiController_updateRole"];
         post?: never;
         delete?: never;
         options?: never;
@@ -511,7 +511,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/tekoapp-backend/api/v1/users/{userId}/roles": {
+    "/tekoapp-backend/api/v1/admin/users/{userId}/roles": {
         parameters: {
             query?: never;
             header?: never;
@@ -522,20 +522,20 @@ export interface paths {
          * Obtener usuario con roles y permisos
          * @description Obtiene un usuario con todos sus roles y permisos (heredados y directos).
          */
-        get: operations["UsersRolesApiController_getUserWithRoles"];
+        get: operations["AdminUsersRolesApiController_getUserWithRoles"];
         put?: never;
         /**
          * Asignar roles a un usuario
          * @description Asigna una lista de roles a un usuario. Reemplaza los roles existentes.
          */
-        post: operations["UsersRolesApiController_assignRolesToUser"];
+        post: operations["AdminUsersRolesApiController_assignRolesToUser"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/tekoapp-backend/api/v1/users/{userId}/permissions": {
+    "/tekoapp-backend/api/v1/admin/users/{userId}/permissions": {
         parameters: {
             query?: never;
             header?: never;
@@ -548,7 +548,7 @@ export interface paths {
          * Asignar permisos directos a un usuario
          * @description Asigna permisos directos a un usuario (adicionales a los heredados por roles).
          */
-        post: operations["UsersRolesApiController_assignPermissionsToUser"];
+        post: operations["AdminUsersRolesApiController_assignPermissionsToUser"];
         delete?: never;
         options?: never;
         head?: never;
@@ -575,7 +575,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/tekoapp-backend/api/v1/users": {
+    "/tekoapp-backend/api/v1/admin/users": {
         parameters: {
             query?: never;
             header?: never;
@@ -586,7 +586,7 @@ export interface paths {
          * Listar todos los usuarios
          * @description Retorna la lista de usuarios en todos los estados
          */
-        get: operations["UsersController_findAll"];
+        get: operations["AdminUsersController_findAll"];
         put?: never;
         post?: never;
         delete?: never;
@@ -595,7 +595,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/tekoapp-backend/api/v1/users/reference/{referenceId}/edit-context": {
+    "/tekoapp-backend/api/v1/admin/users/reference/{referenceId}/edit-context": {
         parameters: {
             query?: never;
             header?: never;
@@ -619,7 +619,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/tekoapp-backend/api/v1/users/reference/{referenceId}": {
+    "/tekoapp-backend/api/v1/admin/users/reference/{referenceId}": {
         parameters: {
             query?: never;
             header?: never;
@@ -630,24 +630,24 @@ export interface paths {
          * Obtener usuario por referenceId
          * @description Retorna un usuario específico por su UUID público. Uso frontend.
          */
-        get: operations["UsersController_findOneByReference"];
+        get: operations["AdminUsersController_findOneByReference"];
         /**
          * Actualizar un usuario por referenceId
          * @description Actualiza los datos del usuario por su UUID público. Uso frontend.
          */
-        put: operations["UsersController_updateByReference"];
+        put: operations["AdminUsersController_updateByReference"];
         post?: never;
         /**
          * Eliminar un usuario por referenceId
          * @description Inactiva el usuario por su UUID público (soft delete). Uso frontend.
          */
-        delete: operations["UsersController_deleteByReference"];
+        delete: operations["AdminUsersController_deleteByReference"];
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/tekoapp-backend/api/v1/users/{id}": {
+    "/tekoapp-backend/api/v1/admin/users/{id}": {
         parameters: {
             query?: never;
             header?: never;
@@ -658,12 +658,12 @@ export interface paths {
          * Obtener usuario por ID interno
          * @description Retorna un usuario específico por su ID numérico. Uso interno/backend.
          */
-        get: operations["UsersController_findOne"];
+        get: operations["AdminUsersController_findOne"];
         /**
          * Actualizar un usuario por ID interno
          * @description Actualiza los datos del usuario por su ID numérico. Uso interno/backend.
          */
-        put: operations["UsersController_update"];
+        put: operations["AdminUsersController_update"];
         post?: never;
         delete?: never;
         options?: never;
@@ -671,7 +671,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/tekoapp-backend/api/v1/users/{id}/block": {
+    "/tekoapp-backend/api/v1/admin/users/{id}/block": {
         parameters: {
             query?: never;
             header?: never;
@@ -688,10 +688,10 @@ export interface paths {
          * Bloquear un usuario por ID interno
          * @description Bloquea un usuario por su ID numérico y registra el motivo. Uso interno/backend.
          */
-        patch: operations["UsersController_block"];
+        patch: operations["AdminUsersController_block"];
         trace?: never;
     };
-    "/tekoapp-backend/api/v1/users/{id}/unblock": {
+    "/tekoapp-backend/api/v1/admin/users/{id}/unblock": {
         parameters: {
             query?: never;
             header?: never;
@@ -708,7 +708,7 @@ export interface paths {
          * Desbloquear un usuario por ID interno
          * @description Desbloquea un usuario por su ID numérico y registra el motivo. Uso interno/backend.
          */
-        patch: operations["UsersController_unblock"];
+        patch: operations["AdminUsersController_unblock"];
         trace?: never;
     };
     "/tekoapp-backend/api/v1/professionals": {
@@ -918,7 +918,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/tekoapp-backend/api/v1/professionals/{id}/status-history": {
+    "/tekoapp-backend/api/v1/admin/professionals/{id}/status-history": {
         parameters: {
             query?: never;
             header?: never;
@@ -929,7 +929,7 @@ export interface paths {
          * Historial de cambios de estado del profesional (solo admin)
          * @description Transiciones verify/reject/suspend/reactivate tomadas del audit-log, más recientes primero. page/pageSize (máx. 100).
          */
-        get: operations["ProfessionalsController_getStatusHistory"];
+        get: operations["AdminProfessionalsController_getStatusHistory"];
         put?: never;
         post?: never;
         delete?: never;
@@ -938,7 +938,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/tekoapp-backend/api/v1/professionals/{id}/verify": {
+    "/tekoapp-backend/api/v1/admin/professionals/{id}/verify": {
         parameters: {
             query?: never;
             header?: never;
@@ -951,14 +951,14 @@ export interface paths {
          * Verificar o rechazar al profesional (solo admin)
          * @description PENDING/REJECTED -> APPROVED (isVerified=true, nota opcional) o REJECTED (isVerified=false, nota obligatoria).
          */
-        post: operations["ProfessionalsController_verifyProfessional"];
+        post: operations["AdminProfessionalsController_verifyProfessional"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/tekoapp-backend/api/v1/professionals/{id}/suspend": {
+    "/tekoapp-backend/api/v1/admin/professionals/{id}/suspend": {
         parameters: {
             query?: never;
             header?: never;
@@ -968,14 +968,14 @@ export interface paths {
         get?: never;
         put?: never;
         /** Suspender profesional (solo admin) */
-        post: operations["ProfessionalsController_suspendProfessional"];
+        post: operations["AdminProfessionalsController_suspendProfessional"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/tekoapp-backend/api/v1/professionals/{id}/reactivate": {
+    "/tekoapp-backend/api/v1/admin/professionals/{id}/reactivate": {
         parameters: {
             query?: never;
             header?: never;
@@ -988,7 +988,7 @@ export interface paths {
          * Reactivar un profesional suspendido (solo admin)
          * @description SUSPENDED -> APPROVED; cualquier otro estado responde 409. El motivo es obligatorio.
          */
-        post: operations["ProfessionalsController_reactivateProfessional"];
+        post: operations["AdminProfessionalsController_reactivateProfessional"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1587,48 +1587,13 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Obtener lista de pagos con filtros */
-        get: operations["PaymentController_findAll"];
+        get?: never;
         put?: never;
         /**
          * Crear un nuevo pago
          * @description El MONTO lo calcula el servidor (DEF-BE-058): precio acordado del servicio (finalAmount, oferta aceptada o precio fijo) menos el descuento de la promoción indicada en `promotionCode` (aplicada antes con POST /promotions/apply). `amount` es opcional/deprecado: si se envía y no coincide -> 409 PAYMENT_AMOUNT_MISMATCH (details.expectedAmount). La comisión y los impuestos se calculan sobre ese monto. Un pago FAILED o CANCELLED no bloquea crear uno nuevo para el mismo servicio (DEF-BE-055); PENDING/PROCESSING/COMPLETED/PAID/REFUNDED sí (400).
          */
         post: operations["PaymentController_create"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/tekoapp-backend/api/v1/payments/summary": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Obtener resumen de métricas de pagos */
-        get: operations["PaymentController_getSummary"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/tekoapp-backend/api/v1/payments/trends": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Obtener tendencias de pagos */
-        get: operations["PaymentController_getTrends"];
-        put?: never;
-        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -1745,26 +1710,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/tekoapp-backend/api/v1/payments/{id}/refund": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Reembolsar un pago
-         * @description Reembolso agnóstico a la pasarela: si el provider puede (tipo, ventana y primer reembolso) lo ejecuta (refund.method=GATEWAY, COMPLETED). Si no, se registra un reembolso MANUAL (refund.method=MANUAL, status PENDING_MANUAL) con refund.reason = PROVIDER_NO_PARTIAL | PROVIDER_NO_MULTIPLE | OUTSIDE_REFUND_WINDOW | ... hasta que staff lo confirme en POST /admin/payments/:id/refunds/:refundId/confirm. Reglas: parciales consecutivos, nunca por encima del total.
-         */
-        post: operations["PaymentController_refund"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/tekoapp-backend/api/v1/payments/methods/{id}": {
         parameters: {
             query?: never;
@@ -1863,6 +1808,77 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/tekoapp-backend/api/v1/admin/payments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Obtener lista de pagos con filtros */
+        get: operations["AdminPaymentsController_findAll"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/tekoapp-backend/api/v1/admin/payments/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Obtener resumen de métricas de pagos */
+        get: operations["AdminPaymentsController_getSummary"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/tekoapp-backend/api/v1/admin/payments/trends": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Obtener tendencias de pagos */
+        get: operations["AdminPaymentsController_getTrends"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/tekoapp-backend/api/v1/admin/payments/{id}/refund": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Reembolsar un pago
+         * @description Reembolso agnóstico a la pasarela: si el provider puede (tipo, ventana y primer reembolso) lo ejecuta (refund.method=GATEWAY, COMPLETED). Si no, se registra un reembolso MANUAL (refund.method=MANUAL, status PENDING_MANUAL) con refund.reason = PROVIDER_NO_PARTIAL | PROVIDER_NO_MULTIPLE | OUTSIDE_REFUND_WINDOW | ... hasta que staff lo confirme en POST /admin/payments/:id/refunds/:refundId/confirm. Reglas: parciales consecutivos, nunca por encima del total.
+         */
+        post: operations["AdminPaymentsController_refund"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/tekoapp-backend/api/v1/tax/config": {
         parameters: {
             query?: never;
@@ -1893,8 +1909,7 @@ export interface paths {
         /** Obtener todas las promociones */
         get: operations["PromotionsController_findAll"];
         put?: never;
-        /** Crear una nueva promoción */
-        post: operations["PromotionsController_create"];
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -1918,23 +1933,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/tekoapp-backend/api/v1/promotions/stats": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Obtener estadísticas de uso de promociones */
-        get: operations["PromotionsController_getStats"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/tekoapp-backend/api/v1/promotions/{id}": {
         parameters: {
             query?: never;
@@ -1944,11 +1942,9 @@ export interface paths {
         };
         /** Obtener una promoción por ID */
         get: operations["PromotionsController_findOne"];
-        /** Actualizar una promoción existente */
-        put: operations["PromotionsController_update"];
+        put?: never;
         post?: never;
-        /** Desactivar una promoción (soft delete) */
-        delete: operations["PromotionsController_remove"];
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -1988,6 +1984,58 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/tekoapp-backend/api/v1/admin/promotions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Crear una nueva promoción */
+        post: operations["AdminPromotionsController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/tekoapp-backend/api/v1/admin/promotions/stats": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Obtener estadísticas de uso de promociones */
+        get: operations["AdminPromotionsController_getStats"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/tekoapp-backend/api/v1/admin/promotions/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Actualizar una promoción existente */
+        put: operations["AdminPromotionsController_update"];
+        post?: never;
+        /** Desactivar una promoción (soft delete) */
+        delete: operations["AdminPromotionsController_remove"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/tekoapp-backend/api/v1/ratings": {
         parameters: {
             query?: never;
@@ -1995,8 +2043,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Obtener todas las calificaciones */
-        get: operations["RatingsController_findAll"];
+        get?: never;
         put?: never;
         /** Crear una nueva calificación */
         post: operations["RatingsController_create"];
@@ -2215,6 +2262,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/tekoapp-backend/api/v1/admin/ratings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Obtener todas las calificaciones */
+        get: operations["AdminRatingsController_findAll"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/tekoapp-backend/api/v1/categories": {
         parameters: {
             query?: never;
@@ -2227,30 +2291,6 @@ export interface paths {
          * @description Retorna todas las categorías activas y visibles.
          */
         get: operations["CategoriesController_findAll"];
-        put?: never;
-        /**
-         * Crear nueva categoría
-         * @description Crea una nueva categoría de servicios profesionales.
-         */
-        post: operations["CategoriesController_create"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/tekoapp-backend/api/v1/categories/all": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Obtener todas las categorías (incluyendo inactivas)
-         * @description Listado paginado para panel de administración. Query: page (>=1, default 1), pageSize (1..100, default 10). Respuesta: { data, pagination: { total, page, pageSize, totalPages } }.
-         */
-        get: operations["CategoriesController_findAllWithRelations"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2333,12 +2373,10 @@ export interface paths {
         get: operations["CategoriesController_findOne"];
         put?: never;
         post?: never;
-        /** Eliminar físicamente una categoría */
-        delete: operations["CategoriesController_remove"];
+        delete?: never;
         options?: never;
         head?: never;
-        /** Actualizar categoría de forma parcial */
-        patch: operations["CategoriesController_update"];
+        patch?: never;
         trace?: never;
     };
     "/tekoapp-backend/api/v1/categories/slug/{slug}": {
@@ -2375,7 +2413,65 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/tekoapp-backend/api/v1/categories/{id}/status": {
+    "/tekoapp-backend/api/v1/admin/categories": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Crear nueva categoría
+         * @description Crea una nueva categoría de servicios profesionales.
+         */
+        post: operations["AdminCategoriesController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/tekoapp-backend/api/v1/admin/categories/all": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Obtener todas las categorías (incluyendo inactivas)
+         * @description Listado paginado para panel de administración. Query: page (>=1, default 1), pageSize (1..100, default 10). Respuesta: { data, pagination: { total, page, pageSize, totalPages } }.
+         */
+        get: operations["AdminCategoriesController_findAllWithRelations"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/tekoapp-backend/api/v1/admin/categories/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Eliminar físicamente una categoría */
+        delete: operations["AdminCategoriesController_remove"];
+        options?: never;
+        head?: never;
+        /** Actualizar categoría de forma parcial */
+        patch: operations["AdminCategoriesController_update"];
+        trace?: never;
+    };
+    "/tekoapp-backend/api/v1/admin/categories/{id}/status": {
         parameters: {
             query?: never;
             header?: never;
@@ -2389,10 +2485,10 @@ export interface paths {
         options?: never;
         head?: never;
         /** Mutar estado transaccional de una categoría */
-        patch: operations["CategoriesController_changeStatus"];
+        patch: operations["AdminCategoriesController_changeStatus"];
         trace?: never;
     };
-    "/tekoapp-backend/api/v1/categories/{id}/toggle-visibility": {
+    "/tekoapp-backend/api/v1/admin/categories/{id}/toggle-visibility": {
         parameters: {
             query?: never;
             header?: never;
@@ -2406,10 +2502,10 @@ export interface paths {
         options?: never;
         head?: never;
         /** Invertir bandera de visibilidad pública */
-        patch: operations["CategoriesController_toggleVisibility"];
+        patch: operations["AdminCategoriesController_toggleVisibility"];
         trace?: never;
     };
-    "/tekoapp-backend/api/v1/analytics/dashboard": {
+    "/tekoapp-backend/api/v1/admin/analytics/dashboard": {
         parameters: {
             query?: never;
             header?: never;
@@ -2417,7 +2513,7 @@ export interface paths {
             cookie?: never;
         };
         /** Obtener métricas globales consolidadas del panel de control (Dashboard) */
-        get: operations["AnalyticsController_getDashboardStats"];
+        get: operations["AdminAnalyticsController_getDashboardStats"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2426,7 +2522,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/tekoapp-backend/api/v1/analytics/categories": {
+    "/tekoapp-backend/api/v1/admin/analytics/categories": {
         parameters: {
             query?: never;
             header?: never;
@@ -2434,7 +2530,7 @@ export interface paths {
             cookie?: never;
         };
         /** Listar rendimiento financiero y operativo ordenado por categorías */
-        get: operations["AnalyticsController_getCategoryPerformance"];
+        get: operations["AdminAnalyticsController_getCategoryPerformance"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3492,6 +3588,125 @@ export interface paths {
          * @description RESOLVED/REJECTED. Si la resolución es FULL_REFUND/PARTIAL_REFUND, dispara el reembolso (PaymentDbService.executeRefund) dentro de la misma transacción. Requiere disputes.adjudication:manage.
          */
         patch: operations["AdminDisputesController_resolve"];
+        trace?: never;
+    };
+    "/tekoapp-backend/api/v1/payments/{paymentReferenceId}/refund-requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Solicitar el reembolso de un pago propio */
+        post: operations["RefundRequestsController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/tekoapp-backend/api/v1/refund-requests/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Mis solicitudes de reembolso */
+        get: operations["RefundRequestsController_listMine"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/tekoapp-backend/api/v1/refund-requests/{referenceId}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancelar una solicitud propia pendiente */
+        post: operations["RefundRequestsController_cancel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/tekoapp-backend/api/v1/admin/refund-requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Solicitudes de reembolso (staff) */
+        get: operations["AdminRefundRequestsController_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/tekoapp-backend/api/v1/admin/refund-requests/{referenceId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Detalle de una solicitud (staff) */
+        get: operations["AdminRefundRequestsController_getOne"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/tekoapp-backend/api/v1/admin/refund-requests/{referenceId}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Aprobar y ejecutar el reembolso */
+        post: operations["AdminRefundRequestsController_approve"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/tekoapp-backend/api/v1/admin/refund-requests/{referenceId}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Rechazar la solicitud */
+        post: operations["AdminRefundRequestsController_reject"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/tekoapp-backend/api/v1/payment-gateway/callback/{provider}": {
@@ -4964,7 +5179,7 @@ export interface components {
              * @example service_request
              * @enum {string}
              */
-            type: "service_request" | "service_accepted" | "service_rejected" | "service_completed" | "service_cancelled" | "budget_options_ready" | "budget_option_selected" | "contract_created" | "contract_awaiting_signature" | "contract_signed" | "payment_refunded" | "document_approved" | "document_rejected" | "dispute_opened" | "dispute_resolved" | "account_deletion_requested" | "account_deletion_cancelled" | "professional_verified" | "professional_verification_rejected" | "professional_suspended" | "payment_received" | "rating_received" | "promotion" | "system" | "document_expired";
+            type: "service_request" | "service_accepted" | "service_rejected" | "service_completed" | "service_cancelled" | "budget_options_ready" | "budget_option_selected" | "contract_created" | "contract_awaiting_signature" | "contract_signed" | "payment_refunded" | "refund_request_approved" | "refund_request_rejected" | "document_approved" | "document_rejected" | "dispute_opened" | "dispute_resolved" | "account_deletion_requested" | "account_deletion_cancelled" | "professional_verified" | "professional_verification_rejected" | "professional_suspended" | "payment_received" | "rating_received" | "promotion" | "system" | "document_expired";
             /**
              * @description Objeto con datos dinámicos requeridos por el cliente (Payload útil)
              * @example {
@@ -5019,7 +5234,7 @@ export interface components {
              * @example payment_received
              * @enum {string}
              */
-            type: "service_request" | "service_accepted" | "service_rejected" | "service_completed" | "service_cancelled" | "budget_options_ready" | "budget_option_selected" | "contract_created" | "contract_awaiting_signature" | "contract_signed" | "payment_refunded" | "document_approved" | "document_rejected" | "dispute_opened" | "dispute_resolved" | "account_deletion_requested" | "account_deletion_cancelled" | "professional_verified" | "professional_verification_rejected" | "professional_suspended" | "payment_received" | "rating_received" | "promotion" | "system" | "document_expired";
+            type: "service_request" | "service_accepted" | "service_rejected" | "service_completed" | "service_cancelled" | "budget_options_ready" | "budget_option_selected" | "contract_created" | "contract_awaiting_signature" | "contract_signed" | "payment_refunded" | "refund_request_approved" | "refund_request_rejected" | "document_approved" | "document_rejected" | "dispute_opened" | "dispute_resolved" | "account_deletion_requested" | "account_deletion_cancelled" | "professional_verified" | "professional_verification_rejected" | "professional_suspended" | "payment_received" | "rating_received" | "promotion" | "system" | "document_expired";
             /**
              * @example read
              * @enum {string}
@@ -5145,7 +5360,7 @@ export interface components {
              * @example promotion
              * @enum {string}
              */
-            type: "service_request" | "service_accepted" | "service_rejected" | "service_completed" | "service_cancelled" | "budget_options_ready" | "budget_option_selected" | "contract_created" | "contract_awaiting_signature" | "contract_signed" | "payment_refunded" | "document_approved" | "document_rejected" | "dispute_opened" | "dispute_resolved" | "account_deletion_requested" | "account_deletion_cancelled" | "professional_verified" | "professional_verification_rejected" | "professional_suspended" | "payment_received" | "rating_received" | "promotion" | "system" | "document_expired";
+            type: "service_request" | "service_accepted" | "service_rejected" | "service_completed" | "service_cancelled" | "budget_options_ready" | "budget_option_selected" | "contract_created" | "contract_awaiting_signature" | "contract_signed" | "payment_refunded" | "refund_request_approved" | "refund_request_rejected" | "document_approved" | "document_rejected" | "dispute_opened" | "dispute_resolved" | "account_deletion_requested" | "account_deletion_cancelled" | "professional_verified" | "professional_verification_rejected" | "professional_suspended" | "payment_received" | "rating_received" | "promotion" | "system" | "document_expired";
             /**
              * @description false si el usuario desactivó explícitamente este tipo.
              * @example true
@@ -5162,7 +5377,7 @@ export interface components {
              * @example promotion
              * @enum {string}
              */
-            type: "service_request" | "service_accepted" | "service_rejected" | "service_completed" | "service_cancelled" | "budget_options_ready" | "budget_option_selected" | "contract_created" | "contract_awaiting_signature" | "contract_signed" | "payment_refunded" | "document_approved" | "document_rejected" | "dispute_opened" | "dispute_resolved" | "account_deletion_requested" | "account_deletion_cancelled" | "professional_verified" | "professional_verification_rejected" | "professional_suspended" | "payment_received" | "rating_received" | "promotion" | "system" | "document_expired";
+            type: "service_request" | "service_accepted" | "service_rejected" | "service_completed" | "service_cancelled" | "budget_options_ready" | "budget_option_selected" | "contract_created" | "contract_awaiting_signature" | "contract_signed" | "payment_refunded" | "refund_request_approved" | "refund_request_rejected" | "document_approved" | "document_rejected" | "dispute_opened" | "dispute_resolved" | "account_deletion_requested" | "account_deletion_cancelled" | "professional_verified" | "professional_verification_rejected" | "professional_suspended" | "payment_received" | "rating_received" | "promotion" | "system" | "document_expired";
             /**
              * @description true = el usuario quiere seguir recibiendo este tipo; false = lo desactivó. Se guarda por switch (auto-save), no hace falta mandar el resto de las preferencias.
              * @example false
@@ -5894,44 +6109,6 @@ export interface components {
             /** Format: date-time */
             lastChangedAt?: string;
         };
-        PaymentSummaryResponseDTO: {
-            /** @example 120 */
-            totalPayments: number;
-            /** @example 98 */
-            successfulPayments: number;
-            /** @example 10 */
-            failedPayments: number;
-            /** @example 12 */
-            pendingPayments: number;
-            /** @example 15600000 */
-            totalAmount: number;
-            /**
-             * @description Tasa de éxito en porcentaje
-             * @example 81.67
-             */
-            successRate: number;
-            /**
-             * @description Monto promedio por pago
-             * @example 130000
-             */
-            averageAmount: number;
-        };
-        PaymentTrendItemResponseDTO: {
-            /** @example 2024-01-15 */
-            date: string;
-            /** @example 12 */
-            count: number;
-            /** @example 1560000 */
-            amount: number;
-        };
-        PaymentTrendsResponseDTO: {
-            trends: components["schemas"]["PaymentTrendItemResponseDTO"][];
-            /**
-             * @description Días consultados
-             * @example 30
-             */
-            days: number;
-        };
         PaymentMethodDetailResponseDTO: {
             /**
              * @description ID interno secuencial — solo para ordenamiento, nunca para consultar/rutear
@@ -6072,32 +6249,6 @@ export interface components {
             failureReason?: string | null;
             /** @example dinelco */
             gatewayProvider?: string | null;
-        };
-        RefundPaymentDto: {
-            /**
-             * @description Monto a reembolsar (debe ser menor o igual al monto original)
-             * @example 100
-             */
-            amount: number;
-            /**
-             * @description Motivo del reembolso
-             * @example customer_request
-             * @enum {string}
-             */
-            reason: "customer_request" | "duplicate_payment" | "fraud" | "service_not_provided" | "poor_service_quality" | "technical_issue" | "other";
-            /**
-             * @description Descripción detallada del motivo del reembolso
-             * @example El cliente solicitó el reembolso debido a que el servicio no cumplió con las expectativas acordadas
-             */
-            description?: string;
-            /**
-             * @description Metadatos adicionales del reembolso
-             * @example {
-             *       "adminApproved": true,
-             *       "customerServiceNotes": "Cliente insatisfecho"
-             *     }
-             */
-            metadata?: Record<string, never>;
         };
         PaymentMethodDetailsDto: {
             /**
@@ -6254,6 +6405,70 @@ export interface components {
              */
             note: string;
         };
+        PaymentSummaryResponseDTO: {
+            /** @example 120 */
+            totalPayments: number;
+            /** @example 98 */
+            successfulPayments: number;
+            /** @example 10 */
+            failedPayments: number;
+            /** @example 12 */
+            pendingPayments: number;
+            /** @example 15600000 */
+            totalAmount: number;
+            /**
+             * @description Tasa de éxito en porcentaje
+             * @example 81.67
+             */
+            successRate: number;
+            /**
+             * @description Monto promedio por pago
+             * @example 130000
+             */
+            averageAmount: number;
+        };
+        PaymentTrendItemResponseDTO: {
+            /** @example 2024-01-15 */
+            date: string;
+            /** @example 12 */
+            count: number;
+            /** @example 1560000 */
+            amount: number;
+        };
+        PaymentTrendsResponseDTO: {
+            trends: components["schemas"]["PaymentTrendItemResponseDTO"][];
+            /**
+             * @description Días consultados
+             * @example 30
+             */
+            days: number;
+        };
+        RefundPaymentDto: {
+            /**
+             * @description Monto a reembolsar (debe ser menor o igual al monto original)
+             * @example 100
+             */
+            amount: number;
+            /**
+             * @description Motivo del reembolso
+             * @example customer_request
+             * @enum {string}
+             */
+            reason: "customer_request" | "duplicate_payment" | "fraud" | "service_not_provided" | "poor_service_quality" | "technical_issue" | "other";
+            /**
+             * @description Descripción detallada del motivo del reembolso
+             * @example El cliente solicitó el reembolso debido a que el servicio no cumplió con las expectativas acordadas
+             */
+            description?: string;
+            /**
+             * @description Metadatos adicionales del reembolso
+             * @example {
+             *       "adminApproved": true,
+             *       "customerServiceNotes": "Cliente insatisfecho"
+             *     }
+             */
+            metadata?: Record<string, never>;
+        };
         TaxConfigResponseDTO: {
             /**
              * @description Placeholder técnico hasta contar con asesoría fiscal real por país — false por default (ver openspec/decisions.md, backlog post-Fase 0004 punto 5).
@@ -6270,95 +6485,6 @@ export interface components {
              * @example 10
              */
             rate: number;
-        };
-        CreatePromotionRequestDTO: {
-            /**
-             * @description Código único de la promoción
-             * @example PROMO2025
-             */
-            code: string;
-            /**
-             * @description Nombre descriptivo de la promoción
-             * @example Descuento de verano
-             */
-            name: string;
-            /**
-             * @description Descripción detallada
-             * @example 20% de descuento en todos los servicios
-             */
-            description?: string;
-            /**
-             * @description Tipo de descuento
-             * @example PERCENTAGE
-             * @enum {string}
-             */
-            type: "PERCENTAGE" | "FIXED_AMOUNT" | "FREE_SERVICE";
-            /**
-             * @description Valor del descuento (porcentaje o monto fijo)
-             * @example 20
-             */
-            discountValue: number;
-            /**
-             * @description Monto mínimo del servicio para aplicar la promoción
-             * @example 50000
-             */
-            minimumAmount?: number;
-            /**
-             * @description Descuento máximo permitido (para tipo PERCENTAGE)
-             * @example 100000
-             */
-            maximumDiscount?: number;
-            /**
-             * @description Cantidad máxima de usos totales (-1 = ilimitado)
-             * @example 100
-             */
-            maxUsage?: number;
-            /**
-             * @description Cantidad máxima de usos por usuario
-             * @example 1
-             */
-            maxUsagePerUser?: number;
-            /**
-             * @description Fecha de inicio de vigencia (ISO 8601)
-             * @example 2025-01-01T00:00:00Z
-             */
-            validFrom: string;
-            /**
-             * @description Fecha de fin de vigencia (ISO 8601)
-             * @example 2025-12-31T23:59:59Z
-             */
-            validUntil: string;
-            /**
-             * @description Categorías de servicio aplicables
-             * @example [
-             *       "plomeria",
-             *       "electricidad"
-             *     ]
-             */
-            applicableCategories?: string[];
-            /**
-             * @description IDs de servicios específicos aplicables
-             * @example [
-             *       "uuid-1",
-             *       "uuid-2"
-             *     ]
-             */
-            applicableServices?: string[];
-            /**
-             * @description Solo para el primer uso del usuario
-             * @example false
-             */
-            isFirstTimeOnly?: boolean;
-            /**
-             * @description Solo para profesionales
-             * @example false
-             */
-            isProfessionalOnly?: boolean;
-            /**
-             * @description Solo para clientes
-             * @example true
-             */
-            isClientOnly?: boolean;
         };
         PromotionDetailResponseDTO: {
             /** @example a63b5212-db5e-4ef5-9614-726614174000 */
@@ -6461,28 +6587,6 @@ export interface components {
             /** Format: date-time */
             lastChangedAt?: string;
         };
-        PromotionStatsResponseDTO: {
-            /**
-             * @description Total de promociones registradas
-             * @example 25
-             */
-            totalPromotions: number;
-            /**
-             * @description Promociones actualmente activas y vigentes
-             * @example 8
-             */
-            activePromotions: number;
-            /**
-             * @description Total de usos de promociones
-             * @example 342
-             */
-            totalUsage: number;
-            /**
-             * @description Suma total de descuentos otorgados
-             * @example 5750000
-             */
-            totalDiscount: number;
-        };
         ValidatePromotionRequestDTO: {
             /**
              * @description Código de la promoción
@@ -6553,6 +6657,117 @@ export interface components {
             promotion?: components["schemas"]["PromotionDetailResponseDTO"];
             /** @example Promoción aplicada. Descuento: 30000 */
             message?: string;
+        };
+        CreatePromotionRequestDTO: {
+            /**
+             * @description Código único de la promoción
+             * @example PROMO2025
+             */
+            code: string;
+            /**
+             * @description Nombre descriptivo de la promoción
+             * @example Descuento de verano
+             */
+            name: string;
+            /**
+             * @description Descripción detallada
+             * @example 20% de descuento en todos los servicios
+             */
+            description?: string;
+            /**
+             * @description Tipo de descuento
+             * @example PERCENTAGE
+             * @enum {string}
+             */
+            type: "PERCENTAGE" | "FIXED_AMOUNT" | "FREE_SERVICE";
+            /**
+             * @description Valor del descuento (porcentaje o monto fijo)
+             * @example 20
+             */
+            discountValue: number;
+            /**
+             * @description Monto mínimo del servicio para aplicar la promoción
+             * @example 50000
+             */
+            minimumAmount?: number;
+            /**
+             * @description Descuento máximo permitido (para tipo PERCENTAGE)
+             * @example 100000
+             */
+            maximumDiscount?: number;
+            /**
+             * @description Cantidad máxima de usos totales (-1 = ilimitado)
+             * @example 100
+             */
+            maxUsage?: number;
+            /**
+             * @description Cantidad máxima de usos por usuario
+             * @example 1
+             */
+            maxUsagePerUser?: number;
+            /**
+             * @description Fecha de inicio de vigencia (ISO 8601)
+             * @example 2025-01-01T00:00:00Z
+             */
+            validFrom: string;
+            /**
+             * @description Fecha de fin de vigencia (ISO 8601)
+             * @example 2025-12-31T23:59:59Z
+             */
+            validUntil: string;
+            /**
+             * @description Categorías de servicio aplicables
+             * @example [
+             *       "plomeria",
+             *       "electricidad"
+             *     ]
+             */
+            applicableCategories?: string[];
+            /**
+             * @description IDs de servicios específicos aplicables
+             * @example [
+             *       "uuid-1",
+             *       "uuid-2"
+             *     ]
+             */
+            applicableServices?: string[];
+            /**
+             * @description Solo para el primer uso del usuario
+             * @example false
+             */
+            isFirstTimeOnly?: boolean;
+            /**
+             * @description Solo para profesionales
+             * @example false
+             */
+            isProfessionalOnly?: boolean;
+            /**
+             * @description Solo para clientes
+             * @example true
+             */
+            isClientOnly?: boolean;
+        };
+        PromotionStatsResponseDTO: {
+            /**
+             * @description Total de promociones registradas
+             * @example 25
+             */
+            totalPromotions: number;
+            /**
+             * @description Promociones actualmente activas y vigentes
+             * @example 8
+             */
+            activePromotions: number;
+            /**
+             * @description Total de usos de promociones
+             * @example 342
+             */
+            totalUsage: number;
+            /**
+             * @description Suma total de descuentos otorgados
+             * @example 5750000
+             */
+            totalDiscount: number;
         };
         RatingCriteriaRequestDTO: {
             /**
@@ -6878,74 +7093,6 @@ export interface components {
              */
             reason: string;
         };
-        CreateCategoryDto: {
-            /**
-             * @description Nombre de la categoría
-             * @example Plomería
-             */
-            name: string;
-            /**
-             * @description Slug de la categoría, autogenerado si se omite
-             * @example plomeria
-             */
-            slug?: string;
-            /**
-             * @description Descripción detallada
-             * @example Servicios de reparación e instalaciones sanitarias
-             */
-            description?: string;
-            /**
-             * @description Nombre del icono o clase para renderizado
-             * @example wrench-outline
-             */
-            icon?: string;
-            /**
-             * @description Color identificador en formato hexadecimal
-             * @example #2ecc71
-             */
-            color?: string;
-            /**
-             * @description Posición de ordenamiento en las consultas
-             * @default 0
-             * @example 5
-             */
-            sortOrder: number;
-            /**
-             * @description Estado inicial en el sistema
-             * @default ACTIVE
-             * @enum {string}
-             */
-            status: "ACTIVE" | "INACTIVE" | "PENDING";
-            /**
-             * @description Indica si es visible en los buscadores de cara al cliente
-             * @default true
-             */
-            isVisible: boolean;
-            /**
-             * @description Determina si exige acreditación de títulos/certificados
-             * @default false
-             */
-            requiresVerification: boolean;
-            /**
-             * @description UUID de la categoría padre si actúa como subcategoría
-             * @example 1
-             */
-            parentCategoryId?: number;
-            /**
-             * @description Estructura libre JSONb para configurar parámetros dinámicos de frontera
-             * @example {
-             *       "taxRate": 10,
-             *       "minFee": 50000
-             *     }
-             */
-            metadata?: Record<string, never>;
-            /**
-             * @description Cuántas opciones de presupuesto puede armar un profesional por propuesta en esta categoría
-             * @default 3
-             * @example 3
-             */
-            maxBudgetOptionsPerRequest: number;
-        };
         CategoryDetailResponseDTO: {
             /**
              * @description ID de la categoría
@@ -7053,6 +7200,74 @@ export interface components {
              * @example 15
              */
             totalServices: number;
+        };
+        CreateCategoryDto: {
+            /**
+             * @description Nombre de la categoría
+             * @example Plomería
+             */
+            name: string;
+            /**
+             * @description Slug de la categoría, autogenerado si se omite
+             * @example plomeria
+             */
+            slug?: string;
+            /**
+             * @description Descripción detallada
+             * @example Servicios de reparación e instalaciones sanitarias
+             */
+            description?: string;
+            /**
+             * @description Nombre del icono o clase para renderizado
+             * @example wrench-outline
+             */
+            icon?: string;
+            /**
+             * @description Color identificador en formato hexadecimal
+             * @example #2ecc71
+             */
+            color?: string;
+            /**
+             * @description Posición de ordenamiento en las consultas
+             * @default 0
+             * @example 5
+             */
+            sortOrder: number;
+            /**
+             * @description Estado inicial en el sistema
+             * @default ACTIVE
+             * @enum {string}
+             */
+            status: "ACTIVE" | "INACTIVE" | "PENDING";
+            /**
+             * @description Indica si es visible en los buscadores de cara al cliente
+             * @default true
+             */
+            isVisible: boolean;
+            /**
+             * @description Determina si exige acreditación de títulos/certificados
+             * @default false
+             */
+            requiresVerification: boolean;
+            /**
+             * @description UUID de la categoría padre si actúa como subcategoría
+             * @example 1
+             */
+            parentCategoryId?: number;
+            /**
+             * @description Estructura libre JSONb para configurar parámetros dinámicos de frontera
+             * @example {
+             *       "taxRate": 10,
+             *       "minFee": 50000
+             *     }
+             */
+            metadata?: Record<string, never>;
+            /**
+             * @description Cuántas opciones de presupuesto puede armar un profesional por propuesta en esta categoría
+             * @default 3
+             * @example 3
+             */
+            maxBudgetOptionsPerRequest: number;
         };
         UpdateCategoryDto: {
             /**
@@ -8058,6 +8273,76 @@ export interface components {
              */
             refundAmount?: number;
         };
+        CreateRefundRequestDTO: {
+            /** @description Por qué se pide el reembolso */
+            reason: string;
+            /**
+             * @description Monto pedido. Sin monto: todo lo reembolsable.
+             * @example 50000
+             */
+            amount?: number;
+        };
+        RefundRequestResponseDTO: {
+            referenceId: string;
+            /** @description referenceId del pago */
+            paymentReferenceId: string;
+            /** @description null = todo lo reembolsable */
+            amount?: number;
+            /** @example PYG */
+            currencyCode: string;
+            reason: string;
+            /** @enum {string} */
+            status: "PENDING" | "APPROVED" | "REJECTED" | "CANCELLED";
+            decisionReason?: string;
+            /** Format: date-time */
+            decidedAt?: string;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        RefundRequestsListResponseDTO: {
+            data: components["schemas"]["RefundRequestResponseDTO"][];
+            pagination: components["schemas"]["PaginationResponseDTO"];
+        };
+        RefundRequesterResponseDTO: {
+            referenceId: string;
+            firstName: string;
+            lastName: string;
+        };
+        AdminRefundRequestResponseDTO: {
+            referenceId: string;
+            /** @description referenceId del pago */
+            paymentReferenceId: string;
+            /** @description null = todo lo reembolsable */
+            amount?: number;
+            /** @example PYG */
+            currencyCode: string;
+            reason: string;
+            /** @enum {string} */
+            status: "PENDING" | "APPROVED" | "REJECTED" | "CANCELLED";
+            decisionReason?: string;
+            /** Format: date-time */
+            decidedAt?: string;
+            /** Format: date-time */
+            createdAt: string;
+            requestedBy: components["schemas"]["RefundRequesterResponseDTO"];
+            /** @description referenceId del staff que decidió */
+            decidedBy?: string;
+            /** @description referenceId de la transacción REFUND */
+            refundTransactionRef?: string;
+            /** @enum {string} */
+            paymentStatus: "PENDING" | "PAID" | "FAILED" | "REFUNDED" | "PARTIAL_REFUNDED" | "CANCELLED" | "PROCESSING" | "COMPLETED";
+            paymentTotalAmount: number;
+            /** @description Saldo que todavía admite reembolso */
+            refundableAmount: number;
+        };
+        AdminRefundRequestsListResponseDTO: {
+            data: components["schemas"]["AdminRefundRequestResponseDTO"][];
+            pagination: components["schemas"]["PaginationResponseDTO"];
+        };
+        DecideRefundRequestDTO: {
+            /** @description Motivo de la decisión; el usuario lo ve */
+            decisionReason: string;
+        };
     };
     responses: never;
     parameters: never;
@@ -8892,7 +9177,7 @@ export interface operations {
             };
         };
     };
-    RolesApiController_getAllRoles: {
+    AdminRolesApiController_getAllRoles: {
         parameters: {
             query?: {
                 /** @description Pagina para paginación de resultados (opcional, por defecto 1) */
@@ -8929,7 +9214,7 @@ export interface operations {
             };
         };
     };
-    RolesApiController_createRole: {
+    AdminRolesApiController_createRole: {
         parameters: {
             query?: never;
             header?: never;
@@ -8967,7 +9252,7 @@ export interface operations {
             };
         };
     };
-    RolesApiController_getRoleById: {
+    AdminRolesApiController_getRoleById: {
         parameters: {
             query?: never;
             header?: never;
@@ -8997,7 +9282,7 @@ export interface operations {
             };
         };
     };
-    RolesApiController_updateRole: {
+    AdminRolesApiController_updateRole: {
         parameters: {
             query?: never;
             header?: never;
@@ -9038,7 +9323,7 @@ export interface operations {
             };
         };
     };
-    UsersRolesApiController_getUserWithRoles: {
+    AdminUsersRolesApiController_getUserWithRoles: {
         parameters: {
             query?: never;
             header?: never;
@@ -9068,7 +9353,7 @@ export interface operations {
             };
         };
     };
-    UsersRolesApiController_assignRolesToUser: {
+    AdminUsersRolesApiController_assignRolesToUser: {
         parameters: {
             query?: never;
             header?: never;
@@ -9109,7 +9394,7 @@ export interface operations {
             };
         };
     };
-    UsersRolesApiController_assignPermissionsToUser: {
+    AdminUsersRolesApiController_assignPermissionsToUser: {
         parameters: {
             query?: never;
             header?: never;
@@ -9197,7 +9482,7 @@ export interface operations {
             };
         };
     };
-    UsersController_findAll: {
+    AdminUsersController_findAll: {
         parameters: {
             query?: {
                 page?: number;
@@ -9416,7 +9701,7 @@ export interface operations {
             };
         };
     };
-    UsersController_findOneByReference: {
+    AdminUsersController_findOneByReference: {
         parameters: {
             query?: never;
             header?: never;
@@ -9452,7 +9737,7 @@ export interface operations {
             };
         };
     };
-    UsersController_updateByReference: {
+    AdminUsersController_updateByReference: {
         parameters: {
             query?: never;
             header?: never;
@@ -9492,7 +9777,7 @@ export interface operations {
             };
         };
     };
-    UsersController_deleteByReference: {
+    AdminUsersController_deleteByReference: {
         parameters: {
             query?: never;
             header?: never;
@@ -9519,7 +9804,7 @@ export interface operations {
             };
         };
     };
-    UsersController_findOne: {
+    AdminUsersController_findOne: {
         parameters: {
             query?: never;
             header?: never;
@@ -9562,7 +9847,7 @@ export interface operations {
             };
         };
     };
-    UsersController_update: {
+    AdminUsersController_update: {
         parameters: {
             query?: never;
             header?: never;
@@ -9602,7 +9887,7 @@ export interface operations {
             };
         };
     };
-    UsersController_block: {
+    AdminUsersController_block: {
         parameters: {
             query?: never;
             header?: never;
@@ -9642,7 +9927,7 @@ export interface operations {
             };
         };
     };
-    UsersController_unblock: {
+    AdminUsersController_unblock: {
         parameters: {
             query?: never;
             header?: never;
@@ -10121,7 +10406,7 @@ export interface operations {
             };
         };
     };
-    ProfessionalsController_getStatusHistory: {
+    AdminProfessionalsController_getStatusHistory: {
         parameters: {
             query?: {
                 /** @description Pagina para paginación de resultados (opcional, por defecto 1) */
@@ -10163,7 +10448,7 @@ export interface operations {
             };
         };
     };
-    ProfessionalsController_verifyProfessional: {
+    AdminProfessionalsController_verifyProfessional: {
         parameters: {
             query?: never;
             header?: never;
@@ -10189,7 +10474,7 @@ export interface operations {
             };
         };
     };
-    ProfessionalsController_suspendProfessional: {
+    AdminProfessionalsController_suspendProfessional: {
         parameters: {
             query?: never;
             header?: never;
@@ -10215,7 +10500,7 @@ export interface operations {
             };
         };
     };
-    ProfessionalsController_reactivateProfessional: {
+    AdminProfessionalsController_reactivateProfessional: {
         parameters: {
             query?: never;
             header?: never;
@@ -11379,33 +11664,6 @@ export interface operations {
             };
         };
     };
-    PaymentController_findAll: {
-        parameters: {
-            query?: {
-                /** @description Filtrar por ID de usuario */
-                userId?: number;
-                /** @description Filtrar por ID de profesional */
-                professionalId?: number;
-                /** @description Filtrar por estado del pago */
-                status?: "PENDING" | "PAID" | "FAILED" | "REFUNDED" | "PARTIAL_REFUNDED" | "CANCELLED" | "PROCESSING" | "COMPLETED";
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Lista de pagos obtenida */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PaymentDetailResponseDTO"][];
-                };
-            };
-        };
-    };
     PaymentController_create: {
         parameters: {
             query?: never;
@@ -11441,56 +11699,6 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
-            };
-        };
-    };
-    PaymentController_getSummary: {
-        parameters: {
-            query?: {
-                /** @description Filtrar por ID de usuario */
-                userId?: number;
-                /** @description Filtrar por ID de profesional */
-                professionalId?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Resumen obtenido */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PaymentSummaryResponseDTO"];
-                };
-            };
-        };
-    };
-    PaymentController_getTrends: {
-        parameters: {
-            query?: {
-                /** @description Número de días a analizar */
-                days?: number;
-                /** @description Filtrar por ID de usuario */
-                userId?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Tendencias obtenidas */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PaymentTrendsResponseDTO"];
-                };
             };
         };
     };
@@ -11738,40 +11946,6 @@ export interface operations {
             };
         };
     };
-    PaymentController_refund: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description ID UUID del pago */
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["RefundPaymentDto"];
-            };
-        };
-        responses: {
-            /** @description Reembolso procesado (campo refund con method y reason) */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PaymentDetailResponseDTO"];
-                };
-            };
-            /** @description El monto del reembolso excede el disponible */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
     PaymentController_updateMethod: {
         parameters: {
             query?: never;
@@ -11930,6 +12104,117 @@ export interface operations {
             };
         };
     };
+    AdminPaymentsController_findAll: {
+        parameters: {
+            query?: {
+                /** @description Filtrar por ID de usuario */
+                userId?: number;
+                /** @description Filtrar por ID de profesional */
+                professionalId?: number;
+                /** @description Filtrar por estado del pago */
+                status?: "PENDING" | "PAID" | "FAILED" | "REFUNDED" | "PARTIAL_REFUNDED" | "CANCELLED" | "PROCESSING" | "COMPLETED";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Lista de pagos obtenida */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentDetailResponseDTO"][];
+                };
+            };
+        };
+    };
+    AdminPaymentsController_getSummary: {
+        parameters: {
+            query?: {
+                /** @description Filtrar por ID de usuario */
+                userId?: number;
+                /** @description Filtrar por ID de profesional */
+                professionalId?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Resumen obtenido */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentSummaryResponseDTO"];
+                };
+            };
+        };
+    };
+    AdminPaymentsController_getTrends: {
+        parameters: {
+            query?: {
+                /** @description Número de días a analizar */
+                days?: number;
+                /** @description Filtrar por ID de usuario */
+                userId?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Tendencias obtenidas */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentTrendsResponseDTO"];
+                };
+            };
+        };
+    };
+    AdminPaymentsController_refund: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description ID UUID del pago */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RefundPaymentDto"];
+            };
+        };
+        responses: {
+            /** @description Reembolso procesado (campo refund con method y reason) */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentDetailResponseDTO"];
+                };
+            };
+            /** @description El monto del reembolso excede el disponible */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     TaxConfigController_getConfig: {
         parameters: {
             query?: never;
@@ -11969,44 +12254,6 @@ export interface operations {
             };
         };
     };
-    PromotionsController_create: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CreatePromotionRequestDTO"];
-            };
-        };
-        responses: {
-            /** @description Promoción creada exitosamente */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PromotionDetailResponseDTO"];
-                };
-            };
-            /** @description El código de promoción ya existe */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description No autorizado */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
     PromotionsController_findActive: {
         parameters: {
             query?: never;
@@ -12024,33 +12271,6 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["PromotionDetailResponseDTO"][];
                 };
-            };
-        };
-    };
-    PromotionsController_getStats: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Estadísticas obtenidas */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PromotionStatsResponseDTO"];
-                };
-            };
-            /** @description No autorizado */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
             };
         };
     };
@@ -12074,80 +12294,6 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["PromotionDetailResponseDTO"];
                 };
-            };
-            /** @description Promoción no encontrada */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    PromotionsController_update: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description ID UUID de la promoción */
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Promoción actualizada */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PromotionDetailResponseDTO"];
-                };
-            };
-            /** @description No autorizado */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Promoción no encontrada */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    PromotionsController_remove: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description ID UUID de la promoción */
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Promoción desactivada */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PromotionDetailResponseDTO"];
-                };
-            };
-            /** @description No autorizado */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
             };
             /** @description Promoción no encontrada */
             404: {
@@ -12220,7 +12366,45 @@ export interface operations {
             };
         };
     };
-    RatingsController_findAll: {
+    AdminPromotionsController_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreatePromotionRequestDTO"];
+            };
+        };
+        responses: {
+            /** @description Promoción creada exitosamente */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PromotionDetailResponseDTO"];
+                };
+            };
+            /** @description El código de promoción ya existe */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No autorizado */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminPromotionsController_getStats: {
         parameters: {
             query?: never;
             header?: never;
@@ -12229,14 +12413,95 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Lista de calificaciones obtenida exitosamente */
+            /** @description Estadísticas obtenidas */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["RatingDetailResponseDTO"][];
+                    "application/json": components["schemas"]["PromotionStatsResponseDTO"];
                 };
+            };
+            /** @description No autorizado */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminPromotionsController_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description ID UUID de la promoción */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Promoción actualizada */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PromotionDetailResponseDTO"];
+                };
+            };
+            /** @description No autorizado */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Promoción no encontrada */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminPromotionsController_remove: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description ID UUID de la promoción */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Promoción desactivada */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PromotionDetailResponseDTO"];
+                };
+            };
+            /** @description No autorizado */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Promoción no encontrada */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -12653,6 +12918,26 @@ export interface operations {
             };
         };
     };
+    AdminRatingsController_findAll: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Lista de calificaciones obtenida exitosamente */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RatingDetailResponseDTO"][];
+                };
+            };
+        };
+    };
     CategoriesController_findAll: {
         parameters: {
             query?: never;
@@ -12663,77 +12948,6 @@ export interface operations {
         requestBody?: never;
         responses: {
             /** @description Lista de categorías activas. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["CategoryDetailResponseDTO"][];
-                };
-            };
-        };
-    };
-    CategoriesController_create: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CreateCategoryDto"];
-            };
-        };
-        responses: {
-            /** @description Categoría creada exitosamente. */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["CategoryDetailResponseDTO"];
-                };
-            };
-            /** @description Datos de entrada inválidos. */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Ya existe una categoría con este nombre. */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    CategoriesController_findAllWithRelations: {
-        parameters: {
-            query?: {
-                /** @description Pagina para paginación de resultados (opcional, por defecto 1) */
-                page?: number;
-                /** @description Tamaño de página (opcional, por defecto 10, máximo 100) */
-                pageSize?: number;
-                /** @description Campo por el cual ordenar los resultados (opcional, por defecto "fechaHora") y orden ascendente o descendente (opcional, por defecto "DESC"), separados por : */
-                orderBy?: string;
-                /** @description Fecha de rango de inicio de consulta */
-                startDate?: string;
-                /** @description Fecha de rango de fin de consulta */
-                endDate?: string;
-                /** @description Código/s de sucursal/es especifica hasta 10 */
-                branches?: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Árbol completo de categorías. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -12847,82 +13061,6 @@ export interface operations {
             };
         };
     };
-    CategoriesController_remove: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description ID de la categoría */
-                id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Categoría eliminada. */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description No se puede eliminar: tiene dependencias activas. */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Categoría no encontrada. */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    CategoriesController_update: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description ID de la categoría */
-                id: number;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["UpdateCategoryDto"];
-            };
-        };
-        responses: {
-            /** @description Categoría actualizada. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["CategoryDetailResponseDTO"];
-                };
-            };
-            /** @description Categoría no encontrada. */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Ya existe otra categoría con este nombre. */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
     CategoriesController_findBySlug: {
         parameters: {
             query?: never;
@@ -12983,7 +13121,154 @@ export interface operations {
             };
         };
     };
-    CategoriesController_changeStatus: {
+    AdminCategoriesController_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateCategoryDto"];
+            };
+        };
+        responses: {
+            /** @description Categoría creada exitosamente. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CategoryDetailResponseDTO"];
+                };
+            };
+            /** @description Datos de entrada inválidos. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Ya existe una categoría con este nombre. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminCategoriesController_findAllWithRelations: {
+        parameters: {
+            query?: {
+                /** @description Pagina para paginación de resultados (opcional, por defecto 1) */
+                page?: number;
+                /** @description Tamaño de página (opcional, por defecto 10, máximo 100) */
+                pageSize?: number;
+                /** @description Campo por el cual ordenar los resultados (opcional, por defecto "fechaHora") y orden ascendente o descendente (opcional, por defecto "DESC"), separados por : */
+                orderBy?: string;
+                /** @description Fecha de rango de inicio de consulta */
+                startDate?: string;
+                /** @description Fecha de rango de fin de consulta */
+                endDate?: string;
+                /** @description Código/s de sucursal/es especifica hasta 10 */
+                branches?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Árbol completo de categorías. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CategoryDetailResponseDTO"][];
+                };
+            };
+        };
+    };
+    AdminCategoriesController_remove: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description ID de la categoría */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Categoría eliminada. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No se puede eliminar: tiene dependencias activas. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Categoría no encontrada. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminCategoriesController_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description ID de la categoría */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateCategoryDto"];
+            };
+        };
+        responses: {
+            /** @description Categoría actualizada. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CategoryDetailResponseDTO"];
+                };
+            };
+            /** @description Categoría no encontrada. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Ya existe otra categoría con este nombre. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminCategoriesController_changeStatus: {
         parameters: {
             query: {
                 /** @description Nuevo estado de la categoría */
@@ -13016,7 +13301,7 @@ export interface operations {
             };
         };
     };
-    CategoriesController_toggleVisibility: {
+    AdminCategoriesController_toggleVisibility: {
         parameters: {
             query?: never;
             header?: never;
@@ -13046,7 +13331,7 @@ export interface operations {
             };
         };
     };
-    AnalyticsController_getDashboardStats: {
+    AdminAnalyticsController_getDashboardStats: {
         parameters: {
             query?: {
                 /** @description Pagina para paginación de resultados (opcional, por defecto 1) */
@@ -13090,7 +13375,7 @@ export interface operations {
             };
         };
     };
-    AnalyticsController_getCategoryPerformance: {
+    AdminAnalyticsController_getCategoryPerformance: {
         parameters: {
             query?: {
                 /** @description Pagina para paginación de resultados (opcional, por defecto 1) */
@@ -15025,6 +15310,271 @@ export interface operations {
                 content?: never;
             };
             /** @description La disputa ya no es adjudicable. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    RefundRequestsController_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description referenceId (UUID) del pago */
+                paymentReferenceId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateRefundRequestDTO"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RefundRequestResponseDTO"];
+                };
+            };
+            /** @description Pago no reembolsable o monto mayor al saldo. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No existe o no es del usuario. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description El pago ya tiene una solicitud pendiente. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    RefundRequestsController_listMine: {
+        parameters: {
+            query?: {
+                /** @description Pagina para paginación de resultados (opcional, por defecto 1) */
+                page?: number;
+                /** @description Tamaño de página (opcional, por defecto 10, máximo 100) */
+                pageSize?: number;
+                /** @description Campo por el cual ordenar los resultados (opcional, por defecto "fechaHora") y orden ascendente o descendente (opcional, por defecto "DESC"), separados por : */
+                orderBy?: string;
+                /** @description Fecha de rango de inicio de consulta */
+                startDate?: string;
+                /** @description Fecha de rango de fin de consulta */
+                endDate?: string;
+                /** @description Código/s de sucursal/es especifica hasta 10 */
+                branches?: string;
+                status?: "PENDING" | "APPROVED" | "REJECTED" | "CANCELLED";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RefundRequestsListResponseDTO"];
+                };
+            };
+        };
+    };
+    RefundRequestsController_cancel: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description referenceId (UUID) de la solicitud */
+                referenceId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RefundRequestResponseDTO"];
+                };
+            };
+            /** @description No existe o no es del usuario. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Ya no está pendiente o se está procesando. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminRefundRequestsController_list: {
+        parameters: {
+            query?: {
+                /** @description Pagina para paginación de resultados (opcional, por defecto 1) */
+                page?: number;
+                /** @description Tamaño de página (opcional, por defecto 10, máximo 100) */
+                pageSize?: number;
+                /** @description Campo por el cual ordenar los resultados (opcional, por defecto "fechaHora") y orden ascendente o descendente (opcional, por defecto "DESC"), separados por : */
+                orderBy?: string;
+                /** @description Fecha de rango de inicio de consulta */
+                startDate?: string;
+                /** @description Fecha de rango de fin de consulta */
+                endDate?: string;
+                /** @description Código/s de sucursal/es especifica hasta 10 */
+                branches?: string;
+                status?: "PENDING" | "APPROVED" | "REJECTED" | "CANCELLED";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminRefundRequestsListResponseDTO"];
+                };
+            };
+        };
+    };
+    AdminRefundRequestsController_getOne: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description referenceId (UUID) de la solicitud */
+                referenceId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminRefundRequestResponseDTO"];
+                };
+            };
+            /** @description No existe. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminRefundRequestsController_approve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description referenceId (UUID) de la solicitud */
+                referenceId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DecideRefundRequestDTO"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminRefundRequestResponseDTO"];
+                };
+            };
+            /** @description El monto supera el saldo. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No existe. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Ya no está pendiente o se está procesando. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminRefundRequestsController_reject: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description referenceId (UUID) de la solicitud */
+                referenceId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DecideRefundRequestDTO"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminRefundRequestResponseDTO"];
+                };
+            };
+            /** @description No existe. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Ya no está pendiente o se está procesando. */
             409: {
                 headers: {
                     [name: string]: unknown;

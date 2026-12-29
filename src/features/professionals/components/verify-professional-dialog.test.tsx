@@ -35,7 +35,7 @@ describe('VerifyProfessionalDialog', () => {
     const onRequest = vi.fn();
     server.use(
       http.post(
-        '/api/backend/professionals/:id/verify',
+        '/api/backend/admin/professionals/:id/verify',
         async ({ request, params }) => {
           const body = await request.json();
           onRequest(params.id, body);
@@ -70,7 +70,7 @@ describe('VerifyProfessionalDialog', () => {
     const onRequest = vi.fn();
     server.use(
       http.post(
-        '/api/backend/professionals/:id/verify',
+        '/api/backend/admin/professionals/:id/verify',
         async ({ request, params }) => {
           const body = await request.json();
           onRequest(params.id, body);
@@ -110,7 +110,7 @@ describe('VerifyProfessionalDialog', () => {
     const onRequest = vi.fn();
     server.use(
       http.post(
-        '/api/backend/professionals/:id/verify',
+        '/api/backend/admin/professionals/:id/verify',
         async ({ request }) => {
           onRequest(await request.json());
           return HttpResponse.json(
@@ -136,7 +136,7 @@ describe('VerifyProfessionalDialog', () => {
     const user = userEvent.setup();
     const onRequest = vi.fn();
     server.use(
-      http.post('/api/backend/professionals/:id/verify', async () => {
+      http.post('/api/backend/admin/professionals/:id/verify', async () => {
         onRequest();
         return HttpResponse.json(buildProfessional({ status: 'REJECTED' }));
       }),

@@ -46,7 +46,7 @@ describe('UsersTable', () => {
   it('muestra un mensaje vacío cuando el backend no devuelve usuarios', async () => {
     // Arrange
     server.use(
-      http.get('/api/backend/users', () =>
+      http.get('/api/backend/admin/users', () =>
         HttpResponse.json({
           data: [],
           pagination: { total: 0, page: 1, pageSize: 10, totalPages: 1 },
@@ -66,7 +66,7 @@ describe('UsersTable', () => {
   it('muestra un mensaje de error si la carga falla', async () => {
     // Arrange
     server.use(
-      http.get('/api/backend/users', () =>
+      http.get('/api/backend/admin/users', () =>
         HttpResponse.json({ message: 'Error interno' }, { status: 500 }),
       ),
     );

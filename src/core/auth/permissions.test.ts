@@ -121,6 +121,13 @@ describe('gate por seccion del backoffice', () => {
     ).toBe(false);
   });
 
+  it('payments.refund:manage abre solo las solicitudes de reembolso', () => {
+    const perms = [PERMISSIONS.PAYMENTS.REFUND_DECIDE];
+    expect(canAccessAdminSection(perms, 'refundRequests')).toBe(true);
+    expect(canAccessAdminSection(perms, 'payments')).toBe(false);
+    expect(getAdminLandingPath(perms)).toBe('/admin/refund-requests');
+  });
+
   it('dashboard:read abre el dashboard y las secciones sin permiso propio', () => {
     const perms = [PERMISSIONS.DASHBOARD];
     expect(canAccessAdminSection(perms, 'dashboard')).toBe(true);

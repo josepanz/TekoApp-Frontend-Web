@@ -63,7 +63,7 @@ export function buildCategoryStats(
 export const categoriesHandlers = [
   // Contrato paginado de `GET /categories/all` (DEF-BE-012): `{data, pagination}` ya desenvuelto
   // del primer `data` del envelope, igual que el handler de `/countries`.
-  http.get('/api/backend/categories/all', ({ request }) => {
+  http.get('/api/backend/admin/categories/all', ({ request }) => {
     const params = new URL(request.url).searchParams;
     const page = Number(params.get('page') ?? 1);
     const pageSize = Number(params.get('pageSize') ?? 10);
@@ -99,7 +99,7 @@ export const categoriesHandlers = [
     return HttpResponse.json(existing);
   }),
 
-  http.post('/api/backend/categories', async ({ request }) => {
+  http.post('/api/backend/admin/categories', async ({ request }) => {
     const body = (await request.json()) as Partial<Category>;
     return HttpResponse.json(
       buildCategory({
@@ -114,25 +114,31 @@ export const categoriesHandlers = [
     );
   }),
 
-  http.patch('/api/backend/categories/:id', async ({ params, request }) => {
-    const body = (await request.json()) as Partial<Category>;
-    const existing =
-      fakeCategories.find((category) => category.id === Number(params.id)) ??
-      buildCategory();
-    return HttpResponse.json({ ...existing, ...body });
-  }),
+  http.patch(
+    '/api/backend/admin/categories/:id',
+    async ({ params, request }) => {
+      const body = (await request.json()) as Partial<Category>;
+      const existing =
+        fakeCategories.find((category) => category.id === Number(params.id)) ??
+        buildCategory();
+      return HttpResponse.json({ ...existing, ...body });
+    },
+  ),
 
-  http.delete('/api/backend/categories/:id', () => {
+  http.delete('/api/backend/admin/categories/:id', () => {
     return new HttpResponse(null, { status: 204 });
   }),
 
-  http.patch('/api/backend/categories/:id/toggle-visibility', ({ params }) => {
-    const existing =
-      fakeCategories.find((category) => category.id === Number(params.id)) ??
-      buildCategory();
-    return HttpResponse.json({
-      ...existing,
-      isVisible: !existing.isVisible,
-    });
-  }),
+  http.patch(
+    '/api/backend/admin/categories/:id/toggle-visibility',
+    ({ params }) => {
+      const existing =
+        fakeCategories.find((category) => category.id === Number(params.id)) ??
+        buildCategory();
+      return HttpResponse.json({
+        ...existing,
+        isVisible: !existing.isVisible,
+      });
+    },
+  ),
 ];

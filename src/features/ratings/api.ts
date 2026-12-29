@@ -10,5 +10,5 @@ export type Rating = components['schemas']['RatingDetailResponseDTO'];
 // devolvía — bug real de anotación, corregido en el backend 2026-08-02; ver
 // `ratings.docs.ts`/`ratings.controller.ts`).
 export function getRatings(): Promise<Rating[]> {
-  return apiFetch<Rating[]>('ratings');
+  return apiFetch<Rating[]>('admin/ratings');
 }

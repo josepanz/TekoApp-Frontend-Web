@@ -58,7 +58,7 @@ export const ratingsHandlers = [
   http.get('/api/backend/ratings/service/:serviceId', () =>
     HttpResponse.json([]),
   ),
-  http.get('/api/backend/ratings', () => {
+  http.get('/api/backend/admin/ratings', () => {
     return HttpResponse.json(fakeRatings);
   }),
 ];

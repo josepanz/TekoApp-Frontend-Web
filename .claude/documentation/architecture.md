@@ -145,3 +145,9 @@ El JWT del backend trae `permissions: string[]` y `roles: string[]` planos (no o
 a diferencia de la respuesta más rica de `GET /auth/scope`. `core/auth/permissions.ts` espeja el
 enum `PERMISSIONS` del backend (`src/common/enum/permissions.enum.ts` en `TekoApp-Backend`) — sin
 codegen automático para esto todavía; si el backend agrega un permiso, hay que copiarlo a mano acá.
+
+## Rutas de staff y 403
+
+Las pantallas de `app/admin` consumen `/api/backend/admin/*` (el proxy genérico no distingue prefijos; la
+autorización la decide el backend). Un 403 no dispara renovación ni redirección: solo el 401 significa
+sesión vencida (`core/auth/refresh.ts`, `core/providers/query-provider.tsx`).

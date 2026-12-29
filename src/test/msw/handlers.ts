@@ -11,6 +11,7 @@ import { paymentsHandlers } from './handlers/payments';
 import { professionalsHandlers } from './handlers/professionals';
 import { promotionsHandlers } from './handlers/promotions';
 import { ratingsHandlers } from './handlers/ratings';
+import { refundRequestsHandlers } from './handlers/refund-requests';
 import { rolesHandlers } from './handlers/roles';
 import { serviceProgressHandlers } from './handlers/service-progress';
 import { servicesHandlers } from './handlers/services';
@@ -26,6 +27,7 @@ export const handlers = [
   ...professionalsHandlers,
   ...servicesHandlers,
   ...paymentsHandlers,
+  ...refundRequestsHandlers,
   ...promotionsHandlers,
   ...ratingsHandlers,
   ...rolesHandlers,

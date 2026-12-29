@@ -44,7 +44,7 @@ function mockQueues() {
     http.get('/api/backend/admin/disputes', () =>
       HttpResponse.json({ data: [], pagination: pagination(5) }),
     ),
-    http.get('/api/backend/payments', () =>
+    http.get('/api/backend/admin/payments', () =>
       HttpResponse.json([
         buildPayment({
           referenceId: 'pay-new',

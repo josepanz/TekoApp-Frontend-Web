@@ -40,7 +40,9 @@ export function getPayments(
     query.set('status', params.status);
   }
   const queryString = query.toString();
-  return apiFetch<Payment[]>(`payments${queryString ? `?${queryString}` : ''}`);
+  return apiFetch<Payment[]>(
+    `admin/payments${queryString ? `?${queryString}` : ''}`,
+  );
 }
 
 // POST /payments/{id}/refund exige body (RefundPaymentDto: amount + reason obligatorios).
@@ -48,7 +50,7 @@ export function refundPayment(
   id: string,
   dto: RefundPaymentDto,
 ): Promise<Payment> {
-  return apiFetch<Payment>(`payments/${id}/refund`, {
+  return apiFetch<Payment>(`admin/payments/${id}/refund`, {
     method: 'POST',
     body: JSON.stringify(dto),
   });

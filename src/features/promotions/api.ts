@@ -30,7 +30,7 @@ export function getPromotionById(id: string): Promise<PromotionDetail> {
 export function createPromotion(
   dto: CreatePromotionRequest,
 ): Promise<Promotion> {
-  return apiFetch<Promotion>('promotions', {
+  return apiFetch<Promotion>('admin/promotions', {
     method: 'POST',
     body: JSON.stringify(dto),
   });
@@ -40,7 +40,7 @@ export function updatePromotion(
   id: string,
   dto: UpdatePromotionRequest,
 ): Promise<Promotion> {
-  return apiFetch<Promotion>(`promotions/${id}`, {
+  return apiFetch<Promotion>(`admin/promotions/${id}`, {
     method: 'PUT',
     body: JSON.stringify(dto),
   });
@@ -49,7 +49,7 @@ export function updatePromotion(
 // DELETE /promotions/{id} es un soft delete (desactiva la promoción, no la borra) — el backend
 // documenta la respuesta 200 como la `PromotionDetailResponseDTO` ya desactivada.
 export function deletePromotion(id: string): Promise<Promotion> {
-  return apiFetch<Promotion>(`promotions/${id}`, {
+  return apiFetch<Promotion>(`admin/promotions/${id}`, {
     method: 'DELETE',
   });
 }

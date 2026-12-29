@@ -59,7 +59,8 @@
         "materialCatalog": "Material catalog",
         "contracts": "Contracts",
         "auditLog": "Audit log",
-        "disputes": "Disputes"
+        "disputes": "Disputes",
+        "refundRequests": "Refund requests"
       },
       "client": {
         "home": "Home",
@@ -449,6 +450,10 @@
       "manualRefunds": {
         "title": "Manual refunds",
         "description": "Refunds the gateway could not execute: make the transfer and confirm it with a note."
+      },
+      "refundRequests": {
+        "title": "Refund requests",
+        "description": "Customer refund requests: approve or reject them with a reason."
       }
     },
     "client": {
@@ -1406,7 +1411,9 @@
       "rating_received": "Rating received",
       "promotion": "Promotion",
       "system": "System",
-      "document_expired": "Document expired"
+      "document_expired": "Document expired",
+      "refund_request_approved": "Refund approved",
+      "refund_request_rejected": "Refund rejected"
     },
     "channel": {
       "in_app": "In-app",
@@ -2414,5 +2421,88 @@
     "success": "Rating updated",
     "yourRating": "Your rating: {rating}",
     "locked": "It can no longer be edited"
+  },
+  "refundRequests": {
+    "status": {
+      "PENDING": "Pending",
+      "APPROVED": "Approved",
+      "REJECTED": "Rejected",
+      "CANCELLED": "Cancelled"
+    },
+    "admin": {
+      "requestedBy": "Requested by",
+      "amount": "Amount",
+      "fullAmount": "Full refundable amount",
+      "status": "Status",
+      "allStatuses": "All statuses",
+      "from": "From",
+      "to": "To",
+      "invalidRange": "The end date cannot be before the start date",
+      "date": "Date",
+      "actions": "Actions",
+      "view": "View",
+      "empty": "No refund requests",
+      "loadError": "Could not load refund requests."
+    },
+    "detail": {
+      "title": "Request details",
+      "back": "Back to requests",
+      "requestedBy": "Requested by",
+      "createdAt": "Requested on",
+      "amount": "Requested amount",
+      "fullAmount": "Full refundable amount",
+      "paymentTotal": "Payment total",
+      "refundable": "Refundable balance",
+      "paymentStatus": "Payment status",
+      "reason": "Customer reason",
+      "decisionReason": "Decision reason",
+      "decidedAt": "Decided on",
+      "decidedBy": "Decided by",
+      "transaction": "Refund transaction",
+      "viewPayment": "View payment",
+      "approve": "Approve",
+      "reject": "Reject",
+      "loadError": "Could not load the request.",
+      "retry": "Retry"
+    },
+    "decide": {
+      "approve": "Approve",
+      "reject": "Reject",
+      "approveTitle": "Approve refund",
+      "approveDescription": "The refund is executed. The customer will see the reason.",
+      "rejectTitle": "Reject request",
+      "rejectDescription": "Nothing is refunded. The customer will see the reason.",
+      "reason": "Decision reason"
+    },
+    "request": {
+      "trigger": "Request refund",
+      "title": "Request refund",
+      "description": "Our team reviews your request. Refundable balance: {max}.",
+      "reason": "Why are you requesting a refund?",
+      "amount": "Amount (optional: empty requests everything)",
+      "submit": "Send request"
+    },
+    "section": {
+      "title": "Refunds",
+      "fullAmount": "Full refundable amount",
+      "decision": "Team response: {reason}",
+      "cancel": "Cancel request"
+    },
+    "errors": {
+      "reasonShort": "Write at least 10 characters",
+      "reasonLong": "Use at most 1000 characters",
+      "amountInvalid": "Enter an amount greater than zero",
+      "amountExceeds": "The maximum is {max}",
+      "conflict": "The request was already decided or is being processed.",
+      "amountRejected": "The amount exceeds what can still be refunded.",
+      "unexpected": "Something went wrong. Try again."
+    },
+    "toast": {
+      "requested": "Your refund request was sent.",
+      "cancelled": "Request cancelled.",
+      "approved": "Refund approved.",
+      "rejected": "Request rejected.",
+      "unexpected": "Something went wrong. Try again."
+    }
   }
 }

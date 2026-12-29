@@ -183,3 +183,18 @@ Formato según `openspec/ecosystem/qa-doc-standard.md` §2. Los pasos son reprod
 | Datos de prueba    | Fixtures del test.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
 | Resultado esperado | Estados correctos, filtros enviados al backend y mensaje vacío cuando no hay datos.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 | Automatizado en    | `src/features/consent-audit/components/content-consent-grants-audit-table.test.tsx` — `muestra quién subió el contenido y su estado vigente`<br>`src/features/consent-audit/components/content-consent-grants-audit-table.test.tsx` — `muestra revocado cuando el grant tiene revokedAt`<br>`src/features/consent-audit/components/content-consent-grants-audit-table.test.tsx` — `muestra un mensaje vacío cuando no hay consentimientos que coincidan con los filtros`<br>`src/features/consent-audit/components/content-consent-grants-audit-table.test.tsx` — `filtra por alcance de uso y por quién lo subió` |
+
+### CP-WEB-ADMIN-013 — las pantallas de staff llaman a las rutas /admin
+
+| Campo              | Contenido                                                                                         |
+| ------------------ | ------------------------------------------------------------------------------------------------- |
+| ID                 | CP-WEB-ADMIN-013                                                                                  |
+| Título             | las pantallas de staff llaman a las rutas /admin                                                  |
+| Tipo / Nivel       | unitaria                                                                                          |
+| Prioridad          | P0                                                                                                |
+| Trazabilidad       | openspec/decisions.md (rutas de staff y solicitudes de reembolso, 2026-12-28)                     |
+| Precondiciones     | Vitest con `fetch` reemplazado                                                                    |
+| Pasos              | 1. Invocar cada función de API de staff.                                                          |
+| Datos de prueba    | Fixtures de `src/test/msw/handlers/refund-requests.ts`; en e2e, datos únicos por corrida (`RUN`). |
+| Resultado esperado | Método y ruta `/api/backend/admin/...` de cada una.                                               |
+| Automatizado en    | `src/features/admin-routes.test.ts`                                                               |
