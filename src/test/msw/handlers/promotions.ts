@@ -63,7 +63,7 @@ export const promotionsHandlers = [
     return HttpResponse.json(promotion);
   }),
 
-  http.post('/api/backend/promotions', async ({ request }) => {
+  http.post('/api/backend/admin/promotions', async ({ request }) => {
     const body = (await request.json()) as CreatePromotionRequest;
     return HttpResponse.json(
       buildPromotion({
@@ -88,7 +88,7 @@ export const promotionsHandlers = [
     );
   }),
 
-  http.put('/api/backend/promotions/:id', async ({ request, params }) => {
+  http.put('/api/backend/admin/promotions/:id', async ({ request, params }) => {
     const body = (await request.json()) as UpdatePromotionRequest;
     const existing = fakePromotions.find((item) => item.id === params.id);
     return HttpResponse.json(
@@ -108,7 +108,7 @@ export const promotionsHandlers = [
     );
   }),
 
-  http.delete('/api/backend/promotions/:id', ({ params }) => {
+  http.delete('/api/backend/admin/promotions/:id', ({ params }) => {
     const existing = fakePromotions.find((item) => item.id === params.id);
     return HttpResponse.json(
       buildPromotion({

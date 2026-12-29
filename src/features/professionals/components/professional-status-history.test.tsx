@@ -50,7 +50,7 @@ describe('ProfessionalStatusHistory', () => {
     const onRequest = vi.fn();
     server.use(
       http.get(
-        '/api/backend/professionals/:id/status-history',
+        '/api/backend/admin/professionals/:id/status-history',
         ({ request, params }) => {
           const url = new URL(request.url);
           onRequest(
@@ -100,7 +100,7 @@ describe('ProfessionalStatusHistory', () => {
   it('CP-WEB-ONB-010 sin transiciones muestra el estado vacío', async () => {
     // Arrange
     server.use(
-      http.get('/api/backend/professionals/:id/status-history', () =>
+      http.get('/api/backend/admin/professionals/:id/status-history', () =>
         HttpResponse.json({
           data: [],
           pagination: { total: 0, page: 1, pageSize: 10, totalPages: 0 },
@@ -122,7 +122,7 @@ describe('ProfessionalStatusHistory', () => {
     const pages: string[] = [];
     server.use(
       http.get(
-        '/api/backend/professionals/:id/status-history',
+        '/api/backend/admin/professionals/:id/status-history',
         ({ request }) => {
           const page = new URL(request.url).searchParams.get('page') ?? '1';
           pages.push(page);
@@ -154,7 +154,7 @@ describe('ProfessionalStatusHistory', () => {
     // Arrange
     server.use(
       http.get(
-        '/api/backend/professionals/:id/status-history',
+        '/api/backend/admin/professionals/:id/status-history',
         () => new HttpResponse(null, { status: 500 }),
       ),
     );

@@ -112,6 +112,25 @@ describe('QueryProvider', () => {
     },
   );
 
+  it('CP-WEB-AUTH-331: un 403 no se trata como sesión vencida (no redirige a /login)', async () => {
+    // Arrange
+    const assign = visit('/admin/refund-requests');
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+
+    // Act
+    render(
+      <QueryProvider>
+        <Boundary>
+          <Probe status={403} />
+        </Boundary>
+      </QueryProvider>,
+    );
+    await screen.findByText('boundary:403');
+
+    // Assert
+    expect(assign).not.toHaveBeenCalled();
+  });
+
   it('CP-WEB-AUTH-012: 429 -> toast con los segundos de retryAfter', async () => {
     render(
       <QueryProvider>

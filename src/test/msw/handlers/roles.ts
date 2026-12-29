@@ -71,11 +71,11 @@ export function buildRoleWithPermissions(
 }
 
 export const rolesHandlers = [
-  http.get('/api/backend/roles', () =>
+  http.get('/api/backend/admin/roles', () =>
     HttpResponse.json(fakeRolesListResponse),
   ),
 
-  http.post('/api/backend/roles', async ({ request }) => {
+  http.post('/api/backend/admin/roles', async ({ request }) => {
     const body = (await request.json()) as CreateRoleRequest;
     return HttpResponse.json(
       buildRole({
@@ -87,14 +87,14 @@ export const rolesHandlers = [
     );
   }),
 
-  http.get('/api/backend/roles/:id', ({ params }) => {
+  http.get('/api/backend/admin/roles/:id', ({ params }) => {
     if (Number(params.id) !== 1) {
       return new HttpResponse(null, { status: 404 });
     }
     return HttpResponse.json(buildRoleWithPermissions());
   }),
 
-  http.put('/api/backend/roles/:id', async ({ request, params }) => {
+  http.put('/api/backend/admin/roles/:id', async ({ request, params }) => {
     const body = (await request.json()) as UpdateRoleRequest;
     const existing = fakeRoles.find((role) => role.id === Number(params.id));
     return HttpResponse.json(

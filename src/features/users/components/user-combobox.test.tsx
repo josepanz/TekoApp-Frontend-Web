@@ -17,7 +17,7 @@ import { UserCombobox } from './user-combobox';
 describe('UserCombobox', () => {
   it('CP-WEB-AUTH-128 un 403 de GET /users no propaga al error boundary y el picker sigue usable', async () => {
     server.use(
-      http.get('/api/backend/users', () =>
+      http.get('/api/backend/admin/users', () =>
         HttpResponse.json({ message: 'Forbidden' }, { status: 403 }),
       ),
     );

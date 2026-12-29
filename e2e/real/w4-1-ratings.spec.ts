@@ -296,7 +296,7 @@ test.describe('W4-1 Calificaciones', () => {
     expect((await pro.delete(be(`ratings/${r.referenceId}`))).status()).toBe(
       403,
     );
-    expect((await clienteB.get(be('ratings'))).status()).toBe(403);
+    expect((await clienteB.get(be('admin/ratings'))).status()).toBe(403);
 
     await test.step('el autor la borra: desaparece para todos', async () => {
       // OBS-BE-W4-02 (decision de negocio pendiente): el backend solo deja borrar al AUTOR dentro de la

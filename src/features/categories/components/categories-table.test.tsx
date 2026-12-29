@@ -44,7 +44,7 @@ describe('CategoriesTable', () => {
     const onRequest = vi.fn();
     server.use(
       http.patch(
-        '/api/backend/categories/:id/toggle-visibility',
+        '/api/backend/admin/categories/:id/toggle-visibility',
         ({ params }) => {
           onRequest(params.id);
           return HttpResponse.json({
@@ -83,7 +83,7 @@ describe('CategoriesTable', () => {
     const user = userEvent.setup();
     const requested: string[] = [];
     server.use(
-      http.get('/api/backend/categories/all', ({ request }) => {
+      http.get('/api/backend/admin/categories/all', ({ request }) => {
         const params = new URL(request.url).searchParams;
         requested.push(`${params.get('page')}:${params.get('pageSize')}`);
         const page = Number(params.get('page'));
@@ -115,7 +115,7 @@ describe('CategoriesTable', () => {
   it('muestra un mensaje vacío cuando el backend no devuelve categorías', async () => {
     // Arrange
     server.use(
-      http.get('/api/backend/categories/all', () =>
+      http.get('/api/backend/admin/categories/all', () =>
         HttpResponse.json({
           data: [],
           pagination: { total: 0, page: 1, pageSize: 10, totalPages: 0 },
@@ -135,7 +135,7 @@ describe('CategoriesTable', () => {
   it('muestra un mensaje de error si la carga falla', async () => {
     // Arrange
     server.use(
-      http.get('/api/backend/categories/all', () =>
+      http.get('/api/backend/admin/categories/all', () =>
         HttpResponse.json({ message: 'Error interno' }, { status: 500 }),
       ),
     );
@@ -156,7 +156,7 @@ describe('CategoriesTable', () => {
     const user = userEvent.setup();
     const deletedIds: string[] = [];
     server.use(
-      http.delete('/api/backend/categories/:id', ({ params }) => {
+      http.delete('/api/backend/admin/categories/:id', ({ params }) => {
         deletedIds.push(String(params.id));
         return new HttpResponse(null, { status: 204 });
       }),
@@ -187,7 +187,7 @@ describe('CategoriesTable', () => {
     // Arrange
     const user = userEvent.setup();
     server.use(
-      http.delete('/api/backend/categories/:id', ({ params }) => {
+      http.delete('/api/backend/admin/categories/:id', ({ params }) => {
         if (String(params.id) === '2') {
           return HttpResponse.json(
             { message: 'No autorizado' },

@@ -33,18 +33,18 @@ export function getUsers({
   if (name) {
     query.set('name', name);
   }
-  return apiFetch<UsersListResponse>(`users?${query.toString()}`);
+  return apiFetch<UsersListResponse>(`admin/users?${query.toString()}`);
 }
 
 export function getUserByReference(referenceId: string): Promise<User> {
-  return apiFetch<User>(`users/reference/${referenceId}`);
+  return apiFetch<User>(`admin/users/reference/${referenceId}`);
 }
 
 export function updateUserByReference(
   referenceId: string,
   dto: UpdateUserDto,
 ): Promise<User> {
-  return apiFetch<User>(`users/reference/${referenceId}`, {
+  return apiFetch<User>(`admin/users/reference/${referenceId}`, {
     method: 'PUT',
     body: JSON.stringify(dto),
   });

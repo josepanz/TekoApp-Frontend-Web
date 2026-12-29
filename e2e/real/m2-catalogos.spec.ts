@@ -139,7 +139,7 @@ test.describe
   test.beforeAll(async ({ baseURL }) => {
     admin = await newBffContext(baseURL!, 'admin');
     for (let i = 0; i < TOTAL; i++) {
-      const res = await admin.post('/api/backend/categories', {
+      const res = await admin.post('/api/backend/admin/categories', {
         data: { name: `E2E-${RUN_ID}-p${String(i).padStart(2, '0')}` },
       });
       expect(res.status()).toBe(201);
@@ -150,7 +150,7 @@ test.describe
 
   test.afterAll(async () => {
     for (const id of created) {
-      await admin.delete(`/api/backend/categories/${id}`);
+      await admin.delete(`/api/backend/admin/categories/${id}`);
     }
     await admin.dispose();
   });

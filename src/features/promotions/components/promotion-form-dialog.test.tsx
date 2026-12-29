@@ -29,7 +29,7 @@ describe('PromotionFormDialog', () => {
     server.use(...promotionsHandlers);
     let capturedBody: Record<string, unknown> | undefined;
     server.use(
-      http.post('/api/backend/promotions', async ({ request }) => {
+      http.post('/api/backend/admin/promotions', async ({ request }) => {
         capturedBody = (await request.json()) as Record<string, unknown>;
         return HttpResponse.json(buildPromotion(), { status: 201 });
       }),

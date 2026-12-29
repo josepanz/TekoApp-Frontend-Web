@@ -101,7 +101,7 @@ for (const [vpName, vp] of Object.entries(VIEWPORTS)) {
       for (const state of TABLE_STATES) {
         test(`admin-users-${state}`, async ({ browser, baseURL }) => {
           const { context, page } = await newPage(browser, baseURL, false);
-          await page.route('**/api/backend/users?*', (route) =>
+          await page.route('**/api/backend/admin/users?*', (route) =>
             state === 'vacio'
               ? route.fulfill({
                   status: 200,

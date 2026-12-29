@@ -142,6 +142,23 @@ describe('fetchWithSession', () => {
     expect(result.setCookies.join()).toMatch(/refreshToken=;.*Max-Age=0/);
   });
 
+  it('CP-WEB-AUTH-330: un 403 no renueva ni reintenta (la sesión sigue vigente)', async () => {
+    // Arrange
+    const send = vi.fn().mockResolvedValue(status(403));
+
+    // Act
+    const result = await run(
+      { accessToken: jwt(600), refreshToken: 'rt-secreto' },
+      send,
+    );
+
+    // Assert
+    expect(result.response.status).toBe(403);
+    expect(send).toHaveBeenCalledTimes(1);
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(result.setCookies).toEqual([]);
+  });
+
   it('CP-WEB-AUTH-314: sin refreshToken no intenta renovar', async () => {
     // Arrange
     const send = vi.fn().mockResolvedValue(status(401));

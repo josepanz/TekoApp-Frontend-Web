@@ -641,21 +641,21 @@ const server = createServer(async (req, res) => {
 
   if (
     req.method === 'GET' &&
-    url.pathname === '/tekoapp-backend/api/v1/analytics/dashboard'
+    url.pathname === '/tekoapp-backend/api/v1/admin/analytics/dashboard'
   ) {
     return sendJson(res, 200, FAKE_DASHBOARD_STATS);
   }
 
   if (
     req.method === 'GET' &&
-    url.pathname === '/tekoapp-backend/api/v1/users'
+    url.pathname === '/tekoapp-backend/api/v1/admin/users'
   ) {
     return sendJson(res, 200, FAKE_USERS_PAGE);
   }
 
   if (
     req.method === 'GET' &&
-    url.pathname === '/tekoapp-backend/api/v1/categories/all'
+    url.pathname === '/tekoapp-backend/api/v1/admin/categories/all'
   ) {
     // Contrato paginado (DEF-BE-012): doble envuelto `{data:{data, pagination}}`, como /countries.
     const page = Math.max(Number(url.searchParams.get('page') ?? 1) || 1, 1);
@@ -744,7 +744,7 @@ const server = createServer(async (req, res) => {
 
   if (
     req.method === 'POST' &&
-    url.pathname === '/tekoapp-backend/api/v1/categories'
+    url.pathname === '/tekoapp-backend/api/v1/admin/categories'
   ) {
     const body = await readBody(req);
     const category = {
@@ -767,7 +767,7 @@ const server = createServer(async (req, res) => {
   }
 
   const toggleVisibilityMatch = url.pathname.match(
-    /^\/tekoapp-backend\/api\/v1\/categories\/(\d+)\/toggle-visibility$/,
+    /^\/tekoapp-backend\/api\/v1\/admin\/categories\/(\d+)\/toggle-visibility$/,
   );
   if (req.method === 'PATCH' && toggleVisibilityMatch) {
     const category = categories.find(
@@ -780,7 +780,7 @@ const server = createServer(async (req, res) => {
   }
 
   const categoryByIdMatch = url.pathname.match(
-    /^\/tekoapp-backend\/api\/v1\/categories\/(\d+)$/,
+    /^\/tekoapp-backend\/api\/v1\/admin\/categories\/(\d+)$/,
   );
   if (req.method === 'PATCH' && categoryByIdMatch) {
     const body = await readBody(req);
@@ -811,7 +811,7 @@ const server = createServer(async (req, res) => {
 
   if (
     req.method === 'GET' &&
-    url.pathname === '/tekoapp-backend/api/v1/payments'
+    url.pathname === '/tekoapp-backend/api/v1/admin/payments'
   ) {
     return sendJson(res, 200, payments);
   }
@@ -824,7 +824,7 @@ const server = createServer(async (req, res) => {
   }
 
   const refundMatch = url.pathname.match(
-    /^\/tekoapp-backend\/api\/v1\/payments\/([^/]+)\/refund$/,
+    /^\/tekoapp-backend\/api\/v1\/admin\/payments\/([^/]+)\/refund$/,
   );
   if (req.method === 'POST' && refundMatch) {
     const body = await readBody(req);
@@ -968,7 +968,7 @@ const server = createServer(async (req, res) => {
   }
 
   const verifyMatch = url.pathname.match(
-    /^\/tekoapp-backend\/api\/v1\/professionals\/(\d+)\/verify$/,
+    /^\/tekoapp-backend\/api\/v1\/admin\/professionals\/(\d+)\/verify$/,
   );
   if (req.method === 'POST' && verifyMatch) {
     const body = await readBody(req);
@@ -1000,7 +1000,7 @@ const server = createServer(async (req, res) => {
   // POST /professionals/:id/reactivate (SUSPENDED -> APPROVED, `reason` obligatorio, sin
   // disponibilidad ni conexion). Cualquier otro estado -> 409.
   const transitionMatch = url.pathname.match(
-    /^\/tekoapp-backend\/api\/v1\/professionals\/(\d+)\/(suspend|reactivate)$/,
+    /^\/tekoapp-backend\/api\/v1\/admin\/professionals\/(\d+)\/(suspend|reactivate)$/,
   );
   if (req.method === 'POST' && transitionMatch) {
     const body = await readBody(req);
@@ -1050,7 +1050,7 @@ const server = createServer(async (req, res) => {
 
   // GET /professionals/:id/status-history: mas reciente primero.
   const statusHistoryMatch = url.pathname.match(
-    /^\/tekoapp-backend\/api\/v1\/professionals\/(\d+)\/status-history$/,
+    /^\/tekoapp-backend\/api\/v1\/admin\/professionals\/(\d+)\/status-history$/,
   );
   if (req.method === 'GET' && statusHistoryMatch) {
     const all = (statusHistory.get(Number(statusHistoryMatch[1])) ?? [])
@@ -1173,7 +1173,7 @@ const server = createServer(async (req, res) => {
     if (url.pathname === BASE + '/admin/legal/content-consents')
       return sendJson(res, 200, pageOf(seedContentConsents));
     const userMatch = url.pathname.match(
-      /^\/tekoapp-backend\/api\/v1\/users\/reference\/([^/]+)$/,
+      /^\/tekoapp-backend\/api\/v1\/admin\/users\/reference\/([^/]+)$/,
     );
     if (userMatch) {
       const u = FAKE_USERS_PAGE.data.find(

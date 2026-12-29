@@ -116,7 +116,9 @@ describe('PaymentsTable', () => {
 
   it('muestra un mensaje vacío cuando el backend no devuelve pagos', async () => {
     // Arrange
-    server.use(http.get('/api/backend/payments', () => HttpResponse.json([])));
+    server.use(
+      http.get('/api/backend/admin/payments', () => HttpResponse.json([])),
+    );
 
     // Act
     renderPaymentsTable();
@@ -130,7 +132,7 @@ describe('PaymentsTable', () => {
   it('muestra un mensaje de error si la carga falla', async () => {
     // Arrange
     server.use(
-      http.get('/api/backend/payments', () =>
+      http.get('/api/backend/admin/payments', () =>
         HttpResponse.json({ message: 'Error interno' }, { status: 500 }),
       ),
     );
@@ -152,7 +154,7 @@ describe('PaymentsTable', () => {
     const onRequest = vi.fn();
     server.use(
       http.post(
-        '/api/backend/payments/:id/refund',
+        '/api/backend/admin/payments/:id/refund',
         async ({ request, params }) => {
           const body = await request.json();
           onRequest(params.id, body);
@@ -211,7 +213,7 @@ describe('PaymentsTable', () => {
   it('muestra el ícono de propina cuando el pago tiene una', async () => {
     // Arrange
     server.use(
-      http.get('/api/backend/payments', () =>
+      http.get('/api/backend/admin/payments', () =>
         HttpResponse.json([
           buildPayment({
             tip: {

@@ -37,7 +37,9 @@ export function getCategoriesPage({
     page: String(page),
     pageSize: String(pageSize),
   });
-  return apiFetch<CategoriesListResponse>(`categories/all?${query.toString()}`);
+  return apiFetch<CategoriesListResponse>(
+    `admin/categories/all?${query.toString()}`,
+  );
 }
 
 // Para selectores (material-catalog, tipos de documento) que necesitan TODAS las categorías:
@@ -72,7 +74,7 @@ export function getCategoryStats(id: number): Promise<CategoryStats> {
 }
 
 export function createCategory(dto: CreateCategoryDto): Promise<Category> {
-  return apiFetch<Category>('categories', {
+  return apiFetch<Category>('admin/categories', {
     method: 'POST',
     body: JSON.stringify(dto),
   });
@@ -82,20 +84,20 @@ export function updateCategory(
   id: number,
   dto: UpdateCategoryDto,
 ): Promise<Category> {
-  return apiFetch<Category>(`categories/${id}`, {
+  return apiFetch<Category>(`admin/categories/${id}`, {
     method: 'PATCH',
     body: JSON.stringify(dto),
   });
 }
 
 export function deleteCategory(id: number): Promise<void> {
-  return apiFetch<void>(`categories/${id}`, { method: 'DELETE' });
+  return apiFetch<void>(`admin/categories/${id}`, { method: 'DELETE' });
 }
 
 // PATCH, no POST — el Swagger documenta esta ruta con verbo PATCH (CategoriesController_toggleVisibility)
 // pese a que el nombre del endpoint sugiere una acción tipo POST. No requiere body.
 export function toggleCategoryVisibility(id: number): Promise<Category> {
-  return apiFetch<Category>(`categories/${id}/toggle-visibility`, {
+  return apiFetch<Category>(`admin/categories/${id}/toggle-visibility`, {
     method: 'PATCH',
   });
 }

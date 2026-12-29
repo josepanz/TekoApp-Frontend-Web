@@ -34,7 +34,7 @@ async function createPromo(
   extra: Record<string, unknown> = {},
   window: [number, number] = [-1, 30],
 ) {
-  const res = await admin.post(be('promotions'), {
+  const res = await admin.post(be('admin/promotions'), {
     data: {
       code,
       name: `Cupon ${code}`,
@@ -174,7 +174,7 @@ test.describe('W3b-6 Cupon', () => {
     const minimum = codeOf('MIN');
     // El seed e2e solo trae Plomeria: se crea otra categoria (slug unico) para la regla.
     const slug = `electricidad-${RUN}`;
-    const cat = await admin.post(be('categories'), {
+    const cat = await admin.post(be('admin/categories'), {
       data: { name: `Electricidad ${RUN}`, slug },
     });
     expect(cat.status(), 'crear categoria').toBe(201);
@@ -257,7 +257,7 @@ test.describe('W3b-6 Cupon', () => {
   });
 
   test('CP-WEB-PAY-225 un cliente comun no puede crear ni editar cupones (solo usarlos)', async () => {
-    const res = await cliente.post(be('promotions'), {
+    const res = await cliente.post(be('admin/promotions'), {
       data: {
         code: codeOf('HACK'),
         name: 'x',

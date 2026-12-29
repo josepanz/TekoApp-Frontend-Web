@@ -26,7 +26,7 @@ function renderGlobalSearch() {
 beforeEach(() => {
   mockPush.mockClear();
   server.use(
-    http.get('/api/backend/users', ({ request }) => {
+    http.get('/api/backend/admin/users', ({ request }) => {
       const name = new URL(request.url).searchParams.get('name');
       const data =
         name === 'ana'
@@ -141,7 +141,7 @@ describe('GlobalSearch', () => {
   it('muestra el resto de los resultados aunque una de las dos búsquedas falle', async () => {
     // Arrange
     server.use(
-      http.get('/api/backend/users', () =>
+      http.get('/api/backend/admin/users', () =>
         HttpResponse.json({ message: 'Sin permiso' }, { status: 403 }),
       ),
     );

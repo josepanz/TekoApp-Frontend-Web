@@ -55,7 +55,7 @@ export function verifyProfessional(
   id: number,
   dto: VerifyProfessionalRequest,
 ): Promise<Professional> {
-  return apiFetch<Professional>(`professionals/${id}/verify`, {
+  return apiFetch<Professional>(`admin/professionals/${id}/verify`, {
     method: 'POST',
     body: JSON.stringify(dto),
   });
@@ -65,7 +65,7 @@ export function suspendProfessional(
   id: number,
   dto: SuspendProfessionalRequest,
 ): Promise<Professional> {
-  return apiFetch<Professional>(`professionals/${id}/suspend`, {
+  return apiFetch<Professional>(`admin/professionals/${id}/suspend`, {
     method: 'POST',
     body: JSON.stringify(dto),
   });
@@ -76,7 +76,7 @@ export function reactivateProfessional(
   id: number,
   dto: ReactivateProfessionalRequest,
 ): Promise<Professional> {
-  return apiFetch<Professional>(`professionals/${id}/reactivate`, {
+  return apiFetch<Professional>(`admin/professionals/${id}/reactivate`, {
     method: 'POST',
     body: JSON.stringify(dto),
   });
@@ -92,7 +92,7 @@ export function getProfessionalStatusHistory(
     pageSize: String(params.pageSize),
   });
   return apiFetch<ProfessionalStatusHistoryResponse>(
-    `professionals/${id}/status-history?${query.toString()}`,
+    `admin/professionals/${id}/status-history?${query.toString()}`,
   );
 }
 

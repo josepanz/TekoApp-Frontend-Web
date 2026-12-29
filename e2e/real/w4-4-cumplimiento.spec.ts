@@ -66,7 +66,7 @@ async function throwawayApprovedPro(label: string) {
   const me = (await json<{ id: number }>(created))!;
   expect(
     (
-      await admin.post(be(`professionals/${me.id}/verify`), {
+      await admin.post(be(`admin/professionals/${me.id}/verify`), {
         data: { isVerified: true },
       })
     ).status(),
@@ -406,18 +406,24 @@ test.describe('W4-4 Cumplimiento', () => {
       }
       expect(
         (
-          await who.post(be('roles'), { data: { name: 'X', description: 'x' } })
+          await who.post(be('admin/roles'), {
+            data: { name: 'X', description: 'x' },
+          })
         ).status(),
       ).toBe(403);
     }
     // compliance no tiene dashboard:read ni role:read.
-    expect((await compliance.get(be('analytics/dashboard'))).status()).toBe(
-      403,
+    expect(
+      (await compliance.get(be('admin/analytics/dashboard'))).status(),
+    ).toBe(403);
+    expect((await compliance.get(be('admin/roles'))).status()).toBe(403);
+    expect((await admin.get(be('admin/analytics/dashboard'))).status()).toBe(
+      200,
     );
-    expect((await compliance.get(be('roles'))).status()).toBe(403);
-    expect((await admin.get(be('analytics/dashboard'))).status()).toBe(200);
-    expect((await admin.get(be('analytics/categories'))).status()).toBe(200);
-    expect((await admin.get(be('roles'))).status()).toBe(200);
+    expect((await admin.get(be('admin/analytics/categories'))).status()).toBe(
+      200,
+    );
+    expect((await admin.get(be('admin/roles'))).status()).toBe(200);
 
     const staff = await asRole(browser, 'admin');
     await staff.goto('/admin');
@@ -447,7 +453,7 @@ test.describe('W4-4 Cumplimiento', () => {
     browser,
   }) => {
     const staff = await asRole(browser, 'admin');
-    await staff.route('**/api/backend/analytics/dashboard', (route) =>
+    await staff.route('**/api/backend/admin/analytics/dashboard', (route) =>
       route.fulfill({
         status: 403,
         contentType: 'application/json',
@@ -479,7 +485,7 @@ test.describe('W4-4 Cumplimiento', () => {
   }) => {
     const staff = await asRole(browser, 'admin');
     for (const status of [404, 409, 422, 500]) {
-      await staff.route('**/api/backend/analytics/dashboard', (route) =>
+      await staff.route('**/api/backend/admin/analytics/dashboard', (route) =>
         route.fulfill({
           status,
           contentType: 'application/json',
@@ -496,7 +502,7 @@ test.describe('W4-4 Cumplimiento', () => {
       ).toBeVisible({ timeout: 15_000 });
       await expect(staff.getByRole('heading', { level: 1 })).toBeVisible();
       await captureScreen(staff, `admin-dashboard-error-${status}`);
-      await staff.unroute('**/api/backend/analytics/dashboard');
+      await staff.unroute('**/api/backend/admin/analytics/dashboard');
     }
     await scanA11y(staff, 'admin-dashboard-error');
     await staff.context().clearCookies();
