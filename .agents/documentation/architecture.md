@@ -136,7 +136,7 @@ tomada para cuando se implemente: **Web Push (VAPID)** acá, **Firebase Cloud Me
 `TekoApp-Mobile` — mismo backend de notificaciones para los tres canales (in-app ya existente +
 los dos nuevos). El razonamiento completo, el estado actual verificado línea por línea, y el
 backlog de implementación (Service Worker, opt-in en `/perfil`, endpoints de suscripción, etc.)
-están documentados en `TekoApp-Backend/.claude/documentation/notifications-push-architecture.md`
+están documentados en `TekoApp-Backend/.agents/documentation/notifications-push-architecture.md`
 — léase ahí antes de empezar a construir este canal en cualquiera de los 3 repos.
 
 ## Permisos

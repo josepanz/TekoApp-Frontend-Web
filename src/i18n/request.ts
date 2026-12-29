@@ -40,7 +40,7 @@ export default getRequestConfig(async () => {
     // tzdata instalado en cada host — dos hosts con tzdata distinto formatean la misma fecha con
     // ±1h de diferencia sin que cambie una línea de código. `Etc/GMT+3` es un offset fijo sin
     // reglas de DST (el signo va invertido por convención POSIX: GMT+3 = UTC-3). Mismo criterio
-    // ya aplicado en TekoApp-Backend (ver su `.claude/rules/datetime.md`).
+    // ya aplicado en TekoApp-Backend (ver su `.agents/rules/datetime.md`).
     timeZone: 'Etc/GMT+3',
     messages: (await import(`../../messages/${locale}.json`)).default,
   };

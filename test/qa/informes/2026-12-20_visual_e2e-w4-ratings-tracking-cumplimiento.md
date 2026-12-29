@@ -8,7 +8,7 @@
 | Commit         | adb0d0d                                                                                                                         |
 | Entorno        | Windows 11, Chromium (Playwright 1.61.1), Node v22.16.0; fake-backend `FAKE_SEED=visual` + build standalone (puertos 4600/3101) |
 | Comando exacto | `VISUAL_FAKE_BACKEND_PORT=4600 pnpm test:visual` (`playwright test -c playwright.visual.config.ts`)                             |
-| Ejecutor       | Claude Code (agente)                                                                                                            |
+| Ejecutor       | ejecución local automatizada                                                                                                    |
 | Baselines      | las de `e2e/visual/__screenshots__/` (Windows/Chromium), sin cambios: no se ejecutó `test:visual:update`                        |
 
 ## 1. Resumen

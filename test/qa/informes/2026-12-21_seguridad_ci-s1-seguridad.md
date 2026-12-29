@@ -8,7 +8,7 @@
 | Base           | origin/develop 42f9f29                                                      |
 | Entorno        | local, Docker 29.6.2 (imágenes fijadas), Node v22.16.0, pnpm 10.18.0, win32 |
 | Comando exacto | ver sección 2 (cada herramienta con la misma versión que usa el workflow)   |
-| Ejecutor       | Claude Sonnet 5.5 (agente)                                                  |
+| Ejecutor       | ejecución local automatizada                                                |
 
 ## 1. Resumen
 

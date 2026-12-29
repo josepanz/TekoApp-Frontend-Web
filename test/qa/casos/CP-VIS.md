@@ -164,7 +164,7 @@ Automatizado en: `e2e/visual/visual.visual.ts` (catálogo en `e2e/visual/screens
 | Título             | Accesibilidad (axe) sin violaciones serious/critical en el catálogo visual                                                           |
 | Tipo / Nivel       | e2e a11y / sistema                                                                                                                   |
 | Prioridad          | P2                                                                                                                                   |
-| Trazabilidad       | `.claude/rules/accessibility.md` (WCAG 2.1 AA); openspec/ecosystem/qa-doc-standard.md §3.8                                           |
+| Trazabilidad       | `.agents/rules/accessibility.md` (WCAG 2.1 AA); openspec/ecosystem/qa-doc-standard.md §3.8                                           |
 | Precondiciones     | `pnpm test:visual` (fake-backend `FAKE_SEED=visual`, build standalone).                                                              |
 | Pasos              | 1. Para cada pantalla de `screens.ts` × 2 viewports × 2 temas, cargar y esperar estado estable.<br>2. Correr `AxeBuilder.analyze()`. |
 | Datos de prueba    | 35 pantallas × 4 = 140 escaneos.                                                                                                     |

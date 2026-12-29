@@ -8,7 +8,7 @@
 | Commit         | 177ba23 (árbol con cambios sin commitear)                                                                                                                                                |
 | Entorno        | local: fake-backend (`e2e/fake-backend/server.mjs`, puerto 4000) + build de producción de Next en 127.0.0.1:3001, Chromium (Version 1.61.1), Node v22.16.0, win32. No es el backend real |
 | Comando exacto | `pnpm qa:e2e` → `pnpm exec playwright test --reporter=html,json`                                                                                                                         |
-| Ejecutor       | agente Claude Code (claude-sonnet-5-5)                                                                                                                                                   |
+| Ejecutor       | ejecución local automatizada                                                                                                                                                             |
 
 ## 1. Resumen
 

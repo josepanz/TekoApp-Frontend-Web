@@ -78,7 +78,7 @@ cualquier duda de color/tipografía que no esté ya resuelta en los tokens.
 
 **Rebrand 2026-08-02**: la paleta se realineó al manual de marca oficial (antes era una paleta
 provisoria índigo/coral). Todos los valores están recalculados con contraste WCAG AA real, no solo
-a ojo — ver `.claude/rules/accessibility.md` para el detalle de por qué cada shade es el que es.
+a ojo — ver `.agents/rules/accessibility.md` para el detalle de por qué cada shade es el que es.
 
 | Elemento        | Definición                                           | Por qué                                                                                                                           |
 | --------------- | ---------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
@@ -89,8 +89,8 @@ a ojo — ver `.claude/rules/accessibility.md` para el detalle de por qué cada 
 | **Componentes** | shadcn/ui sobre Base UI                              | El código de cada componente vive en el repo (no en `node_modules`) — cualquiera puede abrirlo y entenderlo, no es una caja negra |
 | **Catálogo**    | Storybook                                            | La forma de encontrar qué componentes ya existen sin tener que leer código                                                        |
 
-Ver `.claude/documentation/architecture.md` para el razonamiento completo, y
-`.claude/rules/design-system.md` para las reglas de uso.
+Ver `.agents/documentation/architecture.md` para el razonamiento completo, y
+`.agents/rules/design-system.md` para las reglas de uso.
 
 ---
 
@@ -121,7 +121,7 @@ src/
 
 Mapeo completo del razonamiento (por qué Next.js, cómo se resuelve cada fricción de auth del
 backend, riesgos conocidos a validar con el equipo de backend) en
-`.claude/documentation/architecture.md`.
+`.agents/documentation/architecture.md`.
 
 ### Stack
 
@@ -196,7 +196,7 @@ docker run -p 3001:3001 --env-file .env tekoapp-frontend-web:latest
 5. Pull Request describiendo el cambio y su motivación.
 
 > Todo el código fuertemente tipado — no se aceptan PRs con `any` ni sin test para lógica nueva.
-> Ver `.claude/CLAUDE.md` para las reglas completas del proyecto.
+> Ver `.agents/AGENTS.md` para las reglas completas del proyecto.
 
 ---
 

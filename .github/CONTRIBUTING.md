@@ -5,7 +5,7 @@
 
 Esta guía es para alguien que va a tocar la web por primera vez. Va de lo general a lo concreto:
 primero los conceptos, después recetas según el tamaño del cambio y al final qué verificar antes
-del PR. Las reglas completas están en [`.claude/rules/`](../.claude/rules/), la marca en
+del PR. Las reglas completas están en [`.agents/rules/`](../.agents/rules/), la marca en
 [`BRANDING.md`](../BRANDING.md). Si esta guía y una regla se contradicen, gana la regla; avisá
 para corregir la guía.
 
@@ -81,7 +81,7 @@ el estado de UI puro (sidebar, tema, filtros no persistidos) va en Zustand. En N
   propios en `messages/`; nunca compares strings del mensaje.
 - **401** = sin sesión (ir al login). **403** = sin permiso (mostrarlo, nunca cerrar la sesión).
   **5xx o red** = error visible y reintentable, nunca "sesión vacía" en silencio. Ver
-  [`auth.md`](../.claude/rules/auth.md).
+  [`auth.md`](../.agents/rules/auth.md).
 - **Permisos:** las constantes de [`src/core/auth/permissions.ts`](../src/core/auth/permissions.ts)
   son espejo del enum del backend. Nunca un string literal. Si el backend agrega un permiso, se
   agrega acá a mano.
@@ -98,8 +98,8 @@ el estado de UI puro (sidebar, tema, filtros no persistidos) va en Zustand. En N
 - Marca 80/20: `primary` (verde) domina; `accent` (teal) es un único punto de énfasis por vista.
 - Todo se prueba en **claro y oscuro**.
 - Contraste AA (4,5:1 en texto normal), foco de teclado visible, `aria-label` en botones de solo
-  ícono. Ver [`accessibility.md`](../.claude/rules/accessibility.md) y
-  [`design-system.md`](../.claude/rules/design-system.md).
+  ícono. Ver [`accessibility.md`](../.agents/rules/accessibility.md) y
+  [`design-system.md`](../.agents/rules/design-system.md).
 - Componentes existentes antes que nuevos: `DataTable` (`src/components/data-table`),
   `EmptyState`, `Tabs`, diálogos y toasts (`sonner`) de `src/components/ui`. Antes de escribir un
   primitivo desde cero, fijate si existe en shadcn (`pnpm dlx shadcn@latest add <nombre>`).
@@ -169,7 +169,7 @@ el namespace del dominio. Nada de strings sueltos en componentes. La voz del pro
 - Interacción con `@testing-library/user-event`; hooks de TanStack Query envueltos en el
   `QueryClientProvider` de `src/test/`.
 - Nombres en español que describen el comportamiento; patrón AAA. Reglas en
-  [`test.md`](../.claude/rules/test.md).
+  [`test.md`](../.agents/rules/test.md).
 
 ```bash
 pnpm test              # todas

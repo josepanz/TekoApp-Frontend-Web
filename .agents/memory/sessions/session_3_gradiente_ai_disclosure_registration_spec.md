@@ -33,7 +33,7 @@ render={...}` en este entorno — se cambió a `container.querySelector('a[href=
 
 ## Pendiente para la próxima sesión
 
-- Roadmap en curso: puntos 5-9 del plan (`C:\Users\josep\.claude\plans\staged-booping-pillow.md`)
+- Roadmap en curso: puntos 5-9 del plan (`staged-booping-pillow.md`, directorio local de planes del agente)
   — bitácora de trabajo, documentos profesionales, auditoría legal (Web 0004, ya tiene spec),
   presupuestos multi-opción, contratos.
 - Fase 0005 de registro (esta sesión) solo tiene spec, sin implementar — depende de que

@@ -8,7 +8,7 @@
 | Commit         | 8c18205                                                                                         |
 | Entorno        | Windows 11, Chromium (Playwright), Node v22.16.0; fake-backend + build standalone (puerto 4600) |
 | Comando exacto | `VISUAL_FAKE_BACKEND_PORT=4600 pnpm test:visual`                                                |
-| Ejecutor       | Claude Code (agente)                                                                            |
+| Ejecutor       | ejecución local automatizada                                                                    |
 | Baselines      | sin cambios: no se ejecutó `test:visual:update`                                                 |
 
 ## 1. Resumen

@@ -1,6 +1,6 @@
 # memory.md — tekoapp-frontend-web
 
-> Sistema de memoria para sesiones de Claude en este proyecto.
+> Sistema de memoria para sesiones del agente de IA en este proyecto.
 > Al iniciar, leer: `documentation/context.md` + última sesión en `memory/sessions/`.
 
 ---
@@ -26,7 +26,7 @@ Crear o actualizar `memory/sessions/session_N_user_accion.md` donde:
 - `user` = usuario que realizó la sesión, para no pisar numeración si trabajan varios developers
 - `accion` = slug 2-3 palabras de lo hecho (ej: `scaffold_inicial`, `dominio_professionals`)
 
-Si el usuario no lo dice y cierra la sesión/chat (Claude Code desktop o extensión VSCode), sé
+Si el usuario no lo dice y cierra la sesión/chat (app de escritorio o extensión del editor), sé
 proactivo y ejecutá el guardado vos.
 
 También, proactivamente aprendé de los errores y soluciones aplicadas en cada sesión para no
@@ -77,8 +77,8 @@ Sé proactivo y evaluá/reordená (archivá los viejos) las sesiones antiguas (>
 ## Estructura de archivos de memoria
 
 ```
-.claude/
-├── CLAUDE.md                   ← dominio + arquitectura + reglas críticas
+.agents/
+├── AGENTS.md                   ← dominio + arquitectura + reglas críticas
 ├── agents/                     ← agentes especializados (code-reviewer, testing, tdd-refactor, design-system)
 ├── rules/                      ← reglas por categoría (typescript, test, design-system, infra)
 ├── documentation/

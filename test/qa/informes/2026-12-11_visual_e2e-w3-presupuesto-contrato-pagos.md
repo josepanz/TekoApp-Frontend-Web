@@ -8,7 +8,7 @@
 | Commit         | db819f1                                                                                                                                                                                |
 | Entorno        | Windows 11, Chromium (Playwright 1.61.1), Node v22.16.0; fake-backend `FAKE_SEED=visual` + build standalone (puertos 4100/3101)                                                        |
 | Comando exacto | `VISUAL_REVIEW_DIR=C:/workspace/ui-review/web pnpm test:visual` (`playwright test -c playwright.visual.config.ts`)                                                                     |
-| Ejecutor       | agente Sonnet 5.5 (Claude Code)                                                                                                                                                        |
+| Ejecutor       | ejecución local automatizada                                                                                                                                                           |
 | Baselines      | 140 PNG en `e2e/visual/__screenshots__/` (Windows/Chromium); las de UI-WEB-001..011 se actualizaron en los commits 89628e0, e1aee89, 90f6b5c, 774ca01 y 056eb01, cada una con su razón |
 
 ## 1. Resumen

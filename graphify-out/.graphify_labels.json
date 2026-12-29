@@ -1,7 +1,7 @@
 {
   "0": "render",
   "1": "button.tsx",
-  "2": "CLAUDE.md — Project root instructions",
+  "2": "AGENTS.md — Project root instructions",
   "3": "user-detail-dialog.tsx",
   "4": "sheet.stories.tsx",
   "5": "professional-profile/hooks.ts",
@@ -148,7 +148,7 @@
   "146": "Auth rules",
   "147": "theme-toggle.stories.tsx",
   "148": "@base-ui/react",
-  "149": "CLAUDE.md",
+  "149": "AGENTS.md",
   "150": "leaflet",
   "151": "next-intl",
   "152": "react-hook-form",

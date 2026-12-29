@@ -8,7 +8,7 @@
 
 Responsible for generating, reviewing, and maintaining tests across the project. Knows the
 feature-based architecture (`app/`, `features/`, `components/`, `core/`) and the testing
-conventions defined in `CLAUDE.md`.
+conventions defined in `AGENTS.md`.
 
 ## When to invoke
 

@@ -17,7 +17,7 @@
 ## Community Hubs (Navigation)
 - render
 - button.tsx
-- CLAUDE.md — Project root instructions
+- AGENTS.md — Project root instructions
 - user-detail-dialog.tsx
 - sheet.stories.tsx
 - professional-profile/hooks.ts
@@ -154,7 +154,7 @@
 - Auth rules
 - theme-toggle.stories.tsx
 - @base-ui/react
-- CLAUDE.md
+- AGENTS.md
 - leaflet
 - next-intl
 - react-hook-form
@@ -199,9 +199,9 @@
 - None detected.
 
 ## Hyperedges (group relationships)
-- **BFF auth flow (proxy, login, logout, realtime ticket)** — _claude_claude_bff, _claude_claude_api_backend_proxy, claude_documentation_architecture_login_route, claude_documentation_architecture_logout_route, claude_documentation_architecture_realtime_ticket [EXTRACTED 0.90]
-- **Shared MSW network-boundary mocking convention** — claude_agents_testing_agent_msw, claude_agents_tdd_refactor_msw_boundary, claude_rules_test_msw [EXTRACTED 0.90]
-- **Base UI integration bug discoveries (render prop, GroupLabel ancestor)** — sessions_session_1_baseui_bugs, claude_rules_design_system_render_prop, claude_rules_design_system_group_label_bug [EXTRACTED 0.90]
+- **BFF auth flow (proxy, login, logout, realtime ticket)** — _agents_agents_bff, _agents_agents_api_backend_proxy, agents_documentation_architecture_login_route, agents_documentation_architecture_logout_route, agents_documentation_architecture_realtime_ticket [EXTRACTED 0.90]
+- **Shared MSW network-boundary mocking convention** — agents_agents_testing_agent_msw, agents_agents_tdd_refactor_msw_boundary, agents_rules_test_msw [EXTRACTED 0.90]
+- **Base UI integration bug discoveries (render prop, GroupLabel ancestor)** — sessions_session_1_baseui_bugs, agents_rules_design_system_render_prop, agents_rules_design_system_group_label_bug [EXTRACTED 0.90]
 - **develop K8s Deployment Stack (deployment+service+ingress+hpa)** — ci_develop_1_deployment_k8sdeployment, ci_develop_2_service_k8sservice, ci_develop_3_ingress_k8singress, ci_develop_4_hpa_k8shpa [EXTRACTED 1.00]
 - **master K8s Deployment Stack (deployment+service+ingress+hpa)** — ci_master_1_deployment_k8sdeployment, ci_master_2_service_k8sservice, ci_master_3_ingress_k8singress, ci_master_4_hpa_k8shpa [EXTRACTED 1.00]
 - **qa K8s Deployment Stack (deployment+service+ingress+hpa)** — ci_qa_1_deployment_k8sdeployment, ci_qa_2_service_k8sservice, ci_qa_3_ingress_k8singress, ci_qa_4_hpa_k8shpa [EXTRACTED 1.00]
@@ -216,9 +216,9 @@ Nodes (26): renderOverview(), mockPush, mockRefresh, renderLoginForm(), renderCa
 Cohesion: 0.10
 Nodes (18): DataTable(), DataTableProps, Button(), buttonVariants, Skeleton(), Card, Default, Story (+10 more)
 
-### Community 2 - "CLAUDE.md — Project root instructions"
+### Community 2 - "AGENTS.md — Project root instructions"
 Cohesion: 0.05
-Nodes (47): CLAUDE.md — Project root instructions, Generic backend proxy route (/api/backend/[...path]), Dedicated auth routes (login/refresh/logout), BFF architecture (Next.js as Backend-for-Frontend), Design tokens (tokens.json -> theme.generated.css), Golden rule: never call backend URL directly from client, code-reviewer agent, CRITICAL: bypassing BFF proxy breaks masking design (+39 more)
+Nodes (47): AGENTS.md — Project root instructions, Generic backend proxy route (/api/backend/[...path]), Dedicated auth routes (login/refresh/logout), BFF architecture (Next.js as Backend-for-Frontend), Design tokens (tokens.json -> theme.generated.css), Golden rule: never call backend URL directly from client, code-reviewer agent, CRITICAL: bypassing BFF proxy breaks masking design (+39 more)
 
 ### Community 3 - "user-detail-dialog.tsx"
 Cohesion: 0.13
@@ -374,7 +374,7 @@ Nodes (24): apiTemplate(), camelize(), files, flags, force, formDialogTemplate()
 
 ### Community 42 - "--update Incremental Re-extraction"
 Cohesion: 0.29
-Nodes (5): Native CLAUDE.md Integration (graphify claude install), Post-commit Graph Rebuild Hook, build_merge(), --cluster-only Re-clustering, --update Incremental Re-extraction
+Nodes (5): Native AGENTS.md Integration (graphify <plataforma> install), Post-commit Graph Rebuild Hook, build_merge(), --cluster-only Re-clustering, --update Incremental Re-extraction
 
 ### Community 43 - "graphify skill definition"
 Cohesion: 0.33
@@ -544,5 +544,5 @@ _Questions this graph is uniquely positioned to answer:_
   _Cohesion score 0.11945031712473574 - nodes in this community are weakly interconnected._
 - **Should `button.tsx` be split into smaller, more focused modules?**
   _Cohesion score 0.09716599190283401 - nodes in this community are weakly interconnected._
-- **Should `CLAUDE.md — Project root instructions` be split into smaller, more focused modules?**
+- **Should `AGENTS.md — Project root instructions` be split into smaller, more focused modules?**
   _Cohesion score 0.05411764705882353 - nodes in this community are weakly interconnected._

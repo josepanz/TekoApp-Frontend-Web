@@ -52,7 +52,7 @@ detalle completo del diseño de auth/BFF.
 
 - ✅ Next.js 16 + TS + Tailwind 4 + shadcn/ui (Base UI) + design tokens (paleta índigo/violeta +
   coral, dark mode navy) generando `theme.generated.css` vía Style Dictionary
-- ✅ `.claude/` completo (CLAUDE.md, 4 rules, 4 agents, memory, documentation)
+- ✅ `.agents/` completo (AGENTS.md, 4 rules, 4 agents, memory, documentation)
 - ✅ CI/CD (GitHub Actions, mismo patrón que el backend) + Dockerfile + manifiestos K8s (develop/qa/master)
 - ✅ Cambios complementarios en `TekoApp-Backend`: `FRONTEND_URL`/`WEB_CLIENT_SECRET` en env,
   `prisma/seed.ts` (antes vacío) siembra el `ApiClientCredential` "tekoapp-web"
@@ -214,5 +214,5 @@ frontend + 8 e2e + build/lint/types en verde en ambos repos.
 - [ ] Auditoría completa de `referenceId` en el resto del schema, SI algún día se expone alguna de
       esas tablas por REST (hoy no aplica a ninguna)
 
-> Plan completo original: `C:\Users\josep\.claude\plans\sharded-seeking-star.md` (fuera del repo,
+> Plan completo original: `sharded-seeking-star.md` (directorio local de planes del agente; fuera del repo,
 > local a la sesión que lo generó — este `context.md` es la referencia que persiste en el repo).

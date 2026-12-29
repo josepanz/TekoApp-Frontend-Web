@@ -9,7 +9,7 @@
 | Base           | origin/develop 6c5bd45                                                                                        |
 | Entorno        | Windows 11, Chromium (Playwright), Node v22.16.0, pnpm 10.18.0; fake-backend (puerto 4600) + build standalone |
 | Comando exacto | `VISUAL_FAKE_BACKEND_PORT=4600 pnpm test:visual`                                                              |
-| Ejecutor       | agente (Claude Sonnet 5.6)                                                                                    |
+| Ejecutor       | ejecución local automatizada                                                                                  |
 | Baselines      | sin cambios: no se ejecutó `test:visual:update`                                                               |
 
 ## 1. Resumen

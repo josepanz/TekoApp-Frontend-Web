@@ -1,7 +1,7 @@
 // Service Worker de Web Push (VAPID). Vive en la raíz de `public/` a propósito — el scope por
 // defecto de un Service Worker es el directorio donde se sirve el archivo, y necesitamos que
 // cubra toda la app (no solo /perfil, donde se activa la suscripción).
-// Ver .claude/documentation (referencia) y TekoApp-Backend/.claude/documentation/notifications-push-architecture.md.
+// Ver .agents/documentation (referencia) y TekoApp-Backend/.agents/documentation/notifications-push-architecture.md.
 
 self.addEventListener('push', (event) => {
   if (!event.data) return;

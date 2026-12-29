@@ -86,7 +86,7 @@ de `core/api-client` (que a su vez pega a `/api/backend/*`, nunca a `BACKEND_API
 ## graphify
 
 Este proyecto tiene un grafo de conocimiento en `graphify-out/` (god nodes, comunidades,
-relaciones cross-file), generado 2026-07-21 sobre `src/`, `.claude/`, `ci/`, etc.
+relaciones cross-file), generado 2026-07-21 sobre `src/`, `.agents/`, `ci/`, etc.
 
 - Para preguntas sobre el código, primero correr `graphify query "<pregunta>"` cuando
   `graphify-out/graph.json` exista. Usar `graphify path "<A>" "<B>"` para relaciones y

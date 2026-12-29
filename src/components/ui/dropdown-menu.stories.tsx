@@ -23,7 +23,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 // DropdownMenuLabel SIEMPRE va dentro de un DropdownMenuGroup (Base UI error #31 si va suelto).
-// Ver .claude/rules/design-system.md.
+// Ver .agents/rules/design-system.md.
 export const Default: Story = {
   render: () => (
     <DropdownMenu>

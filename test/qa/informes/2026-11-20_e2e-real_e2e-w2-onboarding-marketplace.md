@@ -115,7 +115,7 @@ Sin defectos nuevos en esta corrida. DEF-WEB-004..013 corregidos en la rama; DEF
 - Corrida retomada el 2026-11-20 tras el punto sano del 2026-10-13 (la 3/3 original quedó interrumpida). Backend en `test/e2e-w2-onboarding-marketplace` (3d77066) sobre `develop` 1.0.0-develop.19.
 - Ajuste de espera en `m2-catalogos.spec.ts` (`optionNames` espera la primera opción antes de leerlas): flaky de test visto el 2026-10-13, no un defecto de producto.
 - 3 corridas consecutivas de la suite completa W1+W2: 53/53, 53/53, 53/53 (9.1, 8.0 y 7.9 min), 0 flaky, 0 `test.fail()`.
-- Ejecutado por Opus directamente (orquestador), sin agente.
+- Ejecutado directamente por el orquestador, sin subagentes.
 
 ## 5. Evidencia
 

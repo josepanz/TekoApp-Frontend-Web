@@ -8,7 +8,7 @@
 | Commit         | 76438cf                                                                                                                                                                                                                                                       |
 | Entorno        | jsdom (local), Node v22.16.0, vitest vitest/4.1.10 win32-x64 node-v22.16.0, win32                                                                                                                                                                             |
 | Comando exacto | `pnpm qa:unit` → `pnpm exec vitest run --reporter=json --outputFile=test/qa/informes/artefactos/unit.json --coverage.enabled --coverage.reporter=json-summary --coverage.reporter=html --coverage.reportsDirectory=test/qa/informes/artefactos/unit-coverage` |
-| Ejecutor       | agente Sonnet 5.5 (Claude Code)                                                                                                                                                                                                                               |
+| Ejecutor       | ejecución local automatizada                                                                                                                                                                                                                                  |
 
 ## 1. Resumen
 
@@ -402,7 +402,7 @@ DEF-WEB-015, DEF-WEB-016 y DEF-WEB-017 (detalle y repro en el informe e2e-real d
 - 439 pruebas (436 de la base + 3 de `table.test.tsx`); `hooks.test.tsx` de promociones y los 2 casos nuevos de `payment-detail-view.test.tsx` también suman. Sin flaky ni omitidos.
 - Cada fix se verificó en rojo antes del verde (promos 3 de 4 fallaban sin el fix; detalle de pago 1 de 2; tabla 2 de 3).
 - Chequeos del DoD: `eslint .`, `tsc --noEmit`, `pnpm test`, `prettier --check` sobre `src/**` y `e2e/**` (el check del CI es `src/**/*.{ts,tsx,css}`), `pnpm build` y `pnpm test:e2e` (fake-backend, 14/14) en verde.
-- Ejecutado por el agente Sonnet 5.5 (Claude Code) en modo no interactivo.
+- Ejecución local automatizada en modo no interactivo.
 
 ## 5. Evidencia
 
