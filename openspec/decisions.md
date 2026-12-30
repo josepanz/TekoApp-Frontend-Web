@@ -637,3 +637,12 @@ compartir una sola renovación.
 
 **Pendiente:** regenerar `types.generated.ts` y quitar los tipos a mano de `features/refund-requests/api.ts`
 y `features/notifications/api.ts`.
+
+## 2026-12-30 — La Web no revela si un correo tiene cuenta (AUTH-1)
+
+1. Registro y pedidos de link muestran la misma confirmación ante el 202 del backend. Ya no se
+   convierten 4xx en éxito: el backend no responde 404/409 y un 400/429 es un error real.
+2. El login exige correo confirmado y usa un solo texto para `INVALID_CREDENTIALS`, que menciona los
+   correos de confirmación y de creación de contraseña. El registro no inicia sesión. Los demás 401 conservan su `errorCode` y no agregan ese aviso.
+3. Se mantiene la guarda "200 con `login:false` no es éxito" como defensa, aunque el backend ya no
+   responde así.

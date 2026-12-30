@@ -18,9 +18,26 @@ Reemplaza lo que esta spec dice sobre `user-verify`, rutas BFF y rutas de págin
   `Referrer-Policy: no-referrer` y se puede abrir con o sin sesión.
 - Ante un 401 se ofrece pedir otro link; la confirmación es la misma exista o no la cuenta.
 - `/auth/forgot-password` (enlazada desde el login) pide el link de recuperación.
-- Si el login responde que la cuenta no tiene contraseña, el formulario ofrece enviar el link para
-  crearla (`auth/email/send-create-password`).
+- El login no distingue una cuenta sin contraseña (ver "Sin enumeración de cuentas").
 - `types.generated.ts` se editó a mano para este contrato: regenerar con `pnpm generate:api-types`.
+
+## Implementado: sin enumeración de cuentas (2026-12-30)
+
+Reemplaza lo que esta spec dice sobre el resultado del registro, del login y de los pedidos de link.
+Contrato del backend: `openspec/decisions.md` de TekoApp-Backend (AUTH-1).
+
+- **Registro**: `POST /onboarding` responde 202 exista o no el correo. La pantalla reemplaza el
+  formulario por "Revisá tu correo" (hay que confirmar antes de iniciar sesión; no hay auto-login)
+  con un enlace al login; no hay 409 ni datos de la cuenta. Un 400
+  (validación) o 429 se muestran en el formulario.
+- **Login**: exige correo confirmado. Un 401 `INVALID_CREDENTIALS` muestra un único texto
+  ("Credenciales inválidas. Si recién te registraste, confirmá tu correo: te reenviamos el enlace. Si
+  tu cuenta todavía no tiene contraseña, te enviamos uno para crearla."). Los demás 401 solo
+  llegan con la contraseña correcta y muestran el mensaje genérico sin ese aviso. El 429
+  `ACCOUNT_TEMPORARILY_LOCKED` informa la espera. Se eliminó `requiredNewPassword`.
+- **Pedidos de link** (`send-password-reset`, `send-verification`, `send-create-password`): el 202
+  muestra la confirmación neutra; 400, 429 y 5xx se informan como error.
+- `auth/verification-status` dejó de existir en el backend y en la lista de rutas del BFF.
 
 ## Objetivo
 
