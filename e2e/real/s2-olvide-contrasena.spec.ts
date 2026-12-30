@@ -75,12 +75,9 @@ test('CP-WEB-AUTH-152 una cuenta sin contraseña recibe desde el login el link p
   await page.getByLabel('Email').fill(user.email);
   await page.getByLabel('Contraseña', { exact: true }).fill(user.password);
   await page.getByRole('button', { name: 'Ingresar' }).click();
-  await page
-    .getByRole('button', { name: 'Enviarme el enlace para crearla' })
-    .click();
 
-  await expect(page.getByRole('status')).toContainText(
-    'Si el correo está registrado',
+  await expect(page.locator('[data-slot="alert"]')).toContainText(
+    'te enviamos uno para crearla',
   );
   await expectMailWith(user.email, '/auth/set-password');
 });

@@ -47,10 +47,14 @@ test('CP-WEB-AUTH-145 el link de verificación activa la cuenta, limpia la URL y
   page,
   baseURL,
 }) => {
-  const user = await registerViaApi(String(baseURL), {
-    firstName: 'Verifica',
-    lastName: 'Link',
-  });
+  const user = await registerViaApi(
+    String(baseURL),
+    {
+      firstName: 'Verifica',
+      lastName: 'Link',
+    },
+    { verify: false },
+  );
   const link = await mailedLink(user.email, '/auth/verify-email/confirm');
 
   const response = await page.goto(link);
@@ -71,10 +75,14 @@ test('CP-WEB-AUTH-146 el link de recuperación cambia la contraseña una sola ve
   request,
   baseURL,
 }) => {
-  const user = await registerViaApi(String(baseURL), {
-    firstName: 'Restablece',
-    lastName: 'Link',
-  });
+  const user = await registerViaApi(
+    String(baseURL),
+    {
+      firstName: 'Restablece',
+      lastName: 'Link',
+    },
+    { verify: false },
+  );
   await page.goto(await mailedLink(user.email, '/auth/verify-email/confirm'));
   await expect(page.getByText('Correo verificado')).toBeVisible();
 

@@ -10,6 +10,7 @@
 import { expect, test } from '@playwright/test';
 import {
   BACKEND_API_URL,
+  mailedToken,
   registerViaApi,
   backendBasicAuth,
   loginUi,
@@ -94,9 +95,7 @@ test.describe('M1 Auth', () => {
     await page.getByLabel('Email').fill('no-existe@e2e.tekoapp.local');
     await page.getByLabel('Contraseña', { exact: true }).fill('E2e-Passw0rd!');
     await page.getByRole('button', { name: 'Ingresar' }).click();
-    await expect(
-      page.getByText('Email o contraseña incorrectos.'),
-    ).toBeVisible();
+    await expect(page.getByText('Credenciales inválidas.')).toBeVisible();
     await expect(page).toHaveURL(/\/login/);
   });
 
@@ -108,9 +107,7 @@ test.describe('M1 Auth', () => {
     await page.getByLabel('Email').fill('cliente_a@e2e.tekoapp.local');
     await page.getByLabel('Contraseña', { exact: true }).fill('Incorrecta-1!');
     await page.getByRole('button', { name: 'Ingresar' }).click();
-    await expect(
-      page.getByText('Email o contraseña incorrectos.'),
-    ).toBeVisible();
+    await expect(page.getByText('Credenciales inválidas.')).toBeVisible();
     await expect(page).toHaveURL(/\/login/);
     const cookies = await page.context().cookies();
     expect(cookies.find((c) => c.name === 'accessToken')).toBeUndefined();
@@ -131,7 +128,7 @@ test.describe('M1 Auth', () => {
       .getByRole('checkbox', { name: 'Acepto los términos y condiciones' })
       .click();
     await page.getByRole('button', { name: 'Crear cuenta' }).click();
-    await expect(page).toHaveURL(/\/login\?registered=1/);
+    await expect(page.getByRole('status')).toContainText('Revisá tu correo');
   });
 
   test('CP-WEB-AUTH-107 logout limpia las cookies, revoca el refresh en el backend y /admin vuelve a /login', async ({
@@ -260,6 +257,39 @@ test.describe('M1 Auth', () => {
     expect(jsCookies).not.toContain('refreshToken');
   });
 
+  test('CP-WEB-ENUM-013 una cuenta sin confirmar ve el error genérico y puede entrar tras confirmar', async ({
+    page,
+    baseURL,
+  }) => {
+    const user = await registerViaApi(
+      baseURL!,
+      { firstName: 'Sin', lastName: 'Confirmar' },
+      { verify: false },
+    );
+    const welcome = await mailedToken(user.email, '/auth/verify-email/confirm');
+    await page.goto('/login');
+    await page.getByLabel('Email').fill(user.email);
+    await page.getByLabel('Contraseña', { exact: true }).fill(user.password);
+    await page.getByRole('button', { name: 'Ingresar' }).click();
+    await expect(page.locator('[data-slot="alert"]')).toContainText(
+      'confirmá tu correo',
+    );
+    await expect(page).toHaveURL(/\/login/);
+
+    // El login rechazado reenvía el enlace.
+    const token = await mailedToken(
+      user.email,
+      '/auth/verify-email/confirm',
+      welcome,
+    );
+    const verified = await page.request.post('/api/backend/auth/email/verify', {
+      data: { token },
+    });
+    expect(verified.ok()).toBe(true);
+    await page.getByRole('button', { name: 'Ingresar' }).click();
+    await expect(page).not.toHaveURL(/\/login/);
+  });
+
   // DEF-BE-070 corregido en backend (429 ACCOUNT_TEMPORARILY_LOCKED desde el 4.º fallo) y DEF-WEB-023
   // (la pantalla de login mostraba solo el mensaje crudo del backend, sin decir cuánto esperar).
   // Usuario DESCARTABLE creado en el test: nunca se bloquean los usuarios del seed.
@@ -278,9 +308,7 @@ test.describe('M1 Auth', () => {
         .getByLabel('Contraseña', { exact: true })
         .fill(`Incorrecta-${i}!`);
       await page.getByRole('button', { name: 'Ingresar' }).click();
-      await expect(
-        page.getByText('Email o contraseña incorrectos.'),
-      ).toBeVisible();
+      await expect(page.getByText('Credenciales inválidas.')).toBeVisible();
     }
     await page.getByLabel('Contraseña', { exact: true }).fill('Incorrecta-4!');
     await page.getByRole('button', { name: 'Ingresar' }).click();
