@@ -32,15 +32,15 @@ export async function proxy(request: NextRequest): Promise<NextResponse> {
   const refreshToken = request.cookies.get('refreshToken')?.value;
   if (refreshToken && (!accessToken || isExpiring(accessToken))) {
     const result = await refreshSession(refreshToken, request.headers);
+    // Aun sin access nuevo puede haber cookies ya rotadas por el backend.
+    setCookies = result.setCookies;
     if (result.kind === 'ok') {
       request.cookies.set('accessToken', result.accessToken);
       hasSession = true;
-      setCookies = result.setCookies;
     } else if (result.kind === 'expired') {
       request.cookies.delete('accessToken');
       request.cookies.delete('refreshToken');
       hasSession = false;
-      setCookies = result.setCookies;
     }
   }
   const isPublicPath = PUBLIC_PATHS.some((path) => pathname.startsWith(path));

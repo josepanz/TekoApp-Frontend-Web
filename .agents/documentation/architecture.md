@@ -101,6 +101,11 @@ refresh responde 401 se limpian ambas cookies; ante otro fallo se conservan.
 - Lo usan el proxy genérico, la ruta del ticket y `proxy.ts` (navegación). Los Server Components no pueden
   escribir cookies, por eso la renovación de las páginas ocurre en `proxy.ts`.
 - El proxy genérico guarda el body en memoria cuando hay refresh, para poder reintentar.
+- El backend rota el refresh en cada renovación y revoca la sesión si se reusa uno viejo pasada la
+  gracia de 30 s. Por eso `refreshSession` hace un solo vuelo por refresh token (clave SHA-256, memo de
+  10 s, compartido en `globalThis` entre `proxy.ts` y los route handlers: ambos corren en Node) y las
+  cookies rotadas se entregan también cuando la llamada posterior falla (502). El registro es por
+  proceso: con varias instancias solo cubre la gracia del backend.
 - Bajo `auth/` solo se renueva para `auth/scope` y `auth/me*`.
 - Si aun así llega un 401 al navegador, `QueryProvider` redirige a `/login?from=<ruta>`.
 

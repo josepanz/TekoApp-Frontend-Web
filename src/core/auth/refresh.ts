@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { resolveBackendPath } from '@/core/api-client/backend-paths';
 import { isBackendEnvelope } from '@/core/api-client/client';
 import { clientIpHeaders } from '@/core/api-client/client-ip';
@@ -10,6 +11,22 @@ import { logger } from '@/core/logging/logger';
 
 const EXPIRY_MARGIN_MS = 30_000;
 
+// El backend rota el refresh en cada uso: fuera de su ventana de gracia (30 s), reusar uno ya rotado
+// revoca la sesión. El memo tiene que durar bastante menos que esa ventana.
+const REFRESH_MEMO_MS = 10_000;
+
+// En `globalThis`: Next empaqueta `proxy.ts` y los route handlers por separado, pero corren en el
+// mismo proceso Node y tienen que compartir los refresh en curso. No se comparte entre instancias.
+const REGISTRY_KEY = Symbol.for('teko.auth.refresh-registry');
+const registry = ((
+  globalThis as { [REGISTRY_KEY]?: Map<string, Promise<RefreshResult>> }
+)[REGISTRY_KEY] ??= new Map<string, Promise<RefreshResult>>());
+
+/** Solo para tests: olvida los refresh en curso y memorizados. */
+export function clearRefreshRegistry(): void {
+  registry.clear();
+}
+
 const CLEAR_SESSION_COOKIES = ['accessToken', 'refreshToken'].map(
   (name) => `${name}=; Max-Age=0; Path=/; HttpOnly; Secure; SameSite=Strict`,
 );
@@ -17,7 +34,7 @@ const CLEAR_SESSION_COOKIES = ['accessToken', 'refreshToken'].map(
 export type RefreshResult =
   | { kind: 'ok'; accessToken: string; setCookies: string[] }
   | { kind: 'expired'; setCookies: string[] }
-  | { kind: 'unavailable' };
+  | { kind: 'unavailable'; setCookies: string[] };
 
 /** Lee solo el `exp` para decidir cuándo renovar; la validez la decide el backend. */
 export function isExpiring(token: string): boolean {
@@ -33,7 +50,33 @@ export function isExpiring(token: string): boolean {
   }
 }
 
-export async function refreshSession(
+/**
+ * Renueva la sesión con un solo vuelo por refresh token: las llamadas concurrentes (y las que
+ * lleguen en los segundos siguientes con la cookie anterior) comparten el mismo resultado, incluidas
+ * las cookies rotadas.
+ */
+export function refreshSession(
+  refreshToken: string,
+  incoming: Headers,
+): Promise<RefreshResult> {
+  const key = createHash('sha256').update(refreshToken).digest('base64url');
+  const current = registry.get(key);
+  if (current) return current;
+
+  const pending = requestRefresh(refreshToken, incoming);
+  registry.set(key, pending);
+  void pending.then((result) => {
+    // Un fallo sin cookies no rotó nada: la siguiente llamada vuelve a intentar.
+    if (result.kind === 'unavailable' && result.setCookies.length === 0) {
+      registry.delete(key);
+    } else {
+      setTimeout(() => registry.delete(key), REFRESH_MEMO_MS).unref?.();
+    }
+  });
+  return pending;
+}
+
+async function requestRefresh(
   refreshToken: string,
   incoming: Headers,
 ): Promise<RefreshResult> {
@@ -41,6 +84,8 @@ export async function refreshSession(
     `${env.BACKEND_CLIENT_ID}:${env.BACKEND_CLIENT_SECRET}`,
   ).toString('base64');
 
+  // Si el backend respondió bien pero el cuerpo no llega, sus cookies ya rotaron: no se pierden.
+  let rotated: string[] = [];
   try {
     const response = await fetch(
       `${env.BACKEND_API_URL}/${resolveBackendPath('auth/refresh-token')}`,
@@ -59,6 +104,7 @@ export async function refreshSession(
       return { kind: 'expired', setCookies: CLEAR_SESSION_COOKIES };
     }
     if (response.ok) {
+      rotated = response.headers.getSetCookie();
       const body: unknown = await response.json();
       const data = (isBackendEnvelope(body) ? body.data : body) as {
         accessToken?: unknown;
@@ -68,7 +114,7 @@ export async function refreshSession(
         return {
           kind: 'ok',
           accessToken: data.accessToken,
-          setCookies: response.headers.getSetCookie(),
+          setCookies: rotated,
         };
       }
     }
@@ -80,7 +126,7 @@ export async function refreshSession(
       err: error,
     });
   }
-  return { kind: 'unavailable' };
+  return { kind: 'unavailable', setCookies: rotated };
 }
 
 // Bajo `auth/` un 401 puede ser del propio dato enviado (credenciales, link, contraseña): no se
@@ -105,9 +151,24 @@ interface Session {
 }
 
 /**
+ * La llamada autenticada falló sin respuesta (red, timeout). Lleva las cookies de la renovación,
+ * que hay que entregar al navegador igual: el refresh anterior ya no sirve.
+ */
+export class SessionSendError extends Error {
+  constructor(
+    cause: unknown,
+    readonly setCookies: string[],
+  ) {
+    super('La llamada autenticada al backend falló', { cause });
+    this.name = 'SessionSendError';
+  }
+}
+
+/**
  * Ejecuta una llamada autenticada con el access de la cookie. Si falta, está por vencer o el
  * backend responde 401, renueva con el refresh (una sola vez) y reintenta (una sola vez).
- * `setCookies` debe agregarse a la respuesta al navegador. Los fallos de red de `send` se propagan.
+ * `setCookies` debe agregarse a la respuesta al navegador. Los fallos de red de `send` se propagan
+ * como `SessionSendError`, que también trae `setCookies`.
  */
 export async function fetchWithSession(
   { path, accessToken, refreshToken: cookie, headers }: Session,
@@ -121,7 +182,7 @@ export async function fetchWithSession(
   const refresh = async (value: string): Promise<RefreshResult['kind']> => {
     attempted = true;
     const result = await refreshSession(value, headers);
-    if (result.kind !== 'unavailable') setCookies = result.setCookies;
+    setCookies = result.setCookies;
     if (result.kind === 'ok') token = result.accessToken;
     return result.kind;
   };
@@ -145,9 +206,17 @@ export async function fetchWithSession(
     }
   }
 
-  let response = await send(token);
+  const call = async (): Promise<Response> => {
+    try {
+      return await send(token);
+    } catch (error) {
+      throw new SessionSendError(error, setCookies);
+    }
+  };
+
+  let response = await call();
   if (response.status === 401 && refreshToken && !attempted) {
-    if ((await refresh(refreshToken)) === 'ok') response = await send(token);
+    if ((await refresh(refreshToken)) === 'ok') response = await call();
   }
   return { response, setCookies };
 }
