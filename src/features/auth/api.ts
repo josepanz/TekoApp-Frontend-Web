@@ -12,19 +12,10 @@ import type {
 } from './schemas';
 
 export const INVALID_CREDENTIALS_MESSAGE = 'Email o contraseña incorrectos.';
-export const REQUIRED_NEW_PASSWORD_MESSAGE =
-  'Tu cuenta necesita crear una contraseña.';
 
 interface LoginResult {
   login: boolean;
   accessToken?: string;
-  requiredNewPassword?: boolean;
-}
-
-interface RegisterResult {
-  referenceId: string;
-  email: string;
-  status: string;
 }
 
 // Pega a /api/auth/login (ruta dedicada, no al proxy genérico /api/backend/*) — ver
@@ -39,14 +30,15 @@ export async function login(values: LoginFormValues): Promise<LoginResult> {
   const body: unknown = await response.json().catch(() => null);
 
   if (!response.ok) {
-    // 401 -> mensaje generico (el backend responde igual para email inexistente y password
-    // incorrecta; no se filtra cual de las dos fallo).
+    // 401 -> mensaje generico: no se muestra el detalle del backend. Se conserva su `errorCode`
+    // porque el formulario agrega el aviso de "cuenta sin contraseña" solo ante
+    // INVALID_CREDENTIALS (la respuesta es la misma exista o no la cuenta).
     if (response.status === 401) {
       throw new ApiError(
         401,
         INVALID_CREDENTIALS_MESSAGE,
         body,
-        'INVALID_CREDENTIALS',
+        extractErrorInfo(body, '').errorCode ?? 'INVALID_CREDENTIALS',
       );
     }
     // `/api/auth/login` reenvía el body del backend real tal cual en los errores que vienen de
@@ -69,18 +61,9 @@ export async function login(values: LoginFormValues): Promise<LoginResult> {
     isBackendEnvelope<LoginResult>(body) ? body.data : body
   ) as LoginResult;
 
-  // El backend responde 200 con `login:false` cuando NO abrió sesión (no hay cookies): jamás
-  // tratarlo como exito. Mocks "pelados" sin el campo `login` se consideran exito (compat).
+  // Un 200 sin sesion (sin cookies) jamás se trata como éxito. Mocks "pelados" sin el campo
+  // `login` se consideran éxito (compat).
   if (result.login === false) {
-    if (result.requiredNewPassword) {
-      // Cuenta sin credencial: el formulario ofrece pedir el link para crear la contraseña.
-      throw new ApiError(
-        200,
-        REQUIRED_NEW_PASSWORD_MESSAGE,
-        body,
-        'REQUIRED_NEW_PASSWORD',
-      );
-    }
     throw new ApiError(200, 'No se pudo iniciar sesión', body, 'LOGIN_FAILED');
   }
 
@@ -122,28 +105,15 @@ export async function verifyEmail(token: string): Promise<true> {
   return true;
 }
 
-// Respuesta genérica: un 4xx (p. ej. correo desconocido) se trata igual que el éxito para que la
-// pantalla no revele qué cuentas existen. El límite de intentos (429) sí se informa.
+// El backend responde 202 exista o no la cuenta: cualquier error (400, 429, 5xx) es real.
 export async function requestAccountLink(
   kind: AccountLinkKind,
   email: string,
 ): Promise<void> {
-  try {
-    await apiFetch(REQUEST_LINK_PATHS[kind], {
-      method: 'POST',
-      body: JSON.stringify({ email }),
-    });
-  } catch (error) {
-    if (
-      error instanceof ApiError &&
-      error.status >= 400 &&
-      error.status < 500 &&
-      error.status !== 429
-    ) {
-      return;
-    }
-    throw error;
-  }
+  await apiFetch(REQUEST_LINK_PATHS[kind], {
+    method: 'POST',
+    body: JSON.stringify({ email }),
+  });
 }
 
 // Rutas dedicadas del BFF: cifran la contraseña antes de reenviarla al backend.
@@ -178,32 +148,26 @@ export async function logout(): Promise<void> {
 
 // Pega a /api/auth/register (ruta dedicada, no al proxy genérico /api/backend/*) — mismo motivo
 // que login: cifra password/confirmPassword con RSA antes de reenviar al backend (POST /onboarding).
-export async function register(
-  values: RegisterFormValues,
-): Promise<RegisterResult> {
+export async function register(values: RegisterFormValues): Promise<void> {
   const response = await fetch('/api/auth/register', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(values),
   });
 
+  // 202 uniforme (correo nuevo o ya registrado): no hay nada que leer del cuerpo.
+  if (response.ok) return;
+
   const body: unknown = await response.json().catch(() => null);
-
-  if (!response.ok) {
-    const { message, errorCode, details, fieldErrors, retryAfter } =
-      extractErrorInfo(body, 'No se pudo crear la cuenta');
-    throw new ApiError(
-      response.status,
-      message,
-      body,
-      errorCode,
-      details,
-      fieldErrors,
-      retryAfter,
-    );
-  }
-
-  return (
-    isBackendEnvelope<RegisterResult>(body) ? body.data : body
-  ) as RegisterResult;
+  const { message, errorCode, details, fieldErrors, retryAfter } =
+    extractErrorInfo(body, 'No se pudo crear la cuenta');
+  throw new ApiError(
+    response.status,
+    message,
+    body,
+    errorCode,
+    details,
+    fieldErrors,
+    retryAfter,
+  );
 }

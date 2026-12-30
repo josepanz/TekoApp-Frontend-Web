@@ -27,16 +27,16 @@ async function submit(email: string) {
 }
 
 describe('ForgotPasswordView', () => {
-  it.each([
-    ['una cuenta existente', 201],
-    ['un correo desconocido', 404],
-  ])('confirma igual ante %s', async (_caso, status) => {
+  it('confirma con el 202, sin revelar si la cuenta existe', async () => {
     // Arrange
     let body: unknown;
     server.use(
       http.post(ROUTE, async ({ request }) => {
         body = await request.json();
-        return HttpResponse.json({ message: 'x' }, { status });
+        return HttpResponse.json(
+          { success: true, data: { accepted: true, message: 'ok' } },
+          { status: 202 },
+        );
       }),
     );
 

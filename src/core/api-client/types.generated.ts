@@ -274,26 +274,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/tekoapp-backend/api/v1/auth/verification-status": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Consulta el estado de verificación del email del usuario.
-         * @description Endpoint para consultar si un email ya ha sido verificado.
-         */
-        get: operations["AuthApiController_userVerificationStatus"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/tekoapp-backend/api/v1/auth/email/send-verification": {
         parameters: {
             query?: never;
@@ -3767,11 +3747,6 @@ export interface components {
              * @example eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9...
              */
             refreshToken?: string;
-            /**
-             * @description Indica si el usuario necesita crear una nueva contraseña.
-             * @example false
-             */
-            requiredNewPassword?: boolean;
         };
         UnauthorizedException: Record<string, never>;
         CreatePasswordDTO: {
@@ -4531,6 +4506,15 @@ export interface components {
              */
             assignedBy: string;
         };
+        AccountEmailAcceptedResponseDTO: {
+            /**
+             * @description El pedido se aceptó. No indica que exista una cuenta ni que se haya enviado un correo.
+             * @example true
+             */
+            accepted: boolean;
+            /** @description Texto para mostrar, igual en todos los casos */
+            message: string;
+        };
         OnboardingUserRequestDTO: {
             /**
              * @description El primer nombre del usuario.
@@ -4572,21 +4556,12 @@ export interface components {
         };
         OnboardingUserResponseDTO: {
             /**
-             * @description Identificador público del usuario, generado como UUID v4. Puede ser usado en el frontend o APIs públicas sin exponer el ID interno.
-             * @example 3fa85f64-5717-4562-b3fc-2c963f66afa6
+             * @description El registro se aceptó. No indica si el correo ya tenía una cuenta.
+             * @example true
              */
-            referenceId: string;
-            /**
-             * @description Correo electrónico registrado del usuario.
-             * @example user@example.com
-             */
-            email: string;
-            /**
-             * @description Estado del usuario. Indica si completó el registro y/o la verificación de email.
-             * @example PENDING_VERIFICATION
-             * @enum {string}
-             */
-            status: "ACTIVE" | "BLOCKED" | "DELETED" | "INACTIVE" | "REFUSED" | "PENDING_VERIFICATION" | "PENDING_DELETION";
+            accepted: boolean;
+            /** @example Te enviamos un correo para continuar. */
+            message: string;
         };
         UserResponseDTO: {
             /** @example 1 */
@@ -8803,27 +8778,6 @@ export interface operations {
             };
         };
     };
-    AuthApiController_userVerificationStatus: {
-        parameters: {
-            query: {
-                /** @description Email del usuario a verificar. */
-                email: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Estado de verificación consultado exitosamente. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
     AuthApiController_sendVerificationEmail: {
         parameters: {
             query?: never;
@@ -8837,22 +8791,16 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Email de verificación enviado correctamente. */
-            200: {
+            202: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["AccountEmailAcceptedResponseDTO"];
+                };
             };
             /** @description Solicitud inválida. */
             400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Usuario no encontrado */
-            404: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -8873,77 +8821,20 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Email de recuperación enviado correctamente. */
-            200: {
+            202: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["PasswordOnlyMessageResponseDTO"];
+                    "application/json": components["schemas"]["AccountEmailAcceptedResponseDTO"];
                 };
             };
-            /** @description Unauthorized */
-            401: {
+            /** @description Solicitud inválida. */
+            400: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content: {
-                    /**
-                     * @example {
-                     *       "error": "Unauthorized",
-                     *       "errors": [
-                     *         {
-                     *           "field": "_",
-                     *           "message": "Token inválido o expirado"
-                     *         }
-                     *       ],
-                     *       "timestamp": "2025-10-28T10:30:00-03:00"
-                     *     }
-                     */
-                    "application/json": unknown;
-                };
-            };
-            /** @description Forbidden */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    /**
-                     * @example {
-                     *       "error": "Forbidden",
-                     *       "errors": [
-                     *         {
-                     *           "field": "_",
-                     *           "message": "No tiene permisos para operar con tarjetas"
-                     *         }
-                     *       ],
-                     *       "timestamp": "2025-10-28T10:30:00-03:00"
-                     *     }
-                     */
-                    "application/json": unknown;
-                };
-            };
-            /** @description Internal Server Error */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    /**
-                     * @example {
-                     *       "error": "Internal Server Error",
-                     *       "errors": [
-                     *         {
-                     *           "field": "_",
-                     *           "message": "Error inesperado"
-                     *         }
-                     *       ],
-                     *       "timestamp": "2025-10-28T10:30:00-03:00"
-                     *     }
-                     */
-                    "application/json": unknown;
-                };
+                content?: never;
             };
         };
     };
@@ -8960,22 +8851,16 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Email de recuperación enviado correctamente. */
-            200: {
+            202: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["AccountEmailAcceptedResponseDTO"];
+                };
             };
             /** @description Solicitud inválida. */
             400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Usuario no encontrado */
-            404: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -9441,8 +9326,8 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Usuario creado satisfactoriamente */
-            201: {
+            /** @description Registro aceptado. */
+            202: {
                 headers: {
                     [name: string]: unknown;
                 };

@@ -1,10 +1,9 @@
 'use client';
 
 import { standardSchemaResolver } from '@hookform/resolvers/standard-schema';
-import { AlertCircle } from 'lucide-react';
+import { AlertCircle, MailCheck } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import { Controller, useForm } from 'react-hook-form';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
@@ -28,7 +27,6 @@ const REGISTER_FIELDS = [
 
 export function RegisterForm() {
   const t = useTranslations('auth.register');
-  const router = useRouter();
   const registerMutation = useRegisterMutation();
 
   const {
@@ -52,7 +50,6 @@ export function RegisterForm() {
 
   function onSubmit(values: RegisterFormValues) {
     registerMutation.mutate(values, {
-      onSuccess: () => router.push('/login?registered=1'),
       // 400 con `errors[]`: se muestran como error de cada campo.
       onError: (error) => applyApiFieldErrors(error, setError, REGISTER_FIELDS),
     });
@@ -64,6 +61,26 @@ export function RegisterForm() {
       : registerMutation.error
         ? t('genericError')
         : null;
+
+  // Misma confirmación para un correo nuevo o ya registrado.
+  if (registerMutation.isSuccess) {
+    return (
+      <div className="flex flex-col items-center gap-4 text-center">
+        <div role="status" className="flex flex-col items-center gap-2">
+          <MailCheck className="text-primary size-10" aria-hidden />
+          <h2 className="font-heading text-xl font-semibold">
+            {t('sent.title')}
+          </h2>
+          <p className="text-muted-foreground text-sm">
+            {t('sent.description')}
+          </p>
+        </div>
+        <Link href="/login" className="text-primary text-sm underline">
+          {t('signIn')}
+        </Link>
+      </div>
+    );
+  }
 
   return (
     <form

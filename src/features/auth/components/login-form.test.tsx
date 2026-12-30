@@ -1,5 +1,5 @@
 /**
- * Casos: CP-WEB-AUTH-005 agregado (ver test/qa/casos/CP-AUTH.md). Tipo: unitaria (componente) P0.
+ * Casos: CP-WEB-AUTH-005, 149, 150 (CP-AUTH.md) y CP-WEB-ENUM-004 (CP-ENUM.md). Tipo: unitaria (componente) P0.
  */
 import { QueryClientProvider } from '@tanstack/react-query';
 import { render, screen } from '@/test/render';
@@ -67,7 +67,8 @@ describe('LoginForm', () => {
     expect(mockRefresh).toHaveBeenCalled();
   });
 
-  it('muestra un mensaje de error si el backend rechaza las credenciales', async () => {
+  // CP-WEB-ENUM-004
+  it('ante credenciales inválidas avisa de los correos para confirmar la cuenta o crear la contraseña', async () => {
     // Arrange
     const user = userEvent.setup();
     renderLoginForm();
@@ -78,9 +79,9 @@ describe('LoginForm', () => {
     await user.click(screen.getByRole('button', { name: 'Ingresar' }));
 
     // Assert
-    expect(
-      await screen.findByText('Email o contraseña incorrectos.'),
-    ).toBeInTheDocument();
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Credenciales inválidas. Si recién te registraste, confirmá tu correo: te reenviamos el enlace. Si tu cuenta todavía no tiene contraseña, te enviamos uno para crearla.',
+    );
     expect(mockPush).not.toHaveBeenCalled();
   });
 
@@ -88,10 +89,7 @@ describe('LoginForm', () => {
   it('no redirige y muestra error ante 200 con login:false', async () => {
     server.use(
       http.post('/api/auth/login', () =>
-        HttpResponse.json({
-          success: true,
-          data: { login: false, requiredNewPassword: true },
-        }),
+        HttpResponse.json({ success: true, data: { login: false } }),
       ),
     );
     const user = userEvent.setup();
@@ -102,7 +100,7 @@ describe('LoginForm', () => {
     await user.click(screen.getByRole('button', { name: 'Ingresar' }));
 
     expect(
-      await screen.findByText(/necesita crear una contraseña/),
+      await screen.findByText('No se pudo iniciar sesión'),
     ).toBeInTheDocument();
     expect(mockPush).not.toHaveBeenCalled();
   });
@@ -116,40 +114,30 @@ describe('LoginForm', () => {
     ).toHaveAttribute('href', '/auth/forgot-password');
   });
 
-  // CP-WEB-AUTH-150
-  it('a una cuenta sin contraseña le envía el enlace para crearla al correo ingresado', async () => {
-    let body: unknown;
+  // CP-WEB-AUTH-150: un 401 que no es INVALID_CREDENTIALS llega tras la contraseña correcta.
+  it('no agrega el aviso de contraseña a una cuenta bloqueada', async () => {
     server.use(
       http.post('/api/auth/login', () =>
-        HttpResponse.json({
-          success: true,
-          data: { login: false, requiredNewPassword: true },
-        }),
-      ),
-      http.post(
-        '/api/backend/auth/email/send-create-password',
-        async ({ request }) => {
-          body = await request.json();
-          return HttpResponse.json({ message: 'ok' });
-        },
+        HttpResponse.json(
+          {
+            success: false,
+            error: { code: 401, message: 'x', errorCode: 'USER_BLOCKED' },
+          },
+          { status: 401 },
+        ),
       ),
     );
     const user = userEvent.setup();
     renderLoginForm();
 
-    await user.type(screen.getByLabelText('Email'), 'legacy@tekoapp.com.py');
-    await user.type(screen.getByLabelText('Contraseña'), 'loQueSea');
+    await user.type(screen.getByLabelText('Email'), 'b@tekoapp.com.py');
+    await user.type(screen.getByLabelText('Contraseña'), 'Sup3rSecreto!');
     await user.click(screen.getByRole('button', { name: 'Ingresar' }));
-    await user.click(
-      await screen.findByRole('button', {
-        name: 'Enviarme el enlace para crearla',
-      }),
-    );
 
-    expect(await screen.findByRole('status')).toHaveTextContent(
-      'Si el correo está registrado',
-    );
-    expect(body).toEqual({ email: 'legacy@tekoapp.com.py' });
+    expect(
+      await screen.findByText('Email o contraseña incorrectos.'),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/confirmá tu correo/)).not.toBeInTheDocument();
   });
 
   // CP-WEB-AUTH-130 (DEF-WEB-023): el 429 de bloqueo temporal dice cuánto esperar.

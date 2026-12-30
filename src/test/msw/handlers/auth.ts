@@ -16,7 +16,14 @@ export const authHandlers = [
 
     if (body.email === 'fail@tekoapp.com.py') {
       return HttpResponse.json(
-        { message: 'Credenciales inválidas' },
+        {
+          success: false,
+          error: {
+            code: 401,
+            message: 'Credenciales inválidas',
+            errorCode: 'INVALID_CREDENTIALS',
+          },
+        },
         { status: 401 },
       );
     }
@@ -28,23 +35,17 @@ export const authHandlers = [
     return HttpResponse.json({ success: true });
   }),
 
-  http.post('/api/auth/register', async ({ request }) => {
-    const body = (await request.json()) as { email: string };
-
-    if (body.email === 'ya-existe@tekoapp.com.py') {
-      return HttpResponse.json(
-        { message: 'El email ya está registrado' },
-        { status: 409 },
-      );
-    }
-
+  // 202 uniforme: la respuesta no distingue un correo nuevo de uno ya registrado.
+  http.post('/api/auth/register', () => {
     return HttpResponse.json(
       {
-        referenceId: 'fake-reference-id',
-        email: body.email,
-        status: 'PENDING_VERIFICATION',
+        success: true,
+        data: {
+          accepted: true,
+          message: 'Te enviamos un correo para continuar.',
+        },
       },
-      { status: 201 },
+      { status: 202 },
     );
   }),
 ];
