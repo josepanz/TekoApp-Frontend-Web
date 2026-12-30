@@ -1,3 +1,5 @@
+## [2.1.0-develop.15](https://github.com/tekoapp/TekoApp-Frontend-Web/compare/v2.1.0-develop.14...v2.1.0-develop.15) (2026-12-30)
+
 ## [2.1.0-develop.14](https://github.com/tekoapp/TekoApp-Frontend-Web/compare/v2.1.0-develop.13...v2.1.0-develop.14) (2026-12-30)
 
 ## [2.1.0-develop.13](https://github.com/tekoapp/TekoApp-Frontend-Web/compare/v2.1.0-develop.12...v2.1.0-develop.13) (2026-12-29)
