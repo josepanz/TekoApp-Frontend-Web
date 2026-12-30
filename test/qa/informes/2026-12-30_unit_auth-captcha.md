@@ -2,10 +2,10 @@
 
 | Campo          | Valor                                                                                                                                                                                                                                                         |
 | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Fecha y hora   | 2026-12-30 18:12                                                                                                                                                                                                                                              |
+| Fecha y hora   | 2026-12-30 18:27                                                                                                                                                                                                                                              |
 | Repo           | TekoApp-Frontend-Web                                                                                                                                                                                                                                          |
 | Rama           | feat/auth-captcha                                                                                                                                                                                                                                             |
-| Commit         | 9383f65                                                                                                                                                                                                                                                       |
+| Commit         | 64c7fd7                                                                                                                                                                                                                                                       |
 | Entorno        | jsdom (local), Node v22.16.0, vitest vitest/4.1.10 win32-x64 node-v22.16.0, win32                                                                                                                                                                             |
 | Comando exacto | `pnpm qa:unit` → `pnpm exec vitest run --reporter=json --outputFile=test/qa/informes/artefactos/unit.json --coverage.enabled --coverage.reporter=json-summary --coverage.reporter=html --coverage.reportsDirectory=test/qa/informes/artefactos/unit-coverage` |
 | Ejecutor       | ejecución local automatizada                                                                                                                                                                                                                                  |
@@ -14,9 +14,9 @@
 
 | Pasaron | Fallaron | Omitidos | Flaky | Total | Duración |
 | ------- | -------- | -------- | ----- | ----- | -------- |
-| 827     | 0        | 0        | 0     | 827   | 3.4 min  |
+| 843     | 0        | 0        | 0     | 843   | 1.8 min  |
 
-Cobertura: v8 sobre `src/**` (config de `vitest.config.ts`): líneas 86.1% (4740/5505) · sentencias 85.11% (4925/5786) · funciones 79.94% (1893/2368) · ramas 75.9% (3030/3992).
+Cobertura: v8 sobre `src/**` (config de `vitest.config.ts`): líneas 86.12% (4750/5515) · sentencias 85.16% (4936/5796) · funciones 79.95% (1895/2370) · ramas 75.98% (3044/4006).
 
 Exit code del runner: 0.
 
@@ -26,11 +26,11 @@ Exit code del runner: 0.
 
 | Grupo                                    | Archivos | Casos | Pasaron | Fallaron | Omitidos |
 | ---------------------------------------- | -------- | ----- | ------- | -------- | -------- |
-| otros                                    | 19       | 131   | 131     | 0        | 0        |
+| otros                                    | 20       | 145   | 145     | 0        | 0        |
 | src/components/data-table                | 1        | 20    | 20      | 0        | 0        |
 | src/components/layout                    | 8        | 29    | 29      | 0        | 0        |
 | src/components/ui                        | 3        | 9     | 9       | 0        | 0        |
-| src/core                                 | 16       | 147   | 147     | 0        | 0        |
+| src/core                                 | 16       | 149   | 149     | 0        | 0        |
 | src/features/account-deletion            | 1        | 8     | 8       | 0        | 0        |
 | src/features/ai-disclosures              | 1        | 5     | 5       | 0        | 0        |
 | src/features/analytics                   | 2        | 6     | 6       | 0        | 0        |
@@ -95,6 +95,7 @@ Exit code del runner: 0.
 | `src/features/admin-routes.test.ts`             | CP-WEB-ADMIN-013                                               | 23    | 23      | 0        | 0        | PASÓ   |
 | `src/hooks/use-debounced-value.test.ts`         | —                                                              | 2     | 2       | 0        | 0        | PASÓ   |
 | `src/instrumentation.test.ts`                   | CP-WEB-SEC-335                                                 | 2     | 2       | 0        | 0        | PASÓ   |
+| `src/lib/captcha-frame-origin.test.ts`          | CP-WEB-CAP-025                                                 | 14    | 14      | 0        | 0        | PASÓ   |
 | `src/lib/formatters.test.ts`                    | CP-WEB-SES-012                                                 | 15    | 15      | 0        | 0        | PASÓ   |
 | `src/lib/payment-gateway-origins.test.ts`       | CP-WEB-SEC-335                                                 | 8     | 8       | 0        | 0        | PASÓ   |
 | `src/lib/run-bulk-action.test.ts`               | —                                                              | 4     | 4       | 0        | 0        | PASÓ   |
@@ -133,24 +134,24 @@ Exit code del runner: 0.
 
 #### src/core
 
-| Archivo                             | CP-                                                                                                            | Casos | Pasaron | Fallaron | Omitidos | Estado |
-| ----------------------------------- | -------------------------------------------------------------------------------------------------------------- | ----- | ------- | -------- | -------- | ------ |
-| `api-client/backend-paths.test.ts`  | CP-WEB-SEC-334                                                                                                 | 30    | 30      | 0        | 0        | PASÓ   |
-| `api-client/backend-proxy.test.ts`  | CP-WEB-AUTH-310, CP-WEB-CAP-022                                                                                | 8     | 8       | 0        | 0        | PASÓ   |
-| `api-client/client-ip.test.ts`      | CP-WEB-SEC-333, CP-WEB-SES-011                                                                                 | 7     | 7       | 0        | 0        | PASÓ   |
-| `api-client/client.test.ts`         | —                                                                                                              | 5     | 5       | 0        | 0        | PASÓ   |
-| `api-client/form-errors.test.ts`    | CP-WEB-AUTH-009, CP-WEB-AUTH-010, CP-WEB-AUTH-011                                                              | 3     | 3       | 0        | 0        | PASÓ   |
-| `auth/landing.test.ts`              | CP-WEB-AUTH-116                                                                                                | 7     | 7       | 0        | 0        | PASÓ   |
-| `auth/permissions.test.ts`          | CP-WEB-AUTH-112                                                                                                | 13    | 13      | 0        | 0        | PASÓ   |
-| `auth/refresh.test.ts`              | CP-WEB-AUTH-310, CP-WEB-SES-010                                                                                | 29    | 29      | 0        | 0        | PASÓ   |
-| `auth/rsa-encrypt.test.ts`          | —                                                                                                              | 2     | 2       | 0        | 0        | PASÓ   |
-| `auth/session.test.ts`              | —                                                                                                              | 7     | 7       | 0        | 0        | PASÓ   |
-| `captcha/config.test.ts`            | CP-WEB-CAP-010, CP-WEB-CAP-011, CP-WEB-CAP-012, CP-WEB-CAP-013, CP-WEB-CAP-014, CP-WEB-CAP-015, CP-WEB-CAP-016 | 11    | 11      | 0        | 0        | PASÓ   |
-| `config/env.test.ts`                | —                                                                                                              | 3     | 3       | 0        | 0        | PASÓ   |
-| `logging/logger.test.ts`            | —                                                                                                              | 4     | 4       | 0        | 0        | PASÓ   |
-| `logging/redact.test.ts`            | —                                                                                                              | 6     | 6       | 0        | 0        | PASÓ   |
-| `logging/request-context.test.ts`   | —                                                                                                              | 5     | 5       | 0        | 0        | PASÓ   |
-| `providers/query-provider.test.tsx` | CP-WEB-AUTH-012, CP-WEB-AUTH-013                                                                               | 7     | 7       | 0        | 0        | PASÓ   |
+| Archivo                             | CP-                                                                                                                            | Casos | Pasaron | Fallaron | Omitidos | Estado |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ | ----- | ------- | -------- | -------- | ------ |
+| `api-client/backend-paths.test.ts`  | CP-WEB-SEC-334                                                                                                                 | 30    | 30      | 0        | 0        | PASÓ   |
+| `api-client/backend-proxy.test.ts`  | CP-WEB-AUTH-310, CP-WEB-CAP-022                                                                                                | 8     | 8       | 0        | 0        | PASÓ   |
+| `api-client/client-ip.test.ts`      | CP-WEB-SEC-333, CP-WEB-SES-011                                                                                                 | 7     | 7       | 0        | 0        | PASÓ   |
+| `api-client/client.test.ts`         | —                                                                                                                              | 5     | 5       | 0        | 0        | PASÓ   |
+| `api-client/form-errors.test.ts`    | CP-WEB-AUTH-009, CP-WEB-AUTH-010, CP-WEB-AUTH-011                                                                              | 3     | 3       | 0        | 0        | PASÓ   |
+| `auth/landing.test.ts`              | CP-WEB-AUTH-116                                                                                                                | 7     | 7       | 0        | 0        | PASÓ   |
+| `auth/permissions.test.ts`          | CP-WEB-AUTH-112                                                                                                                | 13    | 13      | 0        | 0        | PASÓ   |
+| `auth/refresh.test.ts`              | CP-WEB-AUTH-310, CP-WEB-SES-010                                                                                                | 29    | 29      | 0        | 0        | PASÓ   |
+| `auth/rsa-encrypt.test.ts`          | —                                                                                                                              | 2     | 2       | 0        | 0        | PASÓ   |
+| `auth/session.test.ts`              | —                                                                                                                              | 7     | 7       | 0        | 0        | PASÓ   |
+| `captcha/config.test.ts`            | CP-WEB-CAP-010, CP-WEB-CAP-011, CP-WEB-CAP-012, CP-WEB-CAP-013, CP-WEB-CAP-014, CP-WEB-CAP-015, CP-WEB-CAP-016, CP-WEB-CAP-017 | 13    | 13      | 0        | 0        | PASÓ   |
+| `config/env.test.ts`                | —                                                                                                                              | 3     | 3       | 0        | 0        | PASÓ   |
+| `logging/logger.test.ts`            | —                                                                                                                              | 4     | 4       | 0        | 0        | PASÓ   |
+| `logging/redact.test.ts`            | —                                                                                                                              | 6     | 6       | 0        | 0        | PASÓ   |
+| `logging/request-context.test.ts`   | —                                                                                                                              | 5     | 5       | 0        | 0        | PASÓ   |
+| `providers/query-provider.test.tsx` | CP-WEB-AUTH-012, CP-WEB-AUTH-013                                                                                               | 7     | 7       | 0        | 0        | PASÓ   |
 
 #### src/features/account-deletion
 
@@ -511,7 +512,7 @@ Ninguno.
 
 ## 6. Veredicto
 
-**APROBADO**: 827 de 827 casos en verde; `pnpm check:types` y ESLint sin errores.
+**APROBADO**: 843 de 843 casos en verde; `pnpm check:types` y ESLint sin errores.
 
 ## 7. Logs de servicios
 
