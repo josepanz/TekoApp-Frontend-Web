@@ -15,6 +15,7 @@ test/qa/
     CP-E2E.md          los 14 casos Playwright contra el fake-backend
     CP-AUTH.md         login/logout/errores (unitarias) y M1 e2e contra el backend real
     CP-ENUM.md         anti enumeración de cuentas (registro, login y pedidos de link)
+    CP-CAP.md          captcha en login, registro y pedidos de correo (unitarias, e2e simulado y visual)
     CP-SES.md          dispositivos y sesiones activas (unitarias y e2e contra el fake-backend)
     CP-CAT.md          M2 categorías e2e contra el backend real
     CP-ONB.md          M3 onboarding profesional, uploads e imágenes por presigned (backend real)
@@ -64,7 +65,7 @@ Solo el `.md` se commitea. El JSON crudo, la cobertura HTML y el reporte HTML de
 ## Regresión visual (`pnpm test:visual`)
 
 - Config propia (`playwright.visual.config.ts`): levanta su fake-backend (puerto 4100, `FAKE_SEED=visual`, datos y fechas fijos) y el build standalone en el puerto 3101. No usa el backend real y **no está en el CI** (decisión de José: sin jobs pesados).
-- 140 baselines en `e2e/visual/__screenshots__/` (pantalla × viewport 390×844 / 1440×900 × tema claro / oscuro, más vacío y error de una tabla). El seed de la ola W3b está en `e2e/fake-backend/visual-w3b.mjs` (ids `*-visual-*`); el iframe del checkout se enmascara con `[data-visual-mask]`.
+- 148 baselines en `e2e/visual/__screenshots__/` (pantalla × viewport 390×844 / 1440×900 × tema claro / oscuro, más vacío y error de una tabla). El seed de la ola W3b está en `e2e/fake-backend/visual-w3b.mjs` (ids `*-visual-*`); el iframe del checkout se enmascara con `[data-visual-mask]`.
 - **Las baselines se generaron en Windows con Chromium** (sin sufijo de plataforma en el nombre). Si el CI corre en Linux, el render de fuentes y el antialiasing difieren: este proyecto debe correr **solo localmente**, o regenerar las baselines en Linux (`pnpm test:visual:update` en el runner) y commitearlas. No mezclar baselines de ambos SO.
 - Un cambio visual intencional actualiza las baselines con `pnpm test:visual:update` **en el mismo commit**, con la razón en el mensaje.
 - Set de revisión del orquestador: `VISUAL_REVIEW_DIR=<carpeta> pnpm test:visual` guarda además un PNG por captura en esa carpeta.

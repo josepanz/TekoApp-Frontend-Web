@@ -4,6 +4,7 @@ import { env } from '@/core/config/env';
 import { encryptPassword } from '@/core/auth/rsa-encrypt';
 import { resolveBackendPath } from '@/core/api-client/backend-paths';
 import { clientIpHeaders } from '@/core/api-client/client-ip';
+import { CAPTCHA_HEADER, captchaHeaders } from '@/core/captcha/header';
 import { logger } from '@/core/logging/logger';
 import {
   resolveRequestId,
@@ -69,6 +70,7 @@ export async function POST(request: NextRequest): Promise<Response> {
           'Content-Type': 'application/json',
           Authorization: `Basic ${basicAuth}`,
           ...clientIpHeaders(request.headers),
+          ...captchaHeaders(request.headers.get(CAPTCHA_HEADER)),
         },
         body: JSON.stringify({
           firstName,

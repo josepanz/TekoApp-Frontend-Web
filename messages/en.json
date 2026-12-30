@@ -308,6 +308,11 @@
         "description": "Enter your email and we'll send you a link to choose a new password.",
         "submit": "Send link"
       }
+    },
+    "captcha": {
+      "label": "Security check",
+      "required": "Complete the security check and try again",
+      "unavailable": "The security check is unavailable; try again in a few minutes"
     }
   },
   "categories": {

@@ -2,6 +2,7 @@ import { Suspense } from 'react';
 import { BrandGradientBackground } from '@/components/layout/brand-gradient-background';
 import { LanguageSwitcher } from '@/components/layout/language-switcher';
 import { Skeleton } from '@/components/ui/skeleton';
+import { ServerCaptchaProvider } from '@/features/auth/captcha/server-captcha-provider';
 import { BRAND_NAME } from '@/design-system/tokens/brand';
 
 // Pantallas que abren los links de correo: se usan con o sin sesión.
@@ -19,7 +20,7 @@ export default function AccountLinkLayout({
       <main className="bg-card text-card-foreground w-full max-w-sm rounded-xl p-6 shadow-lg">
         {/* useSearchParams() en las vistas exige un límite de Suspense. */}
         <Suspense fallback={<Skeleton className="h-40 w-full" />}>
-          {children}
+          <ServerCaptchaProvider>{children}</ServerCaptchaProvider>
         </Suspense>
       </main>
     </BrandGradientBackground>

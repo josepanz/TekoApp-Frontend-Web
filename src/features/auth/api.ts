@@ -5,6 +5,7 @@ import {
 } from '@/core/api-client/client';
 import { resolvePostLoginPath } from '@/core/auth/landing';
 import { ApiError } from '@/core/api-client/errors';
+import { captchaHeaders } from '@/core/captcha/header';
 import type {
   LoginFormValues,
   NewPasswordFormValues,
@@ -20,10 +21,16 @@ interface LoginResult {
 
 // Pega a /api/auth/login (ruta dedicada, no al proxy genérico /api/backend/*) — ver
 // documentation/architecture.md, esta ruta cifra el password con RSA antes de reenviar al backend.
-export async function login(values: LoginFormValues): Promise<LoginResult> {
+export async function login(
+  values: LoginFormValues,
+  captchaToken?: string,
+): Promise<LoginResult> {
   const response = await fetch('/api/auth/login', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: {
+      'Content-Type': 'application/json',
+      ...captchaHeaders(captchaToken),
+    },
     body: JSON.stringify(values),
   });
 
@@ -109,9 +116,11 @@ export async function verifyEmail(token: string): Promise<true> {
 export async function requestAccountLink(
   kind: AccountLinkKind,
   email: string,
+  captchaToken?: string,
 ): Promise<void> {
   await apiFetch(REQUEST_LINK_PATHS[kind], {
     method: 'POST',
+    headers: captchaHeaders(captchaToken),
     body: JSON.stringify({ email }),
   });
 }
@@ -148,10 +157,16 @@ export async function logout(): Promise<void> {
 
 // Pega a /api/auth/register (ruta dedicada, no al proxy genérico /api/backend/*) — mismo motivo
 // que login: cifra password/confirmPassword con RSA antes de reenviar al backend (POST /onboarding).
-export async function register(values: RegisterFormValues): Promise<void> {
+export async function register(
+  values: RegisterFormValues,
+  captchaToken?: string,
+): Promise<void> {
   const response = await fetch('/api/auth/register', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: {
+      'Content-Type': 'application/json',
+      ...captchaHeaders(captchaToken),
+    },
     body: JSON.stringify(values),
   });
 

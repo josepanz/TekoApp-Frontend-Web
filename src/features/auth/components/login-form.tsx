@@ -14,11 +14,16 @@ import { Label } from '@/components/ui/label';
 import { PasswordInput } from '@/components/ui/password-input';
 import { ApiError } from '@/core/api-client/errors';
 import { getPostLoginPath } from '../api';
+import { CaptchaField } from '../captcha/captcha-field';
+import { captchaErrorKey } from '../captcha/errors';
+import { useCaptcha } from '../captcha/use-captcha';
 import { useLoginMutation } from '../hooks';
 import { loginSchema, type LoginFormValues } from '../schemas';
 
 export function LoginForm() {
   const t = useTranslations('auth.login');
+  const tCaptcha = useTranslations('auth.captcha');
+  const captcha = useCaptcha('login');
   const router = useRouter();
   const searchParams = useSearchParams();
   const loginMutation = useLoginMutation();
@@ -34,14 +39,19 @@ export function LoginForm() {
   });
 
   function onSubmit(values: LoginFormValues) {
-    loginMutation.mutate(values, {
-      onSuccess: async () => {
-        // `from` (lo agrega proxy.ts) manda; si no hay, aterriza segun el rol.
-        const redirectTo = await getPostLoginPath(searchParams.get('from'));
-        router.push(redirectTo);
-        router.refresh();
+    loginMutation.mutate(
+      { values, captchaToken: captcha.takeToken() },
+      {
+        // El token es de un solo uso: cada intento necesita otro.
+        onSettled: captcha.reset,
+        onSuccess: async () => {
+          // `from` (lo agrega proxy.ts) manda; si no hay, aterriza segun el rol.
+          const redirectTo = await getPostLoginPath(searchParams.get('from'));
+          router.push(redirectTo);
+          router.refresh();
+        },
       },
-    });
+    );
   }
 
   const errorMessage = resolveErrorMessage(loginMutation.error);
@@ -49,6 +59,8 @@ export function LoginForm() {
   function resolveErrorMessage(error: unknown): string | null {
     if (!error) return null;
     if (!(error instanceof ApiError)) return t('genericError');
+    const captchaKey = captchaErrorKey(error);
+    if (captchaKey) return tCaptcha(captchaKey);
     // Mismo texto para cuenta inexistente, clave incorrecta, correo sin confirmar o cuenta sin
     // contraseña: en los dos últimos casos el backend envía el link correspondiente.
     if (error.status === 401 && error.errorCode === 'INVALID_CREDENTIALS') {
@@ -130,6 +142,8 @@ export function LoginForm() {
           </div>
         )}
       />
+
+      <CaptchaField captcha={captcha} />
 
       <Button type="submit" disabled={loginMutation.isPending}>
         {loginMutation.isPending ? t('submitting') : t('submit')}

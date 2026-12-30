@@ -120,6 +120,25 @@ describe('proxy: Content-Security-Policy', () => {
   });
 });
 
+describe('proxy: captcha', () => {
+  it('CP-WEB-CAP-024 agrega CAPTCHA_FRAME_ORIGIN a frame-src sin llamar al backend', async () => {
+    // Arrange
+    vi.stubEnv('CAPTCHA_FRAME_ORIGIN', 'https://captcha.example.test');
+    const fetchSpy = vi.spyOn(globalThis, 'fetch');
+
+    // Act
+    const csp = (await proxy(makeRequest('/login'))).headers.get(
+      'Content-Security-Policy',
+    );
+
+    // Assert
+    expect(csp).toMatch(/frame-src [^;]*https:\/\/captcha\.example\.test/);
+    expect(fetchSpy).not.toHaveBeenCalled();
+    fetchSpy.mockRestore();
+    vi.unstubAllEnvs();
+  });
+});
+
 describe('proxy: renovación del access token al navegar', () => {
   const NEW_COOKIE = 'accessToken=nuevo; Path=/; HttpOnly';
 

@@ -61,6 +61,10 @@ export default defineConfig({
       env: {
         PORT: String(NEXT_PORT),
         BACKEND_API_URL: FAKE_BACKEND_URL,
+        // Los specs cambian el modo del captcha en caliente: sin caché.
+        CAPTCHA_CONFIG_TTL_MS: '0',
+        // Origen del captcha simulado (distinto del backend, que usa 127.0.0.1).
+        CAPTCHA_FRAME_ORIGIN: `http://localhost:${FAKE_BACKEND_PORT}`,
         BACKEND_CLIENT_ID: 'e2e-test-client',
         BACKEND_CLIENT_SECRET: 'e2e-test-secret',
         BACKEND_JWT_PUBLIC_KEY: TEST_JWT_PUBLIC_KEY,

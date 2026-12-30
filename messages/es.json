@@ -308,6 +308,11 @@
         "description": "Ingresá tu correo y te enviamos un enlace para elegir una contraseña nueva.",
         "submit": "Enviar enlace"
       }
+    },
+    "captcha": {
+      "label": "Verificación de seguridad",
+      "required": "Completá la verificación de seguridad e intentá de nuevo",
+      "unavailable": "La verificación de seguridad no está disponible; probá en unos minutos"
     }
   },
   "categories": {

@@ -58,6 +58,8 @@ export async function proxy(request: NextRequest): Promise<NextResponse> {
         backendOrigin: process.env.BACKEND_SOCKET_URL,
         extraImgSrc: process.env.CSP_EXTRA_IMG_SRC,
         gatewayOrigins: process.env.PAYMENT_GATEWAY_ORIGINS,
+        // En todas las rutas: la navegación en el cliente conserva la CSP del primer documento.
+        captchaOrigin: process.env.CAPTCHA_FRAME_ORIGIN,
       }),
     );
     return response;

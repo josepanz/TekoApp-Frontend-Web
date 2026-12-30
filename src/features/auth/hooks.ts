@@ -16,13 +16,25 @@ import type {
 
 export function useLoginMutation() {
   return useMutation({
-    mutationFn: (values: LoginFormValues) => login(values),
+    mutationFn: ({
+      values,
+      captchaToken,
+    }: {
+      values: LoginFormValues;
+      captchaToken?: string;
+    }) => login(values, captchaToken),
   });
 }
 
 export function useRegisterMutation() {
   return useMutation({
-    mutationFn: (values: RegisterFormValues) => register(values),
+    mutationFn: ({
+      values,
+      captchaToken,
+    }: {
+      values: RegisterFormValues;
+      captchaToken?: string;
+    }) => register(values, captchaToken),
   });
 }
 
@@ -43,7 +55,13 @@ export function useVerifyEmailQuery(token: string | null) {
 
 export function useRequestLinkMutation(kind: AccountLinkKind) {
   return useMutation({
-    mutationFn: (email: string) => requestAccountLink(kind, email),
+    mutationFn: ({
+      email,
+      captchaToken,
+    }: {
+      email: string;
+      captchaToken?: string;
+    }) => requestAccountLink(kind, email, captchaToken),
   });
 }
 
