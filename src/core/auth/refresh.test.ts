@@ -252,20 +252,24 @@ describe('fetchWithSession', () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  it.each(['auth/scope', 'auth/me', 'auth/me/deletion-request'])(
-    'CP-WEB-AUTH-321: la sesión propia (%s) sí se renueva',
-    async (path) => {
-      // Arrange
-      fetchMock.mockResolvedValue(refreshOk());
-      const send = vi.fn().mockResolvedValue(status(200));
+  it.each([
+    'auth/scope',
+    'auth/me',
+    'auth/me/deletion-request',
+    'auth/sessions',
+    'auth/sessions/abc',
+    'auth/sessions/revoke-others',
+  ])('CP-WEB-AUTH-321: la sesión propia (%s) sí se renueva', async (path) => {
+    // Arrange
+    fetchMock.mockResolvedValue(refreshOk());
+    const send = vi.fn().mockResolvedValue(status(200));
 
-      // Act
-      await run({ refreshToken: 'rt' }, send, path);
+    // Act
+    await run({ refreshToken: 'rt' }, send, path);
 
-      // Assert
-      expect(send.mock.calls).toEqual([['nuevo']]);
-    },
-  );
+    // Assert
+    expect(send.mock.calls).toEqual([['nuevo']]);
+  });
 });
 
 describe('refresh con un solo vuelo', () => {
@@ -372,5 +376,23 @@ describe('refresh con un solo vuelo', () => {
 
     // Assert
     expect(result).toEqual({ kind: 'unavailable', setCookies: [ROTATED] });
+  });
+});
+
+describe('refresh: dispositivo del navegador', () => {
+  beforeEach(() => {
+    vi.restoreAllMocks();
+    clearRefreshRegistry();
+  });
+
+  it('CP-WEB-SES-010: reenvía el User-Agent del navegador al renovar', async () => {
+    const fetchMock = vi
+      .spyOn(globalThis, 'fetch')
+      .mockResolvedValue(refreshOk());
+
+    await refreshSession('r1', new Headers({ 'user-agent': 'Mozilla/5.0 x' }));
+
+    const init = fetchMock.mock.calls[0]?.[1];
+    expect(init?.headers).toMatchObject({ 'User-Agent': 'Mozilla/5.0 x' });
   });
 });

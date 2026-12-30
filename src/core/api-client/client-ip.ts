@@ -26,3 +26,16 @@ export function clientIpHeaders(incoming: Headers): Record<string, string> {
 
   return { 'X-Teko-Client-Ip': ip, 'X-Teko-Bff-Key': secret };
 }
+
+/**
+ * IP firmada más el `User-Agent` del navegador, para las llamadas que crean o renuevan una sesión:
+ * el backend guarda ambos y el usuario los ve en "Dispositivos". Sin esto el backend registraría
+ * el agente de Node del BFF.
+ */
+export function clientDeviceHeaders(incoming: Headers): Record<string, string> {
+  const userAgent = incoming.get('user-agent');
+  return {
+    ...clientIpHeaders(incoming),
+    ...(userAgent ? { 'User-Agent': userAgent } : {}),
+  };
+}

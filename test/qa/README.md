@@ -14,6 +14,7 @@ test/qa/
     CP-LOC.md          mapa admin de ubicaciones
     CP-E2E.md          los 14 casos Playwright contra el fake-backend
     CP-AUTH.md         login/logout/errores (unitarias) y M1 e2e contra el backend real
+    CP-SES.md          dispositivos y sesiones activas (unitarias y e2e contra el fake-backend)
     CP-CAT.md          M2 categorías e2e contra el backend real
     CP-ONB.md          M3 onboarding profesional, uploads e imágenes por presigned (backend real)
     CP-MKT.md          M4 marketplace cliente-profesional, IDOR y contrato de servicios (backend real)
