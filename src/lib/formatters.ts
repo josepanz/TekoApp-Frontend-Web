@@ -102,3 +102,33 @@ export function formatDateTime(
   }
   return formatter.format(new Date(value));
 }
+
+const relativeFormatters = new Map<string, Intl.RelativeTimeFormat>();
+
+// Cada unidad con sus segundos, de mayor a menor. Mes y año son aproximados (30 y 365 días).
+const RELATIVE_UNITS: [Intl.RelativeTimeFormatUnit, number][] = [
+  ['year', 31_536_000],
+  ['month', 2_592_000],
+  ['day', 86_400],
+  ['hour', 3_600],
+  ['minute', 60],
+];
+
+/** Tiempo relativo localizado ("hace 3 horas"); por debajo de un minuto, "ahora". */
+export function formatRelativeTime(
+  value: string | number | Date,
+  locale: AppLocale = defaultLocale,
+  now: number = Date.now(),
+): string {
+  const intlLocale = resolveIntlLocale(locale);
+  let formatter = relativeFormatters.get(intlLocale);
+  if (!formatter) {
+    formatter = new Intl.RelativeTimeFormat(intlLocale, { numeric: 'auto' });
+    relativeFormatters.set(intlLocale, formatter);
+  }
+  const seconds = (new Date(value).getTime() - now) / 1000;
+  const unit = RELATIVE_UNITS.find(([, size]) => Math.abs(seconds) >= size);
+  return unit
+    ? formatter.format(Math.trunc(seconds / unit[1]), unit[0])
+    : formatter.format(0, 'second');
+}

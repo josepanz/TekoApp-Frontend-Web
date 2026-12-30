@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { resolveBackendPath } from '@/core/api-client/backend-paths';
 import { isBackendEnvelope } from '@/core/api-client/client';
-import { clientIpHeaders } from '@/core/api-client/client-ip';
+import { clientDeviceHeaders } from '@/core/api-client/client-ip';
 import { env } from '@/core/config/env';
 import { logger } from '@/core/logging/logger';
 
@@ -94,7 +94,7 @@ async function requestRefresh(
         headers: {
           Authorization: `Basic ${basic}`,
           Cookie: `refreshToken=${encodeURIComponent(refreshToken)}`,
-          ...clientIpHeaders(incoming),
+          ...clientDeviceHeaders(incoming),
         },
         cache: 'no-store',
       },
@@ -137,7 +137,9 @@ function isRenewable(path: string): boolean {
     !path.startsWith('auth/') ||
     path === 'auth/scope' ||
     path === 'auth/me' ||
-    path.startsWith('auth/me/')
+    path.startsWith('auth/me/') ||
+    path === 'auth/sessions' ||
+    path.startsWith('auth/sessions/')
   );
 }
 

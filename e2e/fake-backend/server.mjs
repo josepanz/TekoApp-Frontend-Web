@@ -567,6 +567,44 @@ function recordStatusChange(professional, action, fromStatus, reason) {
   statusHistory.set(professional.id, items);
 }
 
+// Sesiones activas (CP-SES). El login las vuelve a sembrar para que cada spec parta igual.
+const seedSessions = () => {
+  const ago = (minutes) =>
+    new Date(Date.now() - minutes * 60_000).toISOString();
+  const session = (id, userAgent, ip, minutes, current = false) => ({
+    id,
+    userAgent,
+    ip,
+    createdAt: ago(minutes + 1440),
+    lastUsedAt: ago(minutes),
+    expiresAt: ago(-43_200),
+    current,
+  });
+  return [
+    session(
+      'ses-current',
+      'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Safari/537.36',
+      '203.0.113.7',
+      0,
+      true,
+    ),
+    session(
+      'ses-iphone',
+      'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1',
+      '198.51.100.24',
+      180,
+    ),
+    session(
+      'ses-linux',
+      'Mozilla/5.0 (X11; Linux x86_64; rv:143.0) Gecko/20100101 Firefox/143.0',
+      '2001:db8::42',
+      4320,
+    ),
+    session('ses-unknown', null, null, 20_160),
+  ];
+};
+let userSessions = seedSessions();
+
 function sendJson(res, status, body, headers = {}) {
   res.writeHead(status, { 'Content-Type': 'application/json', ...headers });
   res.end(JSON.stringify(body));
@@ -600,6 +638,7 @@ const server = createServer(async (req, res) => {
     url.pathname === '/tekoapp-backend/api/v1/auth/login'
   ) {
     const body = await readBody(req);
+    userSessions = seedSessions();
     if (body.email === 'fail@tekoapp.com.py') {
       return sendJson(res, 401, { message: 'Credenciales inválidas' });
     }
@@ -614,6 +653,39 @@ const server = createServer(async (req, res) => {
         ],
       },
     );
+  }
+
+  if (
+    req.method === 'POST' &&
+    url.pathname === '/tekoapp-backend/api/v1/auth/logout'
+  ) {
+    res.writeHead(204);
+    return res.end();
+  }
+
+  const SESSIONS_PATH = '/tekoapp-backend/api/v1/auth/sessions';
+  if (req.method === 'GET' && url.pathname === SESSIONS_PATH) {
+    return sendJson(res, 200, { success: true, data: userSessions });
+  }
+  if (
+    req.method === 'POST' &&
+    url.pathname === `${SESSIONS_PATH}/revoke-others`
+  ) {
+    const before = userSessions.length;
+    userSessions = userSessions.filter((s) => s.current);
+    return sendJson(res, 200, {
+      success: true,
+      data: { revoked: before - userSessions.length },
+    });
+  }
+  if (req.method === 'DELETE' && url.pathname.startsWith(`${SESSIONS_PATH}/`)) {
+    const id = url.pathname.slice(SESSIONS_PATH.length + 1);
+    if (!userSessions.some((s) => s.id === id)) {
+      return sendJson(res, 404, { message: 'Sesión no encontrada' });
+    }
+    userSessions = userSessions.filter((s) => s.id !== id);
+    res.writeHead(204);
+    return res.end();
   }
 
   if (

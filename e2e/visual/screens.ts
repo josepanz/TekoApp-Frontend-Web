@@ -16,6 +16,11 @@ export const SCREENS: Screen[] = [
   { name: 'login', path: '/login', anonymous: true },
   { name: 'register', path: '/register', anonymous: true },
   { name: 'home-cliente', path: '/' },
+  {
+    name: 'perfil-sesiones',
+    path: '/perfil/sesiones',
+    ready: 'Este dispositivo',
+  },
   { name: 'solicitar', path: '/solicitar' },
   { name: 'mis-servicios', path: '/mis-servicios', ready: 'Arreglar canilla' },
   { name: 'mis-pagos', path: '/mis-pagos' },

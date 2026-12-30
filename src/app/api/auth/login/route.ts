@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { env } from '@/core/config/env';
 import { encryptPassword } from '@/core/auth/rsa-encrypt';
 import { resolveBackendPath } from '@/core/api-client/backend-paths';
-import { clientIpHeaders } from '@/core/api-client/client-ip';
+import { clientDeviceHeaders } from '@/core/api-client/client-ip';
 import { isBackendEnvelope } from '@/core/api-client/client';
 import { logger } from '@/core/logging/logger';
 import {
@@ -81,7 +81,7 @@ export async function POST(request: NextRequest): Promise<Response> {
     `${env.BACKEND_CLIENT_ID}:${env.BACKEND_CLIENT_SECRET}`,
   ).toString('base64');
 
-  const clientHeaders = clientIpHeaders(request.headers);
+  const clientHeaders = clientDeviceHeaders(request.headers);
 
   let nonce: string;
   try {

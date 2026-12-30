@@ -10,7 +10,7 @@ const { envMock } = vi.hoisted(() => ({
 }));
 vi.mock('@/core/config/env', () => ({ env: envMock }));
 
-import { clientIpHeaders } from './client-ip';
+import { clientDeviceHeaders, clientIpHeaders } from './client-ip';
 
 describe('clientIpHeaders', () => {
   beforeEach(() => {
@@ -78,5 +78,18 @@ describe('clientIpHeaders', () => {
 
     // Act & Assert
     expect(clientIpHeaders(incoming)).toEqual({});
+  });
+});
+
+describe('clientDeviceHeaders', () => {
+  beforeEach(() => {
+    envMock.BFF_FORWARD_SECRET = undefined;
+  });
+
+  it('CP-WEB-SES-011: reenvía el User-Agent aunque no haya secreto para la IP', () => {
+    expect(
+      clientDeviceHeaders(new Headers({ 'user-agent': 'Mozilla/5.0 x' })),
+    ).toEqual({ 'User-Agent': 'Mozilla/5.0 x' });
+    expect(clientDeviceHeaders(new Headers())).toEqual({});
   });
 });
