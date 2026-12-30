@@ -3,6 +3,7 @@
 // server-to-server que hace el BFF de Next.js) — es un doble real y liviano del backend, con
 // las mismas rutas/formas de respuesta que usa el proxy BFF. Ver documentation/architecture.md.
 import { createServer } from 'node:http';
+import { handleCaptcha } from './captcha.mjs';
 import {
   FAKE_EMBED_HTML,
   FAKE_EMBED_PATH,
@@ -622,6 +623,8 @@ const server = createServer(async (req, res) => {
     }
     if (await handleVisualW3b(req, res, url, readBody, sendJson)) return;
   }
+
+  if (await handleCaptcha(req, res, url, PORT, readBody, sendJson)) return;
 
   if (
     req.method === 'POST' &&

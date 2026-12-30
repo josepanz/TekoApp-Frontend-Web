@@ -1,6 +1,6 @@
 /**
  * Suite: regresión visual por pantalla x viewport x tema (toHaveScreenshot) contra el fake-backend.
- * Casos: CP-WEB-VIS-001..006 (ver test/qa/casos/CP-VIS.md)
+ * Casos: CP-WEB-VIS-001..006 (ver test/qa/casos/CP-VIS.md); CP-WEB-CAP-040 (CP-CAP.md)
  * Tipo: e2e visual   Prioridad: P2
  * Precondiciones: `pnpm test:visual` (fake-backend FAKE_SEED=visual, build standalone, baselines Windows/Chromium)
  * Trazabilidad: openspec/ecosystem/qa-doc-standard.md §3.8
@@ -17,6 +17,7 @@ const VIEWPORTS = {
 } as const;
 const THEMES = ['claro', 'oscuro'] as const;
 const THEME_KEY = { claro: 'light', oscuro: 'dark' } as const;
+const FAKE_BACKEND = `http://127.0.0.1:${process.env.VISUAL_FAKE_BACKEND_PORT ?? 4100}`;
 
 // Set de revisión del orquestador (fuera del repo): si está definida, cada captura se guarda también ahí.
 const REVIEW_DIR = process.env.VISUAL_REVIEW_DIR;
@@ -95,6 +96,26 @@ for (const [vpName, vp] of Object.entries(VIEWPORTS)) {
           await prepare(page, screen.ready);
           await capture(page, `${screen.name}__${vpName}__${theme}`);
           await context.close();
+        });
+      }
+
+      // Login y registro con el captcha activo (widget simulado por el fake-backend).
+      for (const name of ['login', 'register'] as const) {
+        test(`${name}-captcha`, async ({ browser, baseURL, request }) => {
+          await request.post(`${FAKE_BACKEND}/__test__/captcha`, {
+            data: { mode: 'enforce' },
+          });
+          const { context, page } = await newPage(browser, baseURL, true);
+          await page.goto(`/${name}`);
+          await expect(
+            page.frameLocator('iframe[title="captcha"]').getByRole('status'),
+          ).toHaveText('Captcha simulado: verificado');
+          await prepare(page);
+          await capture(page, `${name}-captcha__${vpName}__${theme}`);
+          await context.close();
+          await request.post(`${FAKE_BACKEND}/__test__/captcha`, {
+            data: { mode: 'off' },
+          });
         });
       }
 

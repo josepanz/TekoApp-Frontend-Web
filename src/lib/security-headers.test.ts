@@ -100,6 +100,22 @@ describe('contentSecurityPolicy', () => {
     );
   });
 
+  it('CP-WEB-CAP-023 el origen del captcha entra solo en frame-src', () => {
+    // Arrange & Act
+    const directives = contentSecurityPolicy({
+      isDev: false,
+      captchaOrigin: 'https://guardian.example.test/ruta',
+    }).split('; ');
+
+    // Assert
+    expect(directives).toContain(
+      "frame-src 'self' https://guardian.example.test",
+    );
+    expect(
+      directives.filter((d) => d.includes('guardian.example.test')),
+    ).toHaveLength(1);
+  });
+
   it('permite Google Maps (script, conexion, estilos/fuentes y workers blob)', () => {
     // Arrange & Act
     const csp = contentSecurityPolicy({ isDev: false, backendOrigin });

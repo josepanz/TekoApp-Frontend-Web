@@ -1,11 +1,17 @@
 import { NextRequest } from 'next/server';
 import { describe, expect, it, vi } from 'vitest';
 import { refreshSession } from '@/core/auth/refresh';
+import { getCaptchaConfig } from '@/core/captcha/config';
+import { ENFORCE_CAPTCHA } from '@/test/captcha-config';
 import { proxy } from './proxy';
 
 vi.mock('@/core/auth/refresh', async (original) => ({
   ...(await original<typeof import('@/core/auth/refresh')>()),
   refreshSession: vi.fn(),
+}));
+
+vi.mock('@/core/captcha/config', () => ({
+  getCaptchaConfig: vi.fn(() => Promise.resolve({ mode: 'off' })),
 }));
 
 function makeRequest(pathname: string, { hasSession = false } = {}) {
@@ -117,6 +123,21 @@ describe('proxy: Content-Security-Policy', () => {
         response.headers.get('Content-Security-Policy-Report-Only'),
       ).toBeNull();
     }
+  });
+});
+
+describe('proxy: captcha', () => {
+  it('CP-WEB-CAP-024 con el captcha activo permite el iframe del issuer', async () => {
+    // Arrange
+    vi.mocked(getCaptchaConfig).mockResolvedValueOnce(ENFORCE_CAPTCHA);
+
+    // Act
+    const csp = (await proxy(makeRequest('/login'))).headers.get(
+      'Content-Security-Policy',
+    );
+
+    // Assert
+    expect(csp).toMatch(/frame-src [^;]*https:\/\/captcha\.example\.test/);
   });
 });
 

@@ -58,6 +58,8 @@ export default defineConfig({
       stderr: 'pipe',
       env: {
         BACKEND_API_URL: FAKE_BACKEND_URL,
+        // Los specs cambian el modo del captcha en caliente: sin caché.
+        CAPTCHA_CONFIG_TTL_MS: '0',
         BACKEND_CLIENT_ID: 'e2e-test-client',
         BACKEND_CLIENT_SECRET: 'e2e-test-secret',
         BACKEND_JWT_PUBLIC_KEY: TEST_JWT_PUBLIC_KEY,

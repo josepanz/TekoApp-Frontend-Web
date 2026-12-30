@@ -196,4 +196,26 @@ describe('proxyToBackend: renovación del access token', () => {
     expect(headers.get('cookie')).toBe('accessToken=nuevo; refreshToken=rt');
     expect(new TextDecoder().decode(retry.body as ArrayBuffer)).toBe('{"a":1}');
   });
+  it.each([
+    ['tok-1', 'tok-1'],
+    ['x'.repeat(4097), null],
+  ])(
+    'CP-WEB-CAP-022 reenvía X-Captcha-Token (y descarta uno imposible)',
+    async (token, expected) => {
+      // Arrange
+      const fetchMock = vi.fn().mockResolvedValue(new Response('{}'));
+      vi.stubGlobal('fetch', fetchMock);
+      const request = new NextRequest(
+        'http://localhost:3000/api/backend/auth/email/send-password-reset',
+        { method: 'POST', headers: { 'x-captcha-token': token } },
+      );
+
+      // Act
+      await proxyToBackend(request, 'auth/email/send-password-reset');
+
+      // Assert
+      const [, init] = fetchMock.mock.calls[0] as [string, RequestInit];
+      expect(new Headers(init.headers).get('x-captcha-token')).toBe(expected);
+    },
+  );
 });

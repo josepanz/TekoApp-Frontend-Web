@@ -1,6 +1,6 @@
 /**
  * Suite: BFF `POST /api/auth/register` - headers enviados al backend.
- * Casos: CP-WEB-SEC-333 (ver test/qa/casos/CP-SEC.md)
+ * Casos: CP-WEB-SEC-333 (ver test/qa/casos/CP-SEC.md); CP-WEB-CAP-021 (CP-CAP.md)
  * Tipo: unitaria   Prioridad: P1
  * Precondiciones: `fetch`, `env` y el cifrado RSA mockeados; sin backend real.
  */
@@ -63,5 +63,39 @@ describe('POST /api/auth/register', () => {
       expect(headers.get('x-teko-client-ip')).toBe('203.0.113.7');
       expect(headers.get('x-teko-bff-key')).toBe('secreto-bff');
     }
+  });
+
+  it('CP-WEB-CAP-021 reenvía X-Captcha-Token solo a la llamada protegida', async () => {
+    // Arrange
+    const fetchMock = vi
+      .spyOn(globalThis, 'fetch')
+      .mockImplementation(
+        async () => new Response(JSON.stringify({ nonce: 'n-1' })),
+      );
+    const request = new NextRequest('http://localhost:3000/api/auth/register', {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json',
+        'x-captcha-token': 'tok-1',
+      },
+      body: JSON.stringify({
+        firstName: 'A',
+        lastName: 'B',
+        email: 'a@b.com',
+        phoneNumber: '0981',
+        password: 'password1',
+        confirmPassword: 'password1',
+        acceptTerms: true,
+      }),
+    });
+
+    // Act
+    await POST(request);
+
+    // Assert
+    const sent = fetchMock.mock.calls.map(([, init]) =>
+      new Headers(init?.headers).get('x-captcha-token'),
+    );
+    expect(sent).toEqual(['tok-1']);
   });
 });
