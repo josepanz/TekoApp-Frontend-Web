@@ -3,7 +3,7 @@ import { resolveBackendPath } from '@/core/api-client/backend-paths';
 import { isBackendEnvelope } from '@/core/api-client/client';
 import type { components } from '@/core/api-client/types.generated';
 import { clientIpHeaders } from '@/core/api-client/client-ip';
-import { fetchWithSession } from '@/core/auth/refresh';
+import { fetchWithSession, SessionSendError } from '@/core/auth/refresh';
 import { env } from '@/core/config/env';
 import { logger } from '@/core/logging/logger';
 import {
@@ -90,10 +90,11 @@ export async function GET(request: NextRequest): Promise<Response> {
         ),
     ));
   } catch (error) {
+    if (error instanceof SessionSendError) setCookies = error.setCookies;
     logger.error('Fallo de conexión con el backend al pedir el ticket', {
       requestId,
       sessionId,
-      err: error,
+      err: error instanceof SessionSendError ? error.cause : error,
     });
     return respond({ message: 'backend_unreachable' }, 502);
   }

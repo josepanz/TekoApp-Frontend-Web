@@ -732,3 +732,18 @@ Oleada W1. Incluye el login (401, `login:false`), el logout contra `POST /auth/l
 | Datos de prueba    | Fixtures de `src/test/msw/handlers/refund-requests.ts`; en e2e, datos únicos por corrida (`RUN`).      |
 | Resultado esperado | Un solo envío, sin refresh ni cambio de cookies; sin redirección (pantalla de sin acceso).             |
 | Automatizado en    | `refresh.test.ts`, `query-provider.test.tsx`                                                           |
+
+### CP-WEB-AUTH-340..346 — refresh con rotación: un solo vuelo y cookies sin pérdida
+
+| Campo              | Contenido                                                                                                                                                         |
+| ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ID                 | CP-WEB-AUTH-340..346                                                                                                                                              |
+| Título             | renueva una sola vez por refresh token y no pierde las cookies rotadas                                                                                            |
+| Tipo / Nivel       | unitaria                                                                                                                                                          |
+| Prioridad          | P0                                                                                                                                                                |
+| Trazabilidad       | ola AUTH-1, slice 2 (rotación del refresh en el backend)                                                                                                          |
+| Precondiciones     | `fetch`, `env` y `logger` simulados                                                                                                                               |
+| Pasos              | 1. Lanzar varias llamadas paralelas con el mismo refresh.<br>2. Repetir antes y después de 10 s.<br>3. Hacer fallar la llamada posterior al refresh y el refresh. |
+| Datos de prueba    | Tokens ficticios `rt`, `rt-a`, `rt-b`.                                                                                                                            |
+| Resultado esperado | Un solo `POST refresh-token`; las cookies rotadas llegan en éxito, en 502 y en redirecciones; un fallo sin cookies no se memoriza.                                |
+| Automatizado en    | `refresh.test.ts`, `backend-proxy.test.ts`, `proxy.test.ts`                                                                                                       |

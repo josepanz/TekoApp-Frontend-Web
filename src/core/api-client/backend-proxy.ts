@@ -1,6 +1,6 @@
 import 'server-only';
 import type { NextRequest } from 'next/server';
-import { fetchWithSession } from '@/core/auth/refresh';
+import { fetchWithSession, SessionSendError } from '@/core/auth/refresh';
 import { env } from '@/core/config/env';
 import { logger } from '@/core/logging/logger';
 import {
@@ -108,12 +108,19 @@ export async function proxyToBackend(
       method: request.method,
       path: backendPath,
       durationMs: Date.now() - start,
-      err: error,
+      err: error instanceof SessionSendError ? error.cause : error,
     });
-    return Response.json(
+    const failure = Response.json(
       { message: 'backend_unreachable' },
       { status: 502, headers: { [REQUEST_ID_HEADER]: requestId } },
     );
+    // La sesión pudo haberse rotado antes del fallo: sus cookies tienen que llegar al navegador.
+    if (error instanceof SessionSendError) {
+      for (const setCookie of error.setCookies) {
+        failure.headers.append('set-cookie', setCookie);
+      }
+    }
+    return failure;
   }
 
   const responseHeaders = new Headers(backendResponse.headers);

@@ -169,4 +169,25 @@ describe('GET /api/realtime/ticket', () => {
       'Bearer at-nuevo',
     );
   });
+
+  it('CP-WEB-TRK-325: si el backend cae después de renovar, el 502 lleva las cookies nuevas', async () => {
+    // Arrange
+    vi.spyOn(globalThis, 'fetch')
+      .mockResolvedValueOnce(
+        Response.json(
+          { success: true, data: { accessToken: 'at-nuevo' } },
+          { headers: { 'set-cookie': 'refreshToken=rotado; Path=/' } },
+        ),
+      )
+      .mockRejectedValueOnce(new Error('ECONNRESET'));
+
+    // Act
+    const response = await GET(makeRequest('refreshToken=rt-caida'));
+
+    // Assert
+    expect(response.status).toBe(502);
+    expect(response.headers.getSetCookie()).toEqual([
+      'refreshToken=rotado; Path=/',
+    ]);
+  });
 });

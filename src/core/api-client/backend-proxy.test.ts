@@ -27,6 +27,7 @@ vi.mock('@/core/api-client/backend-paths', () => ({
   requiresBasicAuth: () => false,
 }));
 
+import { clearRefreshRegistry } from '@/core/auth/refresh';
 import { proxyToBackend } from './backend-proxy';
 
 function makeRequest(path: string): NextRequest {
@@ -123,7 +124,46 @@ describe('proxyToBackend', () => {
 describe('proxyToBackend: renovación del access token', () => {
   const NEW_COOKIE = 'accessToken=nuevo; Path=/; HttpOnly';
 
-  beforeEach(() => vi.restoreAllMocks());
+  beforeEach(() => {
+    vi.restoreAllMocks();
+    loggerErrorMock.mockClear();
+    clearRefreshRegistry();
+  });
+
+  it('CP-WEB-AUTH-345: si el backend cae después de rotar, el 502 lleva las cookies nuevas', async () => {
+    // Arrange
+    const failure = new Error('ECONNRESET');
+    const rotated = 'refreshToken=rotado; Path=/; HttpOnly';
+    const headers = new Headers();
+    headers.append('set-cookie', NEW_COOKIE);
+    headers.append('set-cookie', rotated);
+    vi.stubGlobal(
+      'fetch',
+      vi
+        .fn()
+        .mockResolvedValueOnce(
+          Response.json(
+            { success: true, data: { accessToken: 'nuevo' } },
+            { status: 201, headers },
+          ),
+        )
+        .mockRejectedValueOnce(failure),
+    );
+    const request = new NextRequest('http://localhost:3000/api/backend/users', {
+      headers: { cookie: 'refreshToken=rt' },
+    });
+
+    // Act
+    const response = await proxyToBackend(request, 'users');
+
+    // Assert
+    expect(response.status).toBe(502);
+    expect(response.headers.getSetCookie()).toEqual([NEW_COOKIE, rotated]);
+    expect(loggerErrorMock).toHaveBeenCalledWith(
+      'Fallo de conexión con el backend en el proxy',
+      expect.objectContaining({ err: failure }),
+    );
+  });
 
   it('CP-WEB-AUTH-317: reintenta con el access renovado conservando el body y propaga la cookie', async () => {
     // Arrange

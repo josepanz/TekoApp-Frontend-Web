@@ -1,6 +1,6 @@
 /**
  * Suite: renovación silenciosa del access token en el BFF (`fetchWithSession`).
- * Casos: CP-WEB-AUTH-310..314 (ver test/qa/casos/CP-AUTH.md)
+ * Casos: CP-WEB-AUTH-310..314, 321, 330, 340..344 (ver test/qa/casos/CP-AUTH.md)
  * Tipo: unitaria   Prioridad: P0
  * Precondiciones: `fetch` global, `env` y `logger` mockeados; sin backend real.
  * Trazabilidad: contrato `POST /auth/refresh-token` (Basic Auth + cookie `refreshToken`)
@@ -23,7 +23,13 @@ vi.mock('@/core/config/env', () => ({
   },
 }));
 
-import { fetchWithSession, isExpiring } from './refresh';
+import {
+  clearRefreshRegistry,
+  fetchWithSession,
+  isExpiring,
+  refreshSession,
+  SessionSendError,
+} from './refresh';
 
 const jwt = (secondsLeft: number) =>
   `h.${Buffer.from(JSON.stringify({ exp: Math.floor(Date.now() / 1000) + secondsLeft })).toString('base64url')}.f`;
@@ -65,6 +71,8 @@ describe('fetchWithSession', () => {
 
   beforeEach(() => {
     vi.restoreAllMocks();
+    vi.useRealTimers();
+    clearRefreshRegistry();
     Object.values(logger).forEach((fn) => fn.mockReset());
     fetchMock = spyFetch();
   });
@@ -258,4 +266,111 @@ describe('fetchWithSession', () => {
       expect(send.mock.calls).toEqual([['nuevo']]);
     },
   );
+});
+
+describe('refresh con un solo vuelo', () => {
+  const ROTATED = 'refreshToken=rotado; Path=/; HttpOnly';
+  let fetchMock: ReturnType<typeof vi.fn<typeof fetch>>;
+
+  beforeEach(() => {
+    vi.restoreAllMocks();
+    vi.useRealTimers();
+    clearRefreshRegistry();
+    fetchMock = vi
+      .fn<typeof fetch>()
+      .mockImplementation(async () => refreshOk([ROTATED]));
+    vi.spyOn(globalThis, 'fetch').mockImplementation(fetchMock);
+  });
+
+  it('CP-WEB-AUTH-340: llamadas paralelas con el mismo refresh hacen un solo pedido y todas reciben las cookies rotadas', async () => {
+    // Arrange
+    const send = vi.fn().mockImplementation(async () => status(200));
+
+    // Act
+    const results = await Promise.all(
+      Array.from({ length: 5 }, () => run({ refreshToken: 'rt' }, send)),
+    );
+
+    // Assert
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    for (const result of results) {
+      expect(result.setCookies).toEqual([NEW_COOKIE, ROTATED]);
+    }
+  });
+
+  it('CP-WEB-AUTH-341: refresh tokens distintos no comparten resultado', async () => {
+    // Act
+    await Promise.all([
+      refreshSession('rt-a', incoming),
+      refreshSession('rt-b', incoming),
+    ]);
+
+    // Assert
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it('CP-WEB-AUTH-342: reutiliza el resultado durante 10 s y después vuelve a pedir', async () => {
+    // Arrange
+    vi.useFakeTimers();
+    await refreshSession('rt', incoming);
+
+    // Act
+    await vi.advanceTimersByTimeAsync(9_000);
+    await refreshSession('rt', incoming);
+    const withinMemo = fetchMock.mock.calls.length;
+    await vi.advanceTimersByTimeAsync(2_000);
+    await refreshSession('rt', incoming);
+
+    // Assert
+    expect(withinMemo).toBe(1);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it('CP-WEB-AUTH-343: un fallo del refresh no se memoriza', async () => {
+    // Arrange
+    fetchMock.mockResolvedValueOnce(status(500));
+
+    // Act
+    const first = await refreshSession('rt', incoming);
+    const second = await refreshSession('rt', incoming);
+
+    // Assert
+    expect(first.kind).toBe('unavailable');
+    expect(second.kind).toBe('ok');
+  });
+
+  it('CP-WEB-AUTH-344: conserva las cookies rotadas si la llamada posterior falla', async () => {
+    // Arrange
+    const failure = new Error('ECONNRESET');
+    const send = vi.fn().mockRejectedValue(failure);
+
+    // Act
+    const error: unknown = await run({ refreshToken: 'rt' }, send).catch(
+      (e: unknown) => e,
+    );
+
+    // Assert
+    expect(error).toBeInstanceOf(SessionSendError);
+    expect((error as SessionSendError).cause).toBe(failure);
+    expect((error as SessionSendError).setCookies).toEqual([
+      NEW_COOKIE,
+      ROTATED,
+    ]);
+  });
+
+  it('CP-WEB-AUTH-344: conserva las cookies si el backend rota pero el cuerpo no se puede leer', async () => {
+    // Arrange
+    fetchMock.mockResolvedValue(
+      new Response('cortado', {
+        status: 201,
+        headers: { 'set-cookie': ROTATED },
+      }),
+    );
+
+    // Act
+    const result = await refreshSession('rt', incoming);
+
+    // Assert
+    expect(result).toEqual({ kind: 'unavailable', setCookies: [ROTATED] });
+  });
 });

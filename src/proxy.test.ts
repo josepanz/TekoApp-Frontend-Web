@@ -164,6 +164,23 @@ describe('proxy: renovación del access token al navegar', () => {
       'refreshToken=; Max-Age=0; Path=/',
     );
   });
+
+  it('CP-WEB-AUTH-346: propaga las cookies rotadas en la redirección aunque la renovación no dé access', async () => {
+    // Arrange
+    vi.mocked(refreshSession).mockResolvedValue({
+      kind: 'unavailable',
+      setCookies: ['refreshToken=rotado; Path=/'],
+    });
+
+    // Act
+    const response = await proxy(withRefresh('/perfil'));
+
+    // Assert
+    expect(response.headers.get('location')).toContain('/login');
+    expect(response.headers.getSetCookie()).toContain(
+      'refreshToken=rotado; Path=/',
+    );
+  });
 });
 
 describe('proxy: regreso a /login con sesión rechazada', () => {
