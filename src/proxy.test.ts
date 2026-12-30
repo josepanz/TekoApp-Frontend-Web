@@ -1,17 +1,11 @@
 import { NextRequest } from 'next/server';
 import { describe, expect, it, vi } from 'vitest';
 import { refreshSession } from '@/core/auth/refresh';
-import { getCaptchaConfig } from '@/core/captcha/config';
-import { ENFORCE_CAPTCHA } from '@/test/captcha-config';
 import { proxy } from './proxy';
 
 vi.mock('@/core/auth/refresh', async (original) => ({
   ...(await original<typeof import('@/core/auth/refresh')>()),
   refreshSession: vi.fn(),
-}));
-
-vi.mock('@/core/captcha/config', () => ({
-  getCaptchaConfig: vi.fn(() => Promise.resolve({ mode: 'off' })),
 }));
 
 function makeRequest(pathname: string, { hasSession = false } = {}) {
@@ -127,9 +121,10 @@ describe('proxy: Content-Security-Policy', () => {
 });
 
 describe('proxy: captcha', () => {
-  it('CP-WEB-CAP-024 con el captcha activo permite el iframe del issuer', async () => {
+  it('CP-WEB-CAP-024 agrega CAPTCHA_FRAME_ORIGIN a frame-src sin llamar al backend', async () => {
     // Arrange
-    vi.mocked(getCaptchaConfig).mockResolvedValueOnce(ENFORCE_CAPTCHA);
+    vi.stubEnv('CAPTCHA_FRAME_ORIGIN', 'https://captcha.example.test');
+    const fetchSpy = vi.spyOn(globalThis, 'fetch');
 
     // Act
     const csp = (await proxy(makeRequest('/login'))).headers.get(
@@ -138,6 +133,9 @@ describe('proxy: captcha', () => {
 
     // Assert
     expect(csp).toMatch(/frame-src [^;]*https:\/\/captcha\.example\.test/);
+    expect(fetchSpy).not.toHaveBeenCalled();
+    fetchSpy.mockRestore();
+    vi.unstubAllEnvs();
   });
 });
 

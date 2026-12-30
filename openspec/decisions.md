@@ -651,6 +651,8 @@ y `features/notifications/api.ts`.
 
 1. Se usa el paquete `@josepanz/guardian-captcha-widget` (versión exacta) en lugar del script remoto: no agrega
    `script-src` externo y la CSP solo abre `frame-src` hacia el `issuer`.
-2. El modo, la sitekey y el issuer salen del backend, no de variables de la Web.
+2. El modo, la sitekey y el issuer salen del backend. El origen permitido en la CSP sale de
+   `CAPTCHA_FRAME_ORIGIN`: así `proxy.ts` no llama al backend en cada página (un backend en frío sumaba hasta
+   2 s). Si ambos no coinciden, el widget no se muestra.
 3. La Web no decide si el captcha es obligatorio: sin configuración legible se muestra apagado y el backend rechaza
    si corresponde.

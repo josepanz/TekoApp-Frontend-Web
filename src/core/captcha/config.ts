@@ -3,10 +3,11 @@ import { z } from 'zod';
 import { resolveBackendPath } from '@/core/api-client/backend-paths';
 import { env } from '@/core/config/env';
 import { logger } from '@/core/logging/logger';
+import { parseCaptchaFrameOrigin } from '@/lib/captcha-frame-origin';
 import { CAPTCHA_OFF, type CaptchaConfig } from './types';
 
-// Configuración pública del captcha (`GET /v1/auth/captcha-config`), leída en el servidor: la usan
-// las pantallas de autenticación y la CSP (`proxy.ts`). Se cachea en memoria unos segundos.
+// Configuración pública del captcha (`GET /v1/auth/captcha-config`), leída en el servidor solo para las
+// pantallas de autenticación (`proxy.ts` no la consulta). Se cachea en memoria unos segundos.
 
 const DEFAULT_TTL_MS = 30_000;
 // Un fallo se reintenta antes que un éxito.
@@ -38,17 +39,10 @@ const configSchema = z.object({
     }),
 });
 
-const LOOPBACK_HOSTS = new Set(['localhost', '127.0.0.1', '[::1]']);
-
-/** Solo `https` (o `http` en loopback): el valor termina en un iframe y en la CSP. */
-function issuerOrigin(issuer: string | null | undefined): string | null {
-  if (!issuer) return null;
+/** Origen del `issuer`; puede traer ruta. */
+function originOf(issuer: string | null | undefined): string | null {
   try {
-    const url = new URL(issuer);
-    const secure =
-      url.protocol === 'https:' ||
-      (url.protocol === 'http:' && LOOPBACK_HOSTS.has(url.hostname));
-    return secure ? url.origin : null;
+    return issuer ? new URL(issuer).origin : null;
   } catch {
     return null;
   }
@@ -63,9 +57,18 @@ export function parseCaptchaConfig(body: unknown): CaptchaConfig {
   if (!parsed.success) throw new Error('captcha-config con formato inválido');
   const { mode, siteKey, actions } = parsed.data;
   if (mode === 'off') return CAPTCHA_OFF;
-  const issuer = issuerOrigin(parsed.data.issuer);
+  const issuer = originOf(parsed.data.issuer);
   if (!siteKey || !issuer) {
     logger.warn('Captcha activo sin siteKey o issuer utilizable', { mode });
+    return CAPTCHA_OFF;
+  }
+  // La CSP solo abre `CAPTCHA_FRAME_ORIGIN`: con otro origen el iframe quedaría bloqueado.
+  const allowed = parseCaptchaFrameOrigin(process.env.CAPTCHA_FRAME_ORIGIN);
+  if (issuer !== allowed) {
+    logger.warn(
+      'El issuer del captcha no coincide con CAPTCHA_FRAME_ORIGIN: no se muestra el widget',
+      { mode, issuer, frameOrigin: allowed },
+    );
     return CAPTCHA_OFF;
   }
   return { mode, siteKey, issuer, actions };

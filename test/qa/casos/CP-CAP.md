@@ -141,18 +141,18 @@ servidor de captcha real).
 
 ### CP-WEB-CAP-011 — Configuración inutilizable deja el captcha apagado
 
-| Campo              | Contenido                                                                 |
-| ------------------ | ------------------------------------------------------------------------- |
-| ID                 | CP-WEB-CAP-011                                                            |
-| Título             | Configuración inutilizable deja el captcha apagado                        |
-| Tipo / Nivel       | unitaria                                                                  |
-| Prioridad          | P0                                                                        |
-| Trazabilidad       | AUTH-1 slice 5                                                            |
-| Precondiciones     | Las comunes                                                               |
-| Pasos              | 1. Consultar con datos incompletos o inseguros.                           |
-| Datos de prueba    | `mode: off`, sin siteKey, issuer http remoto o ilegible, modo desconocido |
-| Resultado esperado | `mode: off`.                                                              |
-| Automatizado en    | `src/core/captcha/config.test.ts` — `CP-WEB-CAP-011`                      |
+| Campo              | Contenido                                                                    |
+| ------------------ | ---------------------------------------------------------------------------- |
+| ID                 | CP-WEB-CAP-011                                                               |
+| Título             | Configuración inutilizable deja el captcha apagado                           |
+| Tipo / Nivel       | unitaria                                                                     |
+| Prioridad          | P0                                                                           |
+| Trazabilidad       | AUTH-1 slice 5                                                               |
+| Precondiciones     | Las comunes                                                                  |
+| Pasos              | 1. Consultar con datos incompletos o inseguros.                              |
+| Datos de prueba    | `mode: off`, sin siteKey, issuer de otro origen o ilegible, modo desconocido |
+| Resultado esperado | `mode: off`.                                                                 |
+| Automatizado en    | `src/core/captcha/config.test.ts` — `CP-WEB-CAP-011`                         |
 
 ### CP-WEB-CAP-012 — Admite http en loopback
 
@@ -229,6 +229,21 @@ servidor de captcha real).
 | Resultado esperado | Dos llamadas.                                        |
 | Automatizado en    | `src/core/captcha/config.test.ts` — `CP-WEB-CAP-016` |
 
+### CP-WEB-CAP-017 — Un issuer distinto de `CAPTCHA_FRAME_ORIGIN` no muestra el widget
+
+| Campo              | Contenido                                                         |
+| ------------------ | ----------------------------------------------------------------- |
+| ID                 | CP-WEB-CAP-017                                                    |
+| Título             | Un issuer distinto de `CAPTCHA_FRAME_ORIGIN` no muestra el widget |
+| Tipo / Nivel       | unitaria                                                          |
+| Prioridad          | P0                                                                |
+| Trazabilidad       | AUTH-1 slice 5                                                    |
+| Precondiciones     | Las comunes                                                       |
+| Pasos              | 1. Consultar con la variable vacía o con otro origen.             |
+| Datos de prueba    | Envelope activo                                                   |
+| Resultado esperado | `mode: off` y aviso en el log.                                    |
+| Automatizado en    | `src/core/captcha/config.test.ts` — `CP-WEB-CAP-017`              |
+
 ### CP-WEB-CAP-020 — El BFF de login reenvía el token solo al login
 
 | Campo              | Contenido                                                 |
@@ -289,20 +304,35 @@ servidor de captcha real).
 | Resultado esperado | Solo `frame-src`.                                     |
 | Automatizado en    | `src/lib/security-headers.test.ts` — `CP-WEB-CAP-023` |
 
-### CP-WEB-CAP-024 — `proxy.ts` toma el issuer de la configuración
+### CP-WEB-CAP-024 — `proxy.ts` toma el origen de `CAPTCHA_FRAME_ORIGIN`
 
-| Campo              | Contenido                                     |
-| ------------------ | --------------------------------------------- |
-| ID                 | CP-WEB-CAP-024                                |
-| Título             | `proxy.ts` toma el issuer de la configuración |
-| Tipo / Nivel       | unitaria                                      |
-| Prioridad          | P0                                            |
-| Trazabilidad       | AUTH-1 slice 5                                |
-| Precondiciones     | Las comunes                                   |
-| Pasos              | 1. Pedir `/login` con captcha activo.         |
-| Datos de prueba    | Configuración simulada                        |
-| Resultado esperado | La CSP incluye el issuer.                     |
-| Automatizado en    | `src/proxy.test.ts` — `CP-WEB-CAP-024`        |
+| Campo              | Contenido                                                      |
+| ------------------ | -------------------------------------------------------------- |
+| ID                 | CP-WEB-CAP-024                                                 |
+| Título             | `proxy.ts` toma el origen de `CAPTCHA_FRAME_ORIGIN`            |
+| Tipo / Nivel       | unitaria                                                       |
+| Prioridad          | P0                                                             |
+| Trazabilidad       | AUTH-1 slice 5                                                 |
+| Precondiciones     | Las comunes                                                    |
+| Pasos              | 1. Pedir `/login` con la variable definida.                    |
+| Datos de prueba    | Origen ficticio                                                |
+| Resultado esperado | La CSP lo incluye en `frame-src` y no hay llamadas al backend. |
+| Automatizado en    | `src/proxy.test.ts` — `CP-WEB-CAP-024`                         |
+
+### CP-WEB-CAP-025 — Valida `CAPTCHA_FRAME_ORIGIN`
+
+| Campo              | Contenido                                                                |
+| ------------------ | ------------------------------------------------------------------------ |
+| ID                 | CP-WEB-CAP-025                                                           |
+| Título             | Valida `CAPTCHA_FRAME_ORIGIN`                                            |
+| Tipo / Nivel       | unitaria                                                                 |
+| Prioridad          | P1                                                                       |
+| Trazabilidad       | AUTH-1 slice 5                                                           |
+| Precondiciones     | Las comunes                                                              |
+| Pasos              | 1. Evaluar valores válidos e inválidos.                                  |
+| Datos de prueba    | https, http en loopback, comodín, ruta, credenciales, http remoto, vacío |
+| Resultado esperado | Solo orígenes seguros; los inválidos avisan.                             |
+| Automatizado en    | `src/lib/captcha-frame-origin.test.ts` — `CP-WEB-CAP-025`                |
 
 ### CP-WEB-CAP-030 — Apagado: se ingresa sin widget
 

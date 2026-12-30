@@ -19,14 +19,18 @@ su mensaje.
 
 ## Comportamiento
 
-- La configuración se lee en el servidor (Basic Auth de cliente) y se cachea 30 s (`CAPTCHA_CONFIG_TTL_MS`). Si
+- La configuración se lee en el servidor, solo para las pantallas de autenticación (Basic Auth de cliente), y se cachea 30 s (`CAPTCHA_CONFIG_TTL_MS`). Si
   falla se conserva el último valor; sin valor previo, apagado. La Web nunca bloquea por su cuenta.
 - `off`: no se renderiza nada ni se envía cabecera. `shadow` y `enforce` se ven igual en la Web.
 - El token es de un solo uso: se consume al enviar y el widget se reinicia después de cada intento.
 - Enviar antes de tener token no se bloquea: responde el backend.
 - El BFF (`/api/auth/login`, `/api/auth/register` y `/api/backend/*`) reenvía la cabecera.
-- CSP: el origen del `issuer` se agrega a `frame-src` en todas las rutas. El widget corre en un iframe con su
-  propia CSP, así que `script-src` y `connect-src` no cambian.
+- CSP: `CAPTCHA_FRAME_ORIGIN` (variable de la Web, opcional) se agrega a `frame-src` en todas las rutas. Es un
+  origen `https` sin ruta (`http` solo en loopback). `proxy.ts` no consulta al backend: un arranque en frío
+  no demora las páginas. El widget corre en un iframe con su propia CSP, así que `script-src` y
+  `connect-src` no cambian.
+- Si el origen del `issuer` no coincide con `CAPTCHA_FRAME_ORIGIN` (o la variable está vacía), se registra un
+  aviso y no se muestra el widget. Con el backend en `enforce`, los envíos se rechazan hasta corregirlo.
 
 ## Fuera de alcance
 
@@ -35,5 +39,5 @@ su mensaje.
 
 ## Puesta en marcha
 
-El sitio dado de alta en guardian tiene que incluir el hostname de la Web entre sus `hostnames`; si no, el iframe
+Definir `CAPTCHA_FRAME_ORIGIN` en la Web antes de activar el captcha en el backend. El sitio dado de alta en guardian tiene que incluir el hostname de la Web entre sus `hostnames`; si no, el iframe
 responde 404.

@@ -1,12 +1,13 @@
 /**
  * Suite: carga de `GET /v1/auth/captcha-config` (validación, caché y degradación).
- * Casos: CP-WEB-CAP-010..016 (ver test/qa/casos/CP-CAP.md)
+ * Casos: CP-WEB-CAP-010..017 (ver test/qa/casos/CP-CAP.md)
  * Tipo: unitaria   Prioridad: P0
  * Precondiciones: `env` y logger mockeados; el backend lo simula MSW.
  */
 import { http, HttpResponse } from 'msw';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { server } from '@/test/msw/server';
+import { logger } from '@/core/logging/logger';
 import { getCaptchaConfig, resetCaptchaConfigCache } from './config';
 
 vi.mock('@/core/config/env', () => ({
@@ -43,6 +44,7 @@ function backend(body: unknown, status = 200) {
 describe('getCaptchaConfig', () => {
   beforeEach(() => {
     resetCaptchaConfigCache();
+    vi.stubEnv('CAPTCHA_FRAME_ORIGIN', 'https://guardian.example.test');
     vi.useFakeTimers({ toFake: ['Date'] });
   });
   afterEach(() => {
@@ -75,7 +77,7 @@ describe('getCaptchaConfig', () => {
   it.each([
     ['mode off', { mode: 'off', siteKey: null, issuer: null }],
     ['sin siteKey', { ...ACTIVE, siteKey: null }],
-    ['issuer http no local', { ...ACTIVE, issuer: 'http://evil.test' }],
+    ['issuer de otro origen', { ...ACTIVE, issuer: 'https://evil.test' }],
     ['issuer ilegible', { ...ACTIVE, issuer: 'nada' }],
     ['modo desconocido', { ...ACTIVE, mode: 'otro' }],
   ])('CP-WEB-CAP-011 queda apagado con %s', async (_name, body) => {
@@ -88,6 +90,7 @@ describe('getCaptchaConfig', () => {
 
   it('CP-WEB-CAP-012 admite http en loopback (desarrollo y e2e)', async () => {
     // Arrange
+    vi.stubEnv('CAPTCHA_FRAME_ORIGIN', 'http://localhost:4000');
     backend({ ...ACTIVE, mode: 'shadow', issuer: 'http://localhost:4000' });
 
     // Act & Assert
@@ -96,6 +99,25 @@ describe('getCaptchaConfig', () => {
       issuer: 'http://localhost:4000',
     });
   });
+
+  it.each(['', 'https://otro.example.test'])(
+    'CP-WEB-CAP-017 con CAPTCHA_FRAME_ORIGIN=%j no muestra el widget y avisa',
+    async (frameOrigin) => {
+      // Arrange
+      vi.stubEnv('CAPTCHA_FRAME_ORIGIN', frameOrigin);
+      backend(ACTIVE);
+
+      // Act
+      const config = await getCaptchaConfig();
+
+      // Assert
+      expect(config).toEqual({ mode: 'off' });
+      expect(logger.warn).toHaveBeenCalledWith(
+        expect.stringContaining('CAPTCHA_FRAME_ORIGIN'),
+        expect.objectContaining({ issuer: 'https://guardian.example.test' }),
+      );
+    },
+  );
 
   it('CP-WEB-CAP-013 cachea y vuelve a consultar al vencer el TTL', async () => {
     // Arrange

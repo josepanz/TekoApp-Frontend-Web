@@ -104,7 +104,7 @@ describe('contentSecurityPolicy', () => {
     // Arrange & Act
     const directives = contentSecurityPolicy({
       isDev: false,
-      captchaOrigin: 'https://guardian.example.test/ruta',
+      captchaOrigin: 'https://guardian.example.test/',
     }).split('; ');
 
     // Assert
