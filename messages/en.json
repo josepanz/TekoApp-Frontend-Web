@@ -225,17 +225,14 @@
       "rememberMe": "Keep me signed in",
       "submit": "Sign in",
       "submitting": "Signing in...",
+      "invalidCredentials": "Invalid credentials. If you just signed up, confirm your email: we sent you the link again. If your account doesn't have a password yet, we sent you one to create it.",
       "genericError": "Couldn't sign in. Please try again.",
       "accountLocked": "Your account is temporarily locked after too many failed attempts. Try again later.",
       "accountLockedSeconds": "Your account is temporarily locked after too many failed attempts. Try again in {seconds} seconds.",
       "accountLockedMinutes": "Your account is temporarily locked after too many failed attempts. Try again in {minutes, plural, one {# minute} other {# minutes}}.",
       "noAccount": "Don't have an account?",
       "signUp": "Sign up",
-      "forgotPassword": "Forgot your password?",
-      "requiredPassword": {
-        "description": "Your account still needs a password.",
-        "send": "Email me the link to create it"
-      }
+      "forgotPassword": "Forgot your password?"
     },
     "register": {
       "pageTitle": "{brand}",
@@ -251,7 +248,11 @@
       "submitting": "Creating account...",
       "genericError": "Couldn't create the account. Please try again.",
       "hasAccount": "Already have an account?",
-      "signIn": "Sign in"
+      "signIn": "Sign in",
+      "sent": {
+        "title": "Check your email",
+        "description": "We sent you an email to continue. You need to confirm your email before signing in. If you don't see it, check your spam folder."
+      }
     },
     "links": {
       "goToLogin": "Go to sign in",

@@ -1,6 +1,6 @@
 /**
  * Suite: login contra el fake-backend (CI). Modificado en W1: el 401 muestra el mensaje generico
- * "Email o contraseña incorrectos." (ver CP-WEB-AUTH-001).
+ * de credenciales inválidas (ver CP-WEB-ENUM-010).
  * Casos: ver test/qa/casos/CP-E2E.md y CP-AUTH.md
  * Tipo: e2e   Prioridad: P0
  * Precondiciones: fake-backend (`e2e/fake-backend/server.mjs`) + build de Next
@@ -40,8 +40,12 @@ test.describe('Login', () => {
     await page.getByLabel('Contraseña', { exact: true }).fill('loQueSea');
     await page.getByRole('button', { name: 'Ingresar' }).click();
 
+    // CP-WEB-ENUM-010: mismo texto para correo inexistente, clave mala, correo sin confirmar
+    // o cuenta sin contraseña.
     await expect(
-      page.getByText('Email o contraseña incorrectos.'),
+      page.getByText(
+        'Credenciales inválidas. Si recién te registraste, confirmá tu correo: te reenviamos el enlace. Si tu cuenta todavía no tiene contraseña, te enviamos uno para crearla.',
+      ),
     ).toBeVisible();
     await expect(page).toHaveURL(/\/login/);
   });

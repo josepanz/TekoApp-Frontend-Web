@@ -56,6 +56,10 @@ describe('resolveBackendPath', () => {
 });
 
 describe('requiresBasicAuth', () => {
+  it('la ruta eliminada auth/verification-status ya no está en la lista', () => {
+    expect(requiresBasicAuth('auth/verification-status')).toBe(false);
+  });
+
   it.each([
     'auth/email/verify',
     'auth/email/send-verification',

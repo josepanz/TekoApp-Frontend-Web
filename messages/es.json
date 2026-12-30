@@ -225,17 +225,14 @@
       "rememberMe": "Mantener la sesión iniciada",
       "submit": "Ingresar",
       "submitting": "Ingresando...",
+      "invalidCredentials": "Credenciales inválidas. Si recién te registraste, confirmá tu correo: te reenviamos el enlace. Si tu cuenta todavía no tiene contraseña, te enviamos uno para crearla.",
       "genericError": "No se pudo iniciar sesión. Intentá de nuevo.",
       "accountLocked": "Tu cuenta está bloqueada temporalmente por intentos fallidos. Intentá de nuevo más tarde.",
       "accountLockedSeconds": "Tu cuenta está bloqueada temporalmente por intentos fallidos. Intentá de nuevo en {seconds} segundos.",
       "accountLockedMinutes": "Tu cuenta está bloqueada temporalmente por intentos fallidos. Intentá de nuevo en {minutes, plural, one {# minuto} other {# minutos}}.",
       "noAccount": "¿No tenés cuenta?",
       "signUp": "Registrate",
-      "forgotPassword": "¿Olvidaste tu contraseña?",
-      "requiredPassword": {
-        "description": "Tu cuenta todavía necesita crear una contraseña.",
-        "send": "Enviarme el enlace para crearla"
-      }
+      "forgotPassword": "¿Olvidaste tu contraseña?"
     },
     "register": {
       "pageTitle": "{brand}",
@@ -251,7 +248,11 @@
       "submitting": "Creando cuenta...",
       "genericError": "No se pudo crear la cuenta. Intentá de nuevo.",
       "hasAccount": "¿Ya tenés cuenta?",
-      "signIn": "Iniciá sesión"
+      "signIn": "Iniciá sesión",
+      "sent": {
+        "title": "Revisá tu correo",
+        "description": "Te enviamos un correo para continuar. Tenés que confirmar tu correo antes de iniciar sesión. Si no lo ves, revisá la carpeta de spam."
+      }
     },
     "links": {
       "goToLogin": "Ir a iniciar sesión",

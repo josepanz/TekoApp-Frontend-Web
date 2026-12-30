@@ -16,7 +16,6 @@ import { ApiError } from '@/core/api-client/errors';
 import { getPostLoginPath } from '../api';
 import { useLoginMutation } from '../hooks';
 import { loginSchema, type LoginFormValues } from '../schemas';
-import { CreatePasswordPrompt } from './create-password-prompt';
 
 export function LoginForm() {
   const t = useTranslations('auth.login');
@@ -45,17 +44,16 @@ export function LoginForm() {
     });
   }
 
-  // Cuenta sin contraseña: en vez de un error se ofrece el link para crearla.
-  const needsPassword =
-    loginMutation.error instanceof ApiError &&
-    loginMutation.error.errorCode === 'REQUIRED_NEW_PASSWORD';
-  const errorMessage = needsPassword
-    ? null
-    : resolveErrorMessage(loginMutation.error);
+  const errorMessage = resolveErrorMessage(loginMutation.error);
 
   function resolveErrorMessage(error: unknown): string | null {
     if (!error) return null;
     if (!(error instanceof ApiError)) return t('genericError');
+    // Mismo texto para cuenta inexistente, clave incorrecta, correo sin confirmar o cuenta sin
+    // contraseña: en los dos últimos casos el backend envía el link correspondiente.
+    if (error.status === 401 && error.errorCode === 'INVALID_CREDENTIALS') {
+      return t('invalidCredentials');
+    }
     // Bloqueo temporal por intentos fallidos (429): dice cuánto esperar en vez del mensaje crudo.
     if (
       error.status === 429 &&
@@ -76,13 +74,6 @@ export function LoginForm() {
       className="flex w-full max-w-sm flex-col gap-5"
       noValidate
     >
-      {needsPassword && loginMutation.variables && (
-        <CreatePasswordPrompt
-          key={loginMutation.submittedAt}
-          email={loginMutation.variables.email}
-        />
-      )}
-
       {errorMessage && (
         <Alert variant="destructive">
           <AlertCircle />

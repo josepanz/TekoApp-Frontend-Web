@@ -640,7 +640,14 @@ const server = createServer(async (req, res) => {
     const body = await readBody(req);
     userSessions = seedSessions();
     if (body.email === 'fail@tekoapp.com.py') {
-      return sendJson(res, 401, { message: 'Credenciales inválidas' });
+      return sendJson(res, 401, {
+        success: false,
+        error: {
+          code: 401,
+          message: 'Credenciales inválidas',
+          errorCode: 'INVALID_CREDENTIALS',
+        },
+      });
     }
     return sendJson(
       res,
@@ -653,6 +660,21 @@ const server = createServer(async (req, res) => {
         ],
       },
     );
+  }
+
+  // Rutas públicas de cuenta: 202 uniforme, exista o no el correo.
+  if (
+    req.method === 'POST' &&
+    (url.pathname === '/tekoapp-backend/api/v1/onboarding' ||
+      url.pathname.startsWith('/tekoapp-backend/api/v1/auth/email/send-'))
+  ) {
+    return sendJson(res, 202, {
+      success: true,
+      data: {
+        accepted: true,
+        message: 'Te enviamos un correo para continuar.',
+      },
+    });
   }
 
   if (

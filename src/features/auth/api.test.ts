@@ -1,6 +1,6 @@
 /**
- * Suite: login contra el BFF (`/api/auth/login`) - manejo de 401 y de 200 con `login:false`.
- * Casos: CP-WEB-AUTH-001..004 (ver test/qa/casos/CP-AUTH.md)
+ * Suite: login, registro y pedido de links contra el BFF - contrato sin enumeración de cuentas.
+ * Casos: CP-WEB-AUTH-001..004 (ver test/qa/casos/CP-AUTH.md), CP-WEB-ENUM-001..003 (CP-ENUM.md)
  * Tipo: unitaria   Prioridad: P0
  * Precondiciones: MSW (`server.use`) simula las respuestas del BFF; sin backend real.
  * Trazabilidad: bug conocido W1 (login:false se trataba como exito y redirigia)
@@ -11,8 +11,9 @@ import { server } from '@/test/msw/server';
 import { ApiError } from '@/core/api-client/errors';
 import {
   INVALID_CREDENTIALS_MESSAGE,
-  REQUIRED_NEW_PASSWORD_MESSAGE,
   login,
+  register,
+  requestAccountLink,
 } from './api';
 
 const values = { email: 'a@b.com', password: 'x', rememberMe: false };
@@ -49,14 +50,14 @@ describe('login()', () => {
     expect(error.message).toBe(INVALID_CREDENTIALS_MESSAGE);
   });
 
-  it('CP-WEB-AUTH-002: 200 login:false + requiredNewPassword -> error REQUIRED_NEW_PASSWORD', async () => {
-    stubLogin(200, {
-      success: true,
-      data: { login: false, requiredNewPassword: true },
+  it('CP-WEB-AUTH-002: un 401 conserva el errorCode del backend (USER_BLOCKED)', async () => {
+    stubLogin(401, {
+      success: false,
+      error: { code: 401, message: 'detalle', errorCode: 'USER_BLOCKED' },
     });
     const error = await catchError();
-    expect(error.errorCode).toBe('REQUIRED_NEW_PASSWORD');
-    expect(error.message).toBe(REQUIRED_NEW_PASSWORD_MESSAGE);
+    expect(error.errorCode).toBe('USER_BLOCKED');
+    expect(error.message).toBe(INVALID_CREDENTIALS_MESSAGE);
   });
 
   it('CP-WEB-AUTH-003: 200 con cualquier otro login:false -> error, no exito', async () => {
@@ -69,4 +70,47 @@ describe('login()', () => {
     stubLogin(200, { success: true, data: { login: true } });
     await expect(login(values)).resolves.toMatchObject({ login: true });
   });
+});
+
+describe('register()', () => {
+  it('CP-WEB-ENUM-001: un 202 uniforme resuelve sin datos de la cuenta', async () => {
+    server.use(
+      http.post('/api/auth/register', () =>
+        HttpResponse.json(
+          { success: true, data: { accepted: true, message: 'ok' } },
+          { status: 202 },
+        ),
+      ),
+    );
+    await expect(
+      register({
+        firstName: 'A',
+        lastName: 'B',
+        email: 'a@b.com',
+        phoneNumber: '0981',
+        password: 'password1',
+        confirmPassword: 'password1',
+        acceptTerms: true,
+      }),
+    ).resolves.toBeUndefined();
+  });
+});
+
+describe('requestAccountLink()', () => {
+  const route = '/api/backend/auth/email/send-password-reset';
+
+  it('CP-WEB-ENUM-002: el 202 resuelve', async () => {
+    server.use(http.post(route, () => HttpResponse.json({}, { status: 202 })));
+    await expect(
+      requestAccountLink('reset', 'a@b.com'),
+    ).resolves.toBeUndefined();
+  });
+
+  it.each([400, 429, 502])(
+    'CP-WEB-ENUM-003: un %i no se disfraza de éxito',
+    async (status) => {
+      server.use(http.post(route, () => HttpResponse.json({}, { status })));
+      await expect(requestAccountLink('reset', 'a@b.com')).rejects.toThrow();
+    },
+  );
 });

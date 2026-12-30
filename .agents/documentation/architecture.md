@@ -46,7 +46,6 @@ scaffold inicial — confirmar contra el Swagger si el backend cambia esto):
 | `/auth/create-password`            | POST                         |
 | `/auth/forgot-password`            | PUT                          |
 | `/auth/refresh-token`              | POST (+ `jwt-refresh` guard) |
-| `/auth/verification-status`        | GET                          |
 | `/auth/email/send-verification`    | POST                         |
 | `/auth/email/send-create-password` | POST                         |
 | `/auth/email/send-password-reset`  | POST                         |

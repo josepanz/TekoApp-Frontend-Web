@@ -121,10 +121,65 @@ export async function newBffContextWith(
   });
 }
 
-/** Registra por API (BFF) un usuario nuevo con email unico y devuelve sus credenciales. */
+const MAILHOG = process.env.E2E_MAILHOG_URL ?? 'http://localhost:58025';
+
+/** Espera el correo y devuelve el token más reciente del link a `path`, distinto de `previous`. */
+export async function mailedToken(
+  email: string,
+  path: string,
+  previous = '',
+): Promise<string> {
+  const pattern = new RegExp(`${path}\\?token=([A-Za-z0-9._-]+)`);
+  let token = previous;
+  await expect
+    .poll(
+      async () => {
+        const response = await fetch(
+          `${MAILHOG}/api/v2/search?kind=to&query=${encodeURIComponent(email)}`,
+        );
+        const { items } = (await response.json()) as {
+          items: { Content: { Body: string } }[];
+        };
+        // MailHog devuelve primero el más nuevo. El cuerpo viaja en quoted-printable.
+        for (const item of items) {
+          const body = item.Content.Body.replace(/=\r?\n/g, '').replace(
+            /=3D/g,
+            '=',
+          );
+          const match = pattern.exec(body)?.[1];
+          if (match) {
+            token = match;
+            break;
+          }
+        }
+        return token;
+      },
+      { timeout: 15_000, message: `correo con ${path}` },
+    )
+    .not.toBe(previous);
+  return token;
+}
+
+/** El login exige correo confirmado: consume el link de bienvenida por el BFF. */
+async function verifyRegisteredEmail(
+  request: APIRequestContext,
+  email: string,
+): Promise<void> {
+  const token = await mailedToken(email, '/auth/verify-email/confirm');
+  const res = await request.post('/api/backend/auth/email/verify', {
+    data: { token },
+  });
+  expect(res.ok(), 'verificación de correo').toBe(true);
+}
+
+/**
+ * Registra por API (BFF) un usuario nuevo con email unico y devuelve sus credenciales. Confirma el
+ * correo salvo `verify: false` (para probar el link o la cuenta sin confirmar).
+ */
 export async function registerViaApi(
   baseURL: string,
   names: { firstName: string; lastName: string },
+  { verify = true }: { verify?: boolean } = {},
 ): Promise<{ email: string; password: string }> {
   const email = `w2.api.${Date.now()}.${Math.floor(Math.random() * 1e6)}@e2e.tekoapp.local`;
   const anon = await pwRequest.newContext({ baseURL });
@@ -138,7 +193,8 @@ export async function registerViaApi(
       acceptTerms: true,
     },
   });
-  expect(res.status(), 'registro por API').toBe(201);
+  expect(res.status(), 'registro por API').toBe(202);
+  if (verify) await verifyRegisteredEmail(anon, email);
   await anon.dispose();
   return { email, password: NEW_USER_PASSWORD };
 }
@@ -280,7 +336,8 @@ export async function registerUi(
     .getByRole('checkbox', { name: 'Acepto los términos y condiciones' })
     .click();
   await page.getByRole('button', { name: 'Crear cuenta' }).click();
-  await expect(page).toHaveURL(/\/login\?registered=1/);
+  await expect(page.getByRole('status')).toContainText('Revisá tu correo');
+  await verifyRegisteredEmail(page.request, email);
   return { email, password: NEW_USER_PASSWORD };
 }
 

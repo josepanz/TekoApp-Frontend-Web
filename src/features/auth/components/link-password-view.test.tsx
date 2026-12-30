@@ -103,8 +103,10 @@ describe.each([
       ),
       http.post(resend, () => {
         resent += 1;
-        // Un correo desconocido no se distingue de uno registrado.
-        return HttpResponse.json({ message: 'no existe' }, { status: 404 });
+        return HttpResponse.json(
+          { success: true, data: { accepted: true, message: 'ok' } },
+          { status: 202 },
+        );
       }),
     );
     renderView(kind);

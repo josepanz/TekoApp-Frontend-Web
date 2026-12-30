@@ -17,20 +17,20 @@ Oleada W1. Incluye el login (401, `login:false`), el logout contra `POST /auth/l
 | Resultado esperado | `login()` rechaza con `ApiError` 401 y mensaje "Email o contraseña incorrectos." (sin el detalle del backend). |
 | Automatizado en    | `src/features/auth/api.test.ts` — `CP-WEB-AUTH-001 ...`                                                        |
 
-### CP-WEB-AUTH-002 — 200 con login:false + requiredNewPassword no es éxito
+### CP-WEB-AUTH-002 — Un 401 conserva el errorCode del backend
 
-| Campo              | Contenido                                                                                                                                                                                                        |
-| ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| ID                 | CP-WEB-AUTH-002                                                                                                                                                                                                  |
-| Título             | 200 con login:false + requiredNewPassword no es éxito                                                                                                                                                            |
-| Tipo / Nivel       | unitaria                                                                                                                                                                                                         |
-| Prioridad          | P0                                                                                                                                                                                                               |
-| Trazabilidad       | plan maestro `openspec/ecosystem/e2e-master-plan.md` M1; oleada W1; bug conocido: Web redirigía como éxito                                                                                                       |
-| Precondiciones     | Vitest + jsdom + MSW; sin backend.                                                                                                                                                                               |
-| Pasos              | 1. Responder 200 `{login:false, requiredNewPassword:true}`.<br>2. Llamar `login()`.                                                                                                                              |
-| Datos de prueba    | usuario legacy sin credencial                                                                                                                                                                                    |
-| Resultado esperado | Rechaza con `ApiError` `REQUIRED_NEW_PASSWORD` y mensaje de crear contraseña. Web no tiene pantalla de crear contraseña (el endpoint `auth/create-password` existe en el backend): queda como error informativo. |
-| Automatizado en    | `src/features/auth/api.test.ts` — `CP-WEB-AUTH-002 ...`                                                                                                                                                          |
+| Campo              | Contenido                                                        |
+| ------------------ | ---------------------------------------------------------------- |
+| ID                 | CP-WEB-AUTH-002                                                  |
+| Título             | Un 401 conserva el errorCode del backend                         |
+| Tipo / Nivel       | unitaria                                                         |
+| Prioridad          | P0                                                               |
+| Trazabilidad       | AUTH-1; openspec/specs/user-registration-and-account-recovery.md |
+| Precondiciones     | Vitest + MSW.                                                    |
+| Pasos              | 1. Responder 401 `USER_BLOCKED`.<br>2. Llamar `login()`.         |
+| Datos de prueba    | —                                                                |
+| Resultado esperado | Rechaza con `errorCode` `USER_BLOCKED` y el mensaje genérico.    |
+| Automatizado en    | `src/features/auth/api.test.ts` — `CP-WEB-AUTH-002 ...`          |
 
 ### CP-WEB-AUTH-003 — Cualquier otro login:false es error
 
@@ -254,7 +254,7 @@ Oleada W1. Incluye el login (401, `login:false`), el logout contra `POST /auth/l
 | Precondiciones     | Stack e2e del Backend arriba (`pnpm e2e:up && pnpm e2e:seed && pnpm e2e:serve`) y Next standalone levantado por `playwright.real.config.ts`. |
 | Pasos              | 1. Ingresar un email que no existe con cualquier password.                                                                                   |
 | Datos de prueba    | no-existe@e2e.tekoapp.local                                                                                                                  |
-| Resultado esperado | Se ve "Email o contraseña incorrectos." y la URL sigue en `/login`.                                                                          |
+| Resultado esperado | Se ve "Credenciales inválidas. …" y la URL sigue en `/login`.                                                                                |
 | Automatizado en    | `e2e/real/m1-auth.spec.ts` — `CP-WEB-AUTH-104 ...`                                                                                           |
 
 ### CP-WEB-AUTH-105 — Password incorrecta: mismo error, sin cookie de sesión
@@ -284,7 +284,7 @@ Oleada W1. Incluye el login (401, `login:false`), el logout contra `POST /auth/l
 | Precondiciones     | Stack e2e del Backend arriba (`pnpm e2e:up && pnpm e2e:seed && pnpm e2e:serve`) y Next standalone levantado por `playwright.real.config.ts`. |
 | Pasos              | 1. Abrir `/register`.<br>2. Completar el formulario con un email único por corrida y aceptar términos.<br>3. Enviar.                         |
 | Datos de prueba    | `web.e2e.<ts>.<rand>@e2e.tekoapp.local`                                                                                                      |
-| Resultado esperado | Redirige a `/login?registered=1`.                                                                                                            |
+| Resultado esperado | Se muestra \"Revisá tu correo\" en `/register`.                                                                                              |
 | Automatizado en    | `e2e/real/m1-auth.spec.ts` — `CP-WEB-AUTH-106 ...`                                                                                           |
 
 ### CP-WEB-AUTH-107 — Logout limpia cookies, revoca el refresh y /admin vuelve a /login
@@ -640,20 +640,20 @@ Oleada W1. Incluye el login (401, `login:false`), el logout contra `POST /auth/l
 | Resultado esperado | Enlace a `/auth/forgot-password`.                        |
 | Automatizado en    | `src/features/auth/components/login-form.test.tsx`       |
 
-### CP-WEB-AUTH-150 — una cuenta sin contraseña puede pedir el link desde el login
+### CP-WEB-AUTH-150 — Un 401 distinto de INVALID_CREDENTIALS no agrega el aviso de contraseña
 
-| Campo              | Contenido                                                    |
-| ------------------ | ------------------------------------------------------------ |
-| ID                 | CP-WEB-AUTH-150                                              |
-| Título             | una cuenta sin contraseña puede pedir el link desde el login |
-| Tipo / Nivel       | unitaria                                                     |
-| Prioridad          | P0                                                           |
-| Trazabilidad       | openspec/specs/user-registration-and-account-recovery.md     |
-| Precondiciones     | Unitarias: MSW. e2e: stack e2e del Backend con MailHog.      |
-| Pasos              | Ver la automatización.                                       |
-| Datos de prueba    | Usuarios nuevos por corrida.                                 |
-| Resultado esperado | Envía `send-create-password` con el correo ingresado.        |
-| Automatizado en    | `src/features/auth/components/login-form.test.tsx`           |
+| Campo              | Contenido                                                               |
+| ------------------ | ----------------------------------------------------------------------- |
+| ID                 | CP-WEB-AUTH-150                                                         |
+| Título             | Un 401 distinto de INVALID_CREDENTIALS no agrega el aviso de contraseña |
+| Tipo / Nivel       | unitaria (componente)                                                   |
+| Prioridad          | P0                                                                      |
+| Trazabilidad       | AUTH-1; openspec/specs/user-registration-and-account-recovery.md        |
+| Precondiciones     | Vitest + MSW.                                                           |
+| Pasos              | 1. Responder 401 `USER_BLOCKED` al login.<br>2. Enviar el formulario.   |
+| Datos de prueba    | —                                                                       |
+| Resultado esperado | Mensaje genérico sin mencionar el correo para crear la contraseña.      |
+| Automatizado en    | `src/features/auth/components/login-form.test.tsx`                      |
 
 ### CP-WEB-AUTH-151 — pedir el link desde el login
 
@@ -670,20 +670,20 @@ Oleada W1. Incluye el login (401, `login:false`), el logout contra `POST /auth/l
 | Resultado esperado | Llega el correo; un correo desconocido ve la misma confirmación. |
 | Automatizado en    | `e2e/real/s2-olvide-contrasena.spec.ts`                          |
 
-### CP-WEB-AUTH-152 — cuenta sin contraseña desde el login
+### CP-WEB-AUTH-152 — Una cuenta sin contraseña recibe el link al intentar entrar
 
-| Campo              | Contenido                                                |
-| ------------------ | -------------------------------------------------------- |
-| ID                 | CP-WEB-AUTH-152                                          |
-| Título             | cuenta sin contraseña desde el login                     |
-| Tipo / Nivel       | e2e                                                      |
-| Prioridad          | P0                                                       |
-| Trazabilidad       | openspec/specs/user-registration-and-account-recovery.md |
-| Precondiciones     | Unitarias: MSW. e2e: stack e2e del Backend con MailHog.  |
-| Pasos              | Ver la automatización.                                   |
-| Datos de prueba    | Usuarios nuevos por corrida.                             |
-| Resultado esperado | Llega el correo con el link para crearla.                |
-| Automatizado en    | `e2e/real/s2-olvide-contrasena.spec.ts`                  |
+| Campo              | Contenido                                                                         |
+| ------------------ | --------------------------------------------------------------------------------- |
+| ID                 | CP-WEB-AUTH-152                                                                   |
+| Título             | Una cuenta sin contraseña recibe el link al intentar entrar                       |
+| Tipo / Nivel       | e2e                                                                               |
+| Prioridad          | P0                                                                                |
+| Trazabilidad       | AUTH-1; openspec/specs/user-registration-and-account-recovery.md                  |
+| Precondiciones     | Stack e2e del Backend con MailHog.                                                |
+| Pasos              | 1. Crear una cuenta y borrar su credencial.<br>2. Intentar entrar desde `/login`. |
+| Datos de prueba    | Usuario nuevo por corrida.                                                        |
+| Resultado esperado | Aviso genérico en pantalla y correo con `/auth/set-password`.                     |
+| Automatizado en    | `e2e/real/s2-olvide-contrasena.spec.ts`                                           |
 
 ### CP-WEB-AUTH-310..317 — renovación silenciosa del access token en el BFF
 
