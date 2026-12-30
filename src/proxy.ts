@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { isExpiring, refreshSession } from '@/core/auth/refresh';
+import { getCaptchaConfig } from '@/core/captcha/config';
 import { contentSecurityPolicy } from '@/lib/security-headers';
 import { logger } from '@/core/logging/logger';
 import {
@@ -43,6 +44,7 @@ export async function proxy(request: NextRequest): Promise<NextResponse> {
       hasSession = false;
     }
   }
+  const captcha = await getCaptchaConfig();
   const isPublicPath = PUBLIC_PATHS.some((path) => pathname.startsWith(path));
 
   const withRequestId = (response: NextResponse): NextResponse => {
@@ -58,6 +60,8 @@ export async function proxy(request: NextRequest): Promise<NextResponse> {
         backendOrigin: process.env.BACKEND_SOCKET_URL,
         extraImgSrc: process.env.CSP_EXTRA_IMG_SRC,
         gatewayOrigins: process.env.PAYMENT_GATEWAY_ORIGINS,
+        // En todas las rutas: la navegación en el cliente conserva la CSP del primer documento.
+        captchaOrigin: captcha.mode === 'off' ? undefined : captcha.issuer,
       }),
     );
     return response;

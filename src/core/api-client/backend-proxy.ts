@@ -1,6 +1,7 @@
 import 'server-only';
 import type { NextRequest } from 'next/server';
 import { fetchWithSession, SessionSendError } from '@/core/auth/refresh';
+import { CAPTCHA_HEADER, captchaHeaders } from '@/core/captcha/header';
 import { env } from '@/core/config/env';
 import { logger } from '@/core/logging/logger';
 import {
@@ -40,6 +41,12 @@ export async function proxyToBackend(
   const accept = request.headers.get('accept');
   if (accept) headers.set('accept', accept);
 
+  // Pedidos de correo y cambio de contraseña vencida: el backend verifica el token.
+  for (const [name, value] of Object.entries(
+    captchaHeaders(request.headers.get(CAPTCHA_HEADER)),
+  )) {
+    headers.set(name, value);
+  }
   const cookieHeader = request.headers.get('cookie');
   if (cookieHeader) headers.set('cookie', cookieHeader);
 

@@ -8,6 +8,9 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import type { AccountLinkKind } from '../api';
+import { CaptchaField } from '../captcha/captcha-field';
+import { captchaErrorKey } from '../captcha/errors';
+import { useCaptcha } from '../captcha/use-captcha';
 import { useRequestLinkMutation } from '../hooks';
 import { requestLinkSchema, type RequestLinkFormValues } from '../schemas';
 
@@ -20,7 +23,10 @@ export function RequestLinkForm({
   submitLabel?: string;
 }) {
   const t = useTranslations('auth.links.request');
+  const tCaptcha = useTranslations('auth.captcha');
+  const captcha = useCaptcha(kind === 'reset' ? 'reset' : 'email');
   const mutation = useRequestLinkMutation(kind);
+  const captchaKey = captchaErrorKey(mutation.error);
   const {
     register,
     handleSubmit,
@@ -43,14 +49,21 @@ export function RequestLinkForm({
   return (
     <form
       onSubmit={(event) =>
-        void handleSubmit(({ email }) => mutation.mutate(email))(event)
+        void handleSubmit(({ email }) =>
+          mutation.mutate(
+            { email, captchaToken: captcha.takeToken() },
+            { onSettled: captcha.reset },
+          ),
+        )(event)
       }
       className="flex flex-col gap-4 text-left"
       noValidate
     >
       {mutation.isError && (
         <Alert variant="destructive">
-          <AlertDescription>{t('error')}</AlertDescription>
+          <AlertDescription>
+            {captchaKey ? tCaptcha(captchaKey) : t('error')}
+          </AlertDescription>
         </Alert>
       )}
       <div className="flex flex-col gap-2">
@@ -69,6 +82,7 @@ export function RequestLinkForm({
           </p>
         )}
       </div>
+      <CaptchaField captcha={captcha} />
       <Button type="submit" disabled={mutation.isPending}>
         {mutation.isPending ? t('submitting') : (submitLabel ?? t('submit'))}
       </Button>

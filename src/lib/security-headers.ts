@@ -12,6 +12,8 @@
 // - `frame-src` y `form-action` solo permiten los orígenes de `PAYMENT_GATEWAY_ORIGINS` (deben coincidir con
 //   el `checkoutOrigin` que informa el backend) y el origen del backend (donde vive el proveedor fake de
 //   e2e/local). Sin configuración, una pasarela externa queda bloqueada.
+// - El captcha (guardian) corre en un iframe propio: alcanza con `frame-src` hacia el `issuer` que informa
+//   el backend; los scripts y las llamadas del widget ocurren dentro de ese iframe, con su propia CSP.
 // - No hay endpoint de reportes (`report-uri`/`report-to`) en la Web: nunca existió.
 import { parseGatewayOrigins } from './payment-gateway-origins';
 
@@ -31,6 +33,8 @@ export interface CspOptions {
   extraImgSrc?: string;
   /** `PAYMENT_GATEWAY_ORIGINS`: orígenes de la pasarela, separados por comas. */
   gatewayOrigins?: string;
+  /** Origen del servidor de captcha; solo se informa con el captcha activo. */
+  captchaOrigin?: string;
 }
 
 function parseOrigin(url: string | undefined): URL | null {
@@ -65,6 +69,7 @@ export function contentSecurityPolicy({
   backendOrigin,
   extraImgSrc,
   gatewayOrigins,
+  captchaOrigin,
 }: CspOptions): string {
   const backend = parseOrigin(backendOrigin);
   const backendSources = backend ? httpAndWsOrigins(backend) : [];
@@ -75,6 +80,7 @@ export function contentSecurityPolicy({
     ...(backend ? [backend.origin] : []),
     ...(isDev ? ['http://localhost:*'] : []),
   ];
+  const captcha = parseOrigin(captchaOrigin);
   const directives: Record<string, string[]> = {
     'default-src': ["'self'"],
     'base-uri': ["'self'"],
@@ -108,7 +114,7 @@ export function contentSecurityPolicy({
       'https://maps.googleapis.com',
       ...(isDev ? ['http://localhost:*', 'ws://localhost:*'] : []),
     ],
-    'frame-src': checkoutSources,
+    'frame-src': [...checkoutSources, ...(captcha ? [captcha.origin] : [])],
   };
   return Object.entries(directives)
     .map(([name, values]) => `${name} ${values.join(' ')}`)

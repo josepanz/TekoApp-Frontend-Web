@@ -13,6 +13,9 @@ import { Label } from '@/components/ui/label';
 import { PasswordInput } from '@/components/ui/password-input';
 import { ApiError } from '@/core/api-client/errors';
 import { applyApiFieldErrors } from '@/core/api-client/form-errors';
+import { CaptchaField } from '../captcha/captcha-field';
+import { captchaErrorKey } from '../captcha/errors';
+import { useCaptcha } from '../captcha/use-captcha';
 import { useRegisterMutation } from '../hooks';
 import { registerSchema, type RegisterFormValues } from '../schemas';
 
@@ -27,6 +30,8 @@ const REGISTER_FIELDS = [
 
 export function RegisterForm() {
   const t = useTranslations('auth.register');
+  const tCaptcha = useTranslations('auth.captcha');
+  const captcha = useCaptcha('register');
   const registerMutation = useRegisterMutation();
 
   const {
@@ -49,14 +54,22 @@ export function RegisterForm() {
   });
 
   function onSubmit(values: RegisterFormValues) {
-    registerMutation.mutate(values, {
-      // 400 con `errors[]`: se muestran como error de cada campo.
-      onError: (error) => applyApiFieldErrors(error, setError, REGISTER_FIELDS),
-    });
+    registerMutation.mutate(
+      { values, captchaToken: captcha.takeToken() },
+      {
+        // El token es de un solo uso: cada intento necesita otro.
+        onSettled: captcha.reset,
+        // 400 con `errors[]`: se muestran como error de cada campo.
+        onError: (error) =>
+          applyApiFieldErrors(error, setError, REGISTER_FIELDS),
+      },
+    );
   }
 
-  const errorMessage =
-    registerMutation.error instanceof ApiError
+  const captchaKey = captchaErrorKey(registerMutation.error);
+  const errorMessage = captchaKey
+    ? tCaptcha(captchaKey)
+    : registerMutation.error instanceof ApiError
       ? registerMutation.error.message
       : registerMutation.error
         ? t('genericError')
@@ -208,6 +221,8 @@ export function RegisterForm() {
           </div>
         )}
       />
+
+      <CaptchaField captcha={captcha} />
 
       <Button type="submit" disabled={registerMutation.isPending}>
         {registerMutation.isPending ? t('submitting') : t('submit')}

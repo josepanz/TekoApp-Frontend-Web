@@ -1,0 +1,128 @@
+import 'server-only';
+import { z } from 'zod';
+import { resolveBackendPath } from '@/core/api-client/backend-paths';
+import { env } from '@/core/config/env';
+import { logger } from '@/core/logging/logger';
+import { CAPTCHA_OFF, type CaptchaConfig } from './types';
+
+// Configuración pública del captcha (`GET /v1/auth/captcha-config`), leída en el servidor: la usan
+// las pantallas de autenticación y la CSP (`proxy.ts`). Se cachea en memoria unos segundos.
+
+const DEFAULT_TTL_MS = 30_000;
+// Un fallo se reintenta antes que un éxito.
+const ERROR_TTL_MS = 5_000;
+const TIMEOUT_MS = 2_000;
+
+const action = (fallback: string) =>
+  z
+    .string()
+    .regex(/^[a-z][a-z0-9_-]{0,31}$/)
+    .catch(fallback);
+
+const configSchema = z.object({
+  mode: z.enum(['off', 'shadow', 'enforce']),
+  siteKey: z.string().min(1).max(128).nullish(),
+  issuer: z.string().nullish(),
+  actions: z
+    .object({
+      login: action('login'),
+      register: action('register'),
+      reset: action('reset'),
+      email: action('email'),
+    })
+    .catch({
+      login: 'login',
+      register: 'register',
+      reset: 'reset',
+      email: 'email',
+    }),
+});
+
+const LOOPBACK_HOSTS = new Set(['localhost', '127.0.0.1', '[::1]']);
+
+/** Solo `https` (o `http` en loopback): el valor termina en un iframe y en la CSP. */
+function issuerOrigin(issuer: string | null | undefined): string | null {
+  if (!issuer) return null;
+  try {
+    const url = new URL(issuer);
+    const secure =
+      url.protocol === 'https:' ||
+      (url.protocol === 'http:' && LOOPBACK_HOSTS.has(url.hostname));
+    return secure ? url.origin : null;
+  } catch {
+    return null;
+  }
+}
+
+export function parseCaptchaConfig(body: unknown): CaptchaConfig {
+  const data =
+    typeof body === 'object' && body !== null && 'data' in body
+      ? (body as { data: unknown }).data
+      : body;
+  const parsed = configSchema.safeParse(data);
+  if (!parsed.success) throw new Error('captcha-config con formato inválido');
+  const { mode, siteKey, actions } = parsed.data;
+  if (mode === 'off') return CAPTCHA_OFF;
+  const issuer = issuerOrigin(parsed.data.issuer);
+  if (!siteKey || !issuer) {
+    logger.warn('Captcha activo sin siteKey o issuer utilizable', { mode });
+    return CAPTCHA_OFF;
+  }
+  return { mode, siteKey, issuer, actions };
+}
+
+let cached: { value: CaptchaConfig; expiresAt: number } | undefined;
+let pending: Promise<CaptchaConfig> | undefined;
+
+function ttlMs(): number {
+  const raw = process.env.CAPTCHA_CONFIG_TTL_MS;
+  const value = raw ? Number(raw) : NaN;
+  return Number.isFinite(value) && value >= 0 ? value : DEFAULT_TTL_MS;
+}
+
+async function load(): Promise<CaptchaConfig> {
+  try {
+    const basic = Buffer.from(
+      `${env.BACKEND_CLIENT_ID}:${env.BACKEND_CLIENT_SECRET}`,
+    ).toString('base64');
+    const response = await fetch(
+      `${env.BACKEND_API_URL}/${resolveBackendPath('auth/captcha-config')}`,
+      {
+        headers: { Authorization: `Basic ${basic}` },
+        cache: 'no-store',
+        signal: AbortSignal.timeout(TIMEOUT_MS),
+      },
+    );
+    if (!response.ok) {
+      throw new Error(`captcha-config respondió ${response.status}`);
+    }
+    const value = parseCaptchaConfig(await response.json());
+    cached = { value, expiresAt: Date.now() + ttlMs() };
+    return value;
+  } catch (error) {
+    // La UI nunca bloquea: el backend es quien exige el token. Se conserva el último valor bueno.
+    logger.warn('No se pudo leer la configuración del captcha', { err: error });
+    const value = cached?.value ?? CAPTCHA_OFF;
+    cached = {
+      value,
+      expiresAt: Date.now() + Math.min(ttlMs(), ERROR_TTL_MS),
+    };
+    return value;
+  }
+}
+
+export function getCaptchaConfig(): Promise<CaptchaConfig> {
+  if (cached && Date.now() < cached.expiresAt) {
+    return Promise.resolve(cached.value);
+  }
+  pending ??= load().finally(() => {
+    pending = undefined;
+  });
+  return pending;
+}
+
+/** Solo para tests. */
+export function resetCaptchaConfigCache(): void {
+  cached = undefined;
+  pending = undefined;
+}
