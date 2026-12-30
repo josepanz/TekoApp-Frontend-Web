@@ -1,0 +1,425 @@
+# CP-CAP — Captcha en las pantallas públicas de cuenta
+
+AUTH-1 slice 5. Spec: `openspec/specs/auth-captcha.md`. Formato según `openspec/ecosystem/qa-doc-standard.md` §2.
+Precondiciones comunes: unitarios con Vitest + jsdom + MSW; e2e con el fake-backend y widget simulado (nunca el
+servidor de captcha real).
+
+### CP-WEB-CAP-001 — Con el captcha apagado no hay widget ni cabecera
+
+| Campo              | Contenido                                                             |
+| ------------------ | --------------------------------------------------------------------- |
+| ID                 | CP-WEB-CAP-001                                                        |
+| Título             | Con el captcha apagado no hay widget ni cabecera                      |
+| Tipo / Nivel       | unitaria                                                              |
+| Prioridad          | P0                                                                    |
+| Trazabilidad       | AUTH-1 slice 5                                                        |
+| Precondiciones     | Las comunes                                                           |
+| Pasos              | 1. Enviar el login con `mode: off`.                                   |
+| Datos de prueba    | Credenciales ficticias                                                |
+| Resultado esperado | Sin widget y sin `X-Captcha-Token`.                                   |
+| Automatizado en    | `src/features/auth/captcha/captcha-forms.test.tsx` — `CP-WEB-CAP-001` |
+
+### CP-WEB-CAP-002 — El login usa un token nuevo en cada intento
+
+| Campo              | Contenido                                                             |
+| ------------------ | --------------------------------------------------------------------- |
+| ID                 | CP-WEB-CAP-002                                                        |
+| Título             | El login usa un token nuevo en cada intento                           |
+| Tipo / Nivel       | unitaria                                                              |
+| Prioridad          | P0                                                                    |
+| Trazabilidad       | AUTH-1 slice 5                                                        |
+| Precondiciones     | Las comunes                                                           |
+| Pasos              | 1. Enviar dos veces el login con error 401.                           |
+| Datos de prueba    | Widget simulado                                                       |
+| Resultado esperado | Dos tokens distintos.                                                 |
+| Automatizado en    | `src/features/auth/captcha/captcha-forms.test.tsx` — `CP-WEB-CAP-002` |
+
+### CP-WEB-CAP-003 — El login explica `CAPTCHA_REQUIRED` y `CAPTCHA_UNAVAILABLE`
+
+| Campo              | Contenido                                                             |
+| ------------------ | --------------------------------------------------------------------- |
+| ID                 | CP-WEB-CAP-003                                                        |
+| Título             | El login explica `CAPTCHA_REQUIRED` y `CAPTCHA_UNAVAILABLE`           |
+| Tipo / Nivel       | unitaria                                                              |
+| Prioridad          | P0                                                                    |
+| Trazabilidad       | AUTH-1 slice 5                                                        |
+| Precondiciones     | Las comunes                                                           |
+| Pasos              | 1. Responder 403 y 503 al login.                                      |
+| Datos de prueba    | Envelope de error del backend                                         |
+| Resultado esperado | Mensaje propio y widget reiniciado.                                   |
+| Automatizado en    | `src/features/auth/captcha/captcha-forms.test.tsx` — `CP-WEB-CAP-003` |
+
+### CP-WEB-CAP-004 — El registro envía el token y traduce el error
+
+| Campo              | Contenido                                                             |
+| ------------------ | --------------------------------------------------------------------- |
+| ID                 | CP-WEB-CAP-004                                                        |
+| Título             | El registro envía el token y traduce el error                         |
+| Tipo / Nivel       | unitaria                                                              |
+| Prioridad          | P0                                                                    |
+| Trazabilidad       | AUTH-1 slice 5                                                        |
+| Precondiciones     | Las comunes                                                           |
+| Pasos              | 1. Completar y enviar el registro.                                    |
+| Datos de prueba    | Datos ficticios                                                       |
+| Resultado esperado | Cabecera con la acción `register`; mensaje de verificación.           |
+| Automatizado en    | `src/features/auth/captcha/captcha-forms.test.tsx` — `CP-WEB-CAP-004` |
+
+### CP-WEB-CAP-005 — Cada pedido de correo usa su acción
+
+| Campo              | Contenido                                                             |
+| ------------------ | --------------------------------------------------------------------- |
+| ID                 | CP-WEB-CAP-005                                                        |
+| Título             | Cada pedido de correo usa su acción                                   |
+| Tipo / Nivel       | unitaria                                                              |
+| Prioridad          | P0                                                                    |
+| Trazabilidad       | AUTH-1 slice 5                                                        |
+| Precondiciones     | Las comunes                                                           |
+| Pasos              | 1. Pedir restablecer, verificar y crear contraseña.                   |
+| Datos de prueba    | Correo ficticio                                                       |
+| Resultado esperado | Acción `reset` o `email` según el pedido.                             |
+| Automatizado en    | `src/features/auth/captcha/captcha-forms.test.tsx` — `CP-WEB-CAP-005` |
+
+### CP-WEB-CAP-006 — El pedido de correo explica que la verificación no está disponible
+
+| Campo              | Contenido                                                             |
+| ------------------ | --------------------------------------------------------------------- |
+| ID                 | CP-WEB-CAP-006                                                        |
+| Título             | El pedido de correo explica que la verificación no está disponible    |
+| Tipo / Nivel       | unitaria                                                              |
+| Prioridad          | P1                                                                    |
+| Trazabilidad       | AUTH-1 slice 5                                                        |
+| Precondiciones     | Las comunes                                                           |
+| Pasos              | 1. Responder 503 `CAPTCHA_UNAVAILABLE`.                               |
+| Datos de prueba    | Correo ficticio                                                       |
+| Resultado esperado | Mensaje propio y widget reiniciado.                                   |
+| Automatizado en    | `src/features/auth/captcha/captcha-forms.test.tsx` — `CP-WEB-CAP-006` |
+
+### CP-WEB-CAP-007 — Sin token se envía igual y decide el backend
+
+| Campo              | Contenido                                                             |
+| ------------------ | --------------------------------------------------------------------- |
+| ID                 | CP-WEB-CAP-007                                                        |
+| Título             | Sin token se envía igual y decide el backend                          |
+| Tipo / Nivel       | unitaria                                                              |
+| Prioridad          | P1                                                                    |
+| Trazabilidad       | AUTH-1 slice 5                                                        |
+| Precondiciones     | Las comunes                                                           |
+| Pasos              | 1. Enviar antes de que el widget entregue el token.                   |
+| Datos de prueba    | Widget que no responde                                                |
+| Resultado esperado | Sin cabecera; se muestra el pedido de verificación.                   |
+| Automatizado en    | `src/features/auth/captcha/captcha-forms.test.tsx` — `CP-WEB-CAP-007` |
+
+### CP-WEB-CAP-008 — El widget queda en un grupo con nombre y recibe el idioma
+
+| Campo              | Contenido                                                             |
+| ------------------ | --------------------------------------------------------------------- |
+| ID                 | CP-WEB-CAP-008                                                        |
+| Título             | El widget queda en un grupo con nombre y recibe el idioma             |
+| Tipo / Nivel       | a11y                                                                  |
+| Prioridad          | P2                                                                    |
+| Trazabilidad       | AUTH-1 slice 5                                                        |
+| Precondiciones     | Las comunes                                                           |
+| Pasos              | 1. Abrir el login con captcha activo.                                 |
+| Datos de prueba    | Idioma `es`                                                           |
+| Resultado esperado | Grupo "Verificación de seguridad".                                    |
+| Automatizado en    | `src/features/auth/captcha/captcha-forms.test.tsx` — `CP-WEB-CAP-008` |
+
+### CP-WEB-CAP-010 — Lee y sanea la configuración
+
+| Campo              | Contenido                                            |
+| ------------------ | ---------------------------------------------------- |
+| ID                 | CP-WEB-CAP-010                                       |
+| Título             | Lee y sanea la configuración                         |
+| Tipo / Nivel       | unitaria                                             |
+| Prioridad          | P0                                                   |
+| Trazabilidad       | AUTH-1 slice 5                                       |
+| Precondiciones     | Las comunes                                          |
+| Pasos              | 1. Consultar `captcha-config`.                       |
+| Datos de prueba    | Envelope con `issuer` con ruta                       |
+| Resultado esperado | Origen del issuer y acciones válidas; Basic Auth.    |
+| Automatizado en    | `src/core/captcha/config.test.ts` — `CP-WEB-CAP-010` |
+
+### CP-WEB-CAP-011 — Configuración inutilizable deja el captcha apagado
+
+| Campo              | Contenido                                                                 |
+| ------------------ | ------------------------------------------------------------------------- |
+| ID                 | CP-WEB-CAP-011                                                            |
+| Título             | Configuración inutilizable deja el captcha apagado                        |
+| Tipo / Nivel       | unitaria                                                                  |
+| Prioridad          | P0                                                                        |
+| Trazabilidad       | AUTH-1 slice 5                                                            |
+| Precondiciones     | Las comunes                                                               |
+| Pasos              | 1. Consultar con datos incompletos o inseguros.                           |
+| Datos de prueba    | `mode: off`, sin siteKey, issuer http remoto o ilegible, modo desconocido |
+| Resultado esperado | `mode: off`.                                                              |
+| Automatizado en    | `src/core/captcha/config.test.ts` — `CP-WEB-CAP-011`                      |
+
+### CP-WEB-CAP-012 — Admite http en loopback
+
+| Campo              | Contenido                                            |
+| ------------------ | ---------------------------------------------------- |
+| ID                 | CP-WEB-CAP-012                                       |
+| Título             | Admite http en loopback                              |
+| Tipo / Nivel       | unitaria                                             |
+| Prioridad          | P2                                                   |
+| Trazabilidad       | AUTH-1 slice 5                                       |
+| Precondiciones     | Las comunes                                          |
+| Pasos              | 1. Consultar con issuer local.                       |
+| Datos de prueba    | `http://localhost:4000`                              |
+| Resultado esperado | Se acepta.                                           |
+| Automatizado en    | `src/core/captcha/config.test.ts` — `CP-WEB-CAP-012` |
+
+### CP-WEB-CAP-013 — Cachea la configuración unos segundos
+
+| Campo              | Contenido                                            |
+| ------------------ | ---------------------------------------------------- |
+| ID                 | CP-WEB-CAP-013                                       |
+| Título             | Cachea la configuración unos segundos                |
+| Tipo / Nivel       | unitaria                                             |
+| Prioridad          | P1                                                   |
+| Trazabilidad       | AUTH-1 slice 5                                       |
+| Precondiciones     | Las comunes                                          |
+| Pasos              | 1. Consultar tres veces y avanzar el reloj.          |
+| Datos de prueba    | TTL 30 s                                             |
+| Resultado esperado | Dos llamadas al backend.                             |
+| Automatizado en    | `src/core/captcha/config.test.ts` — `CP-WEB-CAP-013` |
+
+### CP-WEB-CAP-014 — Con el backend caído queda apagado
+
+| Campo              | Contenido                                            |
+| ------------------ | ---------------------------------------------------- |
+| ID                 | CP-WEB-CAP-014                                       |
+| Título             | Con el backend caído queda apagado                   |
+| Tipo / Nivel       | unitaria                                             |
+| Prioridad          | P1                                                   |
+| Trazabilidad       | AUTH-1 slice 5                                       |
+| Precondiciones     | Las comunes                                          |
+| Pasos              | 1. Fallar la consulta.                               |
+| Datos de prueba    | Error de red                                         |
+| Resultado esperado | `mode: off`.                                         |
+| Automatizado en    | `src/core/captcha/config.test.ts` — `CP-WEB-CAP-014` |
+
+### CP-WEB-CAP-015 — Ante un fallo conserva el último valor
+
+| Campo              | Contenido                                            |
+| ------------------ | ---------------------------------------------------- |
+| ID                 | CP-WEB-CAP-015                                       |
+| Título             | Ante un fallo conserva el último valor               |
+| Tipo / Nivel       | unitaria                                             |
+| Prioridad          | P1                                                   |
+| Trazabilidad       | AUTH-1 slice 5                                       |
+| Precondiciones     | Las comunes                                          |
+| Pasos              | 1. Cargar, vencer el TTL y responder 500.            |
+| Datos de prueba    | TTL 30 s y 5 s                                       |
+| Resultado esperado | Sigue activo y reintenta.                            |
+| Automatizado en    | `src/core/captcha/config.test.ts` — `CP-WEB-CAP-015` |
+
+### CP-WEB-CAP-016 — `CAPTCHA_CONFIG_TTL_MS=0` desactiva la caché
+
+| Campo              | Contenido                                            |
+| ------------------ | ---------------------------------------------------- |
+| ID                 | CP-WEB-CAP-016                                       |
+| Título             | `CAPTCHA_CONFIG_TTL_MS=0` desactiva la caché         |
+| Tipo / Nivel       | unitaria                                             |
+| Prioridad          | P3                                                   |
+| Trazabilidad       | AUTH-1 slice 5                                       |
+| Precondiciones     | Las comunes                                          |
+| Pasos              | 1. Consultar dos veces.                              |
+| Datos de prueba    | Variable en `0`                                      |
+| Resultado esperado | Dos llamadas.                                        |
+| Automatizado en    | `src/core/captcha/config.test.ts` — `CP-WEB-CAP-016` |
+
+### CP-WEB-CAP-020 — El BFF de login reenvía el token solo al login
+
+| Campo              | Contenido                                                 |
+| ------------------ | --------------------------------------------------------- |
+| ID                 | CP-WEB-CAP-020                                            |
+| Título             | El BFF de login reenvía el token solo al login            |
+| Tipo / Nivel       | unitaria                                                  |
+| Prioridad          | P0                                                        |
+| Trazabilidad       | AUTH-1 slice 5                                            |
+| Precondiciones     | Las comunes                                               |
+| Pasos              | 1. POST a `/api/auth/login`.                              |
+| Datos de prueba    | `X-Captcha-Token: tok-1`                                  |
+| Resultado esperado | Va en `auth/login`, no en `auth/nonce`.                   |
+| Automatizado en    | `src/app/api/auth/login/route.test.ts` — `CP-WEB-CAP-020` |
+
+### CP-WEB-CAP-021 — El BFF de registro reenvía el token
+
+| Campo              | Contenido                                                    |
+| ------------------ | ------------------------------------------------------------ |
+| ID                 | CP-WEB-CAP-021                                               |
+| Título             | El BFF de registro reenvía el token                          |
+| Tipo / Nivel       | unitaria                                                     |
+| Prioridad          | P0                                                           |
+| Trazabilidad       | AUTH-1 slice 5                                               |
+| Precondiciones     | Las comunes                                                  |
+| Pasos              | 1. POST a `/api/auth/register`.                              |
+| Datos de prueba    | `X-Captcha-Token: tok-1`                                     |
+| Resultado esperado | Llega a `onboarding`.                                        |
+| Automatizado en    | `src/app/api/auth/register/route.test.ts` — `CP-WEB-CAP-021` |
+
+### CP-WEB-CAP-022 — El proxy genérico reenvía el token
+
+| Campo              | Contenido                                                      |
+| ------------------ | -------------------------------------------------------------- |
+| ID                 | CP-WEB-CAP-022                                                 |
+| Título             | El proxy genérico reenvía el token                             |
+| Tipo / Nivel       | unitaria                                                       |
+| Prioridad          | P0                                                             |
+| Trazabilidad       | AUTH-1 slice 5                                                 |
+| Precondiciones     | Las comunes                                                    |
+| Pasos              | 1. POST por `/api/backend/auth/email/*`.                       |
+| Datos de prueba    | Token válido y uno de 4097 caracteres                          |
+| Resultado esperado | Reenvía el válido y descarta el otro.                          |
+| Automatizado en    | `src/core/api-client/backend-proxy.test.ts` — `CP-WEB-CAP-022` |
+
+### CP-WEB-CAP-023 — La CSP abre el issuer solo en `frame-src`
+
+| Campo              | Contenido                                             |
+| ------------------ | ----------------------------------------------------- |
+| ID                 | CP-WEB-CAP-023                                        |
+| Título             | La CSP abre el issuer solo en `frame-src`             |
+| Tipo / Nivel       | unitaria                                              |
+| Prioridad          | P0                                                    |
+| Trazabilidad       | AUTH-1 slice 5                                        |
+| Precondiciones     | Las comunes                                           |
+| Pasos              | 1. Armar la política con `captchaOrigin`.             |
+| Datos de prueba    | Origen ficticio                                       |
+| Resultado esperado | Solo `frame-src`.                                     |
+| Automatizado en    | `src/lib/security-headers.test.ts` — `CP-WEB-CAP-023` |
+
+### CP-WEB-CAP-024 — `proxy.ts` toma el issuer de la configuración
+
+| Campo              | Contenido                                     |
+| ------------------ | --------------------------------------------- |
+| ID                 | CP-WEB-CAP-024                                |
+| Título             | `proxy.ts` toma el issuer de la configuración |
+| Tipo / Nivel       | unitaria                                      |
+| Prioridad          | P0                                            |
+| Trazabilidad       | AUTH-1 slice 5                                |
+| Precondiciones     | Las comunes                                   |
+| Pasos              | 1. Pedir `/login` con captcha activo.         |
+| Datos de prueba    | Configuración simulada                        |
+| Resultado esperado | La CSP incluye el issuer.                     |
+| Automatizado en    | `src/proxy.test.ts` — `CP-WEB-CAP-024`        |
+
+### CP-WEB-CAP-030 — Apagado: se ingresa sin widget
+
+| Campo              | Contenido                                 |
+| ------------------ | ----------------------------------------- |
+| ID                 | CP-WEB-CAP-030                            |
+| Título             | Apagado: se ingresa sin widget            |
+| Tipo / Nivel       | e2e                                       |
+| Prioridad          | P0                                        |
+| Trazabilidad       | AUTH-1 slice 5                            |
+| Precondiciones     | Las comunes                               |
+| Pasos              | 1. Ingresar con el fake-backend en `off`. |
+| Datos de prueba    | Usuario fake                              |
+| Resultado esperado | Sin iframe; entra a `/admin`.             |
+| Automatizado en    | `e2e/captcha.spec.ts` — `CP-WEB-CAP-030`  |
+
+### CP-WEB-CAP-031 — Activo: token de un solo uso en cada intento
+
+| Campo              | Contenido                                    |
+| ------------------ | -------------------------------------------- |
+| ID                 | CP-WEB-CAP-031                               |
+| Título             | Activo: token de un solo uso en cada intento |
+| Tipo / Nivel       | e2e                                          |
+| Prioridad          | P0                                           |
+| Trazabilidad       | AUTH-1 slice 5                               |
+| Precondiciones     | Las comunes                                  |
+| Pasos              | 1. Fallar un login y volver a ingresar.      |
+| Datos de prueba    | Widget simulado, `enforce`                   |
+| Resultado esperado | Entra; CSP con el issuer.                    |
+| Automatizado en    | `e2e/captcha.spec.ts` — `CP-WEB-CAP-031`     |
+
+### CP-WEB-CAP-032 — Sin token se pide completar la verificación
+
+| Campo              | Contenido                                   |
+| ------------------ | ------------------------------------------- |
+| ID                 | CP-WEB-CAP-032                              |
+| Título             | Sin token se pide completar la verificación |
+| Tipo / Nivel       | e2e                                         |
+| Prioridad          | P0                                          |
+| Trazabilidad       | AUTH-1 slice 5                              |
+| Precondiciones     | Las comunes                                 |
+| Pasos              | 1. Ingresar con el widget sin responder.    |
+| Datos de prueba    | `silent`                                    |
+| Resultado esperado | Mensaje y sigue en `/login`.                |
+| Automatizado en    | `e2e/captcha.spec.ts` — `CP-WEB-CAP-032`    |
+
+### CP-WEB-CAP-033 — Verificación caída
+
+| Campo              | Contenido                                    |
+| ------------------ | -------------------------------------------- |
+| ID                 | CP-WEB-CAP-033                               |
+| Título             | Verificación caída                           |
+| Tipo / Nivel       | e2e                                          |
+| Prioridad          | P1                                           |
+| Trazabilidad       | AUTH-1 slice 5                               |
+| Precondiciones     | Las comunes                                  |
+| Pasos              | 1. Ingresar con el backend en `unavailable`. |
+| Datos de prueba    | 503                                          |
+| Resultado esperado | Mensaje de no disponible.                    |
+| Automatizado en    | `e2e/captcha.spec.ts` — `CP-WEB-CAP-033`     |
+
+### CP-WEB-CAP-034 — Registro con captcha activo
+
+| Campo              | Contenido                                |
+| ------------------ | ---------------------------------------- |
+| ID                 | CP-WEB-CAP-034                           |
+| Título             | Registro con captcha activo              |
+| Tipo / Nivel       | e2e                                      |
+| Prioridad          | P0                                       |
+| Trazabilidad       | AUTH-1 slice 5                           |
+| Precondiciones     | Las comunes                              |
+| Pasos              | 1. Completar el registro.                |
+| Datos de prueba    | Datos ficticios                          |
+| Resultado esperado | "Revisá tu correo".                      |
+| Automatizado en    | `e2e/captcha.spec.ts` — `CP-WEB-CAP-034` |
+
+### CP-WEB-CAP-035 — "Olvidé mi contraseña" con captcha activo
+
+| Campo              | Contenido                                 |
+| ------------------ | ----------------------------------------- |
+| ID                 | CP-WEB-CAP-035                            |
+| Título             | "Olvidé mi contraseña" con captcha activo |
+| Tipo / Nivel       | e2e                                       |
+| Prioridad          | P0                                        |
+| Trazabilidad       | AUTH-1 slice 5                            |
+| Precondiciones     | Las comunes                               |
+| Pasos              | 1. Pedir el enlace.                       |
+| Datos de prueba    | Correo ficticio                           |
+| Resultado esperado | Confirmación neutra.                      |
+| Automatizado en    | `e2e/captcha.spec.ts` — `CP-WEB-CAP-035`  |
+
+### CP-WEB-CAP-036 — Sin violaciones serias de accesibilidad
+
+| Campo              | Contenido                                |
+| ------------------ | ---------------------------------------- |
+| ID                 | CP-WEB-CAP-036                           |
+| Título             | Sin violaciones serias de accesibilidad  |
+| Tipo / Nivel       | a11y                                     |
+| Prioridad          | P2                                       |
+| Trazabilidad       | AUTH-1 slice 5                           |
+| Precondiciones     | Las comunes                              |
+| Pasos              | 1. Analizar el formulario con axe.       |
+| Datos de prueba    | `enforce`                                |
+| Resultado esperado | Sin serious/critical.                    |
+| Automatizado en    | `e2e/captcha.spec.ts` — `CP-WEB-CAP-036` |
+
+### CP-WEB-CAP-040 — Login y registro con widget sin cambios visuales
+
+| Campo              | Contenido                                                           |
+| ------------------ | ------------------------------------------------------------------- |
+| ID                 | CP-WEB-CAP-040                                                      |
+| Título             | Login y registro con widget sin cambios visuales                    |
+| Tipo / Nivel       | e2e visual                                                          |
+| Prioridad          | P2                                                                  |
+| Trazabilidad       | AUTH-1 slice 5                                                      |
+| Precondiciones     | Las comunes                                                         |
+| Pasos              | 1. `pnpm test:visual`.                                              |
+| Datos de prueba    | Móvil y escritorio, claro y oscuro (8 baselines)                    |
+| Resultado esperado | Sin diferencias.                                                    |
+| Automatizado en    | `e2e/visual/visual.visual.ts` — `login-captcha`, `register-captcha` |

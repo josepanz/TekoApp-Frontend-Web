@@ -646,3 +646,11 @@ y `features/notifications/api.ts`.
    correos de confirmación y de creación de contraseña. El registro no inicia sesión. Los demás 401 conservan su `errorCode` y no agregan ese aviso.
 3. Se mantiene la guarda "200 con `login:false` no es éxito" como defensa, aunque el backend ya no
    responde así.
+
+## 2026-12-30 — Captcha con el widget de guardian (AUTH-1)
+
+1. Se usa el paquete `@josepanz/guardian-captcha-widget` (versión exacta) en lugar del script remoto: no agrega
+   `script-src` externo y la CSP solo abre `frame-src` hacia el `issuer`.
+2. El modo, la sitekey y el issuer salen del backend, no de variables de la Web.
+3. La Web no decide si el captcha es obligatorio: sin configuración legible se muestra apagado y el backend rechaza
+   si corresponde.

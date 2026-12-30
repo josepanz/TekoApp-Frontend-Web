@@ -162,6 +162,8 @@ pnpm dev                    # http://localhost:3001
 
 - `BFF_FORWARD_SECRET` (opcional): con este secreto, compartido con el backend, el BFF le informa la IP
   del navegador. Requiere que el proxy de entrada (Vercel, ingress) pise `x-forwarded-for`.
+- Captcha: no lleva variables propias; el modo, la sitekey y el origen los informa el backend
+  (`openspec/specs/auth-captcha.md`). `CAPTCHA_CONFIG_TTL_MS` ajusta su caché.
 - `PAYMENT_GATEWAY_ORIGINS`: orígenes de la pasarela, separados por comas, que la CSP permite en el
   iframe y el form POST del checkout. **Sin esta variable el checkout de una pasarela externa se
   bloquea.** Si el flujo (por ejemplo 3-D Secure) navega el iframe a otro dominio, agregarlo también.
