@@ -1,14 +1,18 @@
 /**
  * Suite: props que la Web le pasa al widget del captcha y vida del token ante cambios de tema/idioma.
- * Casos: CP-WEB-CAP-055..058 (ver test/qa/casos/CP-CAP.md)
+ * Casos: CP-WEB-CAP-055..058, 063 (ver test/qa/casos/CP-CAP.md)
  * Tipo: unitaria (componente)   Prioridad: P1
  * Precondiciones: widget de guardian reemplazado por `@/test/fake-captcha`; `next-themes` simulado.
- * Trazabilidad: AUTH-1, widget 1.14 (modo host)
+ * Trazabilidad: AUTH-1, widget 1.16 (modo host, color y radio de marca)
  */
 import { act, render as rtlRender } from '@testing-library/react';
 import { NextIntlClientProvider } from 'next-intl';
 import { useLayoutEffect } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import {
+  BRAND_PRIMARY_HEX,
+  BRAND_RADIUS_PX,
+} from '@/design-system/tokens/brand';
 import { ENFORCE_CAPTCHA } from '@/test/captcha-config';
 import { fakeCaptcha } from '@/test/fake-captcha';
 import en from '../../../../messages/en.json';
@@ -69,6 +73,17 @@ describe('CaptchaField', () => {
       size: 'flexible',
       providerSize: 'flexible',
       locale: 'es',
+    });
+  });
+
+  it('CP-WEB-CAP-063 le pasa al widget el color y el radio de la marca', () => {
+    // Arrange & Act
+    rtlRender(tree('es'));
+
+    // Assert
+    expect(fakeCaptcha.props).toMatchObject({
+      primary: BRAND_PRIMARY_HEX,
+      radius: BRAND_RADIUS_PX,
     });
   });
 

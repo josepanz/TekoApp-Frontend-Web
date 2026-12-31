@@ -648,3 +648,63 @@ servidor de captcha real).
 | Datos de prueba    | Móvil y escritorio, claro y oscuro (4 baselines)     |
 | Resultado esperado | Sin diferencias.                                     |
 | Automatizado en    | `e2e/visual/visual.visual.ts` — `login-captcha-host` |
+
+### CP-WEB-CAP-060 — El verde de marca se convierte a hex
+
+| Campo              | Contenido                                                   |
+| ------------------ | ----------------------------------------------------------- |
+| ID                 | CP-WEB-CAP-060                                              |
+| Título             | El verde de marca se convierte a hex                        |
+| Tipo / Nivel       | unitaria                                                    |
+| Prioridad          | P2                                                          |
+| Trazabilidad       | AUTH-1, widget 1.16                                         |
+| Precondiciones     | Ninguna fuera del runner; widget simulado en 063            |
+| Pasos              | 1. Convertir `oklch(0.640 0.175 146.7)`.                    |
+| Datos de prueba    | —                                                           |
+| Resultado esperado | `#28A745` con ±1 por canal.                                 |
+| Automatizado en    | `src/design-system/tokens/color.test.ts` — `CP-WEB-CAP-060` |
+
+### CP-WEB-CAP-061 — La conversión respeta el rango sRGB y rechaza otros formatos
+
+| Campo              | Contenido                                                              |
+| ------------------ | ---------------------------------------------------------------------- |
+| ID                 | CP-WEB-CAP-061                                                         |
+| Título             | La conversión respeta el rango sRGB y rechaza otros formatos           |
+| Tipo / Nivel       | unitaria                                                               |
+| Prioridad          | P2                                                                     |
+| Trazabilidad       | AUTH-1, widget 1.16                                                    |
+| Precondiciones     | Ninguna fuera del runner; widget simulado en 063                       |
+| Pasos              | 1. Convertir negro, blanco y un color fuera de gamut. 2. Pasar un hex. |
+| Datos de prueba    | Valores oklch extremos                                                 |
+| Resultado esperado | Canales recortados a 00..FF; el hex lanza error.                       |
+| Automatizado en    | `src/design-system/tokens/color.test.ts` — `CP-WEB-CAP-061`            |
+
+### CP-WEB-CAP-062 — El radio de marca llega en px enteros entre 0 y 24
+
+| Campo              | Contenido                                                   |
+| ------------------ | ----------------------------------------------------------- |
+| ID                 | CP-WEB-CAP-062                                              |
+| Título             | El radio de marca llega en px enteros entre 0 y 24          |
+| Tipo / Nivel       | unitaria                                                    |
+| Prioridad          | P2                                                          |
+| Trazabilidad       | AUTH-1, widget 1.16                                         |
+| Precondiciones     | Ninguna fuera del runner; widget simulado en 063            |
+| Pasos              | 1. Convertir `0.625rem`, `3rem` y `0rem`.                   |
+| Datos de prueba    | —                                                           |
+| Resultado esperado | 10, 24 y 0; una dimensión no rem lanza error.               |
+| Automatizado en    | `src/design-system/tokens/color.test.ts` — `CP-WEB-CAP-062` |
+
+### CP-WEB-CAP-063 — El widget recibe color y radio de la marca
+
+| Campo              | Contenido                                                             |
+| ------------------ | --------------------------------------------------------------------- |
+| ID                 | CP-WEB-CAP-063                                                        |
+| Título             | El widget recibe color y radio de la marca                            |
+| Tipo / Nivel       | unitaria (componente)                                                 |
+| Prioridad          | P1                                                                    |
+| Trazabilidad       | AUTH-1, widget 1.16                                                   |
+| Precondiciones     | Ninguna fuera del runner; widget simulado en 063                      |
+| Pasos              | 1. Renderizar el campo de captcha.                                    |
+| Datos de prueba    | Tokens de `tokens.json`                                               |
+| Resultado esperado | El widget recibe `primary` y `radius` derivados de los tokens.        |
+| Automatizado en    | `src/features/auth/captcha/captcha-field.test.tsx` — `CP-WEB-CAP-063` |
