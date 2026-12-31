@@ -22,8 +22,8 @@ importers:
         specifier: ^5.4.0
         version: 5.4.0(react-hook-form@7.82.0(react@19.2.4))
       '@josepanz/guardian-captcha-widget':
-        specifier: 1.13.0
-        version: 1.13.0(react@19.2.4)
+        specifier: 1.14.0
+        version: 1.14.0(react@19.2.4)
       '@tanstack/react-query':
         specifier: ^5.101.3
         version: 5.101.3(react@19.2.4)
@@ -1115,8 +1115,8 @@ packages:
   '@isaacs/nonrecursive-glob-match@1.1.9':
     resolution: {integrity: sha512-uXuV6TxU6czn7KUFnzIMwFCv4WJjOQWFViuBHIagewb5IVG4wvziEE6PIecZ68onEFrvfIRFoI1CqsQrKnC3tA==}
 
-  '@josepanz/guardian-captcha-widget@1.13.0':
-    resolution: {integrity: sha512-wuledQh5WB6wg4u3AjRezmnmhNz0SqPVw6+F0HE4zJ+tQpsaPHz3PYFOE0uCvtRrgT1DwEbix3raTjoRR2NmZQ==}
+  '@josepanz/guardian-captcha-widget@1.14.0':
+    resolution: {integrity: sha512-Dd3FwA/sTt8P53O7yHYORYPJn8BKS4FH4oTdC6e/PK4/7Er9a/3EuhWOFxXZ5Jnm0YTBPoy81U7altvcfhxC3A==}
     engines: {node: ^22.24.0 || >=24.24.0}
     peerDependencies:
       react: '>=18'
@@ -7288,7 +7288,7 @@ snapshots:
 
   '@isaacs/nonrecursive-glob-match@1.1.9': {}
 
-  '@josepanz/guardian-captcha-widget@1.13.0(react@19.2.4)':
+  '@josepanz/guardian-captcha-widget@1.14.0(react@19.2.4)':
     optionalDependencies:
       react: 19.2.4
 

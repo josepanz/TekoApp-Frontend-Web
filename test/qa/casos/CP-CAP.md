@@ -543,3 +543,108 @@ servidor de captcha real).
 | Datos de prueba    | Origen ficticio                                     |
 | Resultado esperado | El proveedor aparece en `script-src` y `frame-src`. |
 | Automatizado en    | `src/proxy.test.ts` — `CP-WEB-CAP-054`              |
+
+### CP-WEB-CAP-038 — En modo host el proveedor sigue el tema de la app y ocupa el ancho
+
+| Campo              | Contenido                                                                                              |
+| ------------------ | ------------------------------------------------------------------------------------------------------ |
+| ID                 | CP-WEB-CAP-038                                                                                         |
+| Título             | En modo host el proveedor sigue el tema de la app y ocupa el ancho                                     |
+| Tipo / Nivel       | e2e                                                                                                    |
+| Prioridad          | P1                                                                                                     |
+| Trazabilidad       | AUTH-1, widget 1.14 (modo host)                                                                        |
+| Precondiciones     | Fake-backend en modo host; `api.js` simulado                                                           |
+| Pasos              | 1. Abrir `/login` con el sistema en claro. 2. Cambiar el tema a claro desde otra pestaña. 3. Ingresar. |
+| Datos de prueba    | `ana@tekoapp.com.py`                                                                                   |
+| Resultado esperado | Primero oscuro (app), después claro; `flexible`; se redibuja, hay token nuevo y se ingresa.            |
+| Automatizado en    | `e2e/captcha.spec.ts` — `CP-WEB-CAP-038`                                                               |
+
+### CP-WEB-CAP-039 — En modo host el proveedor sigue el idioma de la app
+
+| Campo              | Contenido                                           |
+| ------------------ | --------------------------------------------------- |
+| ID                 | CP-WEB-CAP-039                                      |
+| Título             | En modo host el proveedor sigue el idioma de la app |
+| Tipo / Nivel       | e2e                                                 |
+| Prioridad          | P1                                                  |
+| Trazabilidad       | AUTH-1, widget 1.14 (modo host)                     |
+| Precondiciones     | Fake-backend en modo host; `api.js` simulado        |
+| Pasos              | 1. Abrir `/login`. 2. Cambiar el idioma a English.  |
+| Datos de prueba    | —                                                   |
+| Resultado esperado | El proveedor recibe `es` y después `en`.            |
+| Automatizado en    | `e2e/captcha.spec.ts` — `CP-WEB-CAP-039`            |
+
+### CP-WEB-CAP-055 — El widget pide el proveedor a lo ancho
+
+| Campo              | Contenido                                                             |
+| ------------------ | --------------------------------------------------------------------- |
+| ID                 | CP-WEB-CAP-055                                                        |
+| Título             | El widget pide el proveedor a lo ancho                                |
+| Tipo / Nivel       | unitaria (componente)                                                 |
+| Prioridad          | P1                                                                    |
+| Trazabilidad       | AUTH-1, widget 1.14 (modo host)                                       |
+| Precondiciones     | Widget simulado                                                       |
+| Pasos              | 1. Renderizar el campo.                                               |
+| Datos de prueba    | —                                                                     |
+| Resultado esperado | `size` y `providerSize` en `flexible`; `locale` de la app.            |
+| Automatizado en    | `src/features/auth/captcha/captcha-field.test.tsx` — `CP-WEB-CAP-055` |
+
+### CP-WEB-CAP-056 — El widget recibe el tema resuelto de la app
+
+| Campo              | Contenido                                                             |
+| ------------------ | --------------------------------------------------------------------- |
+| ID                 | CP-WEB-CAP-056                                                        |
+| Título             | El widget recibe el tema resuelto de la app                           |
+| Tipo / Nivel       | unitaria (componente)                                                 |
+| Prioridad          | P1                                                                    |
+| Trazabilidad       | AUTH-1, widget 1.14 (modo host)                                       |
+| Precondiciones     | `next-themes` simulado                                                |
+| Pasos              | 1. Renderizar con cada tema.                                          |
+| Datos de prueba    | claro, oscuro, sin resolver                                           |
+| Resultado esperado | `light`, `dark`, `auto`.                                              |
+| Automatizado en    | `src/features/auth/captcha/captcha-field.test.tsx` — `CP-WEB-CAP-056` |
+
+### CP-WEB-CAP-057 — Cambiar el tema no remonta ni pierde el token
+
+| Campo              | Contenido                                                             |
+| ------------------ | --------------------------------------------------------------------- |
+| ID                 | CP-WEB-CAP-057                                                        |
+| Título             | Cambiar el tema no remonta ni pierde el token                         |
+| Tipo / Nivel       | unitaria (componente)                                                 |
+| Prioridad          | P1                                                                    |
+| Trazabilidad       | AUTH-1, widget 1.14 (modo host)                                       |
+| Precondiciones     | Widget simulado                                                       |
+| Pasos              | 1. Cambiar el tema. 2. Avisar vencimiento.                            |
+| Datos de prueba    | —                                                                     |
+| Resultado esperado | Un solo montaje y token vigente; con `onExpired` se descarta.         |
+| Automatizado en    | `src/features/auth/captcha/captcha-field.test.tsx` — `CP-WEB-CAP-057` |
+
+### CP-WEB-CAP-058 — Cambiar el idioma descarta el token
+
+| Campo              | Contenido                                                             |
+| ------------------ | --------------------------------------------------------------------- |
+| ID                 | CP-WEB-CAP-058                                                        |
+| Título             | Cambiar el idioma descarta el token                                   |
+| Tipo / Nivel       | unitaria (componente)                                                 |
+| Prioridad          | P1                                                                    |
+| Trazabilidad       | AUTH-1, widget 1.14 (modo host)                                       |
+| Precondiciones     | Widget simulado                                                       |
+| Pasos              | 1. Cambiar `es` por `en`.                                             |
+| Datos de prueba    | —                                                                     |
+| Resultado esperado | El widget recibe `en` y el token anterior no se envía.                |
+| Automatizado en    | `src/features/auth/captcha/captcha-field.test.tsx` — `CP-WEB-CAP-058` |
+
+### CP-WEB-CAP-059 — Login en modo host: capturas
+
+| Campo              | Contenido                                            |
+| ------------------ | ---------------------------------------------------- |
+| ID                 | CP-WEB-CAP-059                                       |
+| Título             | Login en modo host: capturas                         |
+| Tipo / Nivel       | e2e visual                                           |
+| Prioridad          | P2                                                   |
+| Trazabilidad       | AUTH-1, widget 1.14 (modo host)                      |
+| Precondiciones     | Fake-backend en modo host; `api.js` simulado         |
+| Pasos              | 1. `pnpm test:visual -g captcha`.                    |
+| Datos de prueba    | Móvil y escritorio, claro y oscuro (4 baselines)     |
+| Resultado esperado | Sin diferencias.                                     |
+| Automatizado en    | `e2e/visual/visual.visual.ts` — `login-captcha-host` |

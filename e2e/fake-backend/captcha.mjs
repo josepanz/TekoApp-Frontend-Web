@@ -52,6 +52,8 @@ function frameHtml() {
     if (e.origin !== parentOrigin || e.source !== parent) return;
     if (e.data?.type === 'guardian-captcha:provider-token' && e.data.id === requestId) issue();
     if (!silent && (e.data?.type === 'reset' || e.data?.type === 'refresh')) start();
+    // \`setTheme\` del widget: guardian cambia el tema sin recargar el iframe.
+    if (e.data?.type === 'theme') document.body.className = e.data.theme === 'dark' ? 'dark' : '';
   });
   send({ type: 'ready' });
   if (!silent) start();

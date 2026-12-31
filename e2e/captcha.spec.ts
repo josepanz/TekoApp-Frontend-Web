@@ -1,6 +1,6 @@
 /**
  * Suite: captcha en login, registro y pedidos de correo contra el fake-backend (CI).
- * Casos: CP-WEB-CAP-030..037 (ver test/qa/casos/CP-CAP.md)
+ * Casos: CP-WEB-CAP-030..039 (ver test/qa/casos/CP-CAP.md)
  * Tipo: e2e   Prioridad: P0
  * Precondiciones: fake-backend (`e2e/fake-backend/captcha.mjs`) + build de Next. Widget simulado:
  * nunca se usa el guardian real.
@@ -13,6 +13,7 @@ import {
   type APIRequestContext,
   type Page,
 } from '@playwright/test';
+import { providerRenders, stubTurnstile } from './turnstile-stub';
 
 const FAKE = 'http://127.0.0.1:4000';
 const REQUIRED = 'Completá la verificación de seguridad e intentá de nuevo';
@@ -174,18 +175,7 @@ test.describe('Captcha', () => {
     request,
   }) => {
     // El script oficial se reemplaza por un doble; la CSP igual se aplica sobre su URL.
-    await page.route(
-      'https://challenges.cloudflare.com/turnstile/v0/api.js*',
-      (route) =>
-        route.fulfill({
-          contentType: 'text/javascript',
-          body: `window.turnstile = { render(slot, o) {
-            slot.textContent = 'Proveedor simulado';
-            setTimeout(() => o.callback('provider-token'), 50);
-            return 'w1';
-          }, remove() {} };`,
-        }),
-    );
+    await stubTurnstile(page);
     const violations: string[] = [];
     page.on('console', (message) => {
       if (message.text().includes('Content Security Policy')) {
@@ -216,5 +206,69 @@ test.describe('Captcha', () => {
 
     await expect(page).toHaveURL('/admin');
     expect(violations).toEqual([]);
+  });
+
+  test('CP-WEB-CAP-038 modo host: el proveedor sigue el tema de la app y ocupa el ancho', async ({
+    page,
+    context,
+    request,
+  }) => {
+    await stubTurnstile(page);
+    await captcha(request, { mode: 'enforce', host: true });
+    // El sistema operativo en claro: manda el tema elegido en la app (oscuro por defecto).
+    await page.emulateMedia({ colorScheme: 'light' });
+    await page.goto('/login');
+
+    const status = page
+      .frameLocator('iframe[title="captcha"]')
+      .getByRole('status', { includeHidden: true });
+    await expect(status).toHaveAttribute('data-issued', '1');
+    expect(await providerRenders(page)).toEqual([
+      { theme: 'dark', size: 'flexible', language: 'es' },
+    ]);
+
+    // El selector de tema no está en las pantallas de ingreso: se cambia desde otra pestaña.
+    const other = await context.newPage();
+    await other.goto('/login');
+    await other.evaluate(() => localStorage.setItem('theme', 'light'));
+    await other.close();
+
+    await expect(page.locator('html')).toHaveClass(/light/);
+    // El token anterior se descarta y el proveedor se dibuja de nuevo con el tema nuevo.
+    await expect
+      .poll(async () => (await providerRenders(page)).at(-1)?.theme)
+      .toBe('light');
+    await expect(status).toHaveAttribute('data-issued', '2');
+    await expect(page.locator('.gdn-provider')).toHaveCount(1);
+    const widths = await page
+      .locator('.gdn-provider')
+      .evaluate((slot) => [
+        slot.getBoundingClientRect().width,
+        slot.closest('form')!.getBoundingClientRect().width,
+      ]);
+    expect(widths[0]).toBe(widths[1]);
+
+    await fillLogin(page, 'ana@tekoapp.com.py');
+    await page.getByRole('button', { name: 'Ingresar' }).click();
+    await expect(page).toHaveURL('/admin');
+  });
+
+  test('CP-WEB-CAP-039 modo host: el proveedor sigue el idioma de la app', async ({
+    page,
+    request,
+  }) => {
+    await stubTurnstile(page);
+    await captcha(request, { mode: 'enforce', host: true });
+    await page.goto('/login');
+    await expect
+      .poll(async () => (await providerRenders(page)).at(-1)?.language)
+      .toBe('es');
+
+    await page.getByRole('button', { name: 'Cambiar idioma' }).click();
+    await page.getByRole('menuitem', { name: 'English' }).click();
+
+    await expect
+      .poll(async () => (await providerRenders(page)).at(-1)?.language)
+      .toBe('en');
   });
 });

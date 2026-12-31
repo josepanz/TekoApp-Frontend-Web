@@ -1,6 +1,6 @@
 /**
  * Suite: regresión visual por pantalla x viewport x tema (toHaveScreenshot) contra el fake-backend.
- * Casos: CP-WEB-VIS-001..006 (ver test/qa/casos/CP-VIS.md); CP-WEB-CAP-040 (CP-CAP.md)
+ * Casos: CP-WEB-VIS-001..006 (ver test/qa/casos/CP-VIS.md); CP-WEB-CAP-040 y 059 (CP-CAP.md)
  * Tipo: e2e visual   Prioridad: P2
  * Precondiciones: `pnpm test:visual` (fake-backend FAKE_SEED=visual, build standalone, baselines Windows/Chromium)
  * Trazabilidad: openspec/ecosystem/qa-doc-standard.md §3.8
@@ -9,6 +9,7 @@ import { mkdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
 import { setTheme } from '../real/support';
+import { stubTurnstile } from '../turnstile-stub';
 import { SCREENS, TABLE_STATES } from './screens';
 
 const VIEWPORTS = {
@@ -118,6 +119,28 @@ for (const [vpName, vp] of Object.entries(VIEWPORTS)) {
           });
         });
       }
+
+      // Modo host: el proveedor (doble) se dibuja en la página con el tema de la app y a lo ancho.
+      test('login-captcha-host', async ({ browser, baseURL, request }) => {
+        await request.post(`${FAKE_BACKEND}/__test__/captcha`, {
+          data: { mode: 'enforce', host: true },
+        });
+        const { context, page } = await newPage(browser, baseURL, true);
+        await stubTurnstile(page);
+        await page.goto('/login');
+        await expect(page.getByText('Proveedor simulado')).toBeVisible();
+        await expect(
+          page
+            .frameLocator('iframe[title="captcha"]')
+            .getByRole('status', { includeHidden: true }),
+        ).toHaveAttribute('data-issued', '1');
+        await prepare(page);
+        await capture(page, `login-captcha-host__${vpName}__${theme}`);
+        await context.close();
+        await request.post(`${FAKE_BACKEND}/__test__/captcha`, {
+          data: { mode: 'off' },
+        });
+      });
 
       for (const state of TABLE_STATES) {
         test(`admin-users-${state}`, async ({ browser, baseURL }) => {

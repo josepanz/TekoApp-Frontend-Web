@@ -19,11 +19,13 @@ export function CaptchaField({ captcha }: { captcha: CaptchaController }) {
       : 'auto';
   const { action, widgetRef, setToken } = captcha;
 
-  // Cambiar tema o idioma remonta el widget: el token anterior se descarta. En layout effect para que
+  // Cambiar de idioma remonta el widget: el token anterior se descarta. En layout effect para que
   // corra antes de que el widget nuevo (effect del adapter) pueda entregar el suyo.
+  // El tema no remonta (el adapter llama `setTheme`); si el proveedor hay que redibujarlo, el widget
+  // avisa con `onExpired`.
   useLayoutEffect(() => {
     setToken(undefined);
-  }, [theme, locale, setToken]);
+  }, [locale, setToken]);
 
   if (config.mode === 'off') return null;
 
@@ -42,6 +44,7 @@ export function CaptchaField({ captcha }: { captcha: CaptchaController }) {
         locale={locale}
         theme={theme}
         size="flexible"
+        providerSize="flexible"
         onToken={setToken}
         onExpired={() => setToken(undefined)}
       />
