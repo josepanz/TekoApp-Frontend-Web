@@ -20,7 +20,7 @@ const PUBLIC_PATHS = ['/login', '/register'];
 // Links de correo: se abren con o sin sesión (nunca redirigen).
 const LINK_PATH_PREFIX = '/auth/';
 // Páginas informativas: se abren con o sin sesión (la de privacidad la enlaza el captcha).
-const OPEN_PATHS = new Set(['/privacidad']);
+const OPEN_PATHS = new Set(['/privacidad', '/privacidad/ejemplo']);
 
 export async function proxy(request: NextRequest): Promise<NextResponse> {
   const { pathname } = request.nextUrl;

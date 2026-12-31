@@ -67,6 +67,15 @@
   }
 }
 
+/* Documentos legales: tinta oscura al imprimir aunque el tema activo sea el oscuro. */
+@media print {
+  [data-print-document],
+  [data-print-document] * {
+    color: black !important;
+    background: transparent !important;
+  }
+}
+
 /* Recibo del pago (W3b-8): al imprimir/guardar como PDF se ocultan el menú y la barra superior. */
 @media print {
   [data-slot='sidebar'],

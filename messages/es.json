@@ -2662,6 +2662,195 @@
     "error": {
       "title": "No pudimos cargar la política",
       "description": "Probá de nuevo en unos minutos."
+    },
+    "example": {
+      "title": "Política de privacidad (ejemplo)",
+      "banner": "Documento de ejemplo — no es la política vigente. Reemplazá cada [Insertar aquí: …] con el texto definitivo revisado por asesoría legal.",
+      "tocTitle": "Contenido",
+      "guidanceLabel": "Qué va acá:",
+      "sections": {
+        "controller": {
+          "title": "Responsable del tratamiento",
+          "guidance": "Identificá quién decide sobre los datos y cómo contactarlo.",
+          "paragraphs": [
+            "El responsable del tratamiento es [Insertar aquí: razón social y RUC], con domicilio en [Insertar aquí: domicilio legal].",
+            "Contacto de privacidad: [Insertar aquí: correo y teléfono]. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Integer posuere erat a ante venenatis dapibus posuere velit aliquet."
+          ],
+          "items": []
+        },
+        "scope": {
+          "title": "Alcance y aceptación",
+          "guidance": "Indicá a qué productos y personas se aplica y cómo se acepta.",
+          "paragraphs": [
+            "Esta política se aplica a [Insertar aquí: aplicaciones, sitios y servicios alcanzados] y a quienes los usan como clientes o profesionales.",
+            "La aceptación se registra mediante [Insertar aquí: mecanismo de aceptación]. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Integer posuere erat a ante venenatis dapibus posuere velit aliquet."
+          ],
+          "items": []
+        },
+        "data": {
+          "title": "Datos que recolectamos",
+          "guidance": "Enumerá cada categoría de datos, su origen y si es obligatoria.",
+          "paragraphs": [
+            "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Integer posuere erat a ante venenatis dapibus posuere velit aliquet. [Insertar aquí: detalle por categoría]"
+          ],
+          "items": [
+            "Registro: [Insertar aquí: nombre, documento, correo, teléfono y otros datos de alta].",
+            "Perfil profesional: [Insertar aquí: oficio, experiencia, fotos y portafolio].",
+            "Ubicación y seguimiento durante un servicio: [Insertar aquí: cuándo se captura, con qué precisión y quién la ve].",
+            "Pagos: [Insertar aquí: montos, medios y comprobantes]. No almacenamos los datos completos de la tarjeta.",
+            "Documentos y antecedentes: [Insertar aquí: documentos requeridos y finalidad de la verificación].",
+            "Comunicaciones: [Insertar aquí: mensajes, reclamos, calificaciones y soporte].",
+            "Datos técnicos y cookies: [Insertar aquí: dirección IP, dispositivo, registros de uso]."
+          ]
+        },
+        "purposes": {
+          "title": "Finalidades del tratamiento",
+          "guidance": "Explicá para qué se usa cada dato, sin finalidades genéricas.",
+          "paragraphs": [
+            "Usamos los datos para lo siguiente. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Integer posuere erat a ante venenatis dapibus posuere velit aliquet."
+          ],
+          "items": [
+            "Crear y administrar la cuenta.",
+            "Conectar clientes con profesionales y coordinar servicios.",
+            "Procesar pagos, reembolsos y disputas.",
+            "Prevenir fraude y proteger la plataforma.",
+            "[Insertar aquí: otras finalidades, por ejemplo comunicaciones comerciales]"
+          ]
+        },
+        "legalBasis": {
+          "title": "Base legal y consentimiento",
+          "guidance": "Señalá qué habilita cada tratamiento y cómo se presta el consentimiento.",
+          "paragraphs": [
+            "El tratamiento se apoya en tu consentimiento, en la ejecución del contrato y en obligaciones legales, conforme a [Insertar aquí: normativa paraguaya aplicable].",
+            "Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium, totam rem aperiam."
+          ],
+          "items": []
+        },
+        "sharing": {
+          "title": "Con quién compartimos los datos",
+          "guidance": "Listá los destinatarios, qué reciben y para qué.",
+          "paragraphs": [
+            "Compartimos solo lo necesario con los siguientes destinatarios. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Integer posuere erat a ante venenatis dapibus posuere velit aliquet."
+          ],
+          "items": [
+            "Proveedor de identidad y autenticación: [Insertar aquí: nombre].",
+            "Pasarela de pagos: [Insertar aquí: nombre].",
+            "Hosting e infraestructura: [Insertar aquí: nombre].",
+            "Servicio de notificaciones: [Insertar aquí: nombre].",
+            "Autoridades competentes, cuando corresponda: [Insertar aquí: supuestos]."
+          ]
+        },
+        "transfers": {
+          "title": "Transferencias internacionales",
+          "guidance": "Indicá a qué países viajan los datos y con qué resguardos.",
+          "paragraphs": [
+            "Algunos proveedores procesan datos en [Insertar aquí: países] con [Insertar aquí: garantías contractuales o técnicas].",
+            "Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium, totam rem aperiam."
+          ],
+          "items": []
+        },
+        "retention": {
+          "title": "Conservación de los datos",
+          "guidance": "Definí un plazo o criterio para cada categoría y qué pasa al vencer.",
+          "paragraphs": [
+            "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Integer posuere erat a ante venenatis dapibus posuere velit aliquet."
+          ],
+          "items": [
+            "Datos de la cuenta: [Insertar aquí: plazo].",
+            "Registros de pagos: [Insertar aquí: plazo].",
+            "Ubicación de servicios: [Insertar aquí: plazo].",
+            "Documentos de verificación: [Insertar aquí: plazo]."
+          ]
+        },
+        "rights": {
+          "title": "Derechos del titular",
+          "guidance": "Describí cada derecho en lenguaje claro y sus límites.",
+          "paragraphs": [
+            "Podés ejercer los siguientes derechos. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Integer posuere erat a ante venenatis dapibus posuere velit aliquet."
+          ],
+          "items": [
+            "Acceso: [Insertar aquí: alcance].",
+            "Rectificación: [Insertar aquí: alcance].",
+            "Cancelación o supresión: [Insertar aquí: alcance y excepciones].",
+            "Oposición: [Insertar aquí: alcance].",
+            "Portabilidad: [Insertar aquí: formato de entrega].",
+            "Revocación del consentimiento: [Insertar aquí: efectos]."
+          ]
+        },
+        "exercise": {
+          "title": "Cómo ejercer los derechos",
+          "guidance": "Informá el canal, los requisitos y los plazos de respuesta.",
+          "paragraphs": [
+            "Enviá tu pedido a [Insertar aquí: canal] indicando [Insertar aquí: datos para verificar tu identidad].",
+            "Respondemos en un plazo de [Insertar aquí: cantidad de días]. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Integer posuere erat a ante venenatis dapibus posuere velit aliquet."
+          ],
+          "items": []
+        },
+        "security": {
+          "title": "Seguridad",
+          "guidance": "Resumí las medidas técnicas y organizativas sin revelar detalles sensibles.",
+          "paragraphs": [
+            "Aplicamos [Insertar aquí: medidas, por ejemplo cifrado en tránsito y control de accesos].",
+            "Ante un incidente avisaremos [Insertar aquí: a quién, cómo y en qué plazo]. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Integer posuere erat a ante venenatis dapibus posuere velit aliquet."
+          ],
+          "items": []
+        },
+        "minors": {
+          "title": "Menores de edad",
+          "guidance": "Definí la edad mínima y qué hacer si se detecta una cuenta de un menor.",
+          "paragraphs": [
+            "El servicio está dirigido a mayores de [Insertar aquí: edad mínima] años.",
+            "[Insertar aquí: procedimiento ante cuentas de menores]. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Integer posuere erat a ante venenatis dapibus posuere velit aliquet."
+          ],
+          "items": []
+        },
+        "cookies": {
+          "title": "Cookies y tecnologías similares",
+          "guidance": "Detallá qué se guarda en el dispositivo, para qué y cómo desactivarlo.",
+          "paragraphs": [
+            "Usamos cookies para [Insertar aquí: sesión, idioma, seguridad y otras finalidades].",
+            "Podés administrarlas desde [Insertar aquí: mecanismo]. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Integer posuere erat a ante venenatis dapibus posuere velit aliquet."
+          ],
+          "items": []
+        },
+        "ai": {
+          "title": "Uso de inteligencia artificial",
+          "guidance": "Aclará dónde interviene la IA y cómo se identifica ese contenido.",
+          "paragraphs": [
+            "El contenido asistido por IA se marca como tal, ya sea generado por la plataforma o declarado por quien lo publica (por ejemplo, descripciones, presupuestos, notas de bitácora o imágenes).",
+            "Funciones que usan IA: [Insertar aquí: funciones, datos que procesan y proveedor].",
+            "Decisiones automatizadas y revisión humana: [Insertar aquí: detalle]. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Integer posuere erat a ante venenatis dapibus posuere velit aliquet."
+          ],
+          "items": []
+        },
+        "changes": {
+          "title": "Cambios a esta política",
+          "guidance": "Contá cómo se versiona y cómo se avisa antes de que un cambio rija.",
+          "paragraphs": [
+            "Cada cambio publica una nueva versión. Avisaremos mediante [Insertar aquí: canal] con [Insertar aquí: anticipación].",
+            "[Insertar aquí: cuándo se pide una nueva aceptación]. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Integer posuere erat a ante venenatis dapibus posuere velit aliquet."
+          ],
+          "items": []
+        },
+        "contact": {
+          "title": "Contacto",
+          "guidance": "Ofrecé un único punto de contacto para dudas y reclamos.",
+          "paragraphs": [
+            "Escribinos a [Insertar aquí: correo de privacidad] o a [Insertar aquí: dirección postal].",
+            "Autoridad ante la que podés reclamar: [Insertar aquí: autoridad competente]."
+          ],
+          "items": []
+        },
+        "effective": {
+          "title": "Fecha de vigencia y versión",
+          "guidance": "Indicá desde cuándo rige y qué número de versión tiene.",
+          "paragraphs": [
+            "Vigente desde: [Insertar aquí: fecha].",
+            "Versión 0.0-ejemplo"
+          ],
+          "items": []
+        }
+      }
     }
   }
 }
