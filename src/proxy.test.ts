@@ -60,6 +60,16 @@ describe('proxy', async () => {
     },
   );
 
+  it.each([false, true])(
+    'CP-WEB-LEG-001 deja abrir /privacidad (sesión: %s)',
+    async (hasSession) => {
+      const response = await proxy(makeRequest('/privacidad', { hasSession }));
+
+      expect(response.headers.get('location')).toBeNull();
+      expect(response.headers.get('Content-Security-Policy')).toBeTruthy();
+    },
+  );
+
   it('deja pasar /login sin sesión', async () => {
     // Arrange
     const request = makeRequest('/login');

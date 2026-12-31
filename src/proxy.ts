@@ -19,6 +19,8 @@ import {
 const PUBLIC_PATHS = ['/login', '/register'];
 // Links de correo: se abren con o sin sesión (nunca redirigen).
 const LINK_PATH_PREFIX = '/auth/';
+// Páginas informativas: se abren con o sin sesión (la de privacidad la enlaza el captcha).
+const OPEN_PATHS = new Set(['/privacidad']);
 
 export async function proxy(request: NextRequest): Promise<NextResponse> {
   const { pathname } = request.nextUrl;
@@ -68,7 +70,9 @@ export async function proxy(request: NextRequest): Promise<NextResponse> {
 
   const isLinkPath = pathname.startsWith(LINK_PATH_PREFIX);
 
-  if (!hasSession && !isPublicPath && !isLinkPath) {
+  const isOpenPath = isLinkPath || OPEN_PATHS.has(pathname);
+
+  if (!hasSession && !isPublicPath && !isOpenPath) {
     logger.info('Ruta protegida sin sesión: redirigiendo a /login', {
       requestId,
       path: pathname,

@@ -648,6 +648,21 @@ const server = createServer(async (req, res) => {
   if (await handleMfa(req, res, url, readBody, sendJson, sendSession)) return;
 
   if (
+    req.method === 'GET' &&
+    url.pathname === '/tekoapp-backend/api/v1/legal/documents/current'
+  ) {
+    return sendJson(res, 200, {
+      success: true,
+      data: {
+        documentType: 'PRIVACY_POLICY',
+        version: '1.0',
+        contentUrl: 'https://example.com/privacidad-v1.pdf',
+        publishedAt: '2026-01-15T00:00:00.000Z',
+      },
+    });
+  }
+
+  if (
     req.method === 'POST' &&
     url.pathname === '/tekoapp-backend/api/v1/auth/nonce'
   ) {
