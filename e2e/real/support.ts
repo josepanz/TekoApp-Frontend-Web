@@ -7,10 +7,6 @@ import {
   type Locator,
   type Page,
 } from '@playwright/test';
-import {
-  clientToken,
-  readGuardianClient,
-} from '../../scripts/e2e-real/guardian.mjs';
 import { captureScreen } from './support/screens';
 
 export { captureScreen };
@@ -35,6 +31,9 @@ export type UserKey = keyof typeof USERS;
 
 /** `Authorization` del cliente de maquina del BFF contra el backend real (guardian local). */
 export async function backendClientAuth(): Promise<string> {
+  // Import dinámico: el módulo es ESM (usa `import.meta`) y la suite visual también carga este archivo.
+  const { clientToken, readGuardianClient } =
+    await import('../../scripts/e2e-real/guardian.mjs');
   return `Bearer ${await clientToken(readGuardianClient())}`;
 }
 
