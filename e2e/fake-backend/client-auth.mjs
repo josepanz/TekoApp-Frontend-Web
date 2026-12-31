@@ -23,6 +23,7 @@ const PRE_SESSION = new Set(
     'auth/email/send-create-password',
     'auth/email/send-password-reset',
     'onboarding',
+    'legal/documents/current',
   ].map((path) => `${BASE}/${path}`),
 );
 

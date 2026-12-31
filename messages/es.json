@@ -2648,5 +2648,20 @@
       "copy": "No se pudo copiar. Seleccioná el texto y copialo a mano.",
       "generic": "No se pudo completar la operación. Intentá de nuevo."
     }
+  },
+  "privacy": {
+    "title": "Política de privacidad",
+    "subtitle": "Cómo {brand} trata tus datos personales.",
+    "version": "Versión",
+    "publishedAt": "Publicada el",
+    "open": "Leer la política completa",
+    "missing": {
+      "title": "Todavía no hay una política publicada",
+      "description": "Volvé a consultar más adelante."
+    },
+    "error": {
+      "title": "No pudimos cargar la política",
+      "description": "Probá de nuevo en unos minutos."
+    }
   }
 }

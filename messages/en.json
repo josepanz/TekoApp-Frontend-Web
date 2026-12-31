@@ -2648,5 +2648,20 @@
       "copy": "Couldn't copy. Select the text and copy it by hand.",
       "generic": "The operation couldn't be completed. Try again."
     }
+  },
+  "privacy": {
+    "title": "Privacy policy",
+    "subtitle": "How {brand} handles your personal data.",
+    "version": "Version",
+    "publishedAt": "Published on",
+    "open": "Read the full policy",
+    "missing": {
+      "title": "No policy has been published yet",
+      "description": "Please check back later."
+    },
+    "error": {
+      "title": "We couldn't load the policy",
+      "description": "Try again in a few minutes."
+    }
   }
 }
