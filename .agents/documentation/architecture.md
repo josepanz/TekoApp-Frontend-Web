@@ -63,6 +63,20 @@ genérico:
 3. Llama al backend con Basic Auth de cliente.
 4. Reenvía los `Set-Cookie` de la respuesta (accessToken + refreshToken) al browser tal cual.
 
+## Verificación en dos pasos (MFA TOTP)
+
+- Con MFA, `POST /auth/login` responde `{mfaRequired, mfaToken}`. El `mfaToken` **no llega al
+  JavaScript**: el BFF lo guarda en la cookie `mfaChallenge` (httpOnly, Secure, SameSite=Strict,
+  `Path=/api/auth/login/mfa`, 5 minutos) y al navegador solo le devuelve `{mfaRequired:true}`. Un
+  XSS no puede llevarse el desafío. Ver `core/auth/mfa-challenge.ts`.
+- `app/api/auth/login/mfa`: segundo paso. Toma el desafío de la cookie, entrega las cookies de sesión
+  y responde `{login:true}` sin repetir tokens en el cuerpo.
+- `app/api/auth/mfa/{enroll,disable}`: piden contraseña, así que se cifran en el servidor (mismo
+  `{password, nonce}` del login) y siguen por el proxy con Bearer. El resto de `auth/mfa*` usa el
+  proxy genérico.
+- El secreto y los códigos de recuperación solo viven en memoria del componente; el QR se dibuja en
+  el navegador (`qrcode.react`, SVG), sin terceros ni cambios de CSP.
+
 ## Logout (`app/api/auth/logout/route.ts`)
 
 El backend no expone un endpoint de logout. Esta ruta simplemente responde con
