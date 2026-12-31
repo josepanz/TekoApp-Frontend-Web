@@ -1,10 +1,18 @@
-/** Endpoints del backend que requieren Basic Auth de cliente (no JWT de usuario) — ver architecture.md. */
-const BASIC_AUTH_PATHS = new Set([
+/**
+ * Rutas del backend previas a la sesión: el BFF se identifica con su token de cliente en
+ * `Authorization` (no con el JWT del usuario) — ver architecture.md.
+ */
+const PRE_SESSION_PATHS = new Set([
+  'auth/captcha-config',
   'auth/login',
   'auth/login/mfa',
   'auth/create-password',
+  'auth/change-expired-password',
   'auth/forgot-password',
+  'auth/nonce',
+  'auth/public-key',
   'auth/refresh-token',
+  'auth/logout',
   'auth/email/verify',
   'auth/email/send-verification',
   'auth/email/send-create-password',
@@ -48,6 +56,6 @@ export function isSafePathSegment(segment: string): boolean {
   );
 }
 
-export function requiresBasicAuth(path: string): boolean {
-  return BASIC_AUTH_PATHS.has(path);
+export function requiresClientToken(path: string): boolean {
+  return PRE_SESSION_PATHS.has(path);
 }

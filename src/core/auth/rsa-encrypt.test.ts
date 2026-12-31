@@ -9,8 +9,9 @@ const TEST_PRIVATE_KEY =
 beforeAll(() => {
   vi.stubEnv('BACKEND_JWT_PUBLIC_KEY', TEST_PUBLIC_KEY);
   vi.stubEnv('BACKEND_API_URL', 'http://localhost:3000/tekoapp-backend/api');
-  vi.stubEnv('BACKEND_CLIENT_ID', 'test-client');
-  vi.stubEnv('BACKEND_CLIENT_SECRET', 'test-secret');
+  vi.stubEnv('GUARDIAN_ISSUER', 'http://localhost:58090');
+  vi.stubEnv('GUARDIAN_CLIENT_ID', 'test-client');
+  vi.stubEnv('GUARDIAN_CLIENT_SECRET', 'test-secret');
   vi.stubEnv('BACKEND_SOCKET_URL', 'http://localhost:3000');
 });
 

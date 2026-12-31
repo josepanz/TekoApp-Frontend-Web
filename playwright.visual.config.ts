@@ -65,8 +65,10 @@ export default defineConfig({
         CAPTCHA_CONFIG_TTL_MS: '0',
         // Origen del captcha simulado (distinto del backend, que usa 127.0.0.1).
         CAPTCHA_FRAME_ORIGIN: `http://localhost:${FAKE_BACKEND_PORT}`,
-        BACKEND_CLIENT_ID: 'e2e-test-client',
-        BACKEND_CLIENT_SECRET: 'e2e-test-secret',
+        // Emisor de tokens de cliente simulado por el propio fake-backend.
+        GUARDIAN_ISSUER: `http://127.0.0.1:${FAKE_BACKEND_PORT}/guardian`,
+        GUARDIAN_CLIENT_ID: 'e2e-test-client',
+        GUARDIAN_CLIENT_SECRET: 'e2e-test-secret',
         BACKEND_JWT_PUBLIC_KEY: TEST_JWT_PUBLIC_KEY,
         BACKEND_SOCKET_URL: `http://127.0.0.1:${FAKE_BACKEND_PORT}`,
       },

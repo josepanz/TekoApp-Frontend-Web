@@ -1,23 +1,13 @@
 /**
- * Suite: headers con la IP del cliente que el BFF envía al backend.
+ * Suite: headers con la IP y el dispositivo del cliente que el BFF envía al backend.
  * Casos: CP-WEB-SEC-333 (ver test/qa/casos/CP-SEC.md)
  * Tipo: unitaria   Prioridad: P1
  */
-import { beforeEach, describe, expect, it, vi } from 'vitest';
-
-const { envMock } = vi.hoisted(() => ({
-  envMock: { BFF_FORWARD_SECRET: undefined as string | undefined },
-}));
-vi.mock('@/core/config/env', () => ({ env: envMock }));
-
+import { describe, expect, it } from 'vitest';
 import { clientDeviceHeaders, clientIpHeaders } from './client-ip';
 
 describe('clientIpHeaders', () => {
-  beforeEach(() => {
-    envMock.BFF_FORWARD_SECRET = 'secreto-bff';
-  });
-
-  it('usa el primer valor de x-forwarded-for y firma con el secreto del BFF', () => {
+  it('usa el primer valor de x-forwarded-for', () => {
     // Arrange
     const incoming = new Headers({
       'x-forwarded-for': ' 203.0.113.7 , 10.0.0.1',
@@ -28,10 +18,7 @@ describe('clientIpHeaders', () => {
     const headers = clientIpHeaders(incoming);
 
     // Assert
-    expect(headers).toEqual({
-      'X-Teko-Client-Ip': '203.0.113.7',
-      'X-Teko-Bff-Key': 'secreto-bff',
-    });
+    expect(headers).toEqual({ 'X-Teko-Client-Ip': '203.0.113.7' });
   });
 
   it.each([
@@ -45,7 +32,7 @@ describe('clientIpHeaders', () => {
     const headers = clientIpHeaders(new Headers(init));
 
     // Assert
-    expect(headers).toMatchObject({ 'X-Teko-Client-Ip': '2001:db8::1' });
+    expect(headers).toEqual({ 'X-Teko-Client-Ip': '2001:db8::1' });
   });
 
   it('no envía ningún header si la IP es inválida o no viene', () => {
@@ -56,24 +43,11 @@ describe('clientIpHeaders', () => {
     expect(clientIpHeaders(new Headers())).toEqual({});
   });
 
-  it('no envía ningún header si el secreto no está configurado', () => {
-    // Arrange
-    envMock.BFF_FORWARD_SECRET = undefined;
-
-    // Act
-    const headers = clientIpHeaders(
-      new Headers({ 'x-forwarded-for': '203.0.113.7' }),
-    );
-
-    // Assert
-    expect(headers).toEqual({});
-  });
-
   it('ignora los X-Teko-* que mande el navegador', () => {
     // Arrange
     const incoming = new Headers({
       'x-teko-client-ip': '1.2.3.4',
-      'x-teko-bff-key': 'inventado',
+      'x-teko-client-token': 'inventado',
     });
 
     // Act & Assert
@@ -82,11 +56,7 @@ describe('clientIpHeaders', () => {
 });
 
 describe('clientDeviceHeaders', () => {
-  beforeEach(() => {
-    envMock.BFF_FORWARD_SECRET = undefined;
-  });
-
-  it('CP-WEB-SES-011: reenvía el User-Agent aunque no haya secreto para la IP', () => {
+  it('CP-WEB-SES-011: reenvía el User-Agent aunque no haya una IP válida', () => {
     expect(
       clientDeviceHeaders(new Headers({ 'user-agent': 'Mozilla/5.0 x' })),
     ).toEqual({ 'User-Agent': 'Mozilla/5.0 x' });

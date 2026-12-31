@@ -35,14 +35,14 @@ detalle completo del diseño de auth/BFF.
 
 ## Decisiones de arquitectura clave
 
-| Decisión                                     | Motivo                                                                                                                   |
-| -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| Next.js (no SPA React puro)                  | El auth del backend (RSA + Basic Auth de cliente + Bearer-vs-Cookie) necesita un servidor propio — ver `architecture.md` |
-| Proxy BFF genérico (`api/backend/[...path]`) | Un solo route handler para todos los dominios en vez de uno por endpoint                                                 |
-| shadcn/ui sobre Base UI (no Radix directo)   | Es lo que trae el CLI de shadcn actualmente — código copiado al repo, no dependencia opaca                               |
-| Tokens W3C + Style Dictionary                | Única fuente de marca, reusable por Flutter a futuro sin reescribir nada                                                 |
-| No monorepo                                  | Los 3 repos (Backend/Web/Mobile) se mantienen separados — KISS, tokens se sincronizan via archivo versionado             |
-| `proxy.ts` y no `middleware.ts`              | Next.js 16 renombró el archivo — `middleware.ts` quedó solo para runtime edge                                            |
+| Decisión                                     | Motivo                                                                                                              |
+| -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| Next.js (no SPA React puro)                  | El auth del backend (RSA + token de cliente + Bearer-vs-Cookie) necesita un servidor propio — ver `architecture.md` |
+| Proxy BFF genérico (`api/backend/[...path]`) | Un solo route handler para todos los dominios en vez de uno por endpoint                                            |
+| shadcn/ui sobre Base UI (no Radix directo)   | Es lo que trae el CLI de shadcn actualmente — código copiado al repo, no dependencia opaca                          |
+| Tokens W3C + Style Dictionary                | Única fuente de marca, reusable por Flutter a futuro sin reescribir nada                                            |
+| No monorepo                                  | Los 3 repos (Backend/Web/Mobile) se mantienen separados — KISS, tokens se sincronizan via archivo versionado        |
+| `proxy.ts` y no `middleware.ts`              | Next.js 16 renombró el archivo — `middleware.ts` quedó solo para runtime edge                                       |
 
 ## Estado actual — Sesión 1 (2026-07-20/21)
 
@@ -92,8 +92,8 @@ detalle completo del diseño de auth/BFF.
   de Windows falló por permisos ("Acceso denegado") — pendiente resolver manualmente si se quiere
   persistencia real entre reinicios.
 - `.env.local` del frontend y `.env` del backend tienen un par de claves RSA reales generadas
-  para desarrollo (no las del backend "de verdad" en ningún ambiente real) y el mismo
-  `WEB_CLIENT_SECRET`/`BACKEND_CLIENT_SECRET` — ver ambos archivos (gitignored).
+  para desarrollo (no las del backend "de verdad" en ningún ambiente real) — ver ambos archivos
+  (gitignored).
 - `pnpm start` del frontend ahora corre `.next/standalone/server.js` (no `next start`, que
   **no funciona** con `output: 'standalone'` — Next.js tira un warning explícito al respecto).
   `postbuild` copia `public/`+`.next/static` al lado del standalone automáticamente

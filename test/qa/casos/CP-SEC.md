@@ -40,18 +40,18 @@ Oleada W4. `next.config.ts` aplica los headers de `src/lib/security-headers.ts`.
 
 ### CP-WEB-SEC-333 — el BFF informa al backend la IP del navegador
 
-| Campo              | Contenido                                                                                                                                       |
-| ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| ID                 | CP-WEB-SEC-333                                                                                                                                  |
-| Título             | el BFF informa al backend la IP del navegador                                                                                                   |
-| Tipo / Nivel       | unitaria                                                                                                                                        |
-| Prioridad          | P1                                                                                                                                              |
-| Trazabilidad       | openspec/decisions.md (2026-12-27)                                                                                                              |
-| Precondiciones     | Unitarias: `fetch` y `env` mockeados. e2e: stack e2e del Backend arriba y sembrado.                                                             |
-| Pasos              | Ver la automatización.                                                                                                                          |
-| Datos de prueba    | —                                                                                                                                               |
-| Resultado esperado | Con secreto e IP válida se envían `X-Teko-Client-Ip` y `X-Teko-Bff-Key`; sin ellos no se envía nada; los `X-Teko-*` del navegador no se copian. |
-| Automatizado en    | `src/core/api-client/client-ip.test.ts` y los tests de proxy, rutas de auth, sesión y env                                                       |
+| Campo              | Contenido                                                                                                                                                          |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| ID                 | CP-WEB-SEC-333                                                                                                                                                     |
+| Título             | el BFF informa al backend la IP del navegador                                                                                                                      |
+| Tipo / Nivel       | unitaria                                                                                                                                                           |
+| Prioridad          | P1                                                                                                                                                                 |
+| Trazabilidad       | openspec/decisions.md (2026-12-27)                                                                                                                                 |
+| Precondiciones     | Unitarias: `fetch` y `env` mockeados. e2e: stack e2e del Backend arriba y sembrado.                                                                                |
+| Pasos              | Ver la automatización.                                                                                                                                             |
+| Datos de prueba    | —                                                                                                                                                                  |
+| Resultado esperado | Con una IP válida se envía `X-Teko-Client-Ip` (más `X-Teko-Client-Token` en rutas de usuario); sin IP no se envía nada; los `X-Teko-*` del navegador no se copian. |
+| Automatizado en    | `src/core/api-client/client-ip.test.ts` y los tests de proxy, rutas de auth, sesión y env                                                                          |
 
 ### CP-WEB-SEC-334 — el proxy rechaza segmentos de ruta que no son un nombre simple
 

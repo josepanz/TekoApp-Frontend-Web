@@ -32,8 +32,8 @@ Una cuenta puede ser cliente, profesional o admin, y la web tiene una zona para 
 ### BFF: el navegador nunca habla con el backend
 
 El navegador solo llama a la propia web en `/api/backend/[...path]`. Ese route handler agrega
-el JWT (que vive en una cookie httpOnly) y las credenciales de cliente, y reenvía al backend. Por
-eso `BACKEND_API_URL`, `BACKEND_CLIENT_SECRET` y la clave pública son variables **server-only**
+el JWT (que vive en una cookie httpOnly) y el token de cliente de guardian, y reenvía al backend. Por
+eso `BACKEND_API_URL`, `GUARDIAN_CLIENT_SECRET` y la clave pública son variables **server-only**
 (sin `NEXT_PUBLIC_`): el navegador nunca debe verlas.
 
 En el código siempre se usa `apiFetch` de [`src/core/api-client/client.ts`](../src/core/api-client/client.ts):

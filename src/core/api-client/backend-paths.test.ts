@@ -6,7 +6,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   isSafePathSegment,
-  requiresBasicAuth,
+  requiresClientToken,
   resolveBackendPath,
 } from './backend-paths';
 
@@ -55,7 +55,7 @@ describe('resolveBackendPath', () => {
   );
 });
 
-describe('requiresBasicAuth', () => {
+describe('requiresClientToken', () => {
   it.each([
     'auth/mfa',
     'auth/mfa/enroll',
@@ -63,20 +63,30 @@ describe('requiresBasicAuth', () => {
     'auth/mfa/disable',
     'auth/mfa/recovery-codes',
   ])('la ruta del MFA propio %s usa el Bearer del usuario', (path) => {
-    expect(requiresBasicAuth(path)).toBe(false);
+    expect(requiresClientToken(path)).toBe(false);
   });
 
   it('la ruta eliminada auth/verification-status ya no está en la lista', () => {
-    expect(requiresBasicAuth('auth/verification-status')).toBe(false);
+    expect(requiresClientToken('auth/verification-status')).toBe(false);
   });
 
   it.each([
+    'auth/captcha-config',
+    'auth/login',
     'auth/login/mfa',
+    'auth/create-password',
+    'auth/change-expired-password',
+    'auth/forgot-password',
+    'auth/nonce',
+    'auth/public-key',
+    'auth/refresh-token',
+    'auth/logout',
     'auth/email/verify',
     'auth/email/send-verification',
-    'auth/email/send-password-reset',
     'auth/email/send-create-password',
-  ])('la ruta pública %s usa las credenciales del cliente', (path) => {
-    expect(requiresBasicAuth(path)).toBe(true);
+    'auth/email/send-password-reset',
+    'onboarding',
+  ])('CP-WEB-M2M-009: la ruta previa %s usa el token de cliente', (path) => {
+    expect(requiresClientToken(path)).toBe(true);
   });
 });

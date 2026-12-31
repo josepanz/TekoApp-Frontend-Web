@@ -1,6 +1,7 @@
 import 'server-only';
 import { z } from 'zod';
 import { resolveBackendPath } from '@/core/api-client/backend-paths';
+import { fetchAsClient } from '@/core/api-client/client-token';
 import { env } from '@/core/config/env';
 import { logger } from '@/core/logging/logger';
 import { parseCaptchaFrameOrigin } from '@/lib/captcha-frame-origin';
@@ -85,13 +86,9 @@ function ttlMs(): number {
 
 async function load(): Promise<CaptchaConfig> {
   try {
-    const basic = Buffer.from(
-      `${env.BACKEND_CLIENT_ID}:${env.BACKEND_CLIENT_SECRET}`,
-    ).toString('base64');
-    const response = await fetch(
+    const response = await fetchAsClient(
       `${env.BACKEND_API_URL}/${resolveBackendPath('auth/captcha-config')}`,
       {
-        headers: { Authorization: `Basic ${basic}` },
         cache: 'no-store',
         signal: AbortSignal.timeout(TIMEOUT_MS),
       },

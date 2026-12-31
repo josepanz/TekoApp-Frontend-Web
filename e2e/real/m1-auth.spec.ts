@@ -12,7 +12,7 @@ import {
   BACKEND_API_URL,
   mailedToken,
   registerViaApi,
-  backendBasicAuth,
+  backendClientAuth,
   loginUi,
   scanA11y,
   setTheme,
@@ -157,7 +157,7 @@ test.describe('M1 Auth', () => {
     const res = await fetch(`${BACKEND_API_URL}/v1/auth/refresh-token`, {
       method: 'POST',
       headers: {
-        Authorization: backendBasicAuth(),
+        Authorization: await backendClientAuth(),
         Cookie: `refreshToken=${refresh!.value}`,
       },
     });

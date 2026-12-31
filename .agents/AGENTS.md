@@ -11,7 +11,7 @@ calificaciones, roles/permisos, categorías, ubicaciones en tiempo real y notifi
 
 Next.js 16 (App Router) actúa como **BFF (Backend-for-Frontend)**: el browser nunca le habla
 directo a la API de NestJS. Todo pasa por `src/app/api/*` (Route Handlers), que ocultan la URL
-real del backend, el secret de Basic Auth de cliente y el cifrado RSA del password.
+real del backend, el secreto del cliente de guardian y el cifrado RSA del password.
 
 ## Estructura clave
 
@@ -44,7 +44,7 @@ de `core/api-client` (que a su vez pega a `/api/backend/*`, nunca a `BACKEND_API
 
 - Login: el browser manda `{email, password}` en texto plano a `/api/auth/login` (mismo origen);
   el server de Next.js cifra el password con RSA-OAEP (clave pública del backend) y agrega el
-  header Basic Auth de cliente antes de llamar al backend real.
+  token de cliente de guardian antes de llamar al backend real.
 - El proxy genérico (`/api/backend/[...path]`) reenvía cookies del browser al backend Y las
   traduce a header `Authorization: Bearer` (el backend protege rutas leyendo Bearer, no cookie).
 - Nunca leer/escribir `accessToken`/`refreshToken` desde código cliente — son httpOnly.

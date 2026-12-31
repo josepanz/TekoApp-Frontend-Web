@@ -9,15 +9,12 @@ import { z } from 'zod';
 // `pnpm build` fallaría siempre que no exista un .env.local con todo completo.
 const serverEnvSchema = z.object({
   BACKEND_API_URL: z.string().url(),
-  BACKEND_CLIENT_ID: z.string().min(1),
-  BACKEND_CLIENT_SECRET: z.string().min(1),
   BACKEND_JWT_PUBLIC_KEY: z.string().min(1),
   BACKEND_SOCKET_URL: z.string().url(),
-  // Opcional: sin este secreto el BFF no informa la IP del cliente al backend.
-  BFF_FORWARD_SECRET: z.preprocess(
-    (value) => (value === '' ? undefined : value),
-    z.string().min(1).optional(),
-  ),
+  // Cliente `client_credentials` de guardian con el que el BFF se identifica ante el backend.
+  GUARDIAN_ISSUER: z.string().url(),
+  GUARDIAN_CLIENT_ID: z.string().min(1),
+  GUARDIAN_CLIENT_SECRET: z.string().min(1),
 });
 
 type ServerEnv = z.infer<typeof serverEnvSchema>;
@@ -27,11 +24,11 @@ let cached: ServerEnv | undefined;
 function loadEnv(): ServerEnv {
   cached ??= serverEnvSchema.parse({
     BACKEND_API_URL: process.env.BACKEND_API_URL,
-    BACKEND_CLIENT_ID: process.env.BACKEND_CLIENT_ID,
-    BACKEND_CLIENT_SECRET: process.env.BACKEND_CLIENT_SECRET,
     BACKEND_JWT_PUBLIC_KEY: process.env.BACKEND_JWT_PUBLIC_KEY,
     BACKEND_SOCKET_URL: process.env.BACKEND_SOCKET_URL,
-    BFF_FORWARD_SECRET: process.env.BFF_FORWARD_SECRET,
+    GUARDIAN_ISSUER: process.env.GUARDIAN_ISSUER,
+    GUARDIAN_CLIENT_ID: process.env.GUARDIAN_CLIENT_ID,
+    GUARDIAN_CLIENT_SECRET: process.env.GUARDIAN_CLIENT_SECRET,
   });
   return cached;
 }

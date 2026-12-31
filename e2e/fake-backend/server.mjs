@@ -4,6 +4,7 @@
 // las mismas rutas/formas de respuesta que usa el proxy BFF. Ver documentation/architecture.md.
 import { createServer } from 'node:http';
 import { handleCaptcha } from './captcha.mjs';
+import { handleClientAuth } from './client-auth.mjs';
 import { handleMfa, MFA_EMAIL } from './mfa.mjs';
 import {
   FAKE_EMBED_HTML,
@@ -629,6 +630,8 @@ function sendSession(res) {
 
 const server = createServer(async (req, res) => {
   const url = new URL(req.url, `http://localhost:${PORT}`);
+
+  if (await handleClientAuth(req, res, url, sendJson)) return;
 
   // Pantallas de la ola W3b (presupuesto, contrato, checkout, disputas...): solo con FAKE_SEED=visual,
   // con ids propios para no tocar el resto de las rutas. Ver `visual-w3b.mjs`.

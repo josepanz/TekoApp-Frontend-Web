@@ -17,7 +17,7 @@
 1. CRITICAL: browser-side code that calls the real backend URL directly instead of `/api/backend/*`
    or `core/api-client` — breaks the entire BFF/masking design
 2. CRITICAL: httpOnly cookie value (accessToken/refreshToken) read or logged in client-side code
-3. CRITICAL: secret (`BACKEND_CLIENT_SECRET`, `BACKEND_JWT_PUBLIC_KEY`) referenced without
+3. CRITICAL: secret (`GUARDIAN_CLIENT_SECRET`, `BACKEND_JWT_PUBLIC_KEY`) referenced without
    `NEXT_PUBLIC_` check — must never leak into a Client Component bundle
 4. WARN: missing `"use client"` on a component using hooks/state, or an unnecessary one on a
    component that could stay a Server Component

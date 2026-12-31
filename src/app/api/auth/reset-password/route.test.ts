@@ -13,9 +13,6 @@ const { loggerMock } = vi.hoisted(() => ({
 vi.mock('@/core/config/env', () => ({
   env: {
     BACKEND_API_URL: 'http://backend.test/api',
-    BACKEND_CLIENT_ID: 'tekoapp-web',
-    BACKEND_CLIENT_SECRET: 's3cret',
-    BFF_FORWARD_SECRET: 'secreto-bff',
   },
 }));
 vi.mock('@/core/auth/rsa-encrypt', () => ({
@@ -24,6 +21,7 @@ vi.mock('@/core/auth/rsa-encrypt', () => ({
 vi.mock('@/core/logging/logger', () => ({ logger: loggerMock }));
 
 import { POST } from './route';
+import { primeClientTokenCache } from '@/core/api-client/client-token';
 
 const valid = {
   token: 'tok-1',
@@ -41,11 +39,12 @@ function makeRequest(body: unknown): NextRequest {
 
 describe('POST /api/auth/reset-password', () => {
   beforeEach(() => {
+    primeClientTokenCache('m2m-token');
     vi.restoreAllMocks();
     Object.values(loggerMock).forEach((mock) => mock.mockClear());
   });
 
-  it('cifra la contraseña y llama al backend con Basic Auth, sin correo', async () => {
+  it('cifra la contraseña y llama al backend con token de cliente, sin correo', async () => {
     // Arrange
     const fetchMock = vi
       .spyOn(globalThis, 'fetch')
@@ -65,9 +64,7 @@ describe('POST /api/auth/reset-password', () => {
       encryptedConfirmPassword: 'cifrado:Sup3rSecreto!',
     });
     const headers = new Headers(init.headers);
-    expect(headers.get('authorization')).toBe(
-      `Basic ${Buffer.from('tekoapp-web:s3cret').toString('base64')}`,
-    );
+    expect(headers.get('authorization')).toBe('Bearer m2m-token');
     expect(headers.get('x-teko-client-ip')).toBe('203.0.113.7');
   });
 

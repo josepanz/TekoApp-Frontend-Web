@@ -126,18 +126,18 @@ servidor de captcha real).
 
 ### CP-WEB-CAP-010 — Lee y sanea la configuración
 
-| Campo              | Contenido                                            |
-| ------------------ | ---------------------------------------------------- |
-| ID                 | CP-WEB-CAP-010                                       |
-| Título             | Lee y sanea la configuración                         |
-| Tipo / Nivel       | unitaria                                             |
-| Prioridad          | P0                                                   |
-| Trazabilidad       | AUTH-1 slice 5                                       |
-| Precondiciones     | Las comunes                                          |
-| Pasos              | 1. Consultar `captcha-config`.                       |
-| Datos de prueba    | Envelope con `issuer` con ruta                       |
-| Resultado esperado | Origen del issuer y acciones válidas; Basic Auth.    |
-| Automatizado en    | `src/core/captcha/config.test.ts` — `CP-WEB-CAP-010` |
+| Campo              | Contenido                                               |
+| ------------------ | ------------------------------------------------------- |
+| ID                 | CP-WEB-CAP-010                                          |
+| Título             | Lee y sanea la configuración                            |
+| Tipo / Nivel       | unitaria                                                |
+| Prioridad          | P0                                                      |
+| Trazabilidad       | AUTH-1 slice 5                                          |
+| Precondiciones     | Las comunes                                             |
+| Pasos              | 1. Consultar `captcha-config`.                          |
+| Datos de prueba    | Envelope con `issuer` con ruta                          |
+| Resultado esperado | Origen del issuer y acciones válidas; token de cliente. |
+| Automatizado en    | `src/core/captcha/config.test.ts` — `CP-WEB-CAP-010`    |
 
 ### CP-WEB-CAP-011 — Configuración inutilizable deja el captcha apagado
 

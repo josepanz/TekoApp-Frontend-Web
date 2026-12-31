@@ -152,20 +152,20 @@ AUTH-1 slice 3. Spec: `openspec/specs/sessions-and-devices.md`. Formato según `
 | Resultado esperado | La llamada al backend lleva ese `User-Agent`.                                                      |
 | Automatizado en    | `src/core/auth/refresh.test.ts` — `CP-WEB-SES-010: reenvía el User-Agent del navegador al renovar` |
 
-### CP-WEB-SES-011 — Reenvía el User-Agent aunque no haya secreto de IP
+### CP-WEB-SES-011 — Reenvía el User-Agent aunque no haya una IP válida
 
-| Campo              | Contenido                                                                                                           |
-| ------------------ | ------------------------------------------------------------------------------------------------------------------- |
-| ID                 | CP-WEB-SES-011                                                                                                      |
-| Título             | Reenvía el User-Agent aunque no haya secreto de IP                                                                  |
-| Tipo / Nivel       | unitaria                                                                                                            |
-| Prioridad          | P1                                                                                                                  |
-| Trazabilidad       | AUTH-1 slice 3, contrato `/auth/sessions`                                                                           |
-| Precondiciones     | Sin `BFF_FORWARD_SECRET`                                                                                            |
-| Pasos              | 1. `clientDeviceHeaders`.                                                                                           |
-| Datos de prueba    | —                                                                                                                   |
-| Resultado esperado | Solo `User-Agent`.                                                                                                  |
-| Automatizado en    | `src/core/api-client/client-ip.test.ts` — `CP-WEB-SES-011: reenvía el User-Agent aunque no haya secreto para la IP` |
+| Campo              | Contenido                                                                                                      |
+| ------------------ | -------------------------------------------------------------------------------------------------------------- |
+| ID                 | CP-WEB-SES-011                                                                                                 |
+| Título             | Reenvía el User-Agent aunque no haya una IP válida                                                             |
+| Tipo / Nivel       | unitaria                                                                                                       |
+| Prioridad          | P1                                                                                                             |
+| Trazabilidad       | AUTH-1 slice 3, contrato `/auth/sessions`                                                                      |
+| Precondiciones     | Sin IP en la request                                                                                           |
+| Pasos              | 1. `clientDeviceHeaders`.                                                                                      |
+| Datos de prueba    | —                                                                                                              |
+| Resultado esperado | Solo `User-Agent`.                                                                                             |
+| Automatizado en    | `src/core/api-client/client-ip.test.ts` — `CP-WEB-SES-011: reenvía el User-Agent aunque no haya una IP válida` |
 
 ### CP-WEB-SES-012 — Formatea el tiempo relativo por idioma
 

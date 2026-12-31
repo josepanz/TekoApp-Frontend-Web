@@ -27,6 +27,7 @@ test/qa/
     CP-RAT.md          M7 calificaciones: crear, ver, editar, anónimo, IDOR y errores (backend real, W4)
     CP-TRK.md          M8 mapa/seguimiento por WebSocket y acceso a locations (backend real, W4)
     CP-CMP.md          M9 consentimientos, disclosure de IA, baja de cuenta y guards de analytics/roles (backend real, W4)
+    CP-M2M.md          cliente de máquina de guardian: token, reintento, 503 e IP (unitarias y e2e simulado)
     CP-SEC.md          Headers de seguridad y CSP en Report-Only (W4)
     CP-GW.md           W3b-4 checkout embebido (iframe + postMessage + polling) contra la pasarela fake
     CP-A11Y.md         escaneo axe por página (backend real)

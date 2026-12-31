@@ -2,7 +2,7 @@ import 'server-only';
 import { cookies, headers } from 'next/headers';
 import { env } from '@/core/config/env';
 import { resolveBackendPath } from '@/core/api-client/backend-paths';
-import { clientIpHeaders } from '@/core/api-client/client-ip';
+import { userClientHeaders } from '@/core/api-client/client-token';
 
 /**
  * Espejo de la respuesta de `GET /auth/scope` en TekoApp-Backend (`UserScopeResponseDTO`) — NO
@@ -78,7 +78,7 @@ export async function getSession(): Promise<SessionUser | null> {
   const accessToken = cookieStore.get('accessToken')?.value;
   if (!accessToken) return null;
 
-  const clientHeaders = clientIpHeaders(await headers());
+  const clientHeaders = await userClientHeaders(await headers());
 
   let response: Response;
   try {

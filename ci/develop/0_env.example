@@ -9,12 +9,12 @@ PORT=3001
 
 # Backend real (server-only — nunca expuesto al browser)
 BACKEND_API_URL=https://dev-tekoapp.com.py/tekoapp-backend/api
-BACKEND_CLIENT_ID=tekoapp-web
-BACKEND_CLIENT_SECRET=
+# Cliente de máquina de guardian del BFF (server-only; el secreto va en Vault, nunca acá)
+GUARDIAN_ISSUER=
+GUARDIAN_CLIENT_ID=
+GUARDIAN_CLIENT_SECRET=
 BACKEND_JWT_PUBLIC_KEY="-----BEGIN PUBLIC KEY-----\n...\n-----END PUBLIC KEY-----\n"
 BACKEND_SOCKET_URL=https://dev-tekoapp.com.py
-# Opcional: secreto compartido con el backend para informar la IP del cliente
-BFF_FORWARD_SECRET=
 # Orígenes de la pasarela permitidos por la CSP (separados por comas)
 PAYMENT_GATEWAY_ORIGINS=https://test-checkout.dinelco.com.py
 

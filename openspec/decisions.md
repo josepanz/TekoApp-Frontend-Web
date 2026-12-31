@@ -55,6 +55,22 @@ replicarlo acá.
 
 **Estado**: implementado. Pendiente verificar 3-D Secure contra el sandbox real de la pasarela.
 
+## 2026-12-31 — Cliente de máquina de guardian en el BFF
+
+1. El BFF reemplaza las credenciales Basic estáticas por un token `client_credentials` de guardian
+   (`GUARDIAN_ISSUER`, `GUARDIAN_CLIENT_ID`, `GUARDIAN_CLIENT_SECRET`; audiencia `urn:tekoapp:api`, scopes
+   `tekoapp:auth.public tekoapp:ip.forward`). Sin vuelta a Basic: no hay usuarios que migrar.
+2. Reemplaza el punto 1 de "IP del cliente" (2026-12-27): se sigue enviando `X-Teko-Client-Ip`, sin
+   `X-Teko-Bff-Key`. La autoriza el token: en `Authorization` (rutas previas) o en `X-Teko-Client-Token`
+   (rutas con JWT de usuario).
+3. Con el emisor caído, las rutas previas responden 503 (el logout limpia las cookies igual) y las de usuario
+   siguen sin informar la IP. No se vuelve a esperar al emisor en ellas durante 10 s.
+4. El BFF distingue el rechazo de la aplicación por `errorCode`: 401 `CLIENT_UNAUTHORIZED` (renueva el token y
+   reintenta una vez), 403 `CLIENT_SCOPE_MISSING` y 503 `CLIENT_AUTH_UNAVAILABLE` (503 al navegador). Un 401 del
+   usuario nunca se reintenta: duplicaría intentos de login o consumiría dos veces un refresh.
+
+**Estado**: implementado, pendiente de la rama `feat/m2m-guardian-clients` del backend.
+
 ## Qué NO se decidió todavía (pendiente explícito)
 
 - Si el panel de auditoría de consentimiento (`data-and-media-consent-admin.md`) necesita un rol

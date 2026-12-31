@@ -19,17 +19,17 @@ vi.mock('@/core/config/env', () => ({
   env: {
     BACKEND_API_URL: 'http://backend.test/api',
     BACKEND_SOCKET_URL: 'http://socket.test',
-    BFF_FORWARD_SECRET: 'secreto-bff',
   },
 }));
 
 import { GET } from './route';
+import { primeClientTokenCache } from '@/core/api-client/client-token';
 
 function makeRequest(cookie?: string): NextRequest {
   return new NextRequest('http://localhost:3000/api/realtime/ticket', {
     headers: {
       'x-forwarded-for': '203.0.113.7',
-      'x-teko-bff-key': 'inventado',
+      'x-teko-client-token': 'inventado',
       ...(cookie ? { cookie } : {}),
     },
   });
@@ -47,6 +47,7 @@ function loggedText(): string {
 
 describe('GET /api/realtime/ticket', () => {
   beforeEach(() => {
+    primeClientTokenCache('m2m-token');
     vi.restoreAllMocks();
     Object.values(logger).forEach((fn) => fn.mockReset());
   });
@@ -75,7 +76,7 @@ describe('GET /api/realtime/ticket', () => {
     const headers = new Headers(init.headers);
     expect(headers.get('authorization')).toBe('Bearer at-secreto');
     expect(headers.get('x-teko-client-ip')).toBe('203.0.113.7');
-    expect(headers.get('x-teko-bff-key')).toBe('secreto-bff');
+    expect(headers.get('x-teko-client-token')).toBe('m2m-token');
     expect(loggedText()).not.toContain('at-secreto');
     expect(loggedText()).not.toContain('tk-unico');
   });

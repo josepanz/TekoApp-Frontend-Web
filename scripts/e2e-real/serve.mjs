@@ -2,45 +2,25 @@
 // backend REAL de e2e (TekoApp-Backend `pnpm e2e:serve`, puerto 3100).
 //
 // Setup de claves: las claves RSA del backend e2e se generan POR CORRIDA (no estan en `.env.e2e`).
-// Este script lee el secret del cliente `tekoapp-web` de `<backend>/.env.e2e` (WEB_CLIENT_SECRET) y
-// pide la clave publica vigente a `GET /auth/public-key`; ambos viajan SOLO por variables de
-// entorno al proceso de Next. Nada se escribe a disco ni se commitea.
+// Este script lee el cliente de maquina del BFF que `pnpm e2e:up` crea en el guardian local
+// (`<backend>/.e2e-state/guardian.json`) y pide la clave publica vigente a `GET /auth/public-key`;
+// ambos viajan SOLO por variables de entorno al proceso de Next. Nada se escribe a disco ni se
+// commitea.
 import { spawn, spawnSync } from 'node:child_process';
-import { existsSync, readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { openLog, teeChild } from '../qa/tee.mjs';
+import { clientToken, readGuardianClient } from './guardian.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const BACKEND_API_URL =
   process.env.E2E_BACKEND_API_URL ??
   'http://localhost:3100/tekoapp-backend/api';
-const BACKEND_DIR = resolve(
-  process.env.E2E_BACKEND_DIR ?? resolve(ROOT, '..', 'TekoApp-Backend'),
-);
-const CLIENT_ID = process.env.E2E_BACKEND_CLIENT_ID ?? 'tekoapp-web';
 const PORT = process.env.E2E_REAL_PORT ?? '3001';
 
-function readClientSecret() {
-  if (process.env.E2E_BACKEND_CLIENT_SECRET)
-    return process.env.E2E_BACKEND_CLIENT_SECRET;
-  const file = resolve(BACKEND_DIR, '.env.e2e');
-  if (!existsSync(file))
-    throw new Error(
-      `No existe ${file}: levantar el backend e2e (pnpm e2e:up) o definir E2E_BACKEND_CLIENT_SECRET.`,
-    );
-  const line = readFileSync(file, 'utf8')
-    .split(/\r?\n/)
-    .find((l) => l.startsWith('WEB_CLIENT_SECRET='));
-  const value = line?.slice('WEB_CLIENT_SECRET='.length).trim();
-  if (!value) throw new Error(`WEB_CLIENT_SECRET ausente en ${file}`);
-  return value;
-}
-
-async function fetchPublicKey(secret) {
-  const basic = Buffer.from(`${CLIENT_ID}:${secret}`).toString('base64');
+async function fetchPublicKey(client) {
   const res = await fetch(`${BACKEND_API_URL}/v1/auth/public-key`, {
-    headers: { Authorization: `Basic ${basic}` },
+    headers: { Authorization: `Bearer ${await clientToken(client)}` },
   });
   if (!res.ok)
     throw new Error(
@@ -50,8 +30,8 @@ async function fetchPublicKey(secret) {
   return (body.data ?? body).publicKeyPem;
 }
 
-const secret = readClientSecret();
-const publicKey = await fetchPublicKey(secret);
+const client = readGuardianClient();
+const publicKey = await fetchPublicKey(client);
 
 if (process.env.E2E_REAL_SKIP_BUILD !== '1') {
   const build = spawnSync('pnpm build', {
@@ -74,8 +54,9 @@ const server = spawn(process.execPath, ['.next/standalone/server.js'], {
     HOSTNAME: '127.0.0.1',
     NODE_ENV: 'production',
     BACKEND_API_URL,
-    BACKEND_CLIENT_ID: CLIENT_ID,
-    BACKEND_CLIENT_SECRET: secret,
+    GUARDIAN_ISSUER: client.issuer,
+    GUARDIAN_CLIENT_ID: client.clientId,
+    GUARDIAN_CLIENT_SECRET: client.clientSecret,
     BACKEND_JWT_PUBLIC_KEY: publicKey,
     BACKEND_SOCKET_URL: new URL(BACKEND_API_URL).origin,
     // Las imagenes presignadas salen del MinIO local (http): la CSP enforced debe permitir ese origen.
