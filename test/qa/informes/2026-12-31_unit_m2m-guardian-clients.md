@@ -2,10 +2,10 @@
 
 | Campo          | Valor                                                                                                                                                                                                                                                         |
 | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Fecha y hora   | 2026-12-31 01:11                                                                                                                                                                                                                                              |
+| Fecha y hora   | 2026-12-31 01:23                                                                                                                                                                                                                                              |
 | Repo           | TekoApp-Frontend-Web                                                                                                                                                                                                                                          |
 | Rama           | feat/m2m-guardian-clients                                                                                                                                                                                                                                     |
-| Commit         | 4e1af65                                                                                                                                                                                                                                                       |
+| Commit         | 88b4f0b                                                                                                                                                                                                                                                       |
 | Entorno        | jsdom (local), Node v22.16.0, vitest vitest/4.1.10 win32-x64 node-v22.16.0, win32                                                                                                                                                                             |
 | Comando exacto | `pnpm qa:unit` → `pnpm exec vitest run --reporter=json --outputFile=test/qa/informes/artefactos/unit.json --coverage.enabled --coverage.reporter=json-summary --coverage.reporter=html --coverage.reportsDirectory=test/qa/informes/artefactos/unit-coverage` |
 | Ejecutor       | ejecución local automatizada                                                                                                                                                                                                                                  |
@@ -14,9 +14,9 @@
 
 | Pasaron | Fallaron | Omitidos | Flaky | Total | Duración |
 | ------- | -------- | -------- | ----- | ----- | -------- |
-| 923     | 0        | 0        | 0     | 923   | 3.5 min  |
+| 924     | 0        | 0        | 0     | 924   | 3.0 min  |
 
-Cobertura: v8 sobre `src/**` (config de `vitest.config.ts`): líneas 86.49% (5040/5827) · sentencias 85.54% (5243/6129) · funciones 80.42% (1988/2472) · ramas 76.54% (3235/4226).
+Cobertura: v8 sobre `src/**` (config de `vitest.config.ts`): líneas 86.48% (5037/5824) · sentencias 85.53% (5240/6126) · funciones 80.42% (1988/2472) · ramas 76.54% (3230/4220).
 
 Exit code del runner: 0.
 
@@ -30,7 +30,7 @@ Exit code del runner: 0.
 | src/components/data-table                | 1        | 20    | 20      | 0        | 0        |
 | src/components/layout                    | 8        | 29    | 29      | 0        | 0        |
 | src/components/ui                        | 3        | 9     | 9       | 0        | 0        |
-| src/core                                 | 18       | 192   | 192     | 0        | 0        |
+| src/core                                 | 18       | 193   | 193     | 0        | 0        |
 | src/features/account-deletion            | 1        | 8     | 8       | 0        | 0        |
 | src/features/ai-disclosures              | 1        | 5     | 5       | 0        | 0        |
 | src/features/analytics                   | 2        | 6     | 6       | 0        | 0        |
@@ -141,7 +141,7 @@ Exit code del runner: 0.
 | `api-client/backend-paths.test.ts`  | CP-WEB-SEC-334                                                                                                                 | 46    | 46      | 0        | 0        | PASÓ   |
 | `api-client/backend-proxy.test.ts`  | CP-WEB-AUTH-310, CP-WEB-CAP-022                                                                                                | 10    | 10      | 0        | 0        | PASÓ   |
 | `api-client/client-ip.test.ts`      | CP-WEB-SEC-333, CP-WEB-SES-011                                                                                                 | 6     | 6       | 0        | 0        | PASÓ   |
-| `api-client/client-token.test.ts`   | —                                                                                                                              | 16    | 16      | 0        | 0        | PASÓ   |
+| `api-client/client-token.test.ts`   | —                                                                                                                              | 17    | 17      | 0        | 0        | PASÓ   |
 | `api-client/client.test.ts`         | —                                                                                                                              | 5     | 5       | 0        | 0        | PASÓ   |
 | `api-client/form-errors.test.ts`    | CP-WEB-AUTH-009, CP-WEB-AUTH-010, CP-WEB-AUTH-011                                                                              | 3     | 3       | 0        | 0        | PASÓ   |
 | `auth/landing.test.ts`              | CP-WEB-AUTH-116                                                                                                                | 7     | 7       | 0        | 0        | PASÓ   |
@@ -522,7 +522,7 @@ Corridas previas del mismo día, con la máquina compartida con otras ejecucione
 
 ## 6. Veredicto
 
-APROBADO: 923 de 923 casos pasan y el runner termina en 0.
+APROBADO: 924 de 924 casos pasan y el runner termina en 0.
 
 ## 7. Logs de servicios
 
