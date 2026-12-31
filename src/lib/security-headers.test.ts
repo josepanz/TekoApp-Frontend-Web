@@ -113,7 +113,9 @@ describe('contentSecurityPolicy', () => {
     );
     expect(
       directives.filter((d) =>
-        d.split(' ').includes('https://guardian.example.test'),
+        d
+          .split(' ')
+          .some((source) => source === 'https://guardian.example.test'),
       ),
     ).toHaveLength(1);
   });
@@ -134,7 +136,9 @@ describe('contentSecurityPolicy', () => {
     );
     expect(
       directives.filter((d) =>
-        d.split(' ').includes('https://challenges.cloudflare.com'),
+        d
+          .split(' ')
+          .some((source) => source === 'https://challenges.cloudflare.com'),
       ),
     ).toHaveLength(2);
   });
