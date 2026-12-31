@@ -9,8 +9,8 @@ El backend (`TekoApp-Backend`) tiene un auth flow con tres fricciones que necesi
 un servidor, nunca en el browser:
 
 1. El password se cifra RSA-OAEP con la clave pública del backend antes de loguear.
-2. El login requiere Basic Auth de **cliente** (clientId/secret compartido por toda la app web,
-   no por usuario) — un secreto que no puede vivir en JS del browser.
+2. Las rutas previas a la sesión requieren identificar a la **aplicación** con un token
+   `client_credentials` de guardian — el secreto que lo obtiene no puede vivir en JS del browser.
 3. Las rutas protegidas del backend leen `Authorization: Bearer <token>`, pero el propio backend
    setea el token como cookie httpOnly — el browser no puede leer esa cookie para reenviarla como
    header.
@@ -33,23 +33,22 @@ dinámico, que:
    `Authorization: Bearer <valor>` en la request saliente — esto puentea la inconsistencia
    Bearer-vs-Cookie del backend, invisible para el browser y sin tocar código del backend.
 4. Lee los headers `Set-Cookie` de la respuesta del backend y los reenvía tal cual al browser.
-5. Para los endpoints que requieren Basic Auth de cliente (login, onboarding, forgot-password,
-   verificación — ver tabla abajo), inyecta el header `Authorization: Basic base64(clientId:secret)`
-   leído de env vars server-only.
+5. En las rutas previas a la sesión pone `Authorization: Bearer <token de cliente>` en lugar del JWT del
+   usuario. En las demás, cuando informa la IP del navegador, agrega el token en `X-Teko-Client-Token`.
 
-Endpoints del backend que requieren Basic Auth (mapeados por el agente Explore en la sesión de
-scaffold inicial — confirmar contra el Swagger si el backend cambia esto):
+Rutas previas a la sesión (`core/api-client/backend-paths.ts`), todas bajo `/auth/` salvo `onboarding`:
+`captcha-config`, `login`, `login/mfa`, `create-password`, `change-expired-password`, `forgot-password`,
+`nonce`, `public-key`, `refresh-token`, `logout`, `email/verify`, `email/send-verification`,
+`email/send-create-password`, `email/send-password-reset` y `onboarding`.
 
-| Endpoint                           | Método                       |
-| ---------------------------------- | ---------------------------- |
-| `/auth/login`                      | POST                         |
-| `/auth/create-password`            | POST                         |
-| `/auth/forgot-password`            | PUT                          |
-| `/auth/refresh-token`              | POST (+ `jwt-refresh` guard) |
-| `/auth/email/send-verification`    | POST                         |
-| `/auth/email/send-create-password` | POST                         |
-| `/auth/email/send-password-reset`  | POST                         |
-| `/onboarding`                      | POST                         |
+## Token de cliente (`core/api-client/client-token.ts`)
+
+- `POST {GUARDIAN_ISSUER}/oauth2/token` con Basic (id y secreto), `grant_type=client_credentials`, scope y
+  audiencia. Se cachea en memoria hasta 30 s antes de vencer, con un solo pedido en curso.
+- Si el backend rechaza el token (401 con el mensaje de `ClientAuthGuard`), se descarta y se reintenta una
+  vez. Un 401 del usuario (credenciales, refresh vencido) nunca se reintenta.
+- Sin token, las rutas previas a la sesión responden 503. Las de usuario siguen, sin informar la IP.
+- La IP sale en `X-Teko-Client-Ip`; el backend la acepta solo si el token trae `tekoapp:ip.forward`.
 
 ## Login (`app/api/auth/login/route.ts`) — ruta dedicada, no parte del proxy genérico
 
@@ -60,7 +59,7 @@ genérico:
 1. El browser manda `{ email, password }` en texto plano, por HTTPS, a **nuestro propio dominio**.
 2. El route handler cifra `password` con `crypto.publicEncrypt` (RSA-OAEP-SHA256) usando
    `BACKEND_JWT_PUBLIC_KEY`, arma el `LoginUserDTO` (`{ email, encryptedPassword }`).
-3. Llama al backend con Basic Auth de cliente.
+3. Llama al backend con el token de cliente.
 4. Reenvía los `Set-Cookie` de la respuesta (accessToken + refreshToken) al browser tal cual.
 
 ## Verificación en dos pasos (MFA TOTP)
@@ -107,7 +106,7 @@ El access token vive en una cookie httpOnly y no sale del servidor. Para abrir e
 
 La cookie `accessToken` vence junto con el token. Si hay cookie `refreshToken`, el BFF renueva de forma
 silenciosa cuando el access falta, vence en menos de 30 s o el backend responde 401: un solo
-`POST /auth/refresh-token` (Basic Auth + cookie) y un solo reintento. Los `Set-Cookie` del backend se
+`POST /auth/refresh-token` (token de cliente + cookie) y un solo reintento. Los `Set-Cookie` del backend se
 reenvían tal cual (mismos atributos que el login, incluida una posible rotación del refresh). Si el
 refresh responde 401 se limpian ambas cookies; ante otro fallo se conservan.
 
@@ -142,7 +141,7 @@ debería revisar en algún momento — **no se tocan desde este repo**:
 - `prisma/seed.ts` del backend (antes de esta sesión, completamente vacío) solo siembra el
   `ApiClientCredential` del cliente "tekoapp-web" — **no siembra tablas de referencia** (tipos de
   documento, niveles de acceso, etc.). Se confirmó end-to-end: `POST /onboarding` a través del
-  proxy BFF llega correctamente al backend (Basic Auth + cifrado RSA + routing todo funcionan),
+  proxy BFF llega correctamente al backend (autenticación de cliente + cifrado RSA + routing todo funcionan),
   pero `UsersDBService.create()` falla con "Foreign key constraint violated" porque esas tablas de
   referencia están vacías. Crear un usuario de prueba real requiere que el equipo de backend
   siembre esos datos — está fuera del alcance de este repo.

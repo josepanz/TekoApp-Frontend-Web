@@ -21,7 +21,7 @@ su mensaje.
 
 ## Comportamiento
 
-- La configuración se lee en el servidor, solo para las pantallas de autenticación (Basic Auth de cliente), y se cachea 30 s (`CAPTCHA_CONFIG_TTL_MS`). Si
+- La configuración se lee en el servidor, solo para las pantallas de autenticación (token de cliente de guardian), y se cachea 30 s (`CAPTCHA_CONFIG_TTL_MS`). Si
   falla se conserva el último valor; sin valor previo, apagado. La Web nunca bloquea por su cuenta.
 - `off`: no se renderiza nada ni se envía cabecera. `shadow` y `enforce` se ven igual en la Web.
 - Apariencia (widget 1.14.0): tema resuelto del selector de la app (no el del sistema operativo), idioma de la

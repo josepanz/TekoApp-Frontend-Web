@@ -8,11 +8,11 @@ requiriendo sesión activa).
 
 Reemplaza lo que esta spec dice sobre `user-verify`, rutas BFF y rutas de páginas de estos links.
 
-| Página                              | Llamada                                                       |
-| ----------------------------------- | ------------------------------------------------------------- |
-| `/auth/verify-email/confirm?token=` | `POST /api/backend/auth/email/verify` (proxy, Basic Auth)     |
-| `/auth/reset-password?token=`       | `POST /api/auth/reset-password` → `PUT /auth/forgot-password` |
-| `/auth/set-password?token=`         | `POST /api/auth/set-password` → `POST /auth/create-password`  |
+| Página                              | Llamada                                                         |
+| ----------------------------------- | --------------------------------------------------------------- |
+| `/auth/verify-email/confirm?token=` | `POST /api/backend/auth/email/verify` (proxy, token de cliente) |
+| `/auth/reset-password?token=`       | `POST /api/auth/reset-password` → `PUT /auth/forgot-password`   |
+| `/auth/set-password?token=`         | `POST /api/auth/set-password` → `POST /auth/create-password`    |
 
 - El token se lee una vez, se quita de la URL y vive solo en memoria; `/auth/*` responde con
   `Referrer-Policy: no-referrer` y se puede abrir con o sin sesión.
@@ -67,7 +67,7 @@ cuando hace falta cifrado RSA-OAEP pre-login, como ya hace `login`).
 | Ruta BFF                                 | Backend real                           | Qué hace                                                                                                                |
 | ---------------------------------------- | -------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
 | `POST /api/auth/register`                | `POST /onboarding`                     | Cifra `password`/`confirmPassword` con RSA-OAEP (clave pública del backend, mismo helper que `login`) antes de reenviar |
-| `POST /api/auth/forgot-password/request` | `POST /auth/email/send-password-reset` | Dispara el email — Basic Auth de cliente agregado server-side                                                           |
+| `POST /api/auth/forgot-password/request` | `POST /auth/email/send-password-reset` | Dispara el email — token de cliente agregado server-side                                                                |
 | `POST /api/auth/forgot-password/confirm` | `PUT /auth/forgot-password`            | Cifra la nueva contraseña con RSA-OAEP antes de reenviar `{token, encryptedNewPassword, encryptedConfirmPassword}`      |
 | `POST /api/auth/verify-email`            | `GET /auth/user-verify`                | Ver riesgo explícito abajo — este endpoint exige `Bearer` (sesión activa), no un token de query suelto                  |
 

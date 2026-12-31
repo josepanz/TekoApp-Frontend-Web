@@ -77,20 +77,20 @@ Oleada W1. Incluye el login (401, `login:false`), el logout contra `POST /auth/l
 | Resultado esperado | Se muestra el error y `router.push` no se llama.                                                            |
 | Automatizado en    | `src/features/auth/components/login-form.test.tsx` — `no redirige y muestra error ante 200 con login:false` |
 
-### CP-WEB-AUTH-006 — El logout del BFF llama a POST auth/logout con Basic Auth y la cookie refreshToken
+### CP-WEB-AUTH-006 — El logout del BFF llama a POST auth/logout con el token de cliente y la cookie refreshToken
 
-| Campo              | Contenido                                                                                                                                               |
-| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| ID                 | CP-WEB-AUTH-006                                                                                                                                         |
-| Título             | El logout del BFF llama a POST auth/logout con Basic Auth y la cookie refreshToken                                                                      |
-| Tipo / Nivel       | unitaria                                                                                                                                                |
-| Prioridad          | P0                                                                                                                                                      |
-| Trazabilidad       | plan maestro `openspec/ecosystem/e2e-master-plan.md` M1; oleada W1; contrato `POST /auth/logout`                                                        |
-| Precondiciones     | `fetch` y `env` mockeados.                                                                                                                              |
-| Pasos              | 1. Invocar `POST` de la ruta con cookies `accessToken`, `refreshToken` y otra.                                                                          |
-| Datos de prueba    | refreshToken=rt-123                                                                                                                                     |
-| Resultado esperado | Una llamada a `<backend>/v1/auth/logout` con `Authorization: Basic ...` y `Cookie: refreshToken=rt-123` solamente; responde 200 y limpia ambas cookies. |
-| Automatizado en    | `src/app/api/auth/logout/route.test.ts` — `CP-WEB-AUTH-006 ...`                                                                                         |
+| Campo              | Contenido                                                                                                                                                               |
+| ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ID                 | CP-WEB-AUTH-006                                                                                                                                                         |
+| Título             | El logout del BFF llama a POST auth/logout con el token de cliente y la cookie refreshToken                                                                             |
+| Tipo / Nivel       | unitaria                                                                                                                                                                |
+| Prioridad          | P0                                                                                                                                                                      |
+| Trazabilidad       | plan maestro `openspec/ecosystem/e2e-master-plan.md` M1; oleada W1; contrato `POST /auth/logout`                                                                        |
+| Precondiciones     | `fetch` y `env` mockeados.                                                                                                                                              |
+| Pasos              | 1. Invocar `POST` de la ruta con cookies `accessToken`, `refreshToken` y otra.                                                                                          |
+| Datos de prueba    | refreshToken=rt-123                                                                                                                                                     |
+| Resultado esperado | Una llamada a `<backend>/v1/auth/logout` con `Authorization: Bearer <token de cliente>` y `Cookie: refreshToken=rt-123` solamente; responde 200 y limpia ambas cookies. |
+| Automatizado en    | `src/app/api/auth/logout/route.test.ts` — `CP-WEB-AUTH-006 ...`                                                                                                         |
 
 ### CP-WEB-AUTH-007 — El logout limpia las cookies aunque el backend responda 500
 
@@ -562,7 +562,7 @@ Oleada W1. Incluye el login (401, `login:false`), el logout contra `POST /auth/l
 | Precondiciones     | Unitarias: MSW. e2e: stack e2e del Backend con MailHog.                                        |
 | Pasos              | Ver la automatización.                                                                         |
 | Datos de prueba    | Usuarios nuevos por corrida.                                                                   |
-| Resultado esperado | Llama al backend con Basic Auth; ni token ni contraseña aparecen en los logs.                  |
+| Resultado esperado | Llama al backend con token de cliente; ni token ni contraseña aparecen en los logs.            |
 | Automatizado en    | `src/app/api/auth/reset-password/route.test.ts`, `src/app/api/auth/set-password/route.test.ts` |
 
 ### CP-WEB-AUTH-145 — el link de verificación activa la cuenta y no sirve dos veces

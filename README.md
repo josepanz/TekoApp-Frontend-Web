@@ -100,7 +100,7 @@ Next.js 16 (App Router) actúa como **BFF (Backend-for-Frontend)** frente a `Tek
 navegador nunca le habla directo a la API de NestJS. Todo pasa por un proxy autenticado que:
 
 - cifra el password con RSA antes de loguear (nunca texto plano hacia el backend real),
-- inyecta las credenciales de cliente (Basic Auth) que la API exige, sin exponerlas jamás al navegador,
+- se identifica ante la API con un token `client_credentials` de guardian en las rutas previas a la sesión, sin exponerlo jamás al navegador,
 - traduce entre las cookies httpOnly que usa el backend y el header `Authorization: Bearer` que sus rutas protegidas realmente esperan.
 
 ```
@@ -151,7 +151,7 @@ cd TekoApp-Frontend-Web
 pnpm install
 
 cp .env.example .env.local
-# completar BACKEND_API_URL, BACKEND_CLIENT_ID/SECRET, BACKEND_JWT_PUBLIC_KEY, etc.
+# completar BACKEND_API_URL, GUARDIAN_ISSUER/CLIENT_ID/CLIENT_SECRET, BACKEND_JWT_PUBLIC_KEY, etc.
 # (ver .env.example — cada variable tiene su explicación)
 
 pnpm tokens:build          # genera theme.generated.css desde tokens.json
@@ -160,8 +160,12 @@ pnpm dev                    # http://localhost:3001
 
 ### Variables del servidor para producción
 
-- `BFF_FORWARD_SECRET` (opcional): con este secreto, compartido con el backend, el BFF le informa la IP
-  del navegador. Requiere que el proxy de entrada (Vercel, ingress) pise `x-forwarded-for`.
+- `GUARDIAN_ISSUER`, `GUARDIAN_CLIENT_ID`, `GUARDIAN_CLIENT_SECRET` (obligatorias): cliente de máquina con el
+  que el BFF se identifica ante el backend (audiencia `urn:tekoapp:api`, scopes `tekoapp:auth.public` y
+  `tekoapp:ip.forward`; el `client_id` debe estar en `TRUSTED_CLIENT_IDS` del backend). Con el emisor caído,
+  las pantallas previas a la sesión responden 503.
+- La IP del navegador se informa al backend con ese mismo token. Requiere que el proxy de entrada (Vercel,
+  ingress) pise `x-forwarded-for`.
 - `CAPTCHA_FRAME_ORIGIN` (opcional): origen https del servidor de captcha; la CSP lo agrega a
   `frame-src`. Debe coincidir con el `issuer` que informa el backend: vacío o distinto, el widget no se
   muestra (`openspec/specs/auth-captcha.md`). El modo y la sitekey los informa el backend;

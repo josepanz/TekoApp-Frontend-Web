@@ -6,7 +6,7 @@
   `TekoApp-Backend/.github/workflows/pipeline.yml`. Playwright e2e corre en un job separado, no
   bloquea el pipeline principal si el backend de test no está disponible en CI todavía.
 - Secrets: nunca en el repo ni en ConfigMap — siempre en GitHub Secrets / Secret de K8s. Especial
-  cuidado con `BACKEND_CLIENT_SECRET` y `BACKEND_JWT_PUBLIC_KEY` (aunque sea una clave pública, no
+  cuidado con `GUARDIAN_CLIENT_SECRET` y `BACKEND_JWT_PUBLIC_KEY` (aunque sea una clave pública, no
   hay razón para commitearla — vive en env vars igual que el resto).
 - Versionado: `semantic-release` con las mismas 3 ramas que el backend (`develop`/`qa`/`master`,
   prerelease en las dos primeras) — mantiene el número de versión del frontend legible junto al

@@ -18,17 +18,17 @@ AUTH-1 slice 6. Contrato: `TekoApp-Backend` (`/auth/login/mfa`, `/auth/mfa*`). F
 
 ### CP-WEB-MFA-002 — El segundo paso usa el desafío de la cookie y no repite tokens
 
-| Campo              | Contenido                                                                                                                                      |
-| ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| ID                 | CP-WEB-MFA-002                                                                                                                                 |
-| Título             | El segundo paso usa el desafío de la cookie y no repite tokens                                                                                 |
-| Tipo / Nivel       | unitaria                                                                                                                                       |
-| Prioridad          | P0                                                                                                                                             |
-| Trazabilidad       | AUTH-1 slice 6                                                                                                                                 |
-| Precondiciones     | Vitest; MSW o `fetch` mockeado, sin backend.                                                                                                   |
-| Pasos              | 1. Enviar un código con la cookie presente.                                                                                                    |
-| Resultado esperado | Llama a `v1/auth/login/mfa` con Basic; entrega las cookies, cuerpo `{login:true}` y borra el desafío.                                          |
-| Automatizado en    | `src/app/api/auth/login/mfa/route.test.ts` — `manda el desafío de la cookie con Basic Auth y entrega las cookies de sesión sin repetir tokens` |
+| Campo              | Contenido                                                                                                                                            |
+| ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ID                 | CP-WEB-MFA-002                                                                                                                                       |
+| Título             | El segundo paso usa el desafío de la cookie y no repite tokens                                                                                       |
+| Tipo / Nivel       | unitaria                                                                                                                                             |
+| Prioridad          | P0                                                                                                                                                   |
+| Trazabilidad       | AUTH-1 slice 6                                                                                                                                       |
+| Precondiciones     | Vitest; MSW o `fetch` mockeado, sin backend.                                                                                                         |
+| Pasos              | 1. Enviar un código con la cookie presente.                                                                                                          |
+| Resultado esperado | Llama a `v1/auth/login/mfa` con el token de cliente; entrega las cookies, cuerpo `{login:true}` y borra el desafío.                                  |
+| Automatizado en    | `src/app/api/auth/login/mfa/route.test.ts` — `manda el desafío de la cookie con token de cliente y entrega las cookies de sesión sin repetir tokens` |
 
 ### CP-WEB-MFA-003 — Sin desafío responde MFA_CHALLENGE_EXPIRED
 
