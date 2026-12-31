@@ -56,11 +56,22 @@ describe('resolveBackendPath', () => {
 });
 
 describe('requiresBasicAuth', () => {
+  it.each([
+    'auth/mfa',
+    'auth/mfa/enroll',
+    'auth/mfa/enroll/confirm',
+    'auth/mfa/disable',
+    'auth/mfa/recovery-codes',
+  ])('la ruta del MFA propio %s usa el Bearer del usuario', (path) => {
+    expect(requiresBasicAuth(path)).toBe(false);
+  });
+
   it('la ruta eliminada auth/verification-status ya no está en la lista', () => {
     expect(requiresBasicAuth('auth/verification-status')).toBe(false);
   });
 
   it.each([
+    'auth/login/mfa',
     'auth/email/verify',
     'auth/email/send-verification',
     'auth/email/send-password-reset',

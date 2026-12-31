@@ -313,6 +313,26 @@
       "label": "Verificación de seguridad",
       "required": "Completá la verificación de seguridad e intentá de nuevo",
       "unavailable": "La verificación de seguridad no está disponible; probá en unos minutos"
+    },
+    "mfa": {
+      "title": "Verificación en dos pasos",
+      "codeHint": "Ingresá el código de 6 dígitos de tu app autenticadora.",
+      "recoveryHint": "Ingresá uno de tus códigos de recuperación. Cada uno sirve una sola vez.",
+      "code": "Código",
+      "recoveryCode": "Código de recuperación",
+      "submit": "Verificar",
+      "submitting": "Verificando...",
+      "useRecovery": "Usar un código de recuperación",
+      "useCode": "Usar el código de la app",
+      "back": "Volver al inicio de sesión",
+      "invalidCode": "El código no es válido. Probá de nuevo.",
+      "expired": "El paso de verificación venció. Ingresá tu contraseña otra vez.",
+      "unavailable": "La verificación en dos pasos no está disponible; probá en unos minutos.",
+      "rateLimited": "Demasiados intentos. Esperá unos minutos y probá de nuevo.",
+      "errors": {
+        "code": "Ingresá los 6 dígitos",
+        "recovery": "Ingresá un código de recuperación"
+      }
     }
   },
   "categories": {
@@ -2552,6 +2572,81 @@
       "approved": "Reembolso aprobado.",
       "rejected": "Solicitud rechazada.",
       "unexpected": "Ocurrió un error. Intentá de nuevo."
+    }
+  },
+  "mfa": {
+    "metaTitle": "Seguridad",
+    "back": "Volver a mi perfil",
+    "title": "Seguridad",
+    "subtitle": "Protegé tu cuenta con un segundo paso al iniciar sesión.",
+    "linkTitle": "Verificación en dos pasos",
+    "linkDescription": "Sumá un código de tu celular al iniciar sesión.",
+    "linkAction": "Administrar",
+    "loading": "Cargando…",
+    "loadError": "No pudimos cargar tu configuración de seguridad",
+    "retry": "Reintentar",
+    "statusTitle": "Verificación en dos pasos",
+    "enabled": "Activada",
+    "disabled": "Desactivada",
+    "disabledHint": "Además de tu contraseña, te vamos a pedir un código de una app autenticadora (Google Authenticator, Microsoft Authenticator u otra).",
+    "enabledSince": "Activada el",
+    "remaining": "{count, plural, =0 {No te quedan códigos de recuperación.} one {Te queda 1 código de recuperación.} other {Te quedan # códigos de recuperación.}}",
+    "password": "Contraseña actual",
+    "code": "Código de la app",
+    "recoveryCode": "Código de recuperación",
+    "useRecovery": "Usar un código de recuperación",
+    "useCode": "Usar el código de la app",
+    "cancel": "Cancelar",
+    "pending": "Procesando…",
+    "enroll": {
+      "action": "Activar",
+      "title": "Activar la verificación en dos pasos",
+      "passwordHint": "Para continuar, confirmá tu contraseña.",
+      "continue": "Continuar",
+      "scanHint": "Escaneá el código QR con tu app autenticadora y escribí el código que te muestre.",
+      "qrAlt": "Código QR para la app autenticadora",
+      "manualHint": "Si no podés escanearlo, cargá esta clave a mano:",
+      "copySecret": "Copiar la clave",
+      "secretCopied": "Clave copiada",
+      "confirm": "Activar verificación"
+    },
+    "codes": {
+      "title": "Guardá tus códigos de recuperación",
+      "warning": "Se muestran solo esta vez. Si perdés el celular, son la única forma de entrar a tu cuenta.",
+      "listLabel": "Códigos de recuperación",
+      "copy": "Copiar",
+      "copied": "Códigos copiados",
+      "download": "Descargar",
+      "confirm": "Ya guardé los códigos en un lugar seguro",
+      "done": "Listo"
+    },
+    "regenerate": {
+      "action": "Generar códigos nuevos",
+      "title": "Generar códigos de recuperación",
+      "hint": "Los códigos anteriores dejan de funcionar.",
+      "confirm": "Generar"
+    },
+    "disable": {
+      "action": "Desactivar",
+      "title": "Desactivar la verificación en dos pasos",
+      "hint": "Tu cuenta va a quedar protegida solo con la contraseña.",
+      "confirm": "Desactivar verificación",
+      "done": "Verificación en dos pasos desactivada"
+    },
+    "errors": {
+      "password": "Ingresá tu contraseña",
+      "code": "Ingresá los 6 dígitos",
+      "recovery": "Ingresá un código de recuperación",
+      "invalidCredentials": "La contraseña o el código no son correctos.",
+      "invalidCode": "El código no es válido. Probá de nuevo.",
+      "alreadyEnabled": "La verificación en dos pasos ya estaba activada.",
+      "notPending": "El alta venció. Volvé a empezar.",
+      "notEnabled": "La verificación en dos pasos ya estaba desactivada.",
+      "unavailable": "La verificación en dos pasos no está disponible; probá en unos minutos.",
+      "tooMany": "Demasiados intentos. Esperá unos minutos y probá de nuevo.",
+      "tooManyMinutes": "Demasiados intentos. Probá de nuevo en {minutes, plural, one {# minuto} other {# minutos}}.",
+      "copy": "No se pudo copiar. Seleccioná el texto y copialo a mano.",
+      "generic": "No se pudo completar la operación. Intentá de nuevo."
     }
   }
 }

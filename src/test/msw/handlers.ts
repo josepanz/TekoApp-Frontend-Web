@@ -5,6 +5,7 @@ import { categoriesHandlers } from './handlers/categories';
 import { countriesHandlers } from './handlers/countries';
 import { legalConsentsHandlers } from './handlers/legal-consents';
 import { locationsHandlers } from './handlers/locations';
+import { mfaHandlers } from './handlers/mfa';
 import { myProfileHandlers } from './handlers/my-profile';
 import { notificationsHandlers } from './handlers/notifications';
 import { paymentsHandlers } from './handlers/payments';
@@ -24,6 +25,7 @@ export const handlers = [
   ...analyticsHandlers,
   ...usersHandlers,
   ...locationsHandlers,
+  ...mfaHandlers,
   ...professionalsHandlers,
   ...servicesHandlers,
   ...paymentsHandlers,

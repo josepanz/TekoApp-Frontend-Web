@@ -5,6 +5,7 @@ import { AlertCircle } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
+import { useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
@@ -16,39 +17,54 @@ import { ApiError } from '@/core/api-client/errors';
 import { getPostLoginPath } from '../api';
 import { CaptchaField } from '../captcha/captcha-field';
 import { captchaErrorKey } from '../captcha/errors';
+import { lockoutMessage } from '../lockout-message';
 import { useCaptcha } from '../captcha/use-captcha';
 import { useLoginMutation } from '../hooks';
 import { loginSchema, type LoginFormValues } from '../schemas';
+import { MfaLoginStep } from './mfa-login-step';
 
 export function LoginForm() {
   const t = useTranslations('auth.login');
+  const tMfa = useTranslations('auth.mfa');
   const tCaptcha = useTranslations('auth.captcha');
   const captcha = useCaptcha('login');
   const router = useRouter();
   const searchParams = useSearchParams();
   const loginMutation = useLoginMutation();
+  const [step, setStep] = useState<'password' | 'mfa'>('password');
+  const [challengeExpired, setChallengeExpired] = useState(false);
 
   const {
     register,
     control,
     handleSubmit,
+    resetField,
     formState: { errors },
   } = useForm<LoginFormValues>({
     resolver: standardSchemaResolver(loginSchema),
     defaultValues: { email: '', password: '', rememberMe: false },
   });
 
+  // `from` (lo agrega proxy.ts) manda; si no hay, aterriza segun el rol.
+  async function enter() {
+    const redirectTo = await getPostLoginPath(searchParams.get('from'));
+    router.push(redirectTo);
+    router.refresh();
+  }
+
   function onSubmit(values: LoginFormValues) {
+    setChallengeExpired(false);
     loginMutation.mutate(
       { values, captchaToken: captcha.takeToken() },
       {
         // El token es de un solo uso: cada intento necesita otro.
         onSettled: captcha.reset,
-        onSuccess: async () => {
-          // `from` (lo agrega proxy.ts) manda; si no hay, aterriza segun el rol.
-          const redirectTo = await getPostLoginPath(searchParams.get('from'));
-          router.push(redirectTo);
-          router.refresh();
+        onSuccess: async (result) => {
+          if (!result.mfaRequired) return enter();
+          // La contraseña no queda en el formulario ni en la mutación mientras se pide el código.
+          resetField('password');
+          loginMutation.reset();
+          setStep('mfa');
         },
       },
     );
@@ -66,18 +82,22 @@ export function LoginForm() {
     if (error.status === 401 && error.errorCode === 'INVALID_CREDENTIALS') {
       return t('invalidCredentials');
     }
-    // Bloqueo temporal por intentos fallidos (429): dice cuánto esperar en vez del mensaje crudo.
-    if (
-      error.status === 429 &&
-      error.errorCode === 'ACCOUNT_TEMPORARILY_LOCKED'
-    ) {
-      const seconds = error.retryAfter;
-      if (seconds === undefined || seconds <= 0) return t('accountLocked');
-      return seconds < 60
-        ? t('accountLockedSeconds', { seconds })
-        : t('accountLockedMinutes', { minutes: Math.ceil(seconds / 60) });
-    }
+    const locked = lockoutMessage(t, error);
+    if (locked) return locked;
     return error.message;
+  }
+
+  if (step === 'mfa') {
+    return (
+      <MfaLoginStep
+        onSuccess={enter}
+        onBack={() => setStep('password')}
+        onExpired={() => {
+          setChallengeExpired(true);
+          setStep('password');
+        }}
+      />
+    );
   }
 
   return (
@@ -86,10 +106,10 @@ export function LoginForm() {
       className="flex w-full max-w-sm flex-col gap-5"
       noValidate
     >
-      {errorMessage && (
+      {(errorMessage || challengeExpired) && (
         <Alert variant="destructive">
           <AlertCircle />
-          <AlertDescription>{errorMessage}</AlertDescription>
+          <AlertDescription>{errorMessage ?? tMfa('expired')}</AlertDescription>
         </Alert>
       )}
 

@@ -17,6 +17,7 @@ test/qa/
     CP-ENUM.md         anti enumeración de cuentas (registro, login y pedidos de link)
     CP-CAP.md          captcha en login, registro y pedidos de correo (unitarias, e2e simulado y visual)
     CP-SES.md          dispositivos y sesiones activas (unitarias y e2e contra el fake-backend)
+    CP-MFA.md          verificación en dos pasos: BFF, login, pantalla de seguridad (unitarias, e2e simulado y visual)
     CP-CAT.md          M2 categorías e2e contra el backend real
     CP-ONB.md          M3 onboarding profesional, uploads e imágenes por presigned (backend real)
     CP-MKT.md          M4 marketplace cliente-profesional, IDOR y contrato de servicios (backend real)

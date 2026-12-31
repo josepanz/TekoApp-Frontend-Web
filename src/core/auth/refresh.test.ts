@@ -231,6 +231,7 @@ describe('fetchWithSession', () => {
 
   it.each([
     'auth/login',
+    'auth/login/mfa',
     'auth/logout',
     'auth/change-password',
     'auth/refresh-token',
@@ -259,6 +260,9 @@ describe('fetchWithSession', () => {
     'auth/sessions',
     'auth/sessions/abc',
     'auth/sessions/revoke-others',
+    'auth/mfa',
+    'auth/mfa/enroll/confirm',
+    'auth/mfa/recovery-codes',
   ])('CP-WEB-AUTH-321: la sesión propia (%s) sí se renueva', async (path) => {
     // Arrange
     fetchMock.mockResolvedValue(refreshOk());

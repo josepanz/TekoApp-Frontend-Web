@@ -63,3 +63,23 @@ export function requestLinkSchema(messages: { email: string }) {
 export type RequestLinkFormValues = z.infer<
   ReturnType<typeof requestLinkSchema>
 >;
+
+/** Segundo factor: código TOTP de 6 dígitos o código de recuperación; mensajes ya traducidos. */
+export function secondFactorSchema(messages: {
+  code: string;
+  recovery: string;
+}) {
+  return {
+    code: z.object({
+      value: z
+        .string()
+        .trim()
+        .regex(/^\d{6}$/, messages.code),
+    }),
+    recovery: z.object({
+      value: z.string().trim().min(1, messages.recovery).max(32),
+    }),
+  };
+}
+
+export type SecondFactorFormValues = { value: string };
