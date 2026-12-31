@@ -4,6 +4,7 @@
 // las mismas rutas/formas de respuesta que usa el proxy BFF. Ver documentation/architecture.md.
 import { createServer } from 'node:http';
 import { handleCaptcha } from './captcha.mjs';
+import { handleMfa, MFA_EMAIL } from './mfa.mjs';
 import {
   FAKE_EMBED_HTML,
   FAKE_EMBED_PATH,
@@ -611,6 +612,21 @@ function sendJson(res, status, body, headers = {}) {
   res.end(JSON.stringify(body));
 }
 
+// Login completado: tokens en cookies, como el backend real.
+function sendSession(res) {
+  sendJson(
+    res,
+    200,
+    { login: true, accessToken: FAKE_ACCESS_TOKEN },
+    {
+      'Set-Cookie': [
+        `accessToken=${FAKE_ACCESS_TOKEN}; Path=/; HttpOnly`,
+        'refreshToken=fake-refresh-token; Path=/; HttpOnly',
+      ],
+    },
+  );
+}
+
 const server = createServer(async (req, res) => {
   const url = new URL(req.url, `http://localhost:${PORT}`);
 
@@ -625,6 +641,8 @@ const server = createServer(async (req, res) => {
   }
 
   if (await handleCaptcha(req, res, url, PORT, readBody, sendJson)) return;
+
+  if (await handleMfa(req, res, url, readBody, sendJson, sendSession)) return;
 
   if (
     req.method === 'POST' &&
@@ -652,17 +670,13 @@ const server = createServer(async (req, res) => {
         },
       });
     }
-    return sendJson(
-      res,
-      200,
-      { login: true, accessToken: FAKE_ACCESS_TOKEN },
-      {
-        'Set-Cookie': [
-          `accessToken=${FAKE_ACCESS_TOKEN}; Path=/; HttpOnly`,
-          'refreshToken=fake-refresh-token; Path=/; HttpOnly',
-        ],
-      },
-    );
+    if (body.email === MFA_EMAIL) {
+      return sendJson(res, 200, {
+        success: true,
+        data: { mfaRequired: true, mfaToken: 'fake-mfa-token' },
+      });
+    }
+    return sendSession(res);
   }
 
   // Rutas públicas de cuenta: 202 uniforme, exista o no el correo.

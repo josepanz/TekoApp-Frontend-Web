@@ -1,5 +1,26 @@
 import type { Page } from '@playwright/test';
 
+const FAKE_BACKEND = `http://127.0.0.1:${process.env.VISUAL_FAKE_BACKEND_PORT ?? 4100}`;
+
+/** Deja el MFA del fake-backend en el estado pedido y vuelve a cargar la pantalla. */
+async function withMfa(page: Page, enabled: boolean) {
+  await page.request.post(`${FAKE_BACKEND}/__test__/mfa`, {
+    data: { enabled },
+  });
+  await page.reload();
+  await page
+    .getByText(enabled ? 'Activada' : 'Desactivada', { exact: true })
+    .waitFor();
+}
+
+async function toMfaQr(page: Page) {
+  await withMfa(page, false);
+  await page.getByRole('button', { name: 'Activar' }).click();
+  await page.getByLabel('Contraseña actual').fill('Sup3rSecreto!');
+  await page.getByRole('button', { name: 'Continuar' }).click();
+  await page.getByTestId('mfa-secret').waitFor();
+}
+
 /** Catálogo de pantallas de la regresión visual (CP-VIS). `name` es el prefijo del archivo de baseline. */
 export interface Screen {
   name: string;
@@ -15,6 +36,42 @@ export interface Screen {
 export const SCREENS: Screen[] = [
   { name: 'login', path: '/login', anonymous: true },
   { name: 'register', path: '/register', anonymous: true },
+  {
+    name: 'login-mfa',
+    path: '/login',
+    anonymous: true,
+    action: async (page) => {
+      await page.getByLabel('Email').fill('mfa@tekoapp.com.py');
+      await page
+        .getByLabel('Contraseña', { exact: true })
+        .fill('Sup3rSecreto!');
+      await page.getByRole('button', { name: 'Ingresar' }).click();
+      await page.getByLabel('Código', { exact: true }).waitFor();
+    },
+  },
+  {
+    name: 'perfil-seguridad',
+    path: '/perfil/seguridad',
+    action: (page) => withMfa(page, false),
+  },
+  {
+    name: 'perfil-seguridad-activada',
+    path: '/perfil/seguridad',
+    action: (page) => withMfa(page, true),
+  },
+  { name: 'perfil-seguridad-qr', path: '/perfil/seguridad', action: toMfaQr },
+  {
+    name: 'perfil-seguridad-codigos',
+    path: '/perfil/seguridad',
+    action: async (page) => {
+      await toMfaQr(page);
+      await page.getByLabel('Código de la app').fill('123456');
+      await page.getByRole('button', { name: 'Activar verificación' }).click();
+      await page
+        .getByRole('list', { name: 'Códigos de recuperación' })
+        .waitFor();
+    },
+  },
   { name: 'home-cliente', path: '/' },
   {
     name: 'perfil-sesiones',
