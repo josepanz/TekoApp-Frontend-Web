@@ -453,3 +453,93 @@ servidor de captcha real).
 | Datos de prueba    | Móvil y escritorio, claro y oscuro (8 baselines)                    |
 | Resultado esperado | Sin diferencias.                                                    |
 | Automatizado en    | `e2e/visual/visual.visual.ts` — `login-captcha`, `register-captcha` |
+
+### CP-WEB-CAP-037 — En modo host la CSP deja cargar el proveedor en la página
+
+| Campo              | Contenido                                                                         |
+| ------------------ | --------------------------------------------------------------------------------- |
+| ID                 | CP-WEB-CAP-037                                                                    |
+| Título             | En modo host la CSP deja cargar el proveedor en la página                         |
+| Tipo / Nivel       | e2e                                                                               |
+| Prioridad          | P0                                                                                |
+| Trazabilidad       | AUTH-1, widget 1.13 (modo host)                                                   |
+| Precondiciones     | Las comunes; `host: true` en el fake-backend                                      |
+| Pasos              | 1. Abrir el login. 2. Ingresar.                                                   |
+| Datos de prueba    | Script de Turnstile sustituido por un doble                                       |
+| Resultado esperado | El proveedor se dibuja en la página, sin violaciones de CSP, y el login funciona. |
+| Automatizado en    | `e2e/captcha.spec.ts` — `CP-WEB-CAP-037`                                          |
+
+### CP-WEB-CAP-050 — Con captcha, el proveedor por defecto entra en script-src y frame-src
+
+| Campo              | Contenido                                                               |
+| ------------------ | ----------------------------------------------------------------------- |
+| ID                 | CP-WEB-CAP-050                                                          |
+| Título             | Con captcha, el proveedor por defecto entra en script-src y frame-src   |
+| Tipo / Nivel       | unitaria                                                                |
+| Prioridad          | P0                                                                      |
+| Trazabilidad       | AUTH-1, widget 1.13 (modo host)                                         |
+| Precondiciones     | Las comunes                                                             |
+| Pasos              | 1. Armar la CSP sin `CAPTCHA_PROVIDER_ORIGINS`.                         |
+| Datos de prueba    | Origen ficticio de guardian                                             |
+| Resultado esperado | `https://challenges.cloudflare.com` solo en `script-src` y `frame-src`. |
+| Automatizado en    | `src/lib/security-headers.test.ts` — `CP-WEB-CAP-050`                   |
+
+### CP-WEB-CAP-051 — Sin captcha no se abre ningún proveedor
+
+| Campo              | Contenido                                             |
+| ------------------ | ----------------------------------------------------- |
+| ID                 | CP-WEB-CAP-051                                        |
+| Título             | Sin captcha no se abre ningún proveedor               |
+| Tipo / Nivel       | unitaria                                              |
+| Prioridad          | P0                                                    |
+| Trazabilidad       | AUTH-1, widget 1.13 (modo host)                       |
+| Precondiciones     | Las comunes                                           |
+| Pasos              | 1. Armar la CSP sin origen de captcha válido.         |
+| Datos de prueba    | Origen vacío o `http` externo                         |
+| Resultado esperado | La CSP no menciona al proveedor.                      |
+| Automatizado en    | `src/lib/security-headers.test.ts` — `CP-WEB-CAP-051` |
+
+### CP-WEB-CAP-052 — CAPTCHA_PROVIDER_ORIGINS reemplaza al valor por defecto
+
+| Campo              | Contenido                                               |
+| ------------------ | ------------------------------------------------------- |
+| ID                 | CP-WEB-CAP-052                                          |
+| Título             | CAPTCHA_PROVIDER_ORIGINS reemplaza al valor por defecto |
+| Tipo / Nivel       | unitaria                                                |
+| Prioridad          | P1                                                      |
+| Trazabilidad       | AUTH-1, widget 1.13 (modo host)                         |
+| Precondiciones     | Las comunes                                             |
+| Pasos              | 1. Armar la CSP con una lista propia.                   |
+| Datos de prueba    | Orígenes de reCAPTCHA y valores inválidos               |
+| Resultado esperado | Entran solo los válidos; sin Turnstile.                 |
+| Automatizado en    | `src/lib/security-headers.test.ts` — `CP-WEB-CAP-052`   |
+
+### CP-WEB-CAP-053 — Validación de CAPTCHA_PROVIDER_ORIGINS
+
+| Campo              | Contenido                                                                   |
+| ------------------ | --------------------------------------------------------------------------- |
+| ID                 | CP-WEB-CAP-053                                                              |
+| Título             | Validación de CAPTCHA_PROVIDER_ORIGINS                                      |
+| Tipo / Nivel       | unitaria                                                                    |
+| Prioridad          | P1                                                                          |
+| Trazabilidad       | AUTH-1, widget 1.13 (modo host)                                             |
+| Precondiciones     | Funciones puras                                                             |
+| Pasos              | 1. Parsear listas vacías, válidas e inválidas.                              |
+| Datos de prueba    | Comodines y `http` externo                                                  |
+| Resultado esperado | Vacío: Turnstile; lo inválido se descarta con aviso, sin volver al default. |
+| Automatizado en    | `src/lib/captcha-frame-origin.test.ts` — `CP-WEB-CAP-053`                   |
+
+### CP-WEB-CAP-054 — proxy.ts pasa los orígenes del proveedor a la CSP
+
+| Campo              | Contenido                                           |
+| ------------------ | --------------------------------------------------- |
+| ID                 | CP-WEB-CAP-054                                      |
+| Título             | proxy.ts pasa los orígenes del proveedor a la CSP   |
+| Tipo / Nivel       | unitaria                                            |
+| Prioridad          | P1                                                  |
+| Trazabilidad       | AUTH-1, widget 1.13 (modo host)                     |
+| Precondiciones     | Variables simuladas                                 |
+| Pasos              | 1. Pedir `/login`.                                  |
+| Datos de prueba    | Origen ficticio                                     |
+| Resultado esperado | El proveedor aparece en `script-src` y `frame-src`. |
+| Automatizado en    | `src/proxy.test.ts` — `CP-WEB-CAP-054`              |

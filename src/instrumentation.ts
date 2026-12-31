@@ -5,7 +5,7 @@ export async function register(): Promise<void> {
   const { logger } = await import('@/core/logging/logger');
   const { gatewayOriginWarnings } =
     await import('@/lib/payment-gateway-origins');
-  const { captchaFrameOriginWarnings } =
+  const { captchaFrameOriginWarnings, captchaProviderOriginWarnings } =
     await import('@/lib/captcha-frame-origin');
   const warnings = [
     ...gatewayOriginWarnings(
@@ -13,6 +13,7 @@ export async function register(): Promise<void> {
       process.env.NODE_ENV === 'production',
     ),
     ...captchaFrameOriginWarnings(process.env.CAPTCHA_FRAME_ORIGIN),
+    ...captchaProviderOriginWarnings(process.env.CAPTCHA_PROVIDER_ORIGINS),
   ];
   for (const warning of warnings) logger.warn(warning);
 }

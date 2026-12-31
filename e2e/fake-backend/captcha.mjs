@@ -4,7 +4,14 @@
 // de la Web tiene que permitirlo de verdad.
 const BASE = '/tekoapp-backend/api/v1';
 
-const DEFAULT_STATE = { mode: 'off', unavailable: false, silent: false };
+const DEFAULT_STATE = {
+  mode: 'off',
+  unavailable: false,
+  silent: false,
+  // `providerRender: "host"`: el iframe le pide el proveedor a la página.
+  host: false,
+};
+const PROVIDER_SCRIPT = 'https://challenges.cloudflare.com/turnstile/v0/api.js';
 let state = { ...DEFAULT_STATE };
 const used = new Set();
 
@@ -19,22 +26,35 @@ function frameHtml() {
 </style></head><body><div role="status" id="box">Captcha simulado</div>
 <script>
   const silent = ${JSON.stringify(state.silent)};
+  const host = ${JSON.stringify(state.host)};
   const q = new URLSearchParams(location.search);
   const parentOrigin = q.get('origin');
   const action = q.get('action') || 'sin-accion';
   if (q.get('theme') === 'dark') document.body.className = 'dark';
   const send = (msg) => parent.postMessage({ ns: 'guardian-captcha', ...msg }, parentOrigin);
+  let issued = 0;
   const issue = () => {
     send({ type: 'token', token: 'fake-captcha-' + action + '-' + crypto.randomUUID(),
            expiresAt: Math.floor(Date.now() / 1000) + 300 });
-    document.getElementById('box').textContent = 'Captcha simulado: verificado';
+    const box = document.getElementById('box');
+    box.dataset.issued = String(++issued);
+    box.textContent = 'Captcha simulado: verificado';
   };
+  let requestId;
+  const askProvider = () => {
+    requestId = crypto.randomUUID();
+    parent.postMessage({ type: 'guardian-captcha:provider-render', id: requestId,
+      provider: 'turnstile', siteKey: 'fake-provider-key',
+      scriptUrl: '${PROVIDER_SCRIPT}', action: 'guardian-captcha' }, parentOrigin);
+  };
+  const start = host ? askProvider : issue;
   addEventListener('message', (e) => {
     if (e.origin !== parentOrigin || e.source !== parent) return;
-    if (!silent && (e.data?.type === 'reset' || e.data?.type === 'refresh')) issue();
+    if (e.data?.type === 'guardian-captcha:provider-token' && e.data.id === requestId) issue();
+    if (!silent && (e.data?.type === 'reset' || e.data?.type === 'refresh')) start();
   });
   send({ type: 'ready' });
-  if (!silent) issue();
+  if (!silent) start();
 </script></body></html>`;
 }
 

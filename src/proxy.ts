@@ -60,6 +60,7 @@ export async function proxy(request: NextRequest): Promise<NextResponse> {
         gatewayOrigins: process.env.PAYMENT_GATEWAY_ORIGINS,
         // En todas las rutas: la navegación en el cliente conserva la CSP del primer documento.
         captchaOrigin: process.env.CAPTCHA_FRAME_ORIGIN,
+        captchaProviderOrigins: process.env.CAPTCHA_PROVIDER_ORIGINS,
       }),
     );
     return response;
