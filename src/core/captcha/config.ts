@@ -8,7 +8,7 @@ import { parseCaptchaFrameOrigin } from '@/lib/captcha-frame-origin';
 import { CAPTCHA_OFF, type CaptchaConfig } from './types';
 
 // Configuración pública del captcha (`GET /v1/auth/captcha-config`), leída en el servidor solo para las
-// pantallas de autenticación (`proxy.ts` no la consulta). Se cachea en memoria unos segundos.
+// pantallas de autenticación y del modo cliente (`proxy.ts` no la consulta). Se cachea en memoria unos segundos.
 
 const DEFAULT_TTL_MS = 30_000;
 // Un fallo se reintenta antes que un éxito.
@@ -21,8 +21,26 @@ const action = (fallback: string) =>
     .regex(/^[a-z][a-z0-9_-]{0,31}$/)
     .catch(fallback);
 
+const modeSchema = z.enum(['off', 'shadow', 'enforce']);
+// Un backend sin `actionModes` no exige captcha en las acciones con sesión.
+const NO_ACTION_MODES = { payment: 'off', service_create: 'off' } as const;
+const DEFAULT_ACTIONS = {
+  login: 'login',
+  register: 'register',
+  reset: 'reset',
+  email: 'email',
+  payment: 'payment',
+  service_create: 'service_create',
+};
+
 const configSchema = z.object({
-  mode: z.enum(['off', 'shadow', 'enforce']),
+  mode: modeSchema,
+  actionModes: z
+    .object({
+      payment: modeSchema.catch('off'),
+      service_create: modeSchema.catch('off'),
+    })
+    .catch(NO_ACTION_MODES),
   siteKey: z.string().min(1).max(128).nullish(),
   issuer: z.string().nullish(),
   actions: z
@@ -31,13 +49,10 @@ const configSchema = z.object({
       register: action('register'),
       reset: action('reset'),
       email: action('email'),
+      payment: action('payment'),
+      service_create: action('service_create'),
     })
-    .catch({
-      login: 'login',
-      register: 'register',
-      reset: 'reset',
-      email: 'email',
-    }),
+    .catch(DEFAULT_ACTIONS),
 });
 
 /** Origen del `issuer`; puede traer ruta. */
@@ -56,8 +71,9 @@ export function parseCaptchaConfig(body: unknown): CaptchaConfig {
       : body;
   const parsed = configSchema.safeParse(data);
   if (!parsed.success) throw new Error('captcha-config con formato inválido');
-  const { mode, siteKey, actions } = parsed.data;
-  if (mode === 'off') return CAPTCHA_OFF;
+  const { mode, actionModes, siteKey, actions } = parsed.data;
+  const modes = [mode, ...Object.values(actionModes)];
+  if (modes.every((value) => value === 'off')) return CAPTCHA_OFF;
   const issuer = originOf(parsed.data.issuer);
   if (!siteKey || !issuer) {
     logger.warn('Captcha activo sin siteKey o issuer utilizable', { mode });
@@ -72,7 +88,7 @@ export function parseCaptchaConfig(body: unknown): CaptchaConfig {
     );
     return CAPTCHA_OFF;
   }
-  return { mode, siteKey, issuer, actions };
+  return { mode, actionModes, siteKey, issuer, actions };
 }
 
 let cached: { value: CaptchaConfig; expiresAt: number } | undefined;

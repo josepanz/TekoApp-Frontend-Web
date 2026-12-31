@@ -708,3 +708,15 @@ servidor de captcha real).
 | Datos de prueba    | Tokens de `tokens.json`                                               |
 | Resultado esperado | El widget recibe `primary` y `radius` derivados de los tokens.        |
 | Automatizado en    | `src/features/auth/captcha/captcha-field.test.tsx` — `CP-WEB-CAP-063` |
+
+## Pago y alta de solicitudes
+
+Acciones con sesión (`payment`, `service_create`): cada una tiene su modo en `actionModes`.
+
+| ID             | Qué verifica                                                              | Prioridad | Automatizado en                                              |
+| -------------- | ------------------------------------------------------------------------- | --------- | ------------------------------------------------------------ |
+| CP-WEB-CAP-064 | Un pago nuevo manda el token en el alta y no en la sesión de checkout     | P0        | `src/features/auth/captcha/captcha-session-actions.test.tsx` |
+| CP-WEB-CAP-065 | Un pago pendiente manda el token al abrir la sesión                       | P0        | `src/features/auth/captcha/captcha-session-actions.test.tsx` |
+| CP-WEB-CAP-066 | Con la acción apagada no hay widget aunque las cuentas lo exijan          | P1        | `src/features/auth/captcha/captcha-session-actions.test.tsx` |
+| CP-WEB-CAP-067 | El alta de la solicitud usa la acción `service_create`                    | P0        | `src/features/auth/captcha/captcha-session-actions.test.tsx` |
+| CP-WEB-CAP-068 | La configuración queda activa si solo una acción con sesión exige captcha | P1        | `src/core/captcha/config.test.ts`                            |

@@ -15,6 +15,11 @@ import {
 import { EmptyState } from '@/components/ui/empty-state';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ApiError } from '@/core/api-client/errors';
+import { captchaModeFor } from '@/core/captcha/types';
+import { useCaptchaConfig } from '@/features/auth/captcha/captcha-context';
+import { CaptchaField } from '@/features/auth/captcha/captcha-field';
+import { captchaErrorKey } from '@/features/auth/captcha/errors';
+import { useCaptcha } from '@/features/auth/captcha/use-captcha';
 import { useClientServiceQuery } from '@/features/my-services/hooks';
 import {
   CouponBox,
@@ -57,6 +62,9 @@ export function CheckoutScreen({
   pollTimeoutMs,
 }: CheckoutScreenProps) {
   const t = useTranslations('checkout');
+  const tCaptcha = useTranslations('auth.captcha');
+  const captcha = useCaptcha('payment');
+  const needsCaptcha = captchaModeFor(useCaptchaConfig(), 'payment') !== 'off';
   const {
     data: service,
     isPending: servicePending,
@@ -175,31 +183,44 @@ export function CheckoutScreen({
     startingRef.current = true;
     setStarting(true);
     setErrorMessage(null);
+    const token = captcha.takeToken();
     try {
       // Reutiliza el pago PENDING del servicio (un solo pago activo por usuario y servicio).
       const fresh = (await refetchPayments()).data ?? [];
       let payment = fresh.find(
         (p) => p.serviceId === service.referenceId && p.status === 'PENDING',
       );
+      const reused = payment !== undefined;
       if (!payment) {
         if (!service.professional) throw new Error(t('errors.noProfessional'));
         payment = await createPayment.mutateAsync({
-          serviceId: service.referenceId,
-          professionalId: service.professional.referenceId,
-          promotionCode: coupon?.code,
-          currencyCode: 'PYG',
-          paymentMethod: 'CREDIT_CARD',
-          paymentProvider: 'DINELCO',
-          isRecurring: false,
+          dto: {
+            serviceId: service.referenceId,
+            professionalId: service.professional.referenceId,
+            promotionCode: coupon?.code,
+            currencyCode: 'PYG',
+            paymentMethod: 'CREDIT_CARD',
+            paymentProvider: 'DINELCO',
+            isRecurring: false,
+          },
+          captchaToken: token,
         });
       }
-      const session = await createSession.mutateAsync(payment.referenceId);
+      const session = await createSession.mutateAsync({
+        paymentId: payment.referenceId,
+        // El token es de un solo uso: con un pago recién creado ya se gastó en el alta.
+        captchaToken: reused ? token : undefined,
+      });
       attemptRef.current += 1;
       setCheckout({ payment, session, attempt: attemptRef.current });
     } catch (error) {
-      setErrorMessage(describeError(error, t));
+      const captchaKey = captchaErrorKey(error);
+      setErrorMessage(
+        captchaKey ? tCaptcha(captchaKey) : describeError(error, t),
+      );
       void refetchPayments();
     } finally {
+      captcha.reset();
       startingRef.current = false;
       setStarting(false);
     }
@@ -254,7 +275,8 @@ export function CheckoutScreen({
               session={checkout.session}
               onRetry={() => {
                 setCheckout(null);
-                void start();
+                // Con captcha no se reintenta solo: hace falta un token nuevo del widget.
+                if (!needsCaptcha) void start();
               }}
               pollIntervalMs={pollIntervalMs}
               pollTimeoutMs={pollTimeoutMs}
@@ -271,6 +293,7 @@ export function CheckoutScreen({
                   {errorMessage}
                 </p>
               )}
+              <CaptchaField captcha={captcha} />
               <Button
                 className="w-fit"
                 disabled={starting || effectiveAmount <= 0}

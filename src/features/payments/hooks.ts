@@ -159,7 +159,13 @@ export function useExportPaymentsMutation() {
 export function useCreatePaymentMutation() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (dto: CreatePaymentDto) => createPayment(dto),
+    mutationFn: ({
+      dto,
+      captchaToken,
+    }: {
+      dto: CreatePaymentDto;
+      captchaToken?: string;
+    }) => createPayment(dto, captchaToken),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: [PAYMENTS_QUERY_KEY] });
     },
@@ -168,7 +174,13 @@ export function useCreatePaymentMutation() {
 
 export function useCreateCheckoutSessionMutation() {
   return useMutation({
-    mutationFn: (paymentId: string) => createCheckoutSession(paymentId),
+    mutationFn: ({
+      paymentId,
+      captchaToken,
+    }: {
+      paymentId: string;
+      captchaToken?: string;
+    }) => createCheckoutSession(paymentId, captchaToken),
   });
 }
 

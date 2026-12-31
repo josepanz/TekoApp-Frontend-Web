@@ -4,6 +4,7 @@ import {
   createServiceRequest,
   getActiveCategories,
   getServiceTypes,
+  type CreateServiceRequest,
 } from './api';
 
 export function useActiveCategoriesQuery() {
@@ -23,7 +24,13 @@ export function useServiceTypesQuery() {
 export function useCreateServiceRequestMutation() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: createServiceRequest,
+    mutationFn: ({
+      dto,
+      captchaToken,
+    }: {
+      dto: CreateServiceRequest;
+      captchaToken?: string;
+    }) => createServiceRequest(dto, captchaToken),
     onSuccess: () => {
       // La home y "Mis servicios" comparten esta caché: sin invalidar, mostrarían la lista vieja.
       void queryClient.invalidateQueries({ queryKey: ['my-client-services'] });
