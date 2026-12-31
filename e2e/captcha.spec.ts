@@ -198,9 +198,20 @@ test.describe('Captcha', () => {
       /script-src [^;]*https:\/\/challenges\.cloudflare\.com/,
     );
 
+    // Con el proveedor en la página, el widget oculta su iframe.
+    const status = page
+      .frameLocator('iframe[title="captcha"]')
+      .getByRole('status', { includeHidden: true });
     await expect(page.getByText('Proveedor simulado')).toBeVisible();
-    await verified(page);
-    await fillLogin(page, 'ana@tekoapp.com.py');
+    await expect(page.locator('iframe[title="captcha"]')).toBeHidden();
+    await expect(status).toHaveAttribute('data-issued', '1');
+    await fillLogin(page, 'fail@tekoapp.com.py');
+    await page.getByRole('button', { name: 'Ingresar' }).click();
+    await expect(page.getByText('Credenciales inválidas')).toBeVisible();
+
+    // El reinicio vuelve a pedir el proveedor y entrega un token nuevo.
+    await expect(status).toHaveAttribute('data-issued', '2');
+    await page.getByLabel('Email').fill('ana@tekoapp.com.py');
     await page.getByRole('button', { name: 'Ingresar' }).click();
 
     await expect(page).toHaveURL('/admin');

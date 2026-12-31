@@ -32,10 +32,13 @@ function frameHtml() {
   const action = q.get('action') || 'sin-accion';
   if (q.get('theme') === 'dark') document.body.className = 'dark';
   const send = (msg) => parent.postMessage({ ns: 'guardian-captcha', ...msg }, parentOrigin);
+  let issued = 0;
   const issue = () => {
     send({ type: 'token', token: 'fake-captcha-' + action + '-' + crypto.randomUUID(),
            expiresAt: Math.floor(Date.now() / 1000) + 300 });
-    document.getElementById('box').textContent = 'Captcha simulado: verificado';
+    const box = document.getElementById('box');
+    box.dataset.issued = String(++issued);
+    box.textContent = 'Captcha simulado: verificado';
   };
   let requestId;
   const askProvider = () => {
