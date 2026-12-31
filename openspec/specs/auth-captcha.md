@@ -1,7 +1,9 @@
 # Captcha en las pantallas públicas de cuenta
 
 AUTH-1 slice 5. Motor: guardian (`@josepanz/guardian-captcha-widget`, adapter `./react`). La Web solo embebe el
-widget; el proveedor externo y el respaldo los resuelve guardian. El backend es quien verifica el token.
+widget; el respaldo lo resuelve guardian. El proveedor externo lo elige guardian y se dibuja dentro de su iframe
+(`providerRender: "frame"`) o en la página de la Web (`"host"`, widget 1.13.0; lo maneja el paquete, sin código
+propio). El backend es quien verifica el token.
 
 ## Contrato
 
@@ -27,8 +29,12 @@ su mensaje.
 - El BFF (`/api/auth/login`, `/api/auth/register` y `/api/backend/*`) reenvía la cabecera.
 - CSP: `CAPTCHA_FRAME_ORIGIN` (variable de la Web, opcional) se agrega a `frame-src` en todas las rutas. Es un
   origen `https` sin ruta (`http` solo en loopback). `proxy.ts` no consulta al backend: un arranque en frío
-  no demora las páginas. El widget corre en un iframe con su propia CSP, así que `script-src` y
-  `connect-src` no cambian.
+  no demora las páginas.
+- CSP en modo `host`: con `CAPTCHA_FRAME_ORIGIN` válido, los orígenes de `CAPTCHA_PROVIDER_ORIGINS` (default
+  `https://challenges.cloudflare.com`) se agregan a `script-src` y `frame-src`. Sin captcha no se abre nada.
+  `connect-src` no cambia (Turnstile y reCAPTCHA no lo necesitan); hCaptcha no está soportado.
+- El iframe de guardian se crea con `referrerpolicy="origin"`: ese atributo prevalece sobre `Referrer-Policy`
+  para su carga y envía solo el origen (nunca la ruta ni el token de `/auth/*`).
 - Si el origen del `issuer` no coincide con `CAPTCHA_FRAME_ORIGIN` (o la variable está vacía), se registra un
   aviso y no se muestra el widget. Con el backend en `enforce`, los envíos se rechazan hasta corregirlo.
 
@@ -41,3 +47,7 @@ su mensaje.
 
 Definir `CAPTCHA_FRAME_ORIGIN` en la Web antes de activar el captcha en el backend. El sitio dado de alta en guardian tiene que incluir el hostname de la Web entre sus `hostnames`; si no, el iframe
 responde 404.
+
+Para el modo `host`, desplegar antes la Web con este widget y después configurar el sitio
+(`widget.providerRender: "host"`): guardian exige entonces que el `hostname` que informa el proveedor sea uno de
+los del sitio. Con un widget anterior a 1.13.0 el iframe informa `provider-host-unavailable`.

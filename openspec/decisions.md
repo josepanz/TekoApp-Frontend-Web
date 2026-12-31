@@ -656,3 +656,12 @@ y `features/notifications/api.ts`.
    2 s). Si ambos no coinciden, el widget no se muestra.
 3. La Web no decide si el captcha es obligatorio: sin configuración legible se muestra apagado y el backend rechaza
    si corresponde.
+
+## 2026-12-30 — Widget de guardian 1.13.0 y proveedor en la página (modo `host`)
+
+1. Se sube el widget a 1.13.0 (versión exacta) para que el sitio pueda usar `providerRender: "host"`. No cambia
+   la integración: el paquete atiende el protocolo `postMessage` y dibuja al proveedor.
+2. La CSP suma los orígenes del proveedor a `script-src` y `frame-src` solo con captcha configurado
+   (`CAPTCHA_PROVIDER_ORIGINS`, default Turnstile). Reemplaza el punto 1 de la decisión anterior en lo referido a
+   `script-src`: en modo `host` el proveedor es un script de terceros que corre en la página de la Web.
+3. La Web no envía `cData`.

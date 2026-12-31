@@ -137,6 +137,22 @@ describe('proxy: captcha', () => {
     fetchSpy.mockRestore();
     vi.unstubAllEnvs();
   });
+
+  it('CP-WEB-CAP-054 agrega CAPTCHA_PROVIDER_ORIGINS a script-src y frame-src', async () => {
+    // Arrange
+    vi.stubEnv('CAPTCHA_FRAME_ORIGIN', 'https://captcha.example.test');
+    vi.stubEnv('CAPTCHA_PROVIDER_ORIGINS', 'https://provider.example.test');
+
+    // Act
+    const csp = (await proxy(makeRequest('/login'))).headers.get(
+      'Content-Security-Policy',
+    );
+
+    // Assert
+    expect(csp).toMatch(/script-src [^;]*https:\/\/provider\.example\.test/);
+    expect(csp).toMatch(/frame-src [^;]*https:\/\/provider\.example\.test/);
+    vi.unstubAllEnvs();
+  });
 });
 
 describe('proxy: renovación del access token al navegar', () => {

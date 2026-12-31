@@ -109,11 +109,64 @@ describe('contentSecurityPolicy', () => {
 
     // Assert
     expect(directives).toContain(
-      "frame-src 'self' https://guardian.example.test",
+      "frame-src 'self' https://guardian.example.test https://challenges.cloudflare.com",
     );
     expect(
       directives.filter((d) => d.includes('guardian.example.test')),
     ).toHaveLength(1);
+  });
+
+  it('CP-WEB-CAP-050 con captcha, el proveedor por defecto entra en script-src y frame-src', () => {
+    // Arrange & Act
+    const directives = contentSecurityPolicy({
+      isDev: false,
+      captchaOrigin: 'https://guardian.example.test',
+    }).split('; ');
+
+    // Assert
+    expect(directives).toContain(
+      "frame-src 'self' https://guardian.example.test https://challenges.cloudflare.com",
+    );
+    expect(directives).toContain(
+      "script-src 'self' 'unsafe-inline' https://maps.googleapis.com https://challenges.cloudflare.com",
+    );
+    expect(
+      directives.filter((d) => d.includes('challenges.cloudflare.com')),
+    ).toHaveLength(2);
+  });
+
+  it.each([undefined, '', 'http://guardian.example.test'])(
+    'CP-WEB-CAP-051 sin captcha (origen %j) no se abre ningún proveedor',
+    (captchaOrigin) => {
+      // Arrange & Act
+      const csp = contentSecurityPolicy({
+        isDev: false,
+        captchaOrigin,
+        captchaProviderOrigins: 'https://challenges.cloudflare.com',
+      });
+
+      // Assert
+      expect(csp).not.toContain('cloudflare');
+    },
+  );
+
+  it('CP-WEB-CAP-052 CAPTCHA_PROVIDER_ORIGINS reemplaza al valor por defecto', () => {
+    // Arrange & Act
+    const directives = contentSecurityPolicy({
+      isDev: false,
+      captchaOrigin: 'https://guardian.example.test',
+      captchaProviderOrigins:
+        'https://www.google.com, https://www.gstatic.com basura https://*.example.test',
+    }).split('; ');
+
+    // Assert
+    const scripts = directives.find((d) => d.startsWith('script-src '));
+    expect(scripts).toBe(
+      "script-src 'self' 'unsafe-inline' https://maps.googleapis.com https://www.google.com https://www.gstatic.com",
+    );
+    expect(directives).toContain(
+      "frame-src 'self' https://guardian.example.test https://www.google.com https://www.gstatic.com",
+    );
   });
 
   it('permite Google Maps (script, conexion, estilos/fuentes y workers blob)', () => {

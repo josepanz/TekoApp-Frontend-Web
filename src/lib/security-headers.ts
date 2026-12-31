@@ -12,9 +12,15 @@
 // - `frame-src` y `form-action` solo permiten los orígenes de `PAYMENT_GATEWAY_ORIGINS` (deben coincidir con
 //   el `checkoutOrigin` que informa el backend) y el origen del backend (donde vive el proveedor fake de
 //   e2e/local). Sin configuración, una pasarela externa queda bloqueada.
-// - El captcha (guardian) corre en un iframe propio: alcanza con `frame-src` hacia `CAPTCHA_FRAME_ORIGIN`; los scripts y las llamadas del widget ocurren dentro de ese iframe, con su propia CSP.
+// - El captcha (guardian) corre en un iframe propio: `frame-src` hacia `CAPTCHA_FRAME_ORIGIN`. Con el sitio en
+//   `providerRender: "host"` el proveedor externo (Turnstile/reCAPTCHA) se dibuja en la página de la Web, así
+//   que sus orígenes (`CAPTCHA_PROVIDER_ORIGINS`) entran en `script-src` y `frame-src`. Solo con captcha
+//   configurado.
 // - No hay endpoint de reportes (`report-uri`/`report-to`) en la Web: nunca existió.
-import { parseCaptchaFrameOrigin } from './captcha-frame-origin';
+import {
+  parseCaptchaFrameOrigin,
+  parseCaptchaProviderOrigins,
+} from './captcha-frame-origin';
 import { parseGatewayOrigins } from './payment-gateway-origins';
 
 export interface HeaderEntry {
@@ -35,6 +41,8 @@ export interface CspOptions {
   gatewayOrigins?: string;
   /** `CAPTCHA_FRAME_ORIGIN`: origen del servidor de captcha. */
   captchaOrigin?: string;
+  /** `CAPTCHA_PROVIDER_ORIGINS`: orígenes del proveedor externo; se ignoran sin `captchaOrigin`. */
+  captchaProviderOrigins?: string;
 }
 
 function parseOrigin(url: string | undefined): URL | null {
@@ -70,6 +78,7 @@ export function contentSecurityPolicy({
   extraImgSrc,
   gatewayOrigins,
   captchaOrigin,
+  captchaProviderOrigins,
 }: CspOptions): string {
   const backend = parseOrigin(backendOrigin);
   const backendSources = backend ? httpAndWsOrigins(backend) : [];
@@ -81,6 +90,9 @@ export function contentSecurityPolicy({
     ...(isDev ? ['http://localhost:*'] : []),
   ];
   const captcha = parseCaptchaFrameOrigin(captchaOrigin);
+  const providers = captcha
+    ? parseCaptchaProviderOrigins(captchaProviderOrigins)
+    : [];
   const directives: Record<string, string[]> = {
     'default-src': ["'self'"],
     'base-uri': ["'self'"],
@@ -103,6 +115,7 @@ export function contentSecurityPolicy({
       "'self'",
       "'unsafe-inline'",
       'https://maps.googleapis.com',
+      ...providers,
       ...(isDev ? ["'unsafe-eval'"] : []),
     ],
     // Google Maps crea workers desde blob:.
@@ -114,7 +127,11 @@ export function contentSecurityPolicy({
       'https://maps.googleapis.com',
       ...(isDev ? ['http://localhost:*', 'ws://localhost:*'] : []),
     ],
-    'frame-src': [...checkoutSources, ...(captcha ? [captcha] : [])],
+    'frame-src': [
+      ...checkoutSources,
+      ...(captcha ? [captcha] : []),
+      ...providers,
+    ],
   };
   return Object.entries(directives)
     .map(([name, values]) => `${name} ${values.join(' ')}`)

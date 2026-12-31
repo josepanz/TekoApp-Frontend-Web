@@ -1,6 +1,6 @@
 /**
  * Suite: captcha en login, registro y pedidos de correo contra el fake-backend (CI).
- * Casos: CP-WEB-CAP-030..036 (ver test/qa/casos/CP-CAP.md)
+ * Casos: CP-WEB-CAP-030..037 (ver test/qa/casos/CP-CAP.md)
  * Tipo: e2e   Prioridad: P0
  * Precondiciones: fake-backend (`e2e/fake-backend/captcha.mjs`) + build de Next. Widget simulado:
  * nunca se usa el guardian real.
@@ -21,7 +21,12 @@ const UNAVAILABLE =
 
 async function captcha(
   request: APIRequestContext,
-  state: { mode: string; unavailable?: boolean; silent?: boolean },
+  state: {
+    mode: string;
+    unavailable?: boolean;
+    silent?: boolean;
+    host?: boolean;
+  },
 ) {
   await request.post(`${FAKE}/__test__/captcha`, { data: state });
 }
@@ -162,5 +167,43 @@ test.describe('Captcha', () => {
         ['serious', 'critical'].includes(v.impact ?? ''),
       ),
     ).toEqual([]);
+  });
+
+  test('CP-WEB-CAP-037 en modo host la CSP deja cargar el proveedor en la página', async ({
+    page,
+    request,
+  }) => {
+    // El script oficial se reemplaza por un doble; la CSP igual se aplica sobre su URL.
+    await page.route(
+      'https://challenges.cloudflare.com/turnstile/v0/api.js*',
+      (route) =>
+        route.fulfill({
+          contentType: 'text/javascript',
+          body: `window.turnstile = { render(slot, o) {
+            slot.textContent = 'Proveedor simulado';
+            setTimeout(() => o.callback('provider-token'), 50);
+            return 'w1';
+          }, remove() {} };`,
+        }),
+    );
+    const violations: string[] = [];
+    page.on('console', (message) => {
+      if (message.text().includes('Content Security Policy')) {
+        violations.push(message.text());
+      }
+    });
+    await captcha(request, { mode: 'enforce', host: true });
+    const response = await page.goto('/login');
+    expect(response?.headers()['content-security-policy']).toMatch(
+      /script-src [^;]*https:\/\/challenges\.cloudflare\.com/,
+    );
+
+    await expect(page.getByText('Proveedor simulado')).toBeVisible();
+    await verified(page);
+    await fillLogin(page, 'ana@tekoapp.com.py');
+    await page.getByRole('button', { name: 'Ingresar' }).click();
+
+    await expect(page).toHaveURL('/admin');
+    expect(violations).toEqual([]);
   });
 });

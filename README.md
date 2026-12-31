@@ -166,6 +166,11 @@ pnpm dev                    # http://localhost:3001
   `frame-src`. Debe coincidir con el `issuer` que informa el backend: vacío o distinto, el widget no se
   muestra (`openspec/specs/auth-captcha.md`). El modo y la sitekey los informa el backend;
   `CAPTCHA_CONFIG_TTL_MS` ajusta su caché.
+- `CAPTCHA_PROVIDER_ORIGINS` (opcional): orígenes https del proveedor externo, separados por comas, para el
+  modo `providerRender: "host"` de guardian (el proveedor se dibuja en la página de la Web). Vacío:
+  `https://challenges.cloudflare.com` (Turnstile). La CSP los agrega a `script-src` y `frame-src` solo con
+  `CAPTCHA_FRAME_ORIGIN` válido. reCAPTCHA necesita `https://www.google.com,https://www.gstatic.com`;
+  hCaptcha no está soportado (pide además `style-src`, `connect-src` y comodines).
 - `PAYMENT_GATEWAY_ORIGINS`: orígenes de la pasarela, separados por comas, que la CSP permite en el
   iframe y el form POST del checkout. **Sin esta variable el checkout de una pasarela externa se
   bloquea.** Si el flujo (por ejemplo 3-D Secure) navega el iframe a otro dominio, agregarlo también.
