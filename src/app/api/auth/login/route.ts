@@ -5,6 +5,8 @@ import { encryptPassword } from '@/core/auth/rsa-encrypt';
 import { resolveBackendPath } from '@/core/api-client/backend-paths';
 import { clientDeviceHeaders } from '@/core/api-client/client-ip';
 import { isBackendEnvelope } from '@/core/api-client/client';
+import { clientBasicAuth, fetchLoginNonce } from '@/core/auth/login-nonce';
+import { mfaChallengeCookie } from '@/core/auth/mfa-challenge';
 import { CAPTCHA_HEADER, captchaHeaders } from '@/core/captcha/header';
 import { logger } from '@/core/logging/logger';
 import {
@@ -21,33 +23,20 @@ const loginSchema = z.object({
   rememberMe: z.boolean().optional(),
 });
 
-// Pide al backend un nonce anti-replay de uso único (TTL corto) y lo devuelve. Se manda
-// DENTRO del payload cifrado (ver más abajo) — el backend lo consume atómicamente antes de
-// validar la contraseña, así que un request de login capturado no puede reenviarse tal cual.
-async function fetchLoginNonce(
-  basicAuth: string,
-  clientHeaders: Record<string, string>,
-): Promise<string> {
-  const response = await fetch(
-    `${env.BACKEND_API_URL}/${resolveBackendPath('auth/nonce')}`,
-    {
-      method: 'POST',
-      headers: { Authorization: `Basic ${basicAuth}`, ...clientHeaders },
-    },
-  );
-
-  if (!response.ok) {
-    throw new Error(
-      `No se pudo obtener el nonce de login (${response.status})`,
-    );
+/** `mfaToken` de un 200 con MFA pendiente; `null` en cualquier otra respuesta. */
+function readMfaToken(responseBody: string): string | null {
+  try {
+    const body: unknown = JSON.parse(responseBody);
+    const data = (isBackendEnvelope(body) ? body.data : body) as {
+      mfaRequired?: unknown;
+      mfaToken?: unknown;
+    };
+    return data.mfaRequired === true && typeof data.mfaToken === 'string'
+      ? data.mfaToken
+      : null;
+  } catch {
+    return null;
   }
-
-  const body: unknown = await response.json();
-  const { nonce } = isBackendEnvelope<{ nonce: string }>(body)
-    ? body.data
-    : (body as { nonce: string });
-
-  return nonce;
 }
 
 export async function POST(request: NextRequest): Promise<Response> {
@@ -78,15 +67,11 @@ export async function POST(request: NextRequest): Promise<Response> {
     rememberMe: Boolean(rememberMe),
   });
 
-  const basicAuth = Buffer.from(
-    `${env.BACKEND_CLIENT_ID}:${env.BACKEND_CLIENT_SECRET}`,
-  ).toString('base64');
-
   const clientHeaders = clientDeviceHeaders(request.headers);
 
   let nonce: string;
   try {
-    nonce = await fetchLoginNonce(basicAuth, clientHeaders);
+    nonce = await fetchLoginNonce(clientHeaders);
   } catch (error) {
     logger.error('No se pudo obtener el nonce de login', {
       requestId,
@@ -111,7 +96,7 @@ export async function POST(request: NextRequest): Promise<Response> {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          Authorization: `Basic ${basicAuth}`,
+          Authorization: clientBasicAuth(),
           ...clientHeaders,
           ...captchaHeaders(request.headers.get(CAPTCHA_HEADER)),
         },
@@ -155,6 +140,16 @@ export async function POST(request: NextRequest): Promise<Response> {
   }
 
   const responseBody = await backendResponse.text();
+
+  // Cuenta con MFA: todavía no hay sesión. El desafío queda en una cookie httpOnly (ver
+  // `core/auth/mfa-challenge.ts`) y al navegador solo le llega que falta el segundo factor.
+  const mfaToken = backendResponse.ok ? readMfaToken(responseBody) : null;
+  if (mfaToken) {
+    const challenge = NextResponse.json({ mfaRequired: true });
+    challenge.headers.append('set-cookie', mfaChallengeCookie(mfaToken));
+    return respond(challenge);
+  }
+
   const response = new Response(responseBody, {
     status: backendResponse.status,
     headers: { 'Content-Type': 'application/json' },

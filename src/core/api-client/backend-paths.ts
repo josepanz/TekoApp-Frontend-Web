@@ -1,6 +1,7 @@
 /** Endpoints del backend que requieren Basic Auth de cliente (no JWT de usuario) — ver architecture.md. */
 const BASIC_AUTH_PATHS = new Set([
   'auth/login',
+  'auth/login/mfa',
   'auth/create-password',
   'auth/forgot-password',
   'auth/refresh-token',

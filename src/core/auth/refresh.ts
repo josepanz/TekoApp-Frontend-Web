@@ -139,7 +139,9 @@ function isRenewable(path: string): boolean {
     path === 'auth/me' ||
     path.startsWith('auth/me/') ||
     path === 'auth/sessions' ||
-    path.startsWith('auth/sessions/')
+    path.startsWith('auth/sessions/') ||
+    path === 'auth/mfa' ||
+    path.startsWith('auth/mfa/')
   );
 }
 
