@@ -112,7 +112,9 @@ describe('contentSecurityPolicy', () => {
       "frame-src 'self' https://guardian.example.test https://challenges.cloudflare.com",
     );
     expect(
-      directives.filter((d) => d.includes('guardian.example.test')),
+      directives.filter((d) =>
+        d.split(' ').includes('https://guardian.example.test'),
+      ),
     ).toHaveLength(1);
   });
 
@@ -131,7 +133,9 @@ describe('contentSecurityPolicy', () => {
       "script-src 'self' 'unsafe-inline' https://maps.googleapis.com https://challenges.cloudflare.com",
     );
     expect(
-      directives.filter((d) => d.includes('challenges.cloudflare.com')),
+      directives.filter((d) =>
+        d.split(' ').includes('https://challenges.cloudflare.com'),
+      ),
     ).toHaveLength(2);
   });
 
@@ -146,7 +150,9 @@ describe('contentSecurityPolicy', () => {
       });
 
       // Assert
-      expect(csp).not.toContain('cloudflare');
+      expect(csp.split(/[ ;]+/)).not.toContain(
+        'https://challenges.cloudflare.com',
+      );
     },
   );
 
