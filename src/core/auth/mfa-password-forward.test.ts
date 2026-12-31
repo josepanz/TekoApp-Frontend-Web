@@ -10,8 +10,6 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 vi.mock('@/core/config/env', () => ({
   env: {
     BACKEND_API_URL: 'http://backend.test/api',
-    BACKEND_CLIENT_ID: 'tekoapp-web',
-    BACKEND_CLIENT_SECRET: 's3cret',
   },
 }));
 vi.mock('@/core/auth/rsa-encrypt', () => ({
@@ -22,6 +20,7 @@ vi.mock('@/core/logging/logger', () => ({
 }));
 
 import { forwardMfaPassword } from './mfa-password-forward';
+import { primeClientTokenCache } from '@/core/api-client/client-token';
 
 const request = (body: object) =>
   new NextRequest('http://localhost:3000/api/auth/mfa/x', {
@@ -34,7 +33,10 @@ const request = (body: object) =>
   });
 
 describe('forwardMfaPassword', () => {
-  beforeEach(() => vi.restoreAllMocks());
+  beforeEach(() => {
+    vi.restoreAllMocks();
+    primeClientTokenCache('m2m-token');
+  });
 
   it('cifra contraseña y nonce como en el login y llama con el Bearer de la sesión', async () => {
     const fetchMock = vi

@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { resolveBackendPath } from '@/core/api-client/backend-paths';
 import { isBackendEnvelope } from '@/core/api-client/client';
 import type { components } from '@/core/api-client/types.generated';
-import { clientIpHeaders } from '@/core/api-client/client-ip';
+import { userClientHeaders } from '@/core/api-client/client-token';
 import { fetchWithSession, SessionSendError } from '@/core/auth/refresh';
 import { env } from '@/core/config/env';
 import { logger } from '@/core/logging/logger';
@@ -20,6 +20,7 @@ import {
 const PROPAGATED_ERRORS: Record<number, string> = {
   401: 'No autenticado',
   429: 'Demasiadas solicitudes',
+  503: 'Servicio de autenticación no disponible. Intentá de nuevo.',
 };
 
 type RealtimeTicketResponse =
@@ -76,14 +77,14 @@ export async function GET(request: NextRequest): Promise<Response> {
         refreshToken,
         headers: request.headers,
       },
-      (token) =>
+      async (token) =>
         fetch(
           `${env.BACKEND_API_URL}/${resolveBackendPath('realtime/ticket')}`,
           {
             method: 'POST',
             headers: {
               Authorization: `Bearer ${token}`,
-              ...clientIpHeaders(request.headers),
+              ...(await userClientHeaders(request.headers)),
             },
             cache: 'no-store',
           },

@@ -5,6 +5,11 @@ import { env } from '@/core/config/env';
 import { encryptPassword } from '@/core/auth/rsa-encrypt';
 import { resolveBackendPath } from '@/core/api-client/backend-paths';
 import { clientIpHeaders } from '@/core/api-client/client-ip';
+import {
+  ClientTokenError,
+  clientUnavailableResponse,
+  fetchAsClient,
+} from '@/core/api-client/client-token';
 import { logger } from '@/core/logging/logger';
 import {
   resolveRequestId,
@@ -64,19 +69,14 @@ export async function forwardLinkPassword(
   }
 
   const target = TARGETS[kind];
-  const basicAuth = Buffer.from(
-    `${env.BACKEND_CLIENT_ID}:${env.BACKEND_CLIENT_SECRET}`,
-  ).toString('base64');
-
   let backendResponse: Response;
   try {
-    backendResponse = await fetch(
+    backendResponse = await fetchAsClient(
       `${env.BACKEND_API_URL}/${resolveBackendPath(target.path)}`,
       {
         method: target.method,
         headers: {
           'Content-Type': 'application/json',
-          Authorization: `Basic ${basicAuth}`,
           ...clientIpHeaders(request.headers),
         },
         body: JSON.stringify(
@@ -90,6 +90,9 @@ export async function forwardLinkPassword(
       kind,
       err: error,
     });
+    if (error instanceof ClientTokenError) {
+      return respond(clientUnavailableResponse());
+    }
     return respond(
       NextResponse.json({ message: 'backend_unreachable' }, { status: 502 }),
     );

@@ -3,7 +3,7 @@
  * Casos: CP-WEB-AUTH-310..314, 321, 330, 340..344 (ver test/qa/casos/CP-AUTH.md)
  * Tipo: unitaria   Prioridad: P0
  * Precondiciones: `fetch` global, `env` y `logger` mockeados; sin backend real.
- * Trazabilidad: contrato `POST /auth/refresh-token` (Basic Auth + cookie `refreshToken`)
+ * Trazabilidad: contrato `POST /auth/refresh-token` (token de cliente + cookie `refreshToken`)
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -17,9 +17,9 @@ vi.mock('@/core/logging/logger', () => ({ logger }));
 vi.mock('@/core/config/env', () => ({
   env: {
     BACKEND_API_URL: 'http://backend.test/api',
-    BACKEND_CLIENT_ID: 'tekoapp-web',
-    BACKEND_CLIENT_SECRET: 's3cret',
-    BFF_FORWARD_SECRET: 'secreto-bff',
+    GUARDIAN_ISSUER: 'http://guardian.test',
+    GUARDIAN_CLIENT_ID: 'tekoapp-web',
+    GUARDIAN_CLIENT_SECRET: 's3cret',
   },
 }));
 
@@ -30,6 +30,10 @@ import {
   refreshSession,
   SessionSendError,
 } from './refresh';
+import {
+  primeClientTokenCache,
+  resetClientTokenCache,
+} from '@/core/api-client/client-token';
 
 const jwt = (secondsLeft: number) =>
   `h.${Buffer.from(JSON.stringify({ exp: Math.floor(Date.now() / 1000) + secondsLeft })).toString('base64url')}.f`;
@@ -70,6 +74,7 @@ describe('fetchWithSession', () => {
   let fetchMock: ReturnType<typeof spyFetch>;
 
   beforeEach(() => {
+    primeClientTokenCache('m2m-token');
     vi.restoreAllMocks();
     vi.useRealTimers();
     clearRefreshRegistry();
@@ -104,9 +109,7 @@ describe('fetchWithSession', () => {
     expect(url).toBe('http://backend.test/api/v1/auth/refresh-token');
     expect(init.method).toBe('POST');
     const headers = new Headers(init.headers);
-    expect(headers.get('authorization')).toBe(
-      `Basic ${Buffer.from('tekoapp-web:s3cret').toString('base64')}`,
-    );
+    expect(headers.get('authorization')).toBe('Bearer m2m-token');
     expect(headers.get('cookie')).toBe('refreshToken=rt-secreto');
     expect(headers.get('x-teko-client-ip')).toBe('203.0.113.7');
     const logged = JSON.stringify(
@@ -281,6 +284,7 @@ describe('refresh con un solo vuelo', () => {
   let fetchMock: ReturnType<typeof vi.fn<typeof fetch>>;
 
   beforeEach(() => {
+    primeClientTokenCache('m2m-token');
     vi.restoreAllMocks();
     vi.useRealTimers();
     clearRefreshRegistry();
@@ -383,8 +387,52 @@ describe('refresh con un solo vuelo', () => {
   });
 });
 
+describe('refresh: cliente del BFF', () => {
+  beforeEach(() => {
+    vi.restoreAllMocks();
+    clearRefreshRegistry();
+    resetClientTokenCache();
+  });
+
+  it('CP-WEB-M2M-012: con el emisor caído responde 503 sin cerrar la sesión', async () => {
+    vi.spyOn(globalThis, 'fetch').mockRejectedValue(new Error('ECONNREFUSED'));
+
+    const { response, setCookies } = await fetchWithSession(
+      { path: 'users', refreshToken: 'r1', headers: incoming },
+      vi.fn(),
+    );
+
+    expect(response.status).toBe(503);
+    expect(setCookies).toEqual([]);
+  });
+
+  it('CP-WEB-M2M-012: un 401 del token de cliente no se toma como refresh vencido', async () => {
+    primeClientTokenCache('m2m-token');
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) =>
+      String(input).endsWith('/oauth2/token')
+        ? Response.json({ access_token: 'otro', expires_in: 900 })
+        : Response.json(
+            {
+              success: false,
+              error: { message: 'Token de cliente inválido o expirado.' },
+            },
+            { status: 401 },
+          ),
+    );
+
+    const result = await refreshSession('r1', incoming);
+
+    expect(result).toEqual({
+      kind: 'unavailable',
+      setCookies: [],
+      clientAuth: true,
+    });
+  });
+});
+
 describe('refresh: dispositivo del navegador', () => {
   beforeEach(() => {
+    primeClientTokenCache('m2m-token');
     vi.restoreAllMocks();
     clearRefreshRegistry();
   });
@@ -397,6 +445,6 @@ describe('refresh: dispositivo del navegador', () => {
     await refreshSession('r1', new Headers({ 'user-agent': 'Mozilla/5.0 x' }));
 
     const init = fetchMock.mock.calls[0]?.[1];
-    expect(init?.headers).toMatchObject({ 'User-Agent': 'Mozilla/5.0 x' });
+    expect(new Headers(init?.headers).get('user-agent')).toBe('Mozilla/5.0 x');
   });
 });

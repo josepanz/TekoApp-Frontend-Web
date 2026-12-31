@@ -9,7 +9,6 @@ vi.mock('next/headers', () => ({
 vi.mock('@/core/config/env', () => ({
   env: {
     BACKEND_API_URL: 'http://backend.test',
-    BFF_FORWARD_SECRET: 'secreto-bff',
   },
 }));
 
@@ -18,14 +17,16 @@ vi.mock('@/core/api-client/backend-paths', () => ({
 }));
 
 import { getSession, SessionUnavailableError } from './session';
+import { primeClientTokenCache } from '@/core/api-client/client-token';
 
 describe('getSession', () => {
   beforeEach(() => {
+    primeClientTokenCache('m2m-token');
     vi.restoreAllMocks();
     mockCookiesGet.mockReturnValue(undefined);
   });
 
-  it('envía la IP real del navegador y la clave del BFF al pedir el scope', async () => {
+  it('envía la IP real del navegador y el token de cliente al pedir el scope', async () => {
     // Arrange
     mockCookiesGet.mockReturnValue({ value: 'token-123' });
     const fetchMock = vi.fn().mockResolvedValue({ ok: false, status: 401 });
@@ -38,7 +39,7 @@ describe('getSession', () => {
     expect(fetchMock.mock.calls[0]?.[1].headers).toEqual({
       Authorization: 'Bearer token-123',
       'X-Teko-Client-Ip': '203.0.113.7',
-      'X-Teko-Bff-Key': 'secreto-bff',
+      'X-Teko-Client-Token': 'm2m-token',
     });
   });
 

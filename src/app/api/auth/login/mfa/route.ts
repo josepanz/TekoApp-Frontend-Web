@@ -3,7 +3,11 @@ import { z } from 'zod';
 import { resolveBackendPath } from '@/core/api-client/backend-paths';
 import { extractErrorInfo } from '@/core/api-client/client';
 import { clientDeviceHeaders } from '@/core/api-client/client-ip';
-import { clientBasicAuth } from '@/core/auth/login-nonce';
+import {
+  ClientTokenError,
+  clientUnavailableResponse,
+  fetchAsClient,
+} from '@/core/api-client/client-token';
 import {
   clearMfaChallengeCookie,
   MFA_CHALLENGE_COOKIE,
@@ -63,13 +67,12 @@ export async function POST(request: NextRequest): Promise<Response> {
 
   let backendResponse: Response;
   try {
-    backendResponse = await fetch(
+    backendResponse = await fetchAsClient(
       `${env.BACKEND_API_URL}/${resolveBackendPath('auth/login/mfa')}`,
       {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          Authorization: clientBasicAuth(),
           ...clientDeviceHeaders(request.headers),
         },
         body: JSON.stringify({ mfaToken, ...parsed.data }),
@@ -80,6 +83,9 @@ export async function POST(request: NextRequest): Promise<Response> {
       requestId,
       err: error,
     });
+    if (error instanceof ClientTokenError) {
+      return respond(clientUnavailableResponse());
+    }
     return respond(
       NextResponse.json({ message: 'backend_unreachable' }, { status: 502 }),
     );

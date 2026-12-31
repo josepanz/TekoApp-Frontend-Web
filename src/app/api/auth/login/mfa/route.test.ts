@@ -10,9 +10,6 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 vi.mock('@/core/config/env', () => ({
   env: {
     BACKEND_API_URL: 'http://backend.test/api',
-    BACKEND_CLIENT_ID: 'tekoapp-web',
-    BACKEND_CLIENT_SECRET: 's3cret',
-    BFF_FORWARD_SECRET: 'secreto-bff',
   },
 }));
 vi.mock('@/core/logging/logger', () => ({
@@ -20,6 +17,7 @@ vi.mock('@/core/logging/logger', () => ({
 }));
 
 import { POST } from './route';
+import { primeClientTokenCache } from '@/core/api-client/client-token';
 
 function request(body: object, cookie = 'mfaChallenge=desafio-1') {
   return new NextRequest('http://localhost:3000/api/auth/login/mfa', {
@@ -39,9 +37,12 @@ const backendError = (errorCode: string) =>
   );
 
 describe('POST /api/auth/login/mfa', () => {
-  beforeEach(() => vi.restoreAllMocks());
+  beforeEach(() => {
+    vi.restoreAllMocks();
+    primeClientTokenCache('m2m-token');
+  });
 
-  it('manda el desafío de la cookie con Basic Auth y entrega las cookies de sesión sin repetir tokens', async () => {
+  it('manda el desafío de la cookie con token de cliente y entrega las cookies de sesión sin repetir tokens', async () => {
     // Arrange
     const backend = new Response(
       JSON.stringify({
@@ -59,7 +60,9 @@ describe('POST /api/auth/login/mfa', () => {
     // Assert
     const [url, init] = fetchMock.mock.calls[0];
     expect(url).toBe('http://backend.test/api/v1/auth/login/mfa');
-    expect(new Headers(init?.headers).get('authorization')).toMatch(/^Basic /);
+    expect(new Headers(init?.headers).get('authorization')).toBe(
+      'Bearer m2m-token',
+    );
     expect(JSON.parse(String(init?.body))).toEqual({
       mfaToken: 'desafio-1',
       code: '123456',

@@ -10,9 +10,6 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 vi.mock('@/core/config/env', () => ({
   env: {
     BACKEND_API_URL: 'http://backend.test/api',
-    BACKEND_CLIENT_ID: 'tekoapp-web',
-    BACKEND_CLIENT_SECRET: 's3cret',
-    BFF_FORWARD_SECRET: 'secreto-bff',
   },
 }));
 vi.mock('@/core/auth/rsa-encrypt', () => ({
@@ -23,11 +20,15 @@ vi.mock('@/core/logging/logger', () => ({
 }));
 
 import { POST } from './route';
+import { primeClientTokenCache } from '@/core/api-client/client-token';
 
 describe('POST /api/auth/register', () => {
-  beforeEach(() => vi.restoreAllMocks());
+  beforeEach(() => {
+    vi.restoreAllMocks();
+    primeClientTokenCache('m2m-token');
+  });
 
-  it('envía la IP real y la clave del BFF, no los X-Teko-* del navegador', async () => {
+  it('envía la IP real y el token de cliente, no los X-Teko-* del navegador', async () => {
     // Arrange
     const fetchMock = vi
       .spyOn(globalThis, 'fetch')
@@ -40,7 +41,7 @@ describe('POST /api/auth/register', () => {
         'content-type': 'application/json',
         'x-forwarded-for': '203.0.113.7',
         'x-teko-client-ip': '1.2.3.4',
-        'x-teko-bff-key': 'inventado',
+        'x-teko-client-token': 'inventado',
       },
       body: JSON.stringify({
         firstName: 'A',
@@ -61,7 +62,7 @@ describe('POST /api/auth/register', () => {
     for (const [, init] of fetchMock.mock.calls) {
       const headers = new Headers(init?.headers);
       expect(headers.get('x-teko-client-ip')).toBe('203.0.113.7');
-      expect(headers.get('x-teko-bff-key')).toBe('secreto-bff');
+      expect(headers.get('authorization')).toBe('Bearer m2m-token');
     }
   });
 

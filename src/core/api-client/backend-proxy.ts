@@ -9,8 +9,14 @@ import {
   deriveSessionId,
   REQUEST_ID_HEADER,
 } from '@/core/logging/request-context';
-import { resolveBackendPath, requiresBasicAuth } from './backend-paths';
+import { resolveBackendPath, requiresClientToken } from './backend-paths';
 import { clientIpHeaders } from './client-ip';
+import {
+  ClientTokenError,
+  clientUnavailableResponse,
+  fetchAsClient,
+  userClientHeaders,
+} from './client-token';
 
 /**
  * Proxy reverso genérico y autenticado hacia TekoApp-Backend. Ver
@@ -19,7 +25,8 @@ import { clientIpHeaders } from './client-ip';
  * Puentea, invisible para el browser:
  * - Bearer vs Cookie: el backend protege rutas leyendo `Authorization: Bearer`, pero él mismo
  *   setea el access token como cookie httpOnly — acá se copia el valor de la cookie al header.
- * - Basic Auth de cliente: inyectado solo en los paths que lo requieren (BASIC_AUTH_PATHS).
+ * - Token de cliente (guardian): va en `Authorization` en las rutas previas a la sesión; en las
+ *   demás solo acompaña a la IP del navegador en `X-Teko-Client-Token` (`client-token.ts`).
  * - Cookies del browser (incluida `refreshToken`) se reenvían tal cual en el header `Cookie`.
  * - Los `Set-Cookie` de la respuesta del backend se reenvían tal cual al browser.
  * - Access ausente, por vencer o rechazado: se renueva con el refresh y se reintenta una vez
@@ -35,7 +42,12 @@ export async function proxyToBackend(
   const backendPath = resolveBackendPath(path);
   const targetUrl = `${env.BACKEND_API_URL}/${backendPath}${request.nextUrl.search}`;
 
-  const headers = new Headers(clientIpHeaders(request.headers));
+  const preSession = requiresClientToken(path);
+  const headers = new Headers(
+    preSession
+      ? clientIpHeaders(request.headers)
+      : await userClientHeaders(request.headers),
+  );
   const contentType = request.headers.get('content-type');
   if (contentType) headers.set('content-type', contentType);
   const accept = request.headers.get('accept');
@@ -50,17 +62,9 @@ export async function proxyToBackend(
   const cookieHeader = request.headers.get('cookie');
   if (cookieHeader) headers.set('cookie', cookieHeader);
 
-  const basicOnly = requiresBasicAuth(path);
-  if (basicOnly) {
-    const basic = Buffer.from(
-      `${env.BACKEND_CLIENT_ID}:${env.BACKEND_CLIENT_SECRET}`,
-    ).toString('base64');
-    headers.set('authorization', `Basic ${basic}`);
-  }
-
-  // Las rutas con Basic Auth no usan el access del usuario: no hay nada que renovar.
+  // Las rutas previas a la sesión no usan el access del usuario: no hay nada que renovar.
   const accessToken = request.cookies.get('accessToken')?.value;
-  const refreshToken = basicOnly
+  const refreshToken = preSession
     ? undefined
     : request.cookies.get('refreshToken')?.value;
 
@@ -68,12 +72,14 @@ export async function proxyToBackend(
     request.method === 'GET' || request.method === 'HEAD';
   let body: BodyInit | null | undefined;
   if (!isBodylessMethod) {
-    body = refreshToken ? await request.arrayBuffer() : request.body;
+    // En memoria cuando puede haber reintento (sesión renovada o token de cliente rechazado).
+    body =
+      preSession || refreshToken ? await request.arrayBuffer() : request.body;
   }
 
   const send = (token: string | undefined): Promise<Response> => {
     const sent = new Headers(headers);
-    if (token && !basicOnly) {
+    if (token && !preSession) {
       sent.set('authorization', `Bearer ${token}`);
       // Tras renovar, la cookie reenviada no debe seguir llevando el access anterior.
       if (cookieHeader && token !== accessToken) {
@@ -86,7 +92,7 @@ export async function proxyToBackend(
         );
       }
     }
-    return fetch(targetUrl, {
+    return (preSession ? fetchAsClient : fetch)(targetUrl, {
       method: request.method,
       headers: sent,
       body,
@@ -104,6 +110,7 @@ export async function proxyToBackend(
       send,
     ));
   } catch (error) {
+    const cause = error instanceof SessionSendError ? error.cause : error;
     // No relanzar: Next lo convertiría en un 500 opaco sin cuerpo, indistinguible para el caller
     // de un backend que respondió mal. Acá el backend directamente no respondió (caído, DNS,
     // timeout) — se lo comunica como un 502 estructurado y parseable por `apiFetch`. El detalle
@@ -115,12 +122,13 @@ export async function proxyToBackend(
       method: request.method,
       path: backendPath,
       durationMs: Date.now() - start,
-      err: error instanceof SessionSendError ? error.cause : error,
+      err: cause,
     });
-    const failure = Response.json(
-      { message: 'backend_unreachable' },
-      { status: 502, headers: { [REQUEST_ID_HEADER]: requestId } },
-    );
+    const failure =
+      cause instanceof ClientTokenError
+        ? clientUnavailableResponse()
+        : Response.json({ message: 'backend_unreachable' }, { status: 502 });
+    failure.headers.set(REQUEST_ID_HEADER, requestId);
     // La sesión pudo haberse rotado antes del fallo: sus cookies tienen que llegar al navegador.
     if (error instanceof SessionSendError) {
       for (const setCookie of error.setCookies) {

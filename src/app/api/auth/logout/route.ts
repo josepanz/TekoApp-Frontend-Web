@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { env } from '@/core/config/env';
 import { resolveBackendPath } from '@/core/api-client/backend-paths';
 import { clientIpHeaders } from '@/core/api-client/client-ip';
+import { fetchAsClient } from '@/core/api-client/client-token';
 import { logger } from '@/core/logging/logger';
 import {
   resolveRequestId,
@@ -9,7 +10,7 @@ import {
   REQUEST_ID_HEADER,
 } from '@/core/logging/request-context';
 
-// Logout: revoca el refresh token en el backend (`POST /auth/logout`: Basic Auth + cookie
+// Logout: revoca el refresh token en el backend (`POST /auth/logout`: token de cliente + cookie
 // `refreshToken`, sin body, 204 idempotente) y limpia las cookies de Web. La limpieza local ocurre
 // SIEMPRE, aunque el backend falle o este caido: el usuario nunca debe quedar "pegado" en sesion.
 export async function POST(request: NextRequest): Promise<Response> {
@@ -19,18 +20,14 @@ export async function POST(request: NextRequest): Promise<Response> {
   const refreshToken = request.cookies.get('refreshToken')?.value;
   let backendStatus: number | undefined;
   try {
-    const basicAuth = Buffer.from(
-      `${env.BACKEND_CLIENT_ID}:${env.BACKEND_CLIENT_SECRET}`,
-    ).toString('base64');
     const headers: Record<string, string> = {
-      Authorization: `Basic ${basicAuth}`,
       ...clientIpHeaders(request.headers),
     };
     // Solo se reenvia la cookie del refresh (no el accessToken ni otras cookies del browser).
     if (refreshToken) {
       headers.Cookie = `refreshToken=${encodeURIComponent(refreshToken)}`;
     }
-    const backendResponse = await fetch(
+    const backendResponse = await fetchAsClient(
       `${env.BACKEND_API_URL}/${resolveBackendPath('auth/logout')}`,
       { method: 'POST', headers },
     );

@@ -2,6 +2,11 @@ import { createHash } from 'node:crypto';
 import { resolveBackendPath } from '@/core/api-client/backend-paths';
 import { isBackendEnvelope } from '@/core/api-client/client';
 import { clientDeviceHeaders } from '@/core/api-client/client-ip';
+import {
+  ClientTokenError,
+  clientUnavailableResponse,
+  fetchAsClient,
+} from '@/core/api-client/client-token';
 import { env } from '@/core/config/env';
 import { logger } from '@/core/logging/logger';
 
@@ -34,7 +39,8 @@ const CLEAR_SESSION_COOKIES = ['accessToken', 'refreshToken'].map(
 export type RefreshResult =
   | { kind: 'ok'; accessToken: string; setCookies: string[] }
   | { kind: 'expired'; setCookies: string[] }
-  | { kind: 'unavailable'; setCookies: string[] };
+  /** `clientAuth`: el BFF no pudo identificarse ante el backend (503, no 502). */
+  | { kind: 'unavailable'; setCookies: string[]; clientAuth?: boolean };
 
 /** Lee solo el `exp` para decidir cuándo renovar; la validez la decide el backend. */
 export function isExpiring(token: string): boolean {
@@ -80,19 +86,14 @@ async function requestRefresh(
   refreshToken: string,
   incoming: Headers,
 ): Promise<RefreshResult> {
-  const basic = Buffer.from(
-    `${env.BACKEND_CLIENT_ID}:${env.BACKEND_CLIENT_SECRET}`,
-  ).toString('base64');
-
   // Si el backend respondió bien pero el cuerpo no llega, sus cookies ya rotaron: no se pierden.
   let rotated: string[] = [];
   try {
-    const response = await fetch(
+    const response = await fetchAsClient(
       `${env.BACKEND_API_URL}/${resolveBackendPath('auth/refresh-token')}`,
       {
         method: 'POST',
         headers: {
-          Authorization: `Basic ${basic}`,
           Cookie: `refreshToken=${encodeURIComponent(refreshToken)}`,
           ...clientDeviceHeaders(incoming),
         },
@@ -122,6 +123,9 @@ async function requestRefresh(
       status: response.status,
     });
   } catch (error) {
+    if (error instanceof ClientTokenError) {
+      return { kind: 'unavailable', setCookies: rotated, clientAuth: true };
+    }
     logger.error('Fallo de conexión con el backend al renovar la sesión', {
       err: error,
     });
@@ -182,11 +186,14 @@ export async function fetchWithSession(
   let token = accessToken;
   let setCookies: string[] = [];
   let attempted = false;
+  let clientAuthFailed = false;
 
   const refresh = async (value: string): Promise<RefreshResult['kind']> => {
     attempted = true;
     const result = await refreshSession(value, headers);
     setCookies = result.setCookies;
+    clientAuthFailed =
+      result.kind === 'unavailable' && Boolean(result.clientAuth);
     if (result.kind === 'ok') token = result.accessToken;
     return result.kind;
   };
@@ -201,10 +208,9 @@ export async function fetchWithSession(
     }
     if (kind === 'unavailable' && !token) {
       return {
-        response: Response.json(
-          { message: 'backend_unreachable' },
-          { status: 502 },
-        ),
+        response: clientAuthFailed
+          ? clientUnavailableResponse()
+          : Response.json({ message: 'backend_unreachable' }, { status: 502 }),
         setCookies,
       };
     }

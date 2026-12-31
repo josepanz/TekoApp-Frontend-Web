@@ -9,7 +9,9 @@ const { loggerErrorMock, loggerInfoMock } = vi.hoisted(() => ({
 vi.mock('@/core/config/env', () => ({
   env: {
     BACKEND_API_URL: 'http://backend.test',
-    BFF_FORWARD_SECRET: 'secreto-bff',
+    GUARDIAN_ISSUER: 'http://guardian.test',
+    GUARDIAN_CLIENT_ID: 'tekoapp-web',
+    GUARDIAN_CLIENT_SECRET: 's3cret',
   },
 }));
 
@@ -24,11 +26,15 @@ vi.mock('@/core/logging/logger', () => ({
 
 vi.mock('@/core/api-client/backend-paths', () => ({
   resolveBackendPath: (path: string) => path,
-  requiresBasicAuth: () => false,
+  requiresClientToken: (path: string) => path.startsWith('auth/email/'),
 }));
 
 import { clearRefreshRegistry } from '@/core/auth/refresh';
 import { proxyToBackend } from './backend-proxy';
+import {
+  primeClientTokenCache,
+  resetClientTokenCache,
+} from '@/core/api-client/client-token';
 
 function makeRequest(path: string): NextRequest {
   return new NextRequest(
@@ -38,6 +44,7 @@ function makeRequest(path: string): NextRequest {
 
 describe('proxyToBackend', () => {
   beforeEach(() => {
+    primeClientTokenCache('m2m-token');
     vi.restoreAllMocks();
     loggerErrorMock.mockClear();
     loggerInfoMock.mockClear();
@@ -97,7 +104,7 @@ describe('proxyToBackend', () => {
     expect(loggerErrorMock).not.toHaveBeenCalled();
   });
 
-  it('envía la IP real del navegador y la clave del BFF, sin copiar los X-Teko-* recibidos', async () => {
+  it('envía la IP real del navegador y el token de cliente, sin copiar los X-Teko-* recibidos', async () => {
     // Arrange
     const fetchMock = vi.fn().mockResolvedValue(new Response(null));
     vi.stubGlobal('fetch', fetchMock);
@@ -105,7 +112,7 @@ describe('proxyToBackend', () => {
       headers: {
         'x-forwarded-for': '203.0.113.7',
         'x-teko-client-ip': '1.2.3.4',
-        'x-teko-bff-key': 'inventado',
+        'x-teko-client-token': 'inventado',
         'x-teko-otro': 'x',
       },
     });
@@ -116,8 +123,58 @@ describe('proxyToBackend', () => {
     // Assert
     const sent = fetchMock.mock.calls[0]?.[1].headers as Headers;
     expect(sent.get('x-teko-client-ip')).toBe('203.0.113.7');
-    expect(sent.get('x-teko-bff-key')).toBe('secreto-bff');
+    expect(sent.get('x-teko-client-token')).toBe('m2m-token');
     expect(sent.has('x-teko-otro')).toBe(false);
+  });
+});
+
+describe('proxyToBackend: rutas previas a la sesión', () => {
+  const PATH = 'auth/email/verify';
+  const post = () =>
+    new NextRequest(`http://localhost:3000/api/backend/${PATH}`, {
+      method: 'POST',
+      headers: {
+        cookie: 'accessToken=jwt-usuario; refreshToken=rt',
+        'x-forwarded-for': '203.0.113.7',
+      },
+      body: '{"token":"t"}',
+    });
+
+  beforeEach(() => {
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
+    loggerErrorMock.mockClear();
+    resetClientTokenCache();
+  });
+
+  it('CP-WEB-M2M-010: manda el token de cliente en Authorization y nunca el JWT del usuario', async () => {
+    primeClientTokenCache('m2m-token');
+    const fetchMock = vi.fn().mockResolvedValue(new Response('{}'));
+    vi.stubGlobal('fetch', fetchMock);
+
+    await proxyToBackend(post(), PATH);
+
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    const sent = fetchMock.mock.calls[0]?.[1].headers as Headers;
+    expect(sent.get('authorization')).toBe('Bearer m2m-token');
+    expect(sent.get('x-teko-client-ip')).toBe('203.0.113.7');
+    expect(sent.has('x-teko-client-token')).toBe(false);
+  });
+
+  it('CP-WEB-M2M-011: con el emisor caído responde 503 sin llamar al backend', async () => {
+    const fetchMock = vi.fn().mockRejectedValue(new Error('ECONNREFUSED'));
+    vi.stubGlobal('fetch', fetchMock);
+
+    const response = await proxyToBackend(post(), PATH);
+
+    expect(response.status).toBe(503);
+    expect(await response.json()).toEqual({
+      message: 'Servicio de autenticación no disponible. Intentá de nuevo.',
+    });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(String(fetchMock.mock.calls[0]?.[0])).toBe(
+      'http://guardian.test/oauth2/token',
+    );
   });
 });
 
@@ -125,6 +182,7 @@ describe('proxyToBackend: renovación del access token', () => {
   const NEW_COOKIE = 'accessToken=nuevo; Path=/; HttpOnly';
 
   beforeEach(() => {
+    primeClientTokenCache('m2m-token');
     vi.restoreAllMocks();
     loggerErrorMock.mockClear();
     clearRefreshRegistry();

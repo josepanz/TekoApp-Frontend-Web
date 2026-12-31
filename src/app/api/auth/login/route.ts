@@ -5,7 +5,12 @@ import { encryptPassword } from '@/core/auth/rsa-encrypt';
 import { resolveBackendPath } from '@/core/api-client/backend-paths';
 import { clientDeviceHeaders } from '@/core/api-client/client-ip';
 import { isBackendEnvelope } from '@/core/api-client/client';
-import { clientBasicAuth, fetchLoginNonce } from '@/core/auth/login-nonce';
+import {
+  ClientTokenError,
+  clientUnavailableResponse,
+  fetchAsClient,
+} from '@/core/api-client/client-token';
+import { fetchLoginNonce } from '@/core/auth/login-nonce';
 import { mfaChallengeCookie } from '@/core/auth/mfa-challenge';
 import { CAPTCHA_HEADER, captchaHeaders } from '@/core/captcha/header';
 import { logger } from '@/core/logging/logger';
@@ -78,6 +83,9 @@ export async function POST(request: NextRequest): Promise<Response> {
       email,
       err: error,
     });
+    if (error instanceof ClientTokenError) {
+      return respond(clientUnavailableResponse());
+    }
     return respond(
       NextResponse.json(
         {
@@ -90,13 +98,12 @@ export async function POST(request: NextRequest): Promise<Response> {
 
   let backendResponse: Response;
   try {
-    backendResponse = await fetch(
+    backendResponse = await fetchAsClient(
       `${env.BACKEND_API_URL}/${resolveBackendPath('auth/login')}`,
       {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          Authorization: clientBasicAuth(),
           ...clientHeaders,
           ...captchaHeaders(request.headers.get(CAPTCHA_HEADER)),
         },
@@ -115,6 +122,9 @@ export async function POST(request: NextRequest): Promise<Response> {
       email,
       err: error,
     });
+    if (error instanceof ClientTokenError) {
+      return respond(clientUnavailableResponse());
+    }
     return respond(
       NextResponse.json(
         {

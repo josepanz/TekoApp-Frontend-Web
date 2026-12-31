@@ -10,9 +10,9 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 vi.mock('@/core/config/env', () => ({
   env: {
     BACKEND_API_URL: 'http://backend.test/api',
-    BACKEND_CLIENT_ID: 'tekoapp-web',
-    BACKEND_CLIENT_SECRET: 's3cret',
-    BFF_FORWARD_SECRET: 'secreto-bff',
+    GUARDIAN_ISSUER: 'http://guardian.test',
+    GUARDIAN_CLIENT_ID: 'tekoapp-web',
+    GUARDIAN_CLIENT_SECRET: 's3cret',
   },
 }));
 vi.mock('@/core/auth/rsa-encrypt', () => ({
@@ -23,11 +23,18 @@ vi.mock('@/core/logging/logger', () => ({
 }));
 
 import { POST } from './route';
+import {
+  primeClientTokenCache,
+  resetClientTokenCache,
+} from '@/core/api-client/client-token';
 
 describe('POST /api/auth/login', () => {
-  beforeEach(() => vi.restoreAllMocks());
+  beforeEach(() => {
+    vi.restoreAllMocks();
+    primeClientTokenCache('m2m-token');
+  });
 
-  it('envía la IP real y la clave del BFF, no los X-Teko-* del navegador', async () => {
+  it('envía la IP real y el token de cliente, no los X-Teko-* del navegador', async () => {
     // Arrange
     const fetchMock = vi
       .spyOn(globalThis, 'fetch')
@@ -40,7 +47,7 @@ describe('POST /api/auth/login', () => {
         'content-type': 'application/json',
         'x-forwarded-for': '203.0.113.7',
         'x-teko-client-ip': '1.2.3.4',
-        'x-teko-bff-key': 'inventado',
+        'x-teko-client-token': 'inventado',
       },
       body: JSON.stringify({ email: 'a@b.com', password: 'x' }),
     });
@@ -53,7 +60,7 @@ describe('POST /api/auth/login', () => {
     for (const [, init] of fetchMock.mock.calls) {
       const headers = new Headers(init?.headers);
       expect(headers.get('x-teko-client-ip')).toBe('203.0.113.7');
-      expect(headers.get('x-teko-bff-key')).toBe('secreto-bff');
+      expect(headers.get('authorization')).toBe('Bearer m2m-token');
     }
   });
 
@@ -111,5 +118,25 @@ describe('POST /api/auth/login', () => {
     expect(cookies[0]).toBe(
       'mfaChallenge=desafio-1; Max-Age=300; Path=/api/auth/login/mfa; HttpOnly; Secure; SameSite=Strict',
     );
+  });
+
+  it('CP-WEB-M2M-013: con el emisor de tokens caído responde 503 y no llama al backend', async () => {
+    // Arrange
+    resetClientTokenCache();
+    const fetchMock = vi
+      .spyOn(globalThis, 'fetch')
+      .mockRejectedValue(new Error('ECONNREFUSED'));
+
+    // Act
+    const response = await POST(
+      new NextRequest('http://localhost:3000/api/auth/login', {
+        method: 'POST',
+        body: JSON.stringify({ email: 'a@b.com', password: 'x' }),
+      }),
+    );
+
+    // Assert
+    expect(response.status).toBe(503);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 });

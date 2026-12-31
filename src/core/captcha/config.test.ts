@@ -9,12 +9,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { server } from '@/test/msw/server';
 import { logger } from '@/core/logging/logger';
 import { getCaptchaConfig, resetCaptchaConfigCache } from './config';
+import { primeClientTokenCache } from '@/core/api-client/client-token';
 
 vi.mock('@/core/config/env', () => ({
   env: {
     BACKEND_API_URL: 'http://backend.test/api',
-    BACKEND_CLIENT_ID: 'tekoapp-web',
-    BACKEND_CLIENT_SECRET: 's3cret',
   },
 }));
 vi.mock('@/core/logging/logger', () => ({
@@ -43,6 +42,7 @@ function backend(body: unknown, status = 200) {
 
 describe('getCaptchaConfig', () => {
   beforeEach(() => {
+    primeClientTokenCache('m2m-token');
     resetCaptchaConfigCache();
     vi.stubEnv('CAPTCHA_FRAME_ORIGIN', 'https://guardian.example.test');
     vi.useFakeTimers({ toFake: ['Date'] });
@@ -71,7 +71,7 @@ describe('getCaptchaConfig', () => {
         email: 'email',
       },
     });
-    expect(calls[0]).toMatch(/^Basic /);
+    expect(calls[0]).toBe('Bearer m2m-token');
   });
 
   it.each([
