@@ -1,6 +1,7 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
 import {
   login,
+  loginWithMfa,
   register,
   requestAccountLink,
   setLinkPassword,
@@ -24,6 +25,10 @@ export function useLoginMutation() {
       captchaToken?: string;
     }) => login(values, captchaToken),
   });
+}
+
+export function useLoginMfaMutation() {
+  return useMutation({ mutationFn: loginWithMfa, gcTime: 0 });
 }
 
 export function useRegisterMutation() {

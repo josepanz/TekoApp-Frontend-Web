@@ -15,9 +15,14 @@ import type {
 export const INVALID_CREDENTIALS_MESSAGE = 'Email o contraseña incorrectos.';
 
 interface LoginResult {
-  login: boolean;
+  login?: boolean;
   accessToken?: string;
+  /** La cuenta tiene MFA: falta el segundo factor y todavía no hay sesión. */
+  mfaRequired?: boolean;
 }
+
+/** Segundo factor: código de la app o código de recuperación, exactamente uno. */
+export type SecondFactor = { code: string } | { recoveryCode: string };
 
 // Pega a /api/auth/login (ruta dedicada, no al proxy genérico /api/backend/*) — ver
 // documentation/architecture.md, esta ruta cifra el password con RSA antes de reenviar al backend.
@@ -143,6 +148,29 @@ export async function setLinkPassword(
   throw new ApiError(
     response.status,
     fieldErrors[0]?.message ?? message,
+    body,
+    errorCode,
+    details,
+    fieldErrors,
+    retryAfter,
+  );
+}
+
+/** Segundo paso del login con MFA. El desafío viaja en una cookie httpOnly que pone el BFF. */
+export async function loginWithMfa(factor: SecondFactor): Promise<void> {
+  const response = await fetch('/api/auth/login/mfa', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(factor),
+  });
+  if (response.ok) return;
+
+  const body: unknown = await response.json().catch(() => null);
+  const { message, errorCode, details, fieldErrors, retryAfter } =
+    extractErrorInfo(body, 'No se pudo iniciar sesión');
+  throw new ApiError(
+    response.status,
+    message,
     body,
     errorCode,
     details,
