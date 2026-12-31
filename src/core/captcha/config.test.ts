@@ -69,9 +69,28 @@ describe('getCaptchaConfig', () => {
         register: 'alta',
         reset: 'reset',
         email: 'email',
+        payment: 'payment',
+        service_create: 'service_create',
       },
+      actionModes: { payment: 'off', service_create: 'off' },
     });
     expect(calls[0]).toBe('Bearer m2m-token');
+  });
+
+  it('CP-WEB-CAP-068 queda activo si solo una acción con sesión exige captcha', async () => {
+    // Arrange
+    backend({
+      ...ACTIVE,
+      mode: 'off',
+      actionModes: { payment: 'enforce', service_create: 'off' },
+    });
+
+    // Act & Assert
+    await expect(getCaptchaConfig()).resolves.toMatchObject({
+      mode: 'off',
+      actionModes: { payment: 'enforce', service_create: 'off' },
+      siteKey: 'gck_publica',
+    });
   });
 
   it.each([

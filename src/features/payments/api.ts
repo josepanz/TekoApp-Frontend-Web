@@ -3,6 +3,7 @@ import {
   downloadFile,
   type DownloadedFile,
 } from '@/core/api-client/client';
+import { captchaHeaders } from '@/core/captcha/header';
 import type { components, operations } from '@/core/api-client/types.generated';
 
 export type Payment = components['schemas']['PaymentDetailResponseDTO'];
@@ -120,9 +121,13 @@ export type PaymentStatusResponse =
 
 // POST /payments — el cliente paga un servicio COMPLETED (409 si no lo está, un solo pago activo por
 // (usuario, servicio)). El pago nace PENDING: la confirmación llega por la pasarela.
-export function createPayment(dto: CreatePaymentDto): Promise<Payment> {
+export function createPayment(
+  dto: CreatePaymentDto,
+  captchaToken?: string,
+): Promise<Payment> {
   return apiFetch<Payment>('payments', {
     method: 'POST',
+    headers: captchaHeaders(captchaToken),
     body: JSON.stringify(dto),
   });
 }
@@ -140,9 +145,14 @@ export function updatePayment(
 
 // POST /payments/:id/checkout-session — crea una sesión NUEVA en cada llamada (el token de
 // integridad no se cachea ni se reutiliza). 409 PAYMENT_NOT_PENDING / 503 PAYMENT_GATEWAY_NOT_CONFIGURED.
-export function createCheckoutSession(id: string): Promise<CheckoutSession> {
+// La primera sesión de un pago recién creado va cubierta por el captcha del alta: sin token.
+export function createCheckoutSession(
+  id: string,
+  captchaToken?: string,
+): Promise<CheckoutSession> {
   return apiFetch<CheckoutSession>(`payments/${id}/checkout-session`, {
     method: 'POST',
+    headers: captchaHeaders(captchaToken),
   });
 }
 

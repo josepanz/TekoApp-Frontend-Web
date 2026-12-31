@@ -8,6 +8,7 @@ import {
   BRAND_PRIMARY_HEX,
   BRAND_RADIUS_PX,
 } from '@/design-system/tokens/brand';
+import { captchaModeFor } from '@/core/captcha/types';
 import { useCaptchaConfig } from './captcha-context';
 import type { CaptchaController } from './use-captcha';
 
@@ -31,7 +32,9 @@ export function CaptchaField({ captcha }: { captcha: CaptchaController }) {
     setToken(undefined);
   }, [locale, setToken]);
 
-  if (config.mode === 'off') return null;
+  if (!('siteKey' in config) || captchaModeFor(config, action) === 'off') {
+    return null;
+  }
 
   return (
     // `color-scheme: normal`: sin esto el navegador pinta un fondo blanco detrás del iframe en tema oscuro.

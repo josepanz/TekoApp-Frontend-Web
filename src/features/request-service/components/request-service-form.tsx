@@ -7,6 +7,7 @@ import { LocateFixed } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
+import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import {
   Card,
@@ -27,6 +28,9 @@ import {
 } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Textarea } from '@/components/ui/textarea';
+import { CaptchaField } from '@/features/auth/captcha/captcha-field';
+import { captchaErrorKey } from '@/features/auth/captcha/errors';
+import { useCaptcha } from '@/features/auth/captcha/use-captcha';
 import { CategoryLabel } from '@/features/categories/components/category-label';
 import { useContentLiabilityGate } from '@/features/legal-consents/use-content-liability-gate';
 import {
@@ -50,6 +54,8 @@ const DEFAULT_LOCATION = { latitude: -25.2637, longitude: -57.5759 };
 
 export function RequestServiceForm() {
   const t = useTranslations('requestService');
+  const tCaptcha = useTranslations('auth.captcha');
+  const captcha = useCaptcha('service_create');
   const router = useRouter();
   const { data: categories, isPending: categoriesPending } =
     useActiveCategoriesQuery();
@@ -98,14 +104,22 @@ export function RequestServiceForm() {
   function onSubmit(values: RequestServiceFormValues) {
     const submit = () =>
       createMutation.mutate(
-        { ...values },
+        { dto: { ...values }, captchaToken: captcha.takeToken() },
         {
+          // El token es de un solo uso: cada intento necesita otro.
+          onSettled: captcha.reset,
           onSuccess: () => router.push('/mis-servicios'),
-          onError: (error) =>
+          onError: (error) => {
+            const captchaKey = captchaErrorKey(error);
+            if (captchaKey) {
+              toast.error(tCaptcha(captchaKey));
+              return;
+            }
             void gate.handleError(
               error,
               'No se pudo enviar la solicitud. Intentá de nuevo.',
-            ),
+            );
+          },
         },
       );
     void gate.guard(submit);
@@ -344,6 +358,8 @@ export function RequestServiceForm() {
           />
         </CardContent>
       </Card>
+
+      <CaptchaField captcha={captcha} />
 
       <Button type="submit" size="lg" disabled={createMutation.isPending}>
         {createMutation.isPending ? t('form.submitting') : t('form.submit')}

@@ -1,4 +1,4 @@
-# Captcha en las pantallas públicas de cuenta
+# Captcha en las pantallas de cuenta, pago y solicitudes
 
 AUTH-1 slice 5. Motor: guardian (`@josepanz/guardian-captcha-widget`, adapter `./react`). La Web solo embebe el
 widget; el respaldo lo resuelve guardian. El proveedor externo lo elige guardian y se dibuja dentro de su iframe
@@ -41,6 +41,13 @@ su mensaje.
   para su carga y envía solo el origen (nunca la ruta ni el token de `/auth/*`).
 - Si el origen del `issuer` no coincide con `CAPTCHA_FRAME_ORIGIN` (o la variable está vacía), se registra un
   aviso y no se muestra el widget. Con el backend en `enforce`, los envíos se rechazan hasta corregirlo.
+
+## Pago y alta de solicitudes
+
+- `actionModes.payment` y `actionModes.service_create` rigen esas acciones; sin `actionModes`, apagadas.
+- El modo cliente lee la configuración en `app/(client)/layout.tsx`.
+- Pagar: el token va en `POST /payments`, que cubre la primera sesión de checkout; con un pago pendiente
+  va en `checkout-session`. Con captcha activo, el reintento no inicia solo.
 
 ## Fuera de alcance
 
