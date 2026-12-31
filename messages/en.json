@@ -1881,14 +1881,43 @@
   "globalSearch": {
     "trigger": "Global search",
     "title": "Search",
-    "description": "Search a user or a professional by name. Ctrl/Cmd+K opens this from any screen.",
-    "placeholder": "Search by name...",
-    "minLength": "Type at least 2 characters.",
+    "description": "Search screens, actions, users or professionals. Press Ctrl/Cmd+K to open this from any admin screen.",
+    "placeholder": "Search screens, actions or people...",
+    "listLabel": "Results",
+    "minLength": "Type at least 2 characters to search people.",
     "empty": "No results for \"{query}\".",
-    "partialError": "One of the searches couldn't complete (a permission may be missing) — showing the results that are available.",
-    "type": {
-      "user": "User",
-      "professional": "Professional"
+    "resultCount": "{count, plural, =0 {No results} one {# result} other {# results}}",
+    "groups": {
+      "recent": "Recent",
+      "screens": "Screens",
+      "actions": "Actions",
+      "users": "Users",
+      "professionals": "Professionals"
+    },
+    "status": {
+      "loading": "Searching...",
+      "empty": "No matches.",
+      "error": "This search could not be completed."
+    },
+    "screens": {
+      "manualRefunds": "Manual refunds",
+      "profile": "My profile",
+      "security": "Account security",
+      "sessions": "Devices and sessions",
+      "privacy": "Privacy policy",
+      "paymentMethods": "Payment methods",
+      "apply": "Apply as a professional"
+    },
+    "actions": {
+      "createCategory": "Create category",
+      "createMaterial": "Create catalog material",
+      "createDocumentType": "Create document type",
+      "createLegalVersion": "Create legal document version",
+      "reviewRefunds": "Review refund requests",
+      "themeDark": "Switch to dark theme",
+      "themeLight": "Switch to light theme",
+      "language": "Change language to {language}",
+      "signOut": "Sign out"
     }
   },
   "legalConsents": {

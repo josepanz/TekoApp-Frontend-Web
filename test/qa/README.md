@@ -15,6 +15,7 @@ test/qa/
     CP-E2E.md          los 14 casos Playwright contra el fake-backend
     CP-AUTH.md         login/logout/errores (unitarias) y M1 e2e contra el backend real
     CP-ENUM.md         anti enumeración de cuentas (registro, login y pedidos de link)
+    CP-PAL.md          paleta de búsqueda del panel (unitarias y e2e contra el fake-backend)
     CP-LEG.md          página pública /privacidad (unitarias y e2e contra el fake-backend)
     CP-CAP.md          captcha en login, registro y pedidos de correo (unitarias, e2e simulado y visual)
     CP-SES.md          dispositivos y sesiones activas (unitarias y e2e contra el fake-backend)

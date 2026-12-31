@@ -29,6 +29,7 @@ export type GetProfessionalsParams = NonNullable<
 
 export function getProfessionals(
   params: GetProfessionalsParams = {},
+  init?: RequestInit,
 ): Promise<ProfessionalsListResponse> {
   const query = new URLSearchParams();
   Object.entries(params).forEach(([key, value]) => {
@@ -39,6 +40,7 @@ export function getProfessionals(
   const queryString = query.toString();
   return apiFetch<ProfessionalsListResponse>(
     `professionals${queryString ? `?${queryString}` : ''}`,
+    init,
   );
 }
 
