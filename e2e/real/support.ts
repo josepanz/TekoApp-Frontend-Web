@@ -7,8 +7,10 @@ import {
   type Locator,
   type Page,
 } from '@playwright/test';
-import { existsSync, readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
+import {
+  clientToken,
+  readGuardianClient,
+} from '../../scripts/e2e-real/guardian.mjs';
 import { captureScreen } from './support/screens';
 
 export { captureScreen };
@@ -31,25 +33,9 @@ export const USERS = {
 } as const;
 export type UserKey = keyof typeof USERS;
 
-/** Secret Basic Auth del cliente `tekoapp-web` de ESTA corrida del backend (nunca hardcodeado). */
-export function readWebClientSecret(): string {
-  if (process.env.E2E_BACKEND_CLIENT_SECRET)
-    return process.env.E2E_BACKEND_CLIENT_SECRET;
-  const dir = resolve(
-    process.env.E2E_BACKEND_DIR ??
-      resolve(process.cwd(), '..', 'TekoApp-Backend'),
-  );
-  const file = resolve(dir, '.env.e2e');
-  if (!existsSync(file)) throw new Error(`No existe ${file}`);
-  const line = readFileSync(file, 'utf8')
-    .split(/\r?\n/)
-    .find((l) => l.startsWith('WEB_CLIENT_SECRET='));
-  if (!line) throw new Error(`WEB_CLIENT_SECRET ausente en ${file}`);
-  return line.slice('WEB_CLIENT_SECRET='.length).trim();
-}
-
-export function backendBasicAuth(): string {
-  return `Basic ${Buffer.from(`tekoapp-web:${readWebClientSecret()}`).toString('base64')}`;
+/** `Authorization` del cliente de maquina del BFF contra el backend real (guardian local). */
+export async function backendClientAuth(): Promise<string> {
+  return `Bearer ${await clientToken(readGuardianClient())}`;
 }
 
 /** Aterrizaje por rol despues del login (sin `from`): admin -> /admin, compliance -> su primera
