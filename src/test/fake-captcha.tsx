@@ -15,12 +15,18 @@ export const fakeCaptcha = {
   resets: 0,
   /** `false`: el widget nunca entrega token (servidor caído, persona sin resolverlo). */
   issuesTokens: true,
+  /** Últimas props recibidas y cantidad de montajes del widget. */
+  props: undefined as FakeProps | undefined,
+  mounts: 0,
 };
 
 interface FakeProps {
   action?: string;
   theme?: string;
   locale?: string;
+  size?: string;
+  providerSize?: string;
+  onExpired?: () => void;
   onToken?: (token: string) => void;
 }
 
@@ -29,6 +35,11 @@ export const GuardianCaptcha = forwardRef<{ reset: () => void }, FakeProps>(
     const [serial, setSerial] = useState(1);
     const onToken = useRef(props.onToken);
     onToken.current = props.onToken;
+
+    fakeCaptcha.props = props;
+    useEffect(() => {
+      fakeCaptcha.mounts += 1;
+    }, []);
 
     useImperativeHandle(
       ref,

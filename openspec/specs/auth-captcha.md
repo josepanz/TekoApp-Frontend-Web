@@ -2,8 +2,8 @@
 
 AUTH-1 slice 5. Motor: guardian (`@josepanz/guardian-captcha-widget`, adapter `./react`). La Web solo embebe el
 widget; el respaldo lo resuelve guardian. El proveedor externo lo elige guardian y se dibuja dentro de su iframe
-(`providerRender: "frame"`) o en la página de la Web (`"host"`, widget 1.13.0; lo maneja el paquete, sin código
-propio). El backend es quien verifica el token.
+(`providerRender: "frame"`) o en la página de la Web (`"host"`, widget 1.13.0 o superior; lo maneja el paquete,
+sin código propio). El backend es quien verifica el token.
 
 ## Contrato
 
@@ -24,6 +24,10 @@ su mensaje.
 - La configuración se lee en el servidor, solo para las pantallas de autenticación (Basic Auth de cliente), y se cachea 30 s (`CAPTCHA_CONFIG_TTL_MS`). Si
   falla se conserva el último valor; sin valor previo, apagado. La Web nunca bloquea por su cuenta.
 - `off`: no se renderiza nada ni se envía cabecera. `shadow` y `enforce` se ven igual en la Web.
+- Apariencia (widget 1.14.0): tema resuelto del selector de la app (no el del sistema operativo), idioma de la
+  app y, en modo `host`, proveedor a lo ancho del formulario (`providerSize="flexible"`). Cambiar el tema no
+  remonta el widget (`setTheme`); si el proveedor ya había dado el token, se descarta y se verifica de nuevo.
+  Cambiar el idioma remonta el widget y descarta el token.
 - El token es de un solo uso: se consume al enviar y el widget se reinicia después de cada intento.
 - Enviar antes de tener token no se bloquea: responde el backend.
 - El BFF (`/api/auth/login`, `/api/auth/register` y `/api/backend/*`) reenvía la cabecera.

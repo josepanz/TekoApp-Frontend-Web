@@ -665,3 +665,9 @@ y `features/notifications/api.ts`.
    (`CAPTCHA_PROVIDER_ORIGINS`, default Turnstile). Reemplaza el punto 1 de la decisión anterior en lo referido a
    `script-src`: en modo `host` el proveedor es un script de terceros que corre en la página de la Web.
 3. La Web no envía `cData`.
+
+## 2026-12-31 — Widget de guardian 1.14.0: apariencia del proveedor en modo `host`
+
+1. El proveedor se pide con `providerSize="flexible"`; tema e idioma salen de la app.
+2. El cambio de tema ya no descarta el token en la Web: lo decide el widget (`onExpired`), porque dentro del
+   iframe el token sigue siendo válido.
