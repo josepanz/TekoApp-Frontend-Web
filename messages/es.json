@@ -1881,14 +1881,43 @@
   "globalSearch": {
     "trigger": "Búsqueda global",
     "title": "Buscar",
-    "description": "Buscá un usuario o un profesional por nombre. Ctrl/Cmd+K para abrir esto desde cualquier pantalla.",
-    "placeholder": "Buscar por nombre...",
-    "minLength": "Escribí al menos 2 caracteres.",
+    "description": "Buscá pantallas, acciones, usuarios o profesionales. Ctrl/Cmd+K para abrir esto desde cualquier pantalla del panel.",
+    "placeholder": "Buscar pantallas, acciones o personas...",
+    "listLabel": "Resultados",
+    "minLength": "Escribí al menos 2 caracteres para buscar personas.",
     "empty": "Sin resultados para \"{query}\".",
-    "partialError": "No se pudo completar una de las búsquedas (puede faltar un permiso) — se muestran los resultados disponibles.",
-    "type": {
-      "user": "Usuario",
-      "professional": "Profesional"
+    "resultCount": "{count, plural, =0 {Sin resultados} one {# resultado} other {# resultados}}",
+    "groups": {
+      "recent": "Recientes",
+      "screens": "Pantallas",
+      "actions": "Acciones",
+      "users": "Usuarios",
+      "professionals": "Profesionales"
+    },
+    "status": {
+      "loading": "Buscando...",
+      "empty": "Sin coincidencias.",
+      "error": "No se pudo completar esta búsqueda."
+    },
+    "screens": {
+      "manualRefunds": "Reembolsos manuales",
+      "profile": "Mi perfil",
+      "security": "Seguridad de la cuenta",
+      "sessions": "Dispositivos y sesiones",
+      "privacy": "Política de privacidad",
+      "paymentMethods": "Métodos de pago",
+      "apply": "Postularme como profesional"
+    },
+    "actions": {
+      "createCategory": "Crear categoría",
+      "createMaterial": "Crear material del catálogo",
+      "createDocumentType": "Crear tipo de documento",
+      "createLegalVersion": "Crear versión de documento legal",
+      "reviewRefunds": "Revisar solicitudes de reembolso",
+      "themeDark": "Cambiar a tema oscuro",
+      "themeLight": "Cambiar a tema claro",
+      "language": "Cambiar idioma a {language}",
+      "signOut": "Cerrar sesión"
     }
   },
   "legalConsents": {

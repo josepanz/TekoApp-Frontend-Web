@@ -34,6 +34,8 @@ export default async function AdminLayout({
           userEmail={session.email}
           userAvatarUrl={session.avatarUrl}
           variant="admin"
+          permissions={session.permissions}
+          userKey={session.referenceId}
         />
         <main className="flex flex-1 flex-col gap-4 p-4 md:p-6">
           {children}
