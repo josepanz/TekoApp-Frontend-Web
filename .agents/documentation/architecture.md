@@ -45,8 +45,9 @@ Rutas previas a la sesión (`core/api-client/backend-paths.ts`), todas bajo `/au
 
 - `POST {GUARDIAN_ISSUER}/oauth2/token` con Basic (id y secreto), `grant_type=client_credentials`, scope y
   audiencia. Se cachea en memoria hasta 30 s antes de vencer, con un solo pedido en curso.
-- Si el backend rechaza el token (401 con el mensaje de `ClientAuthGuard`), se descarta y se reintenta una
+- Si el backend rechaza el token (401 `CLIENT_UNAUTHORIZED`), se descarta y se reintenta una
   vez. Un 401 del usuario (credenciales, refresh vencido) nunca se reintenta.
+- 403 `CLIENT_SCOPE_MISSING` y 503 `CLIENT_AUTH_UNAVAILABLE` se responden como 503 al navegador.
 - Sin token, las rutas previas a la sesión responden 503. Las de usuario siguen, sin informar la IP.
 - La IP sale en `X-Teko-Client-Ip`; el backend la acepta solo si el token trae `tekoapp:ip.forward`.
 

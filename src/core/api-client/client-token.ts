@@ -138,32 +138,25 @@ export function getClientToken(): Promise<string> {
   return state.pending;
 }
 
-// Mensajes con los que `ClientAuthGuard` del backend rechaza a la APLICACIÓN (es/en). Sirven para no
-// confundirlos con un 401 del usuario (credenciales, refresh vencido), que no se reintenta.
-const TOKEN_REJECTED = new Set([
-  'Token de cliente inválido o expirado.',
-  'Invalid or expired client token.',
-  'Falta la identificación de la aplicación cliente.',
-  'Client application identification is required.',
-]);
-const SCOPE_REJECTED = new Set([
-  'La aplicación cliente no tiene permiso para esta operación.',
-  'The client application is not allowed to perform this operation.',
-]);
+// Códigos con los que el backend rechaza a la APLICACIÓN. Cualquier otro 401/403/503 es del usuario o
+// del endpoint (credenciales, refresh vencido...) y no se reintenta.
+const CLIENT_REJECTIONS = {
+  401: 'CLIENT_UNAUTHORIZED',
+  403: 'CLIENT_SCOPE_MISSING',
+  503: 'CLIENT_AUTH_UNAVAILABLE',
+} as const;
 
-async function rejectionOf(
-  response: Response,
-): Promise<'token' | 'scope' | null> {
-  if (response.status !== 401 && response.status !== 403) return null;
+type Rejection = (typeof CLIENT_REJECTIONS)[keyof typeof CLIENT_REJECTIONS];
+
+async function rejectionOf(response: Response): Promise<Rejection | null> {
+  const expected =
+    CLIENT_REJECTIONS[response.status as keyof typeof CLIENT_REJECTIONS];
+  if (!expected) return null;
   const body: unknown = await response
     .clone()
     .json()
     .catch(() => null);
-  const { message } = extractErrorInfo(body, '');
-  if (response.status === 401) {
-    return TOKEN_REJECTED.has(message) ? 'token' : null;
-  }
-  return SCOPE_REJECTED.has(message) ? 'scope' : null;
+  return extractErrorInfo(body, '').errorCode === expected ? expected : null;
 }
 
 /**
@@ -184,7 +177,7 @@ export async function fetchAsClient(
   let token = await getClientToken();
   let response = await send(token);
   let rejection = await rejectionOf(response);
-  if (rejection === 'token') {
+  if (rejection === 'CLIENT_UNAUTHORIZED') {
     // Otro pedido pudo haberlo renovado ya: solo se descarta si sigue siendo el rechazado.
     if (state.cached?.token === token) state.cached = undefined;
     token = await getClientToken();

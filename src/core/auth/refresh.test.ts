@@ -414,7 +414,7 @@ describe('refresh: cliente del BFF', () => {
         : Response.json(
             {
               success: false,
-              error: { message: 'Token de cliente inválido o expirado.' },
+              error: { errorCode: 'CLIENT_UNAUTHORIZED' },
             },
             { status: 401 },
           ),

@@ -35,9 +35,9 @@ const BACKEND_URL = 'http://backend.test/api/v1/auth/login';
 const issued = (token: string, expiresIn: number | undefined = 900) =>
   Response.json({ access_token: token, expires_in: expiresIn });
 
-const rejected = (status: number, message: string) =>
+const rejected = (status: number, errorCode: string) =>
   Response.json(
-    { success: false, error: { code: status, message } },
+    { success: false, error: { code: status, message: 'x', errorCode } },
     { status },
   );
 
@@ -161,10 +161,7 @@ describe('fetchAsClient', () => {
   it('CP-WEB-M2M-005: ante un token rechazado lo renueva y reintenta una vez con el mismo body', async () => {
     const fetchMock = mockFetch(
       [() => issued('viejo'), () => issued('nuevo')],
-      [
-        () => rejected(401, 'Token de cliente inválido o expirado.'),
-        () => new Response('ok'),
-      ],
+      [() => rejected(401, 'CLIENT_UNAUTHORIZED'), () => new Response('ok')],
     );
 
     const response = await fetchAsClient(BACKEND_URL, {
@@ -181,14 +178,15 @@ describe('fetchAsClient', () => {
   });
 
   it.each([
-    [401, 'Invalid or expired client token.', 2],
-    [403, 'La aplicación cliente no tiene permiso para esta operación.', 1],
+    [401, 'CLIENT_UNAUTHORIZED', 2],
+    [403, 'CLIENT_SCOPE_MISSING', 1],
+    [503, 'CLIENT_AUTH_UNAVAILABLE', 1],
   ])(
     'CP-WEB-M2M-006: un %s persistente del cliente lanza ClientTokenError',
-    async (status, message, calls) => {
+    async (status, errorCode, calls) => {
       const fetchMock = mockFetch(
         [() => issued('t1')],
-        [() => rejected(status, message)],
+        [() => rejected(status, errorCode)],
       );
 
       await expect(fetchAsClient(BACKEND_URL, {})).rejects.toBeInstanceOf(
@@ -202,14 +200,14 @@ describe('fetchAsClient', () => {
   it('CP-WEB-M2M-007: un 401 del usuario (credenciales) no se reintenta ni descarta el token', async () => {
     const fetchMock = mockFetch(
       [() => issued('t1')],
-      [() => rejected(401, 'Credenciales inválidas')],
+      [() => rejected(401, 'INVALID_CREDENTIALS')],
     );
 
     const response = await fetchAsClient(BACKEND_URL, { method: 'POST' });
 
     expect(response.status).toBe(401);
     expect(await response.json()).toMatchObject({
-      error: { message: 'Credenciales inválidas' },
+      error: { errorCode: 'INVALID_CREDENTIALS' },
     });
     expect(callsTo(fetchMock, BACKEND_URL)).toHaveLength(1);
     await fetchAsClient(BACKEND_URL, {});

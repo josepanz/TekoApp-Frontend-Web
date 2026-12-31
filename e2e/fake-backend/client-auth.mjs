@@ -70,7 +70,11 @@ export async function handleClientAuth(req, res, url, sendJson) {
     if (!token || !issued.has(token)) {
       sendJson(res, 401, {
         success: false,
-        error: { code: 401, message: 'Token de cliente inválido o expirado.' },
+        error: {
+          code: 401,
+          message: 'Token de cliente inválido o expirado.',
+          errorCode: 'CLIENT_UNAUTHORIZED',
+        },
       });
       return true;
     }

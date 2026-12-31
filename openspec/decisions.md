@@ -65,8 +65,9 @@ replicarlo acá.
    (rutas con JWT de usuario).
 3. Con el emisor caído, las rutas previas responden 503 (el logout limpia las cookies igual) y las de usuario
    siguen sin informar la IP. No se vuelve a esperar al emisor en ellas durante 10 s.
-4. El reintento ante 401 se limita al rechazo del token de cliente, reconocido por el mensaje del backend
-   (es/en), para no duplicar intentos de login ni consumir dos veces un refresh.
+4. El BFF distingue el rechazo de la aplicación por `errorCode`: 401 `CLIENT_UNAUTHORIZED` (renueva el token y
+   reintenta una vez), 403 `CLIENT_SCOPE_MISSING` y 503 `CLIENT_AUTH_UNAVAILABLE` (503 al navegador). Un 401 del
+   usuario nunca se reintenta: duplicaría intentos de login o consumiría dos veces un refresh.
 
 **Estado**: implementado, pendiente de la rama `feat/m2m-guardian-clients` del backend.
 
