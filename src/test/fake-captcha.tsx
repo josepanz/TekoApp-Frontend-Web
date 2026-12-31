@@ -23,6 +23,8 @@ export const fakeCaptcha = {
 interface FakeProps {
   action?: string;
   theme?: string;
+  primary?: string;
+  radius?: number;
   locale?: string;
   size?: string;
   providerSize?: string;

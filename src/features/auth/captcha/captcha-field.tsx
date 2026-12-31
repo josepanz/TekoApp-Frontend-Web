@@ -4,6 +4,10 @@ import { GuardianCaptcha } from '@josepanz/guardian-captcha-widget/react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useTheme } from 'next-themes';
 import { useLayoutEffect } from 'react';
+import {
+  BRAND_PRIMARY_HEX,
+  BRAND_RADIUS_PX,
+} from '@/design-system/tokens/brand';
 import { useCaptchaConfig } from './captcha-context';
 import type { CaptchaController } from './use-captcha';
 
@@ -43,6 +47,8 @@ export function CaptchaField({ captcha }: { captcha: CaptchaController }) {
         action={config.actions[action]}
         locale={locale}
         theme={theme}
+        primary={BRAND_PRIMARY_HEX}
+        radius={BRAND_RADIUS_PX}
         size="flexible"
         providerSize="flexible"
         onToken={setToken}
