@@ -521,7 +521,7 @@ Ninguno.
 
 ## 4. Desvíos y observaciones
 
-Corrida con la suite completa en verde; el e2e simulado y el visual corren en CI.
+Corrida con la suite completa en verde. El e2e simulado y el visual no se corrieron (en CI el e2e está desactivado).
 
 ## 5. Evidencia
 
@@ -530,7 +530,7 @@ Corrida con la suite completa en verde; el e2e simulado y el visual corren en CI
 
 ## 6. Veredicto
 
-APROBADO.
+APROBADO CON OBSERVACIONES (sin e2e).
 
 ## 7. Logs de servicios
 
