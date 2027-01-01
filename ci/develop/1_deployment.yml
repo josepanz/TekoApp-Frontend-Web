@@ -47,7 +47,7 @@ spec:
         - name: next-cache
           emptyDir: {}
       containers:
-        - image: ghcr.io/tekoapp/tekoapp-frontend-web:3.0.0-develop.8
+        - image: ghcr.io/tekoapp/tekoapp-frontend-web:3.0.0-develop.9
           resources:
             limits:
               cpu: '500m'
