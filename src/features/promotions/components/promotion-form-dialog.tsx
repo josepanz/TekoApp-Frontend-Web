@@ -40,15 +40,22 @@ interface PromotionFormDialogProps {
   promotion?: Promotion;
   /** Elemento que abre el diálogo (botón "Nueva promoción" o "Editar" según el modo). */
   trigger: React.ReactElement;
+  /** Control externo opcional (alta desde `?create=1`). */
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
 }
 
 export function PromotionFormDialog({
   promotion,
   trigger,
+  open: controlledOpen,
+  onOpenChange,
 }: PromotionFormDialogProps) {
   const t = useTranslations('promotions');
   const tCommon = useTranslations('common');
-  const [open, setOpen] = useState(false);
+  const [localOpen, setLocalOpen] = useState(false);
+  const open = controlledOpen ?? localOpen;
+  const setOpen = onOpenChange ?? setLocalOpen;
   const isEditMode = !!promotion;
   const createMutation = useCreatePromotionMutation();
   const updateMutation = useUpdatePromotionMutation();

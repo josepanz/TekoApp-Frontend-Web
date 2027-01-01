@@ -14,7 +14,9 @@ Profesionales**, navegable con teclado (combobox + listbox).
   modo profesional (si corresponde). Búsqueda sin acentos ni mayúsculas, con sinónimos
   (`features/global-search/keywords.ts`).
 - Acciones: altas que abren su formulario (categoría, material, tipo de documento, versión legal),
-  solicitudes de reembolso, tema, idioma y cerrar sesión. Gateadas por permiso.
+  altas en su pantalla vía `?create=1` (promoción, rol, notificación; `hooks/use-create-dialog.ts`),
+  reembolsos pendientes (`/admin/refund-requests?status=PENDING`, filtro reflejado en la URL),
+  tema, idioma y cerrar sesión. Gateadas por permiso.
 - Datos: federado client-side (`/admin/users?name=` y `/professionals?search=`), 250 ms de espera,
   mínimo 2 caracteres, peticiones viejas abortadas, estado por grupo. Solo se consulta lo que el
   usuario puede abrir.

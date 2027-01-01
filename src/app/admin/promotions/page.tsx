@@ -1,5 +1,4 @@
-import { Button } from '@/components/ui/button';
-import { PromotionFormDialog } from '@/features/promotions/components/promotion-form-dialog';
+import { NewPromotionButton } from '@/features/promotions/components/new-promotion-button';
 import { PromotionsTable } from '@/features/promotions/components/promotions-table';
 import { getTranslations } from 'next-intl/server';
 
@@ -14,7 +13,7 @@ export default async function PromotionsPage() {
           </h1>
           <p className="text-muted-foreground">{t('description')}</p>
         </div>
-        <PromotionFormDialog trigger={<Button>{t('newButton')}</Button>} />
+        <NewPromotionButton />
       </div>
       <PromotionsTable />
     </div>

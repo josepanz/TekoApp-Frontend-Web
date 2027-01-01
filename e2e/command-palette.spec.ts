@@ -44,6 +44,42 @@ test.describe('Admin — Paleta de búsqueda', () => {
     await expect(dialog.locator(':focus')).toHaveCount(1);
   });
 
+  for (const [query, path, title] of [
+    ['crear promocion', '/admin/promotions', 'Nueva promoción'],
+    ['crear rol', '/admin/roles-permission', 'Nuevo rol'],
+    ['crear notificacion', '/admin/notifications', 'Nueva notificación'],
+  ]) {
+    test(`abre «${title}» en su pantalla y limpia la URL al cerrar`, async ({
+      page,
+    }) => {
+      await page.keyboard.press('Control+k');
+      await page.getByRole('combobox').fill(query);
+      await page.keyboard.press('Enter');
+
+      await expect(page).toHaveURL(`${path}?create=1`);
+      const dialog = page.getByRole('dialog', { name: title });
+      await expect(dialog).toBeVisible();
+      await page.keyboard.press('Escape');
+      await expect(dialog).toBeHidden();
+      await expect(page).toHaveURL(path);
+    });
+  }
+
+  test('abre las solicitudes de reembolso filtradas por pendientes', async ({
+    page,
+  }) => {
+    await page.keyboard.press('Control+k');
+    await page.getByRole('combobox').fill('pendientes');
+    await page.getByRole('option', { name: /Revisar solicitudes/ }).click();
+
+    await expect(page).toHaveURL('/admin/refund-requests?status=PENDING');
+    const status = page.getByRole('combobox', { name: 'Estado' });
+    await expect(status).toContainText('Pendiente');
+    await status.click();
+    await page.getByRole('option', { name: /Todos/ }).click();
+    await expect(page).toHaveURL('/admin/refund-requests');
+  });
+
   test('busca un usuario y abre su detalle', async ({ page }) => {
     await page.keyboard.press('Control+k');
     await page.getByRole('combobox').fill('ana');

@@ -14,6 +14,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import { useUrlParam } from '@/hooks/use-url-param';
 import { useAppLocale } from '@/i18n/use-app-locale';
 import { formatCurrency, formatDate } from '@/lib/formatters';
 import {
@@ -34,7 +35,14 @@ export function AdminRefundRequestsTable() {
   const tStatus = useTranslations('refundRequests.status');
   const locale = useAppLocale();
   const [page, setPage] = useState(1);
-  const [status, setStatus] = useState<RefundRequestStatus | undefined>();
+  // El estado vive en la URL (`?status=PENDING`); un valor desconocido equivale a "todos".
+  const [statusParam, setStatusParam] = useUrlParam('status');
+  const status = REFUND_REQUEST_STATUSES.find((s) => s === statusParam);
+  const [pagedStatus, setPagedStatus] = useState(status);
+  if (status !== pagedStatus) {
+    setPagedStatus(status);
+    setPage(1);
+  }
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
   const invalidRange = !!startDate && !!endDate && endDate < startDate;
@@ -97,10 +105,7 @@ export function AdminRefundRequestsTable() {
         <Select
           value={status ?? ALL}
           onValueChange={(value) => {
-            setStatus(
-              value === ALL ? undefined : (value as RefundRequestStatus),
-            );
-            setPage(1);
+            setStatusParam(value === ALL ? null : value);
           }}
         >
           <SelectTrigger aria-label={t('status')} className="w-56">
