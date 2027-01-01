@@ -1,12 +1,10 @@
 'use client';
 
 import type { ColumnDef } from '@tanstack/react-table';
-import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Skeleton } from '@/components/ui/skeleton';
-import { DataTable } from '@/components/layout/data-table';
+import { DataTable } from '@/components/data-table';
 import type { Role } from '../api';
 import { useRolesQuery } from '../hooks';
 import { RoleFormDialog } from './role-form-dialog';
@@ -19,7 +17,7 @@ import { RoleFormDialog } from './role-form-dialog';
 export function RolesTable() {
   const t = useTranslations('rolesPermission');
   const tCommon = useTranslations('common');
-  const { data, isPending, isError } = useRolesQuery();
+  const { data, isPending, isError, refetch } = useRolesQuery();
 
   const columns: ColumnDef<Role, unknown>[] = [
     {
@@ -46,16 +44,6 @@ export function RolesTable() {
       // No existe DELETE /roles/{id} en types.generated.ts -- solo se ofrece "Editar".
       cell: ({ row }) => (
         <div className="flex gap-2">
-          <Button
-            variant="outline"
-            size="sm"
-            nativeButton={false}
-            render={
-              <Link href={`/admin/roles-permission/${row.original.id}`}>
-                {tCommon('actions.view')}
-              </Link>
-            }
-          />
           <RoleFormDialog
             role={row.original}
             trigger={
@@ -69,18 +57,24 @@ export function RolesTable() {
     },
   ];
 
-  if (isPending) {
-    return <Skeleton className="h-64" />;
-  }
-
-  if (isError) {
-    return <p className="text-muted-foreground">{t('table.loadError')}</p>;
+  if (isPending || isError) {
+    return (
+      <DataTable
+        columns={columns}
+        data={[]}
+        isLoading={isPending}
+        isError={isError}
+        errorMessage={t('table.loadError')}
+        onRetry={() => void refetch()}
+      />
+    );
   }
 
   return (
     <DataTable
       columns={columns}
       data={data.roles}
+      getRowHref={(role) => `/admin/roles-permission/${role.id}`}
       emptyMessage={t('table.empty')}
     />
   );

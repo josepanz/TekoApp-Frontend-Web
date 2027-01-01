@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  formatRelativeTime,
   formatCurrency,
   formatDate,
   formatNumber,
@@ -76,5 +77,25 @@ describe('formatPercent', () => {
 
     // Assert
     expect(result).toBe('-2.1%');
+  });
+});
+
+describe('formatRelativeTime', () => {
+  const now = Date.parse('2026-12-30T12:00:00.000Z');
+  const ago = (seconds: number) => new Date(now - seconds * 1000);
+
+  it.each([
+    [10, 'ahora'],
+    [300, 'hace 5 minutos'],
+    [7_200, 'hace 2 horas'],
+    [259_200, 'hace 3 días'],
+    [5_184_000, 'hace 2 meses'],
+    [63_072_000, 'hace 2 años'],
+  ])('CP-WEB-SES-012: %i segundos atrás es "%s"', (seconds, expected) => {
+    expect(formatRelativeTime(ago(seconds), 'es', now)).toBe(expected);
+  });
+
+  it('respeta el idioma', () => {
+    expect(formatRelativeTime(ago(7_200), 'en', now)).toBe('2 hours ago');
   });
 });

@@ -177,7 +177,7 @@ describe('ProfessionalsTable', () => {
     const user = userEvent.setup();
     const verifiedIds: string[] = [];
     server.use(
-      http.post('/api/backend/professionals/:id/verify', ({ params }) => {
+      http.post('/api/backend/admin/professionals/:id/verify', ({ params }) => {
         verifiedIds.push(String(params.id));
         return HttpResponse.json({
           ...fakeProfessionalsPage1.data[0],
@@ -214,7 +214,7 @@ describe('ProfessionalsTable', () => {
     const suspendCalls: { id: string; reason?: string }[] = [];
     server.use(
       http.post(
-        '/api/backend/professionals/:id/suspend',
+        '/api/backend/admin/professionals/:id/suspend',
         async ({ request, params }) => {
           const body = (await request.json()) as { reason?: string };
           suspendCalls.push({ id: String(params.id), reason: body.reason });
@@ -275,7 +275,7 @@ describe('ProfessionalsTable', () => {
     // Arrange
     const user = userEvent.setup();
     server.use(
-      http.post('/api/backend/professionals/:id/verify', ({ params }) => {
+      http.post('/api/backend/admin/professionals/:id/verify', ({ params }) => {
         if (params.id === '2') {
           return HttpResponse.json(
             { message: 'No autorizado' },

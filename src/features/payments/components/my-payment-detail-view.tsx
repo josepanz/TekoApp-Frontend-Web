@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, Receipt } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -11,6 +11,8 @@ import { formatCurrency, formatDate } from '@/lib/formatters';
 import { useAppLocale } from '@/i18n/use-app-locale';
 import { usePaymentDetailQuery } from '../hooks';
 import type { PaymentStatus } from '../api';
+import { PaymentDisputesSection } from '@/features/disputes/components/payment-disputes-section';
+import { PaymentRefundRequestsSection } from '@/features/refund-requests/components/payment-refund-requests-section';
 import { CancelPaymentDialog } from './cancel-payment-dialog';
 import { TipDialog } from './tip-dialog';
 
@@ -28,6 +30,12 @@ const STATUS_VARIANT: Record<
   CANCELLED: 'destructive',
 };
 
+const RECEIPT_STATUSES: PaymentStatus[] = [
+  'PAID',
+  'COMPLETED',
+  'REFUNDED',
+  'PARTIAL_REFUNDED',
+];
 const CANCELLABLE_STATUSES: PaymentStatus[] = ['PENDING', 'PROCESSING'];
 // Mismo criterio que `TipsService.createTip` del backend: solo pagos ya cobrados y sin propina
 // previa aceptan una propina nueva.
@@ -35,7 +43,7 @@ const TIPPABLE_STATUSES: PaymentStatus[] = ['PAID', 'COMPLETED'];
 
 // Vista de detalle del pago propio del cliente/profesional — a diferencia de
 // `PaymentDetailView` (admin, `/admin/payments/[id]`), acá no se muestran IDs internos
-// (`userId`/`professionalId`) ni la acción de reembolso (exclusiva de staff), y sí se ofrece
+// (`userId`/`professionalId`) ni el reembolso directo (exclusivo de staff: acá solo se solicita), y sí se ofrece
 // dejar propina cuando corresponde.
 export function MyPaymentDetailView({ id }: { id: string }) {
   const t = useTranslations('myPayments');
@@ -52,8 +60,13 @@ export function MyPaymentDetailView({ id }: { id: string }) {
 
   const isTippable = !payment.tip && TIPPABLE_STATUSES.includes(payment.status);
 
+  const refunded = Number(
+    (payment.refundDetails as { refundedAmount?: number } | undefined)
+      ?.refundedAmount ?? 0,
+  );
+
   return (
-    <div className="flex max-w-2xl flex-col gap-4">
+    <div className="flex max-w-2xl flex-col gap-6">
       <Button
         variant="ghost"
         size="sm"
@@ -73,6 +86,19 @@ export function MyPaymentDetailView({ id }: { id: string }) {
             {t('detail.title', { reference: payment.transactionId })}
           </CardTitle>
           <div className="flex gap-2">
+            {RECEIPT_STATUSES.includes(payment.status) && (
+              <Button
+                variant="outline"
+                size="sm"
+                nativeButton={false}
+                render={
+                  <Link href={`/mis-pagos/${payment.referenceId}/recibo`}>
+                    <Receipt />
+                    {t('detail.receipt')}
+                  </Link>
+                }
+              />
+            )}
             {isTippable && <TipDialog paymentId={payment.referenceId} />}
             {CANCELLABLE_STATUSES.includes(payment.status) && (
               <CancelPaymentDialog paymentId={payment.referenceId} />
@@ -123,6 +149,18 @@ export function MyPaymentDetailView({ id }: { id: string }) {
           )}
         </CardContent>
       </Card>
+
+      <PaymentRefundRequestsSection
+        paymentId={payment.referenceId}
+        paymentStatus={payment.status}
+        refundableAmount={payment.totalAmount - refunded}
+        currencyCode={payment.currencyCode}
+      />
+
+      <PaymentDisputesSection
+        paymentId={payment.referenceId}
+        paymentStatus={payment.status}
+      />
     </div>
   );
 }

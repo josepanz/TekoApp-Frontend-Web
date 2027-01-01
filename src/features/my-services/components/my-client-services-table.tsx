@@ -1,10 +1,12 @@
 'use client';
 
 import type { ColumnDef } from '@tanstack/react-table';
+import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { Badge } from '@/components/ui/badge';
-import { DataTable } from '@/components/layout/data-table';
+import { DataTable } from '@/components/data-table';
 import { Skeleton } from '@/components/ui/skeleton';
+import { ServiceRatingAction } from '@/features/edit-rating/components/service-rating-action';
 import { RateProfessionalDialog } from '@/features/rate-professional/components/rate-professional-dialog';
 import { formatCurrency } from '@/lib/formatters';
 import { useMyClientServicesQuery } from '../hooks';
@@ -29,7 +31,18 @@ export function MyClientServicesTable() {
   const { data, isPending, isError } = useMyClientServicesQuery({});
 
   const columns: ColumnDef<Service, unknown>[] = [
-    { accessorKey: 'title', header: t('table.service') },
+    {
+      accessorKey: 'title',
+      header: t('table.service'),
+      cell: ({ row }) => (
+        <Link
+          href={`/mis-servicios/${row.original.referenceId}`}
+          className="text-primary font-medium underline-offset-4 hover:underline"
+        >
+          {row.original.title}
+        </Link>
+      ),
+    },
     {
       id: 'professional',
       header: t('table.professional'),
@@ -69,13 +82,18 @@ export function MyClientServicesTable() {
         }
         if (service.status === 'COMPLETED' && service.professional) {
           return (
-            <RateProfessionalDialog
-              serviceRequestId={service.referenceId}
-              professionalUserReferenceId={
-                service.professional.user.referenceId
-              }
-              professionalName={`${service.professional.user.firstName} ${service.professional.user.lastName}`}
-            />
+            <ServiceRatingAction
+              serviceId={service.referenceId}
+              authoredType="CLIENT_TO_PROFESSIONAL"
+            >
+              <RateProfessionalDialog
+                serviceRequestId={service.referenceId}
+                professionalUserReferenceId={
+                  service.professional.user.referenceId
+                }
+                professionalName={`${service.professional.user.firstName} ${service.professional.user.lastName}`}
+              />
+            </ServiceRatingAction>
           );
         }
         return null;

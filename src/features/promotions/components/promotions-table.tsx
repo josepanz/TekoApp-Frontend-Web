@@ -1,7 +1,6 @@
 'use client';
 
 import type { ColumnDef } from '@tanstack/react-table';
-import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { Badge } from '@/components/ui/badge';
@@ -17,8 +16,7 @@ import {
   AlertDialogTrigger,
 } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
-import { Skeleton } from '@/components/ui/skeleton';
-import { DataTable } from '@/components/layout/data-table';
+import { DataTable } from '@/components/data-table';
 import { useAppLocale } from '@/i18n/use-app-locale';
 import { formatCurrency, formatDate } from '@/lib/formatters';
 import type { Promotion } from '../api';
@@ -53,17 +51,6 @@ function PromotionRowActions({ promotion }: { promotion: Promotion }) {
 
   return (
     <div className="flex justify-end gap-2">
-      <Button
-        variant="outline"
-        size="sm"
-        nativeButton={false}
-        render={
-          <Link href={`/admin/promotions/${promotion.id}`}>
-            {tCommon('actions.view')}
-          </Link>
-        }
-      />
-
       <PromotionFormDialog
         promotion={promotion}
         trigger={
@@ -112,7 +99,7 @@ function PromotionRowActions({ promotion }: { promotion: Promotion }) {
 export function PromotionsTable() {
   const t = useTranslations('promotions');
   const locale = useAppLocale();
-  const { data, isPending, isError } = usePromotionsQuery();
+  const { data, isPending, isError, refetch } = usePromotionsQuery();
 
   const columns: ColumnDef<Promotion, unknown>[] = [
     {
@@ -151,15 +138,25 @@ export function PromotionsTable() {
     },
   ];
 
-  if (isPending) {
-    return <Skeleton className="h-64" />;
-  }
-
-  if (isError) {
-    return <p className="text-muted-foreground">{t('table.loadError')}</p>;
+  if (isPending || isError) {
+    return (
+      <DataTable
+        columns={columns}
+        data={[]}
+        isLoading={isPending}
+        isError={isError}
+        errorMessage={t('table.loadError')}
+        onRetry={() => void refetch()}
+      />
+    );
   }
 
   return (
-    <DataTable columns={columns} data={data} emptyMessage={t('table.empty')} />
+    <DataTable
+      columns={columns}
+      data={data}
+      emptyMessage={t('table.empty')}
+      getRowHref={(promotion) => `/admin/promotions/${promotion.id}`}
+    />
   );
 }

@@ -7,3 +7,6 @@ test-results
 src/design-system/tokens/theme.generated.css
 src/core/api-client/types.generated.ts
 pnpm-lock.yaml
+
+# Carpeta compartida del ecosistema: se sincroniza idéntica entre repos, no se formatea.
+openspec/ecosystem

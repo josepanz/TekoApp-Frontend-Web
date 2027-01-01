@@ -1,72 +1,88 @@
-import { useQueries } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
+import { canAccessAdminSection } from '@/core/auth/permissions';
 import { getProfessionals } from '@/features/professionals/api';
 import { getUsers } from '@/features/users/api';
-import type { GlobalSearchResult } from './api';
+import { useDebouncedValue } from '@/hooks/use-debounced-value';
+import type { DataSearchGroup } from './api';
 
-const MIN_QUERY_LENGTH = 2;
+export const MIN_QUERY_LENGTH = 2;
+export const DEBOUNCE_MS = 250;
 const RESULTS_PER_ENTITY = 5;
 
-interface UseGlobalSearchQueryResult {
-  results: GlobalSearchResult[];
-  isPending: boolean;
-  /** true si AL MENOS UNA de las dos búsquedas falló (ej. el usuario no tiene USER.READ) — el
-   * resto de los resultados se sigue mostrando, nunca se oculta todo por un solo 403/500. */
-  hasPartialError: boolean;
-}
-
-// Dos queries independientes en paralelo (`useQueries`, no dos `useQuery` separados) — si
-// `/users` falla (ej. 403 por falta de USER.READ) igual se muestran los resultados de
-// `/professionals`, y viceversa. Nunca se combina en una sola promesa que tire todo por un solo
-// error parcial.
-export function useGlobalSearchQuery(
+/**
+ * Un grupo por entidad, cada uno con su propio estado: si una búsqueda falla la otra se sigue
+ * mostrando. Solo se consulta lo que el usuario puede abrir después. React Query aborta (vía
+ * `signal`) la petición de un texto que ya quedó viejo.
+ */
+export function useDataSearch(
   query: string,
-): UseGlobalSearchQueryResult {
-  const trimmed = query.trim();
-  const enabled = trimmed.length >= MIN_QUERY_LENGTH;
+  permissions: readonly string[],
+): DataSearchGroup[] {
+  const typed = query.trim();
+  const term = useDebouncedValue(typed, DEBOUNCE_MS);
+  const searching = typed.length >= MIN_QUERY_LENGTH;
+  const debouncing = typed !== term;
+  const enabled = searching && !debouncing;
+  const canUsers = canAccessAdminSection(permissions, 'users');
+  const canProfessionals = canAccessAdminSection(permissions, 'professionals');
 
-  const [usersQuery, professionalsQuery] = useQueries({
-    queries: [
-      {
-        queryKey: ['global-search', 'users', trimmed],
-        queryFn: () =>
-          getUsers({ page: 1, pageSize: RESULTS_PER_ENTITY, name: trimmed }),
-        enabled,
-      },
-      {
-        queryKey: ['global-search', 'professionals', trimmed],
-        queryFn: () =>
-          getProfessionals({
-            page: 1,
-            pageSize: RESULTS_PER_ENTITY,
-            search: trimmed,
-          }),
-        enabled,
-      },
-    ],
+  const users = useQuery({
+    queryKey: ['global-search', 'users', term],
+    queryFn: ({ signal }) =>
+      getUsers(
+        { page: 1, pageSize: RESULTS_PER_ENTITY, name: term },
+        { signal },
+      ),
+    enabled: enabled && canUsers,
+    retry: false,
+  });
+  const professionals = useQuery({
+    queryKey: ['global-search', 'professionals', term],
+    queryFn: ({ signal }) =>
+      getProfessionals(
+        { page: 1, pageSize: RESULTS_PER_ENTITY, search: term },
+        { signal },
+      ),
+    enabled: enabled && canProfessionals,
+    retry: false,
   });
 
-  const userResults: GlobalSearchResult[] = (usersQuery.data?.data ?? []).map(
-    (user) => ({
-      type: 'user',
-      id: user.referenceId,
-      label: `${user.firstName} ${user.lastName} · ${user.email}`,
-      href: `/admin/users/${user.referenceId}`,
-    }),
-  );
+  if (!searching) return [];
 
-  const professionalResults: GlobalSearchResult[] = (
-    professionalsQuery.data?.data ?? []
-  ).map((professional) => ({
-    type: 'professional',
-    id: professional.referenceId,
-    label: `${professional.user.firstName} ${professional.user.lastName} · ${professional.category.name}`,
-    href: `/admin/professionals/${professional.referenceId}`,
-  }));
-
-  return {
-    results: [...userResults, ...professionalResults],
-    isPending:
-      enabled && (usersQuery.isPending || professionalsQuery.isPending),
-    hasPartialError: usersQuery.isError || professionalsQuery.isError,
+  const statusOf = (result: { isPending: boolean; isError: boolean }) => {
+    if (debouncing) return 'loading';
+    if (result.isError) return 'error';
+    return result.isPending ? 'loading' : 'ready';
   };
+
+  const groups: DataSearchGroup[] = [];
+  if (canUsers) {
+    groups.push({
+      type: 'users',
+      status: statusOf(users),
+      results: debouncing
+        ? []
+        : (users.data?.data ?? []).map((user) => ({
+            id: user.referenceId,
+            label: `${user.firstName} ${user.lastName}`,
+            detail: user.email,
+            href: `/admin/users/${user.referenceId}`,
+          })),
+    });
+  }
+  if (canProfessionals) {
+    groups.push({
+      type: 'professionals',
+      status: statusOf(professionals),
+      results: debouncing
+        ? []
+        : (professionals.data?.data ?? []).map((professional) => ({
+            id: professional.referenceId,
+            label: `${professional.user.firstName} ${professional.user.lastName}`,
+            detail: professional.category.name,
+            href: `/admin/professionals/${professional.referenceId}`,
+          })),
+    });
+  }
+  return groups;
 }

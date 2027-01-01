@@ -1,6 +1,7 @@
 import {
   ClipboardList,
   FileCheck,
+  FileSignature,
   Images,
   Star,
   User,
@@ -19,6 +20,11 @@ export const PRO_NAV_ITEMS: NavItem[] = [
     titleKey: 'layout.nav.pro.myServices',
     href: '/pro/servicios',
     icon: Wrench,
+  },
+  {
+    titleKey: 'layout.nav.pro.contracts',
+    href: '/pro/contratos',
+    icon: FileSignature,
   },
   {
     titleKey: 'layout.nav.pro.portfolio',

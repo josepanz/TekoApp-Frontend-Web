@@ -1,11 +1,9 @@
 'use client';
 
 import type { ColumnDef } from '@tanstack/react-table';
-import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
 import {
   Select,
   SelectContent,
@@ -13,8 +11,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { Skeleton } from '@/components/ui/skeleton';
-import { DataTable } from '@/components/layout/data-table';
+import { DataTable } from '@/components/data-table';
 import { useAppLocale } from '@/i18n/use-app-locale';
 import { formatDate } from '@/lib/formatters';
 import { useAiDisclosuresQuery } from '../hooks';
@@ -69,7 +66,6 @@ const PAGE_SIZE = 10;
 
 export function AiDisclosuresTable() {
   const t = useTranslations('aiDisclosures');
-  const tCommon = useTranslations('common');
   const locale = useAppLocale();
   const [page, setPage] = useState(1);
   const [entityType, setEntityType] = useState<
@@ -78,12 +74,13 @@ export function AiDisclosuresTable() {
   const [source, setSource] = useState<AiDisclosureSource | undefined>(
     undefined,
   );
-  const { data, isPending, isError } = useAiDisclosuresQuery({
-    page,
-    pageSize: PAGE_SIZE,
-    entityType,
-    source,
-  });
+  const { data, isPending, isError, isFetching, refetch } =
+    useAiDisclosuresQuery({
+      page,
+      pageSize: PAGE_SIZE,
+      entityType,
+      source,
+    });
 
   const entityTypeLabel: Record<AiDisclosureEntityType, string> = {
     SERVICE_DESCRIPTION: t('entityType.SERVICE_DESCRIPTION'),
@@ -123,28 +120,6 @@ export function AiDisclosuresTable() {
       accessorKey: 'createdAt',
       header: t('table.date'),
       cell: ({ row }) => formatDate(row.original.createdAt, locale),
-    },
-    {
-      id: 'actions',
-      header: t('table.actions'),
-      cell: ({ row }) => {
-        const href = resolveEntityHref(
-          row.original.entityType,
-          row.original.entityReferenceId,
-        );
-        return href ? (
-          <Button
-            variant="outline"
-            size="sm"
-            nativeButton={false}
-            render={<Link href={href}>{tCommon('actions.view')}</Link>}
-          />
-        ) : (
-          <span className="text-muted-foreground text-sm">
-            {t('table.detailUnavailable')}
-          </span>
-        );
-      },
     },
   ];
 
@@ -201,22 +176,32 @@ export function AiDisclosuresTable() {
         </Select>
       </div>
 
-      {isPending ? (
-        <Skeleton className="h-64" />
-      ) : isError ? (
-        <p className="text-muted-foreground">{t('table.loadError')}</p>
-      ) : (
-        <DataTable
-          columns={columns}
-          data={data.data}
-          emptyMessage={t('table.empty')}
-          pagination={{
-            page: data.pagination.page,
-            totalPages: data.pagination.totalPages,
-            onPageChange: setPage,
-          }}
-        />
-      )}
+      <DataTable
+        isLoading={isPending}
+        isFetching={isFetching}
+        isError={isError}
+        errorMessage={t('table.loadError')}
+        onRetry={() => void refetch()}
+        isFiltered={entityType !== undefined || source !== undefined}
+        columns={columns}
+        data={data?.data ?? []}
+        getRowHref={(disclosure) =>
+          resolveEntityHref(
+            disclosure.entityType,
+            disclosure.entityReferenceId,
+          ) ?? undefined
+        }
+        emptyMessage={t('table.empty')}
+        pagination={
+          data
+            ? {
+                page: data.pagination.page,
+                totalPages: data.pagination.totalPages,
+                onPageChange: setPage,
+              }
+            : undefined
+        }
+      />
     </div>
   );
 }

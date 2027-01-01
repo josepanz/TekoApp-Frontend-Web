@@ -3,6 +3,14 @@
 // server-to-server que hace el BFF de Next.js) — es un doble real y liviano del backend, con
 // las mismas rutas/formas de respuesta que usa el proxy BFF. Ver documentation/architecture.md.
 import { createServer } from 'node:http';
+import { handleCaptcha } from './captcha.mjs';
+import { handleClientAuth } from './client-auth.mjs';
+import { handleMfa, MFA_EMAIL } from './mfa.mjs';
+import {
+  FAKE_EMBED_HTML,
+  FAKE_EMBED_PATH,
+  handleVisualW3b,
+} from './visual-w3b.mjs';
 
 const PORT = process.env.FAKE_BACKEND_PORT || 4000;
 
@@ -36,7 +44,13 @@ const FAKE_DASHBOARD_STATS = {
   success: true,
   users: { total: 1500, new: 120, active: 450, growth: 12.5 },
   professionals: { total: 350, new: 25, verified: 310, growth: 5.4 },
-  services: { total: 850, active: 45, completed: 750, pending: 55, growth: 8.2 },
+  services: {
+    total: 850,
+    active: 45,
+    completed: 750,
+    pending: 55,
+    growth: 8.2,
+  },
   revenue: { total: 25000000, period: 4500000, average: 150000, growth: 15.3 },
   ratings: { average: 4.7, total: 980, period: 120, distribution: {} },
   period: {
@@ -222,6 +236,309 @@ const FAKE_USERS_PAGE = {
   pagination: { total: 1, page: 1, pageSize: 10, totalPages: 1 },
 };
 
+// ---------------------------------------------------------------------------------------------
+// Seed determinista para la regresión visual (`pnpm test:visual`, FAKE_SEED=visual). Fechas e ids
+// FIJOS: las baselines de `e2e/visual/__screenshots__` dependen de que estos datos no cambien. Sin
+// la variable, las colecciones quedan vacías y el resto de los specs e2e ve el mismo estado de siempre.
+// ---------------------------------------------------------------------------------------------
+const VISUAL_SEED = process.env.FAKE_SEED === 'visual';
+const ANA_REF = 'a1b2c3d4-e5f6-7890-abcd-ef1234567890';
+const seedUser = (id, ref, first, last) => ({
+  id,
+  referenceId: ref,
+  email:
+    `${first}.${last}`
+      .normalize('NFD')
+      .replace(/\p{Diacritic}/gu, '')
+      .toLowerCase() + '@example.com',
+  firstName: first,
+  lastName: last,
+  phoneNumber: '+595991000000',
+});
+const SEED_USERS = [
+  seedUser(1, ANA_REF, 'Ana', 'González'),
+  seedUser(2, 'user-0002', 'Carlos', 'Gómez'),
+  seedUser(3, 'user-0003', 'Lucía', 'Fernández'),
+];
+const seedPagination = (n) => ({
+  total: n,
+  page: 1,
+  pageSize: 10,
+  totalPages: 1,
+});
+const pageOf = (items) => ({
+  data: items,
+  pagination: seedPagination(items.length),
+});
+
+const seedCategorySummary = {
+  id: 1,
+  name: 'Plomería',
+  slug: 'plomeria',
+  icon: 'wrench-outline',
+  color: '#2ecc71',
+};
+const seedProfessionalSummary = {
+  id: 1,
+  referenceId: 'professional-seed-1',
+  user: SEED_USERS[1],
+};
+const seedServiceBase = {
+  userId: 1,
+  categoryId: 1,
+  serviceTypeId: 4,
+  latitude: -25.2637,
+  longitude: -57.5759,
+  images: [],
+  isUrgent: false,
+  users: SEED_USERS[0],
+  category: seedCategorySummary,
+};
+const seedServices = VISUAL_SEED
+  ? [
+      {
+        ...seedServiceBase,
+        id: 101,
+        referenceId: 'svc-seed-1',
+        title: 'Arreglar canilla de la cocina',
+        description: 'Pierde agua desde ayer',
+        status: 'PENDING',
+        address: 'Av. España 1234, Asunción',
+        createdAt: '2026-10-01T10:00:00.000Z',
+      },
+      {
+        ...seedServiceBase,
+        id: 102,
+        referenceId: 'svc-seed-2',
+        title: 'Instalar aire acondicionado',
+        description: 'Split de 12000 BTU en el dormitorio',
+        status: 'ACCEPTED',
+        professionalId: 1,
+        professional: seedProfessionalSummary,
+        address: 'Mcal. López 456, Asunción',
+        hourlyRate: 80000,
+        totalAmount: 240000,
+        createdAt: '2026-10-02T09:30:00.000Z',
+      },
+      {
+        ...seedServiceBase,
+        id: 103,
+        referenceId: 'svc-seed-3',
+        title: 'Cambiar tablero eléctrico',
+        description: 'Tablero viejo con disyuntores quemados',
+        status: 'COMPLETED',
+        professionalId: 1,
+        professional: seedProfessionalSummary,
+        address: 'Calle Palma 789, Asunción',
+        finalAmount: 350000,
+        totalAmount: 350000,
+        completedAt: '2026-10-04T16:00:00.000Z',
+        createdAt: '2026-10-03T08:00:00.000Z',
+      },
+    ]
+  : [];
+
+const seedPromotions = VISUAL_SEED
+  ? [
+      {
+        id: 'promo-seed-1',
+        code: 'BIENVENIDA10',
+        name: 'Bienvenida 10%',
+        description: 'Descuento de bienvenida',
+        type: 'PERCENTAGE',
+        status: 'ACTIVE',
+        discountPercentage: 10,
+        maxUsage: 100,
+        maxUsagePerUser: 1,
+        currentUsage: 12,
+        validFrom: '2026-09-01T00:00:00.000Z',
+        validUntil: '2026-12-31T23:59:59.000Z',
+        allowedUserTypes: ['CLIENT'],
+        specificUserIds: [],
+        createdAt: '2026-08-30T10:00:00.000Z',
+      },
+      {
+        id: 'promo-seed-2',
+        code: 'VERANO50K',
+        name: 'Verano 50.000 Gs',
+        type: 'FIXED_AMOUNT',
+        status: 'EXPIRED',
+        discountAmount: 50000,
+        maxUsage: 50,
+        maxUsagePerUser: 1,
+        currentUsage: 50,
+        validFrom: '2026-01-01T00:00:00.000Z',
+        validUntil: '2026-03-01T00:00:00.000Z',
+        allowedUserTypes: ['CLIENT'],
+        specificUserIds: [],
+        createdAt: '2025-12-20T10:00:00.000Z',
+      },
+    ]
+  : [];
+
+const seedContracts = VISUAL_SEED
+  ? [
+      {
+        referenceId: 'contract-seed-1',
+        status: 'SIGNED',
+        serviceReferenceId: 'svc-seed-3',
+        clientReferenceId: ANA_REF,
+        professionalReferenceId: 'professional-seed-1',
+        createdAt: '2026-10-03T09:00:00.000Z',
+        clientSignedAt: '2026-10-03T10:00:00.000Z',
+        professionalSignedAt: '2026-10-03T11:00:00.000Z',
+        pdfAvailable: true,
+      },
+      {
+        referenceId: 'contract-seed-2',
+        status: 'PENDING_CLIENT_SIGNATURE',
+        serviceReferenceId: 'svc-seed-2',
+        clientReferenceId: ANA_REF,
+        professionalReferenceId: 'professional-seed-1',
+        createdAt: '2026-10-02T12:00:00.000Z',
+        pdfAvailable: false,
+      },
+    ]
+  : [];
+
+const seedAuditLogs = VISUAL_SEED
+  ? [
+      {
+        id: 'audit-seed-1',
+        tableName: 'professionals',
+        recordId: '1',
+        operationType: 'UPDATE',
+        changedAt: '2026-10-05T10:00:00.000Z',
+        changedBy: 'ana@tekoapp.com.py',
+        reason: 'Verificación aprobada',
+      },
+      {
+        id: 'audit-seed-2',
+        tableName: 'categories',
+        recordId: '1',
+        operationType: 'INSERT',
+        changedAt: '2026-10-04T09:00:00.000Z',
+        changedBy: 'ana@tekoapp.com.py',
+      },
+    ]
+  : [];
+
+const seedLegalVersion = {
+  referenceId: 'legal-seed-1',
+  documentType: 'TERMS_OF_SERVICE',
+  countryId: 1,
+  version: '1.0',
+  contentUrl: 'https://example.com/terms',
+  publishedAt: '2026-08-01T00:00:00.000Z',
+  isActive: true,
+};
+const seedConsents = VISUAL_SEED
+  ? [
+      {
+        referenceId: 'consent-seed-1',
+        acceptedAt: '2026-10-01T10:00:00.000Z',
+        legalDocumentVersion: seedLegalVersion,
+        user: {
+          referenceId: 'user-0002',
+          firstName: 'Carlos',
+          lastName: 'Gómez',
+        },
+        ipAddress: '127.0.0.1',
+        userAgent: 'seed',
+        acceptanceHash: 'a'.repeat(64),
+      },
+    ]
+  : [];
+const seedContentConsents = VISUAL_SEED
+  ? [
+      {
+        referenceId: 'cc-seed-1',
+        contentType: 'IMAGE',
+        contentReferenceId: 'img-seed-1',
+        usageScope: 'PUBLIC_PROFILE_DISPLAY',
+        grantedAt: '2026-10-02T10:00:00.000Z',
+        uploader: {
+          referenceId: 'user-0003',
+          firstName: 'Lucía',
+          lastName: 'Fernández',
+        },
+      },
+    ]
+  : [];
+
+if (VISUAL_SEED) {
+  FAKE_USERS_PAGE.data = SEED_USERS.map((u, i) => ({
+    ...u,
+    status: i === 2 ? 'INACTIVE' : 'ACTIVE',
+    isEmployee: false,
+    isLdap: false,
+    lastLogin: '2026-10-05T10:20:30.000Z',
+    createdAt: '2026-09-17T14:00:00.000Z',
+  }));
+  FAKE_USERS_PAGE.pagination = seedPagination(3);
+  categories.push(
+    {
+      ...categories[0],
+      id: 2,
+      name: 'Electricidad',
+      slug: 'electricidad',
+      description: 'Instalaciones y reparaciones eléctricas',
+      icon: 'flash-outline',
+      color: '#f1c40f',
+      sortOrder: 1,
+    },
+    {
+      ...categories[0],
+      id: 3,
+      name: 'Jardinería',
+      slug: 'jardineria',
+      description: 'Mantenimiento de jardines',
+      icon: 'leaf-outline',
+      color: '#27ae60',
+      sortOrder: 2,
+      isVisible: false,
+    },
+  );
+  nextCategoryId = 4;
+  const seedPro = (id, ref, user, status, verification) => ({
+    id,
+    referenceId: ref,
+    userId: user.id,
+    categoryId: 1,
+    description:
+      'Plomero matriculado con experiencia en instalaciones residenciales.',
+    hourlyRate: 80000,
+    skills: ['Cañerías', 'Termotanques'],
+    certifications: [],
+    yearsOfExperience: 8,
+    status,
+    isAvailable: true,
+    isOnline: false,
+    verificationStatus: verification,
+    requiredDocumentsVerified: verification === 'VERIFIED',
+    totalServices: 14,
+    averageRating: 4.6,
+    totalRatings: 11,
+    createdAt: '2026-08-15T10:00:00.000Z',
+    user: {
+      id: user.id,
+      email: user.email,
+      firstName: user.firstName,
+      lastName: user.lastName,
+      phoneNumber: user.phoneNumber,
+    },
+    category: seedCategorySummary,
+  });
+  professionals.push(
+    seedPro(1, 'professional-seed-1', SEED_USERS[1], 'APPROVED', 'VERIFIED'),
+    seedPro(2, 'professional-seed-2', SEED_USERS[2], 'PENDING', 'UNVERIFIED'),
+  );
+  nextProfessionalId = 3;
+  myProfessionalReferenceId = 'professional-seed-1';
+  clientServices.push(...seedServices);
+  nextServiceId = 200;
+}
+
 function readBody(req) {
   return new Promise((resolve) => {
     let raw = '';
@@ -230,40 +547,208 @@ function readBody(req) {
   });
 }
 
+// Historial de transiciones de estado por id de profesional (mas antiguo primero; la API lo invierte).
+const statusHistory = new Map();
+let nextHistoryId = 1;
+function recordStatusChange(professional, action, fromStatus, reason) {
+  const items = statusHistory.get(professional.id) ?? [];
+  items.push({
+    id: String(nextHistoryId++),
+    action,
+    fromStatus,
+    toStatus: professional.status,
+    reason: reason?.trim() || null,
+    changedAt: new Date().toISOString(),
+    ipAddress: '127.0.0.1',
+    userAgent: 'fake-backend',
+    actor: {
+      referenceId: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890',
+      name: 'Ana Test',
+      email: 'ana@tekoapp.com.py',
+    },
+  });
+  statusHistory.set(professional.id, items);
+}
+
+// Sesiones activas (CP-SES). El login las vuelve a sembrar para que cada spec parta igual.
+const seedSessions = () => {
+  const ago = (minutes) =>
+    new Date(Date.now() - minutes * 60_000).toISOString();
+  const session = (id, userAgent, ip, minutes, current = false) => ({
+    id,
+    userAgent,
+    ip,
+    createdAt: ago(minutes + 1440),
+    lastUsedAt: ago(minutes),
+    expiresAt: ago(-43_200),
+    current,
+  });
+  return [
+    session(
+      'ses-current',
+      'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Safari/537.36',
+      '203.0.113.7',
+      0,
+      true,
+    ),
+    session(
+      'ses-iphone',
+      'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1',
+      '198.51.100.24',
+      180,
+    ),
+    session(
+      'ses-linux',
+      'Mozilla/5.0 (X11; Linux x86_64; rv:143.0) Gecko/20100101 Firefox/143.0',
+      '2001:db8::42',
+      4320,
+    ),
+    session('ses-unknown', null, null, 20_160),
+  ];
+};
+let userSessions = seedSessions();
+
 function sendJson(res, status, body, headers = {}) {
   res.writeHead(status, { 'Content-Type': 'application/json', ...headers });
   res.end(JSON.stringify(body));
 }
 
+// Login completado: tokens en cookies, como el backend real.
+function sendSession(res) {
+  sendJson(
+    res,
+    200,
+    { login: true, accessToken: FAKE_ACCESS_TOKEN },
+    {
+      'Set-Cookie': [
+        `accessToken=${FAKE_ACCESS_TOKEN}; Path=/; HttpOnly`,
+        'refreshToken=fake-refresh-token; Path=/; HttpOnly',
+      ],
+    },
+  );
+}
+
 const server = createServer(async (req, res) => {
   const url = new URL(req.url, `http://localhost:${PORT}`);
 
-  if (req.method === 'POST' && url.pathname === '/tekoapp-backend/api/v1/auth/nonce') {
+  if (await handleClientAuth(req, res, url, sendJson)) return;
+
+  // Pantallas de la ola W3b (presupuesto, contrato, checkout, disputas...): solo con FAKE_SEED=visual,
+  // con ids propios para no tocar el resto de las rutas. Ver `visual-w3b.mjs`.
+  if (VISUAL_SEED) {
+    if (url.pathname === FAKE_EMBED_PATH) {
+      res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+      return res.end(FAKE_EMBED_HTML);
+    }
+    if (await handleVisualW3b(req, res, url, readBody, sendJson)) return;
+  }
+
+  if (await handleCaptcha(req, res, url, PORT, readBody, sendJson)) return;
+
+  if (await handleMfa(req, res, url, readBody, sendJson, sendSession)) return;
+
+  if (
+    req.method === 'GET' &&
+    url.pathname === '/tekoapp-backend/api/v1/legal/documents/current'
+  ) {
+    return sendJson(res, 200, {
+      success: true,
+      data: {
+        documentType: 'PRIVACY_POLICY',
+        version: '1.0',
+        contentUrl: 'https://example.com/privacidad-v1.pdf',
+        publishedAt: '2026-01-15T00:00:00.000Z',
+      },
+    });
+  }
+
+  if (
+    req.method === 'POST' &&
+    url.pathname === '/tekoapp-backend/api/v1/auth/nonce'
+  ) {
     return sendJson(res, 200, {
       success: true,
       data: { nonce: 'fake-e2e-nonce' },
     });
   }
 
-  if (req.method === 'POST' && url.pathname === '/tekoapp-backend/api/v1/auth/login') {
+  if (
+    req.method === 'POST' &&
+    url.pathname === '/tekoapp-backend/api/v1/auth/login'
+  ) {
     const body = await readBody(req);
+    userSessions = seedSessions();
     if (body.email === 'fail@tekoapp.com.py') {
-      return sendJson(res, 401, { message: 'Credenciales inválidas' });
+      return sendJson(res, 401, {
+        success: false,
+        error: {
+          code: 401,
+          message: 'Credenciales inválidas',
+          errorCode: 'INVALID_CREDENTIALS',
+        },
+      });
     }
-    return sendJson(
-      res,
-      200,
-      { login: true, accessToken: FAKE_ACCESS_TOKEN },
-      {
-        'Set-Cookie': [
-          `accessToken=${FAKE_ACCESS_TOKEN}; Path=/; HttpOnly`,
-          'refreshToken=fake-refresh-token; Path=/; HttpOnly',
-        ],
-      },
-    );
+    if (body.email === MFA_EMAIL) {
+      return sendJson(res, 200, {
+        success: true,
+        data: { mfaRequired: true, mfaToken: 'fake-mfa-token' },
+      });
+    }
+    return sendSession(res);
   }
 
-  if (req.method === 'GET' && url.pathname === '/tekoapp-backend/api/v1/auth/scope') {
+  // Rutas públicas de cuenta: 202 uniforme, exista o no el correo.
+  if (
+    req.method === 'POST' &&
+    (url.pathname === '/tekoapp-backend/api/v1/onboarding' ||
+      url.pathname.startsWith('/tekoapp-backend/api/v1/auth/email/send-'))
+  ) {
+    return sendJson(res, 202, {
+      success: true,
+      data: {
+        accepted: true,
+        message: 'Te enviamos un correo para continuar.',
+      },
+    });
+  }
+
+  if (
+    req.method === 'POST' &&
+    url.pathname === '/tekoapp-backend/api/v1/auth/logout'
+  ) {
+    res.writeHead(204);
+    return res.end();
+  }
+
+  const SESSIONS_PATH = '/tekoapp-backend/api/v1/auth/sessions';
+  if (req.method === 'GET' && url.pathname === SESSIONS_PATH) {
+    return sendJson(res, 200, { success: true, data: userSessions });
+  }
+  if (
+    req.method === 'POST' &&
+    url.pathname === `${SESSIONS_PATH}/revoke-others`
+  ) {
+    const before = userSessions.length;
+    userSessions = userSessions.filter((s) => s.current);
+    return sendJson(res, 200, {
+      success: true,
+      data: { revoked: before - userSessions.length },
+    });
+  }
+  if (req.method === 'DELETE' && url.pathname.startsWith(`${SESSIONS_PATH}/`)) {
+    const id = url.pathname.slice(SESSIONS_PATH.length + 1);
+    if (!userSessions.some((s) => s.id === id)) {
+      return sendJson(res, 404, { message: 'Sesión no encontrada' });
+    }
+    userSessions = userSessions.filter((s) => s.id !== id);
+    res.writeHead(204);
+    return res.end();
+  }
+
+  if (
+    req.method === 'GET' &&
+    url.pathname === '/tekoapp-backend/api/v1/auth/scope'
+  ) {
     return sendJson(res, 200, {
       success: true,
       data: {
@@ -283,27 +768,67 @@ const server = createServer(async (req, res) => {
     });
   }
 
-  if (req.method === 'GET' && url.pathname === '/tekoapp-backend/api/v1/analytics/dashboard') {
+  if (
+    req.method === 'GET' &&
+    url.pathname === '/tekoapp-backend/api/v1/admin/analytics/dashboard'
+  ) {
     return sendJson(res, 200, FAKE_DASHBOARD_STATS);
   }
 
-  if (req.method === 'GET' && url.pathname === '/tekoapp-backend/api/v1/users') {
+  if (
+    req.method === 'GET' &&
+    url.pathname === '/tekoapp-backend/api/v1/admin/users'
+  ) {
     return sendJson(res, 200, FAKE_USERS_PAGE);
   }
 
-  if (req.method === 'GET' && url.pathname === '/tekoapp-backend/api/v1/categories/all') {
-    return sendJson(res, 200, categories);
+  if (
+    req.method === 'GET' &&
+    url.pathname === '/tekoapp-backend/api/v1/admin/categories/all'
+  ) {
+    // Contrato paginado (DEF-BE-012): doble envuelto `{data:{data, pagination}}`, como /countries.
+    const page = Math.max(Number(url.searchParams.get('page') ?? 1) || 1, 1);
+    const pageSize = Math.min(
+      Math.max(Number(url.searchParams.get('pageSize') ?? 10) || 10, 1),
+      100,
+    );
+    const start = (page - 1) * pageSize;
+    return sendJson(res, 200, {
+      success: true,
+      data: {
+        data: categories.slice(start, start + pageSize),
+        pagination: {
+          total: categories.length,
+          page,
+          pageSize,
+          totalPages: Math.ceil(categories.length / pageSize),
+        },
+      },
+    });
   }
 
-  if (req.method === 'GET' && url.pathname === '/tekoapp-backend/api/v1/categories') {
-    return sendJson(res, 200, categories.filter((c) => c.isVisible));
+  if (
+    req.method === 'GET' &&
+    url.pathname === '/tekoapp-backend/api/v1/categories'
+  ) {
+    return sendJson(
+      res,
+      200,
+      categories.filter((c) => c.isVisible),
+    );
   }
 
-  if (req.method === 'GET' && url.pathname === '/tekoapp-backend/api/v1/service-types') {
+  if (
+    req.method === 'GET' &&
+    url.pathname === '/tekoapp-backend/api/v1/service-types'
+  ) {
     return sendJson(res, 200, FAKE_SERVICE_TYPES);
   }
 
-  if (req.method === 'POST' && url.pathname === '/tekoapp-backend/api/v1/services') {
+  if (
+    req.method === 'POST' &&
+    url.pathname === '/tekoapp-backend/api/v1/services'
+  ) {
     const body = await readBody(req);
     const service = {
       id: `svc-${nextServiceId++}`,
@@ -332,11 +857,24 @@ const server = createServer(async (req, res) => {
     return sendJson(res, 201, service);
   }
 
-  if (req.method === 'GET' && url.pathname === '/tekoapp-backend/api/v1/services/my-services') {
+  if (
+    req.method === 'GET' &&
+    url.pathname === '/tekoapp-backend/api/v1/services/my-services'
+  ) {
+    if (VISUAL_SEED && url.searchParams.get('role') === 'professional') {
+      return sendJson(
+        res,
+        200,
+        clientServices.filter((x) => x.professionalId),
+      );
+    }
     return sendJson(res, 200, clientServices);
   }
 
-  if (req.method === 'POST' && url.pathname === '/tekoapp-backend/api/v1/categories') {
+  if (
+    req.method === 'POST' &&
+    url.pathname === '/tekoapp-backend/api/v1/admin/categories'
+  ) {
     const body = await readBody(req);
     const category = {
       id: nextCategoryId++,
@@ -358,44 +896,64 @@ const server = createServer(async (req, res) => {
   }
 
   const toggleVisibilityMatch = url.pathname.match(
-    /^\/tekoapp-backend\/api\/v1\/categories\/(\d+)\/toggle-visibility$/,
+    /^\/tekoapp-backend\/api\/v1\/admin\/categories\/(\d+)\/toggle-visibility$/,
   );
   if (req.method === 'PATCH' && toggleVisibilityMatch) {
-    const category = categories.find((c) => c.id === Number(toggleVisibilityMatch[1]));
-    if (!category) return sendJson(res, 404, { message: 'Categoría no encontrada' });
+    const category = categories.find(
+      (c) => c.id === Number(toggleVisibilityMatch[1]),
+    );
+    if (!category)
+      return sendJson(res, 404, { message: 'Categoría no encontrada' });
     category.isVisible = !category.isVisible;
     return sendJson(res, 200, category);
   }
 
-  const categoryByIdMatch = url.pathname.match(/^\/tekoapp-backend\/api\/v1\/categories\/(\d+)$/);
+  const categoryByIdMatch = url.pathname.match(
+    /^\/tekoapp-backend\/api\/v1\/admin\/categories\/(\d+)$/,
+  );
   if (req.method === 'PATCH' && categoryByIdMatch) {
     const body = await readBody(req);
-    const category = categories.find((c) => c.id === Number(categoryByIdMatch[1]));
-    if (!category) return sendJson(res, 404, { message: 'Categoría no encontrada' });
+    const category = categories.find(
+      (c) => c.id === Number(categoryByIdMatch[1]),
+    );
+    if (!category)
+      return sendJson(res, 404, { message: 'Categoría no encontrada' });
     Object.assign(category, body);
     return sendJson(res, 200, category);
   }
   if (req.method === 'DELETE' && categoryByIdMatch) {
-    const index = categories.findIndex((c) => c.id === Number(categoryByIdMatch[1]));
-    if (index === -1) return sendJson(res, 404, { message: 'Categoría no encontrada' });
+    const index = categories.findIndex(
+      (c) => c.id === Number(categoryByIdMatch[1]),
+    );
+    if (index === -1)
+      return sendJson(res, 404, { message: 'Categoría no encontrada' });
     categories.splice(index, 1);
     return sendJson(res, 204, null);
   }
 
-  if (req.method === 'GET' && url.pathname === '/tekoapp-backend/api/v1/payments/me') {
+  if (
+    req.method === 'GET' &&
+    url.pathname === '/tekoapp-backend/api/v1/payments/me'
+  ) {
     return sendJson(res, 200, payments);
   }
 
-  if (req.method === 'GET' && url.pathname === '/tekoapp-backend/api/v1/payments') {
+  if (
+    req.method === 'GET' &&
+    url.pathname === '/tekoapp-backend/api/v1/admin/payments'
+  ) {
     return sendJson(res, 200, payments);
   }
 
-  if (req.method === 'GET' && url.pathname === '/tekoapp-backend/api/v1/tips/config') {
+  if (
+    req.method === 'GET' &&
+    url.pathname === '/tekoapp-backend/api/v1/tips/config'
+  ) {
     return sendJson(res, 200, FAKE_TIP_CONFIG);
   }
 
   const refundMatch = url.pathname.match(
-    /^\/tekoapp-backend\/api\/v1\/payments\/([^/]+)\/refund$/,
+    /^\/tekoapp-backend\/api\/v1\/admin\/payments\/([^/]+)\/refund$/,
   );
   if (req.method === 'POST' && refundMatch) {
     const body = await readBody(req);
@@ -539,7 +1097,7 @@ const server = createServer(async (req, res) => {
   }
 
   const verifyMatch = url.pathname.match(
-    /^\/tekoapp-backend\/api\/v1\/professionals\/(\d+)\/verify$/,
+    /^\/tekoapp-backend\/api\/v1\/admin\/professionals\/(\d+)\/verify$/,
   );
   if (req.method === 'POST' && verifyMatch) {
     const body = await readBody(req);
@@ -549,9 +1107,95 @@ const server = createServer(async (req, res) => {
     if (!professional) {
       return sendJson(res, 404, { message: 'Profesional no encontrado' });
     }
+    // Contrato: `notes` es obligatorio (con trim) al rechazar.
+    if (!body.isVerified && !String(body.notes ?? '').trim()) {
+      return sendJson(res, 400, {
+        message: 'notes es obligatorio al rechazar',
+      });
+    }
+    const fromStatus = professional.status;
     professional.verificationStatus = body.isVerified ? 'VERIFIED' : 'REJECTED';
-    if (body.isVerified) professional.status = 'APPROVED';
+    professional.status = body.isVerified ? 'APPROVED' : 'REJECTED';
+    recordStatusChange(
+      professional,
+      body.isVerified ? 'VERIFY' : 'REJECT',
+      fromStatus,
+      body.notes,
+    );
     return sendJson(res, 200, professional);
+  }
+
+  // POST /professionals/:id/suspend (APPROVED -> SUSPENDED, `reason` obligatorio) y
+  // POST /professionals/:id/reactivate (SUSPENDED -> APPROVED, `reason` obligatorio, sin
+  // disponibilidad ni conexion). Cualquier otro estado -> 409.
+  const transitionMatch = url.pathname.match(
+    /^\/tekoapp-backend\/api\/v1\/admin\/professionals\/(\d+)\/(suspend|reactivate)$/,
+  );
+  if (req.method === 'POST' && transitionMatch) {
+    const body = await readBody(req);
+    const professional = professionals.find(
+      (p) => p.id === Number(transitionMatch[1]),
+    );
+    if (!professional) {
+      return sendJson(res, 404, { message: 'Profesional no encontrado' });
+    }
+    const reactivating = transitionMatch[2] === 'reactivate';
+    if (!String(body.reason ?? '').trim()) {
+      return sendJson(res, 400, { message: 'reason es obligatorio' });
+    }
+    const expected = reactivating ? 'SUSPENDED' : 'APPROVED';
+    if (professional.status !== expected) {
+      return sendJson(res, 409, {
+        message: 'Estado invalido para la transicion',
+      });
+    }
+    professional.status = reactivating ? 'APPROVED' : 'SUSPENDED';
+    if (reactivating) {
+      professional.isAvailable = false;
+      professional.isOnline = false;
+    }
+    recordStatusChange(
+      professional,
+      reactivating ? 'REACTIVATE' : 'SUSPEND',
+      expected,
+      body.reason,
+    );
+    return sendJson(res, 200, professional);
+  }
+
+  // GET /professionals/reference/:referenceId (detalle admin).
+  const professionalByRefMatch = url.pathname.match(
+    /^\/tekoapp-backend\/api\/v1\/professionals\/reference\/([^/]+)$/,
+  );
+  if (req.method === 'GET' && professionalByRefMatch) {
+    const professional = professionals.find(
+      (p) => p.referenceId === professionalByRefMatch[1],
+    );
+    if (!professional) {
+      return sendJson(res, 404, { message: 'Profesional no encontrado' });
+    }
+    return sendJson(res, 200, professional);
+  }
+
+  // GET /professionals/:id/status-history: mas reciente primero.
+  const statusHistoryMatch = url.pathname.match(
+    /^\/tekoapp-backend\/api\/v1\/admin\/professionals\/(\d+)\/status-history$/,
+  );
+  if (req.method === 'GET' && statusHistoryMatch) {
+    const all = (statusHistory.get(Number(statusHistoryMatch[1])) ?? [])
+      .slice()
+      .reverse();
+    const page = Number(url.searchParams.get('page') ?? '1');
+    const pageSize = Number(url.searchParams.get('pageSize') ?? '10');
+    return sendJson(res, 200, {
+      data: all.slice((page - 1) * pageSize, page * pageSize),
+      pagination: {
+        total: all.length,
+        page,
+        pageSize,
+        totalPages: Math.ceil(all.length / pageSize),
+      },
+    });
   }
 
   if (
@@ -623,12 +1267,61 @@ const server = createServer(async (req, res) => {
     });
   }
 
-  sendJson(res, 404, { message: `Fake backend: ruta no implementada ${req.method} ${url.pathname}` });
+  // --- Rutas agregadas para la regresión visual (listas/detalle admin). Vacías sin FAKE_SEED. ---
+  const BASE = '/tekoapp-backend/api/v1';
+  if (req.method === 'GET') {
+    const status = url.searchParams.get('status');
+    if (url.pathname === BASE + '/services') {
+      const items = seedServices.filter((x) => !status || x.status === status);
+      return sendJson(res, 200, pageOf(items));
+    }
+    const svcMatch = url.pathname.match(
+      /^\/tekoapp-backend\/api\/v1\/services\/([^/]+)$/,
+    );
+    if (svcMatch) {
+      const svc = seedServices.find(
+        (x) => x.referenceId === svcMatch[1] || String(x.id) === svcMatch[1],
+      );
+      return svc
+        ? sendJson(res, 200, svc)
+        : sendJson(res, 404, { message: 'Servicio no encontrado' });
+    }
+    if (url.pathname === BASE + '/promotions')
+      return sendJson(res, 200, seedPromotions);
+    if (url.pathname === BASE + '/admin/contracts') {
+      return sendJson(
+        res,
+        200,
+        pageOf(seedContracts.filter((x) => !status || x.status === status)),
+      );
+    }
+    if (url.pathname === BASE + '/admin/audit-logs')
+      return sendJson(res, 200, pageOf(seedAuditLogs));
+    if (url.pathname === BASE + '/admin/legal/consents')
+      return sendJson(res, 200, pageOf(seedConsents));
+    if (url.pathname === BASE + '/admin/legal/content-consents')
+      return sendJson(res, 200, pageOf(seedContentConsents));
+    const userMatch = url.pathname.match(
+      /^\/tekoapp-backend\/api\/v1\/admin\/users\/reference\/([^/]+)$/,
+    );
+    if (userMatch) {
+      const u = FAKE_USERS_PAGE.data.find(
+        (x) => x.referenceId === userMatch[1],
+      );
+      return u
+        ? sendJson(res, 200, u)
+        : sendJson(res, 404, { message: 'Usuario no encontrado' });
+    }
+  }
+
+  sendJson(res, 404, {
+    message: `Fake backend: ruta no implementada ${req.method} ${url.pathname}`,
+  });
 });
 
 // Bind explícito a 127.0.0.1 (no "localhost"/dual-stack) — Playwright resuelve "localhost" a
 // ::1 primero en este entorno y su chequeo de webServer.url no encuentra el puerto si el server
 // solo escucha en IPv4 por default (mismo tipo de bug que Redis/WSL2 en esta sesión).
-server.listen(PORT, "127.0.0.1", () => {
+server.listen(PORT, '127.0.0.1', () => {
   console.log(`Fake backend escuchando en http://127.0.0.1:${PORT}`);
 });

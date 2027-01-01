@@ -3,6 +3,13 @@ import { z } from 'zod';
 import { env } from '@/core/config/env';
 import { encryptPassword } from '@/core/auth/rsa-encrypt';
 import { resolveBackendPath } from '@/core/api-client/backend-paths';
+import { clientIpHeaders } from '@/core/api-client/client-ip';
+import {
+  ClientTokenError,
+  clientUnavailableResponse,
+  fetchAsClient,
+} from '@/core/api-client/client-token';
+import { CAPTCHA_HEADER, captchaHeaders } from '@/core/captcha/header';
 import { logger } from '@/core/logging/logger';
 import {
   resolveRequestId,
@@ -54,19 +61,16 @@ export async function POST(request: NextRequest): Promise<Response> {
 
   logger.info('Intento de registro', { requestId, email });
 
-  const basicAuth = Buffer.from(
-    `${env.BACKEND_CLIENT_ID}:${env.BACKEND_CLIENT_SECRET}`,
-  ).toString('base64');
-
   let backendResponse: Response;
   try {
-    backendResponse = await fetch(
+    backendResponse = await fetchAsClient(
       `${env.BACKEND_API_URL}/${resolveBackendPath('onboarding')}`,
       {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          Authorization: `Basic ${basicAuth}`,
+          ...clientIpHeaders(request.headers),
+          ...captchaHeaders(request.headers.get(CAPTCHA_HEADER)),
         },
         body: JSON.stringify({
           firstName,
@@ -85,6 +89,9 @@ export async function POST(request: NextRequest): Promise<Response> {
       email,
       err: error,
     });
+    if (error instanceof ClientTokenError) {
+      return respond(clientUnavailableResponse());
+    }
     return respond(
       NextResponse.json(
         { message: 'Servicio de registro no disponible. Intentá de nuevo.' },

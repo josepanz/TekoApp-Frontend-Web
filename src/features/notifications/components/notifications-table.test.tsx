@@ -142,4 +142,26 @@ describe('NotificationsTable', () => {
       ),
     ).toBeInTheDocument();
   });
+
+  it('muestra los tipos de decisión de reembolso y tolera un tipo desconocido', async () => {
+    // Arrange
+    const [base] = fakeNotifications;
+    server.use(
+      http.get('/api/backend/notifications', () =>
+        HttpResponse.json([
+          { ...base, id: 'a', type: 'refund_request_approved' },
+          { ...base, id: 'r', type: 'refund_request_rejected' },
+          { ...base, id: 'x', type: 'tipo_nuevo' },
+        ]),
+      ),
+    );
+
+    // Act
+    renderNotificationsTable();
+
+    // Assert
+    expect(await screen.findByText('Reembolso aprobado')).toBeInTheDocument();
+    expect(screen.getByText('Reembolso rechazado')).toBeInTheDocument();
+    expect(screen.getByText('tipo_nuevo')).toBeInTheDocument();
+  });
 });

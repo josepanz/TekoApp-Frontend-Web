@@ -37,6 +37,40 @@ plataforma, y un permiso específico permite esa separación sin refactor futuro
 `TekoApp-Backend/openspec/specs/` termine de definir el enum `PERMISSIONS` real antes de
 replicarlo acá.
 
+## IP del cliente, rutas del proxy y CSP del checkout (2026-12-27)
+
+1. **IP del navegador.** El BFF envía `X-Teko-Client-Ip` y `X-Teko-Bff-Key` en sus llamadas al backend
+   (proxy, login, registro, logout y scope de sesión) solo si `BFF_FORWARD_SECRET` está configurado y la
+   IP de `x-forwarded-for` / `x-real-ip` es válida. Los headers se arman desde cero: nunca se copian del
+   navegador.
+2. **Proxy genérico.** Responde 400 si un segmento de la ruta, crudo o decodificado, no es un nombre
+   simple.
+3. **CSP del checkout.** Reemplaza lo dicho en A.6 sobre `frame-src` y `form-action`: ya no aceptan
+   `https:`, solo `'self'`, los orígenes de `PAYMENT_GATEWAY_ORIGINS` y el origen del backend
+   (proveedor fake). El backend sigue informando `checkoutOrigin` por sesión: ambos deben coincidir.
+   Se respeta el esquema configurado; un origen `http` en producción genera un aviso al arrancar.
+4. **Sandbox del iframe.** `allow-top-navigation-by-user-activation`: el pago embebido avisa el
+   resultado por `postMessage` y no necesita navegar la ventana principal; las billeteras que sí lo
+   hacen parten de un clic del usuario.
+
+**Estado**: implementado. Pendiente verificar 3-D Secure contra el sandbox real de la pasarela.
+
+## 2026-12-31 — Cliente de máquina de guardian en el BFF
+
+1. El BFF reemplaza las credenciales Basic estáticas por un token `client_credentials` de guardian
+   (`GUARDIAN_ISSUER`, `GUARDIAN_CLIENT_ID`, `GUARDIAN_CLIENT_SECRET`; audiencia `urn:tekoapp:api`, scopes
+   `tekoapp:auth.public tekoapp:ip.forward`). Sin vuelta a Basic: no hay usuarios que migrar.
+2. Reemplaza el punto 1 de "IP del cliente" (2026-12-27): se sigue enviando `X-Teko-Client-Ip`, sin
+   `X-Teko-Bff-Key`. La autoriza el token: en `Authorization` (rutas previas) o en `X-Teko-Client-Token`
+   (rutas con JWT de usuario).
+3. Con el emisor caído, las rutas previas responden 503 (el logout limpia las cookies igual) y las de usuario
+   siguen sin informar la IP. No se vuelve a esperar al emisor en ellas durante 10 s.
+4. El BFF distingue el rechazo de la aplicación por `errorCode`: 401 `CLIENT_UNAUTHORIZED` (renueva el token y
+   reintenta una vez), 403 `CLIENT_SCOPE_MISSING` y 503 `CLIENT_AUTH_UNAVAILABLE` (503 al navegador). Un 401 del
+   usuario nunca se reintenta: duplicaría intentos de login o consumiría dos veces un refresh.
+
+**Estado**: implementado, pendiente de la rama `feat/m2m-guardian-clients` del backend.
+
 ## Qué NO se decidió todavía (pendiente explícito)
 
 - Si el panel de auditoría de consentimiento (`data-and-media-consent-admin.md`) necesita un rol
@@ -83,7 +117,7 @@ estaban expuestos por la Fase 0005 del backend (mismo día).
 
 **Resolución de enlace a la entidad — solo 2 `entityType` con ruta real hoy**, igual criterio que
 la Fase 0005 del backend y la 0011 de mobile: `SERVICE_DESCRIPTION` → `/admin/services/:id`
-(`Services.id` YA ES el UUID, no `referenceId` — ver `TekoApp-Backend/.claude/rules/database-conventions.md`)
+(`Services.id` YA ES el UUID, no `referenceId` — ver `TekoApp-Backend/.agents/rules/database-conventions.md`)
 y `PROFESSIONAL_DESCRIPTION` → `/admin/professionals/:referenceId`. `BUDGET_OPTION`/`PROGRESS_NOTE`/
 `IMAGE`/`OTHER` caen al fallback "Ver detalle no disponible" (spec explícita) hasta que exista un
 admin para ese tipo de contenido.
@@ -550,3 +584,106 @@ Commit 07e40d7 (con el bug de casing, en paralelo).
 
 Verificado: `pnpm check:types` 0 errores, `pnpm lint` 0 errores / 0 warnings, `pnpm test -- --run`
 87 archivos / 283 tests en verde.
+
+## Decisiones del backlog W4 — implementado 2026-12-21 (rama `fix/w4-backlog-decisiones`)
+
+Contra el Backend `fix/w4-backlog-decisiones` (PR #64). Seis cambios:
+
+1. **A.3 — sin "Eliminar" en `/admin/ratings`.** El backend solo deja borrar al autor dentro de 24 h
+   (`DELETE /ratings/:id`; el admin recibe 403). Se quitaron el botón, el borrado en bloque, la selección
+   de filas, `deleteRating`, `useDeleteRatingMutation` y los textos `ratings.delete`/`ratings.bulkDelete`.
+2. **OBS-WEB-W4-02 — editar la calificación propia** (`features/edit-rating`). En las tablas de servicios
+   del cliente y del profesional, `ServiceRatingAction` consulta `GET /ratings/service/:id`: si el usuario
+   ya calificó muestra "Tu calificación" y "Editar" (PATCH `/ratings/:id`) mientras `createdAt` esté dentro
+   de 24 h; pasado ese plazo queda de solo lectura; si no calificó, ofrece "Calificar". Esto además
+   resuelve que "Calificar" siguiera visible tras calificar.
+3. **OBS-WEB-W4-03 — `DELETION_NOT_AVAILABLE`.** Corresponde a la baja de CUENTA (`/auth/me/deletion-request`),
+   no a calificaciones. Mensaje propio en es/en. Con el backend actual una cuenta sin verificar se borra de
+   inmediato (DEF-BE-077), así que el código solo llega para cuentas en otro estado.
+4. **A.6 — CSP en modo bloqueo.** `Content-Security-Policy` (ya no Report-Only), armada por request en
+   `proxy.ts` porque el origen del backend es una variable de runtime (`headers()` de `next.config.ts` se
+   evalúa en el build). `connect-src` lleva el origen del backend y su variante `ws:`/`wss:` en vez de un
+   `ws:`/`wss:` abierto; `frame-src` y `form-action` aceptan `https:` y el origen del backend (el
+   `checkoutOrigin` lo informa el backend en cada sesión de pago, no se conoce de antemano); sin
+   `unsafe-eval` en producción. **Límite conocido:** `script-src` conserva `'unsafe-inline'`: un nonce exige
+   renderizar dinámicamente todas las rutas (las estáticas como `/login` no pueden llevarlo). No hay endpoint
+   de reportes: nunca existió. Se quita la CSP de `securityHeaders()`.
+5. **Consentimiento `USER_CONTENT_LIABILITY_DISCLAIMER`.** `useContentLiabilityGate`
+   (`features/legal-consents`) reusa `ConsentRequiredDialog`: antes de enviar consulta
+   `/legal/consents/pending`; si hay un pendiente de ese tipo pide la aceptación, y ante `403 CONSENT_REQUIRED`
+   abre el mismo diálogo y reintenta al aceptar. Aplicado en crear servicio, calificar (cliente) y calificar
+   cliente (profesional). El 409 de `accept` cuenta como éxito. Un fallo al consultar pendientes no bloquea
+   (decide el backend). Los toasts de error de esas tres mutaciones pasaron del hook al componente.
+6. **WebSocket `/locations`.** Se suscribe con `professional.referenceId` (UUID); los eventos emitidos
+   siguen trayendo el id numérico, que se usa para filtrar `exactLocationUpdated` cuando se conoce. El panel
+   admin ahora sigue por UUID (sin numérico, no filtra: el socket solo tiene esa suscripción). `connect_error`
+   con `unauthorized` deja el seguimiento "No disponible" y cierra el socket. Al desmontar se emite
+   `unsubscribeFromProfessional` con el UUID.
+
+## 2026-12-28 — Seguimiento en vivo: ticket de un solo uso y `referenceId`
+
+1. **Ticket.** `GET /api/realtime/ticket` pide `POST /realtime/ticket` al backend y devuelve `{ ticket, url }`
+   en lugar del access token. La respuesta se tipa a mano hasta regenerar `types.generated.ts`.
+2. **Identificador.** Suscripción y eventos usan `professionalReferenceId`; la Web ya no usa el id numérico
+   en el seguimiento. Reemplaza el punto sobre WebSocket `/locations` de la entrada anterior.
+3. **Reconexión.** La maneja el hook (no socket.io) porque cada intento necesita un ticket nuevo: hasta 3
+   seguidos con espera de 1, 2 y 4 s; una suscripción de más de 30 s reinicia la cuenta.
+4. **Renovación silenciosa.** El BFF renueva el access con la cookie `refreshToken` (`core/auth/refresh.ts`):
+   proxy genérico, ruta del ticket y `proxy.ts` en la navegación. Un intento y un reintento por request.
+5. **Alcance de la renovación.** Bajo `auth/` solo se renueva para la sesión propia (`auth/scope`,
+   `auth/me` y sus subrutas); el resto de `auth/*` nunca se renueva ni reintenta.
+6. **401 en el navegador.** `QueryProvider` redirige una sola vez a `/login?from=<ruta>` (no en páginas
+   públicas); `proxy.ts` no rebota `/login?from=` al home.
+
+**Pendiente (ola de auth):** si el backend pasa a rotar el refresh token, las requests en paralelo deben
+compartir una sola renovación.
+
+## 2026-12-28 — Rutas de staff bajo `/admin` y solicitudes de reembolso
+
+1. **Rutas.** El backoffice del portal llama a `/admin/*` (analytics, categorías, pagos, profesionales,
+   promociones, calificaciones, roles y usuarios). No quedan alias. La sesión sigue siendo la del usuario.
+2. **403.** Un 403 en una ruta de staff no es sesión vencida: el BFF solo renueva ante 401 y el navegador
+   solo redirige a `/login` ante 401; el 403 muestra la pantalla de sin acceso.
+3. **Reembolsos.** Solo el staff reembolsa. El pagador solicita desde el detalle de su pago (motivo y monto
+   opcional) y puede cancelar mientras esté pendiente; el staff aprueba o rechaza con motivo en
+   `/admin/refund-requests` (sección propia, permiso `payments.refund:manage`, separada de la auditoría de
+   pagos). El reembolso directo del backoffice se mantiene.
+4. **Estado en el detalle del pago.** Se toma de `GET /refund-requests/me` (hasta 100 solicitudes) y se
+   filtra por pago: no hay consulta por pago.
+
+**Pendiente:** regenerar `types.generated.ts` y quitar los tipos a mano de `features/refund-requests/api.ts`
+y `features/notifications/api.ts`.
+
+## 2026-12-30 — La Web no revela si un correo tiene cuenta (AUTH-1)
+
+1. Registro y pedidos de link muestran la misma confirmación ante el 202 del backend. Ya no se
+   convierten 4xx en éxito: el backend no responde 404/409 y un 400/429 es un error real.
+2. El login exige correo confirmado y usa un solo texto para `INVALID_CREDENTIALS`, que menciona los
+   correos de confirmación y de creación de contraseña. El registro no inicia sesión. Los demás 401 conservan su `errorCode` y no agregan ese aviso.
+3. Se mantiene la guarda "200 con `login:false` no es éxito" como defensa, aunque el backend ya no
+   responde así.
+
+## 2026-12-30 — Captcha con el widget de guardian (AUTH-1)
+
+1. Se usa el paquete `@josepanz/guardian-captcha-widget` (versión exacta) en lugar del script remoto: no agrega
+   `script-src` externo y la CSP solo abre `frame-src` hacia el `issuer`.
+2. El modo, la sitekey y el issuer salen del backend. El origen permitido en la CSP sale de
+   `CAPTCHA_FRAME_ORIGIN`: así `proxy.ts` no llama al backend en cada página (un backend en frío sumaba hasta
+   2 s). Si ambos no coinciden, el widget no se muestra.
+3. La Web no decide si el captcha es obligatorio: sin configuración legible se muestra apagado y el backend rechaza
+   si corresponde.
+
+## 2026-12-30 — Widget de guardian 1.13.0 y proveedor en la página (modo `host`)
+
+1. Se sube el widget a 1.13.0 (versión exacta) para que el sitio pueda usar `providerRender: "host"`. No cambia
+   la integración: el paquete atiende el protocolo `postMessage` y dibuja al proveedor.
+2. La CSP suma los orígenes del proveedor a `script-src` y `frame-src` solo con captcha configurado
+   (`CAPTCHA_PROVIDER_ORIGINS`, default Turnstile). Reemplaza el punto 1 de la decisión anterior en lo referido a
+   `script-src`: en modo `host` el proveedor es un script de terceros que corre en la página de la Web.
+3. La Web no envía `cData`.
+
+## 2026-12-31 — Widget de guardian 1.14.0: apariencia del proveedor en modo `host`
+
+1. El proveedor se pide con `providerSize="flexible"`; tema e idioma salen de la app.
+2. El cambio de tema ya no descarta el token en la Web: lo decide el widget (`onExpired`), porque dentro del
+   iframe el token sigue siendo válido.

@@ -1,8 +1,15 @@
 import { apiFetch } from '@/core/api-client/client';
 import type { components } from '@/core/api-client/types.generated';
 
-export type Notification = components['schemas']['NotificationResponseDTO'];
-export type NotificationType = Notification['type'];
+type GeneratedNotification = components['schemas']['NotificationResponseDTO'];
+// TODO: quitar la extensión al regenerar types.generated.ts (`pnpm generate:api-types`).
+export type NotificationType =
+  | GeneratedNotification['type']
+  | 'refund_request_approved'
+  | 'refund_request_rejected';
+export type Notification = Omit<GeneratedNotification, 'type'> & {
+  type: NotificationType;
+};
 export type NotificationStatus = Notification['status'];
 export type CreateNotificationRequest =
   components['schemas']['CreateNotificationRequestDTO'];

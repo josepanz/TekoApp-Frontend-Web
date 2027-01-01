@@ -112,7 +112,7 @@ export const paymentsHandlers = [
     });
   }),
 
-  http.get('/api/backend/payments', ({ request }) => {
+  http.get('/api/backend/admin/payments', ({ request }) => {
     const status = new URL(request.url).searchParams.get('status');
     const data = status
       ? fakePayments.filter((payment) => payment.status === status)
@@ -120,7 +120,7 @@ export const paymentsHandlers = [
     return HttpResponse.json(data);
   }),
 
-  http.post('/api/backend/payments/:id/refund', ({ params }) => {
+  http.post('/api/backend/admin/payments/:id/refund', ({ params }) => {
     const payment = fakePayments.find((item) => item.referenceId === params.id);
     if (!payment) {
       return HttpResponse.json(

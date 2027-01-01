@@ -9,9 +9,13 @@ export function useServicesQuery(params: GetServicesParams) {
   });
 }
 
-export function useServiceDetailQuery(id: string) {
+export function useServiceDetailQuery(
+  id: string,
+  { enabled = true }: { enabled?: boolean } = {},
+) {
   return useQuery({
     queryKey: ['services', 'detail', id],
     queryFn: () => getServiceById(id),
+    enabled,
   });
 }

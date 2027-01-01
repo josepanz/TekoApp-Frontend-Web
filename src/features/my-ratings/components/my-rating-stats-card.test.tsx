@@ -54,5 +54,8 @@ describe('MyRatingStatsCard', () => {
     expect(
       await screen.findByText('No se pudieron cargar tus calificaciones.'),
     ).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'Reintentar' }),
+    ).toBeInTheDocument();
   });
 });

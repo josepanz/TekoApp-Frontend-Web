@@ -4,11 +4,26 @@ import * as React from 'react';
 
 import { cn } from '@/lib/utils';
 
-function Table({ className, ...props }: React.ComponentProps<'table'>) {
+function Table({
+  className,
+  containerClassName,
+  ...props
+}: React.ComponentProps<'table'> & { containerClassName?: string }) {
+  // El contenedor desplaza en horizontal cuando la tabla es más ancha que la pantalla: sin un
+  // elemento enfocable adentro (p. ej. /admin/contracts, solo texto) un usuario de teclado no puede
+  // desplazarlo (axe `scrollable-region-focusable`, DEF-WEB-017). Se vuelve enfocable y, si la tabla
+  // tiene nombre, se expone como región con ese nombre.
+  const label = props['aria-label'];
   return (
     <div
       data-slot="table-container"
-      className="relative w-full overflow-x-auto"
+      tabIndex={0}
+      role={label ? 'region' : undefined}
+      aria-label={label}
+      className={cn(
+        'focus-visible:ring-ring/50 relative w-full overflow-x-auto outline-none focus-visible:ring-[3px]',
+        containerClassName,
+      )}
     >
       <table
         data-slot="table"

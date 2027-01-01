@@ -30,7 +30,7 @@ export function getPromotionById(id: string): Promise<PromotionDetail> {
 export function createPromotion(
   dto: CreatePromotionRequest,
 ): Promise<Promotion> {
-  return apiFetch<Promotion>('promotions', {
+  return apiFetch<Promotion>('admin/promotions', {
     method: 'POST',
     body: JSON.stringify(dto),
   });
@@ -40,7 +40,7 @@ export function updatePromotion(
   id: string,
   dto: UpdatePromotionRequest,
 ): Promise<Promotion> {
-  return apiFetch<Promotion>(`promotions/${id}`, {
+  return apiFetch<Promotion>(`admin/promotions/${id}`, {
     method: 'PUT',
     body: JSON.stringify(dto),
   });
@@ -49,7 +49,38 @@ export function updatePromotion(
 // DELETE /promotions/{id} es un soft delete (desactiva la promoción, no la borra) — el backend
 // documenta la respuesta 200 como la `PromotionDetailResponseDTO` ya desactivada.
 export function deletePromotion(id: string): Promise<Promotion> {
-  return apiFetch<Promotion>(`promotions/${id}`, {
+  return apiFetch<Promotion>(`admin/promotions/${id}`, {
     method: 'DELETE',
+  });
+}
+
+export type ValidatePromotionDto =
+  components['schemas']['ValidatePromotionRequestDTO'];
+export type ValidatePromotionResult =
+  components['schemas']['PromotionValidateResponseDTO'];
+export type ApplyPromotionDto =
+  components['schemas']['ApplyPromotionRequestDTO'];
+export type ApplyPromotionResult =
+  components['schemas']['PromotionApplyResponseDTO'];
+
+// POST /promotions/validate — no consume el cupón. `serviceId` (opcional) habilita las reglas por
+// categoría/servicio y `isFirstTimeOnly`. Un cupón inválido responde 201 con `isValid: false` y el
+// motivo en `message` (no es un error HTTP).
+export function validatePromotion(
+  dto: ValidatePromotionDto,
+): Promise<ValidatePromotionResult> {
+  return apiFetch<ValidatePromotionResult>('promotions/validate', {
+    method: 'POST',
+    body: JSON.stringify(dto),
+  });
+}
+
+// POST /promotions/apply — consume un uso del cupón y devuelve el monto final con descuento.
+export function applyPromotion(
+  dto: ApplyPromotionDto,
+): Promise<ApplyPromotionResult> {
+  return apiFetch<ApplyPromotionResult>('promotions/apply', {
+    method: 'POST',
+    body: JSON.stringify(dto),
   });
 }

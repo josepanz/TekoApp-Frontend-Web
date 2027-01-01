@@ -45,13 +45,22 @@ superficie futura) nace de un solo lugar:
 
 ---
 
+## Visión, estado y planes del ecosistema
+
+La documentación compartida por los tres repos vive en [`openspec/ecosystem/`](openspec/ecosystem/README.md) y es idéntica en todos:
+
+- [Resumen ejecutivo (PDF)](openspec/ecosystem/teko-ecosystem-ejecutivo.pdf) y su fuente [`executive-summary.md`](openspec/ecosystem/executive-summary.md).
+- [Documento completo (PDF)](openspec/ecosystem/teko-ecosystem-completo.pdf), con todos los documentos de `openspec/ecosystem/`.
+- [Visión del ecosistema](openspec/ecosystem/vision.md) y [estado actual](openspec/ecosystem/current-state.md).
+- [Plan maestro de pruebas E2E](openspec/ecosystem/e2e-master-plan.md), [estándar de documentación QA](openspec/ecosystem/qa-doc-standard.md) y [especificación del checkout Dinelco](openspec/ecosystem/dinelco-checkout-spec.md).
+
 ## Ecosistema de repositorios
 
-| Componente                  | Repositorio                                                           | Stack                                     |
-| --------------------------- | --------------------------------------------------------------------- | ----------------------------------------- |
-| **Backend Core**            | [TekoApp-Backend](https://github.com/josepanz/TekoApp-Backend)        | NestJS 10, Prisma, Mongoose, Redis, Sharp |
-| **Mobile App**              | [TekoApp-Mobile](https://github.com/josepanz/TekoApp-Frontend-Mobile) | Flutter 3, Riverpod, go_router, dio       |
-| **Web Admin** _(este repo)_ | TekoApp-Web                                                           | Next.js 16, shadcn/ui, TanStack Query     |
+| Componente                  | Repositorio                                                          | Stack                                     |
+| --------------------------- | -------------------------------------------------------------------- | ----------------------------------------- |
+| **Backend Core**            | [TekoApp-Backend](https://github.com/tekoapp/TekoApp-Backend)        | NestJS 10, Prisma, Mongoose, Redis, Sharp |
+| **Mobile App**              | [TekoApp-Mobile](https://github.com/tekoapp/TekoApp-Frontend-Mobile) | Flutter 3, Riverpod, go_router, dio       |
+| **Web Admin** _(este repo)_ | TekoApp-Web                                                          | Next.js 16, shadcn/ui, TanStack Query     |
 
 ---
 
@@ -69,7 +78,7 @@ cualquier duda de color/tipografía que no esté ya resuelta en los tokens.
 
 **Rebrand 2026-08-02**: la paleta se realineó al manual de marca oficial (antes era una paleta
 provisoria índigo/coral). Todos los valores están recalculados con contraste WCAG AA real, no solo
-a ojo — ver `.claude/rules/accessibility.md` para el detalle de por qué cada shade es el que es.
+a ojo — ver `.agents/rules/accessibility.md` para el detalle de por qué cada shade es el que es.
 
 | Elemento        | Definición                                           | Por qué                                                                                                                           |
 | --------------- | ---------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
@@ -80,8 +89,8 @@ a ojo — ver `.claude/rules/accessibility.md` para el detalle de por qué cada 
 | **Componentes** | shadcn/ui sobre Base UI                              | El código de cada componente vive en el repo (no en `node_modules`) — cualquiera puede abrirlo y entenderlo, no es una caja negra |
 | **Catálogo**    | Storybook                                            | La forma de encontrar qué componentes ya existen sin tener que leer código                                                        |
 
-Ver `.claude/documentation/architecture.md` para el razonamiento completo, y
-`.claude/rules/design-system.md` para las reglas de uso.
+Ver `.agents/documentation/architecture.md` para el razonamiento completo, y
+`.agents/rules/design-system.md` para las reglas de uso.
 
 ---
 
@@ -91,7 +100,7 @@ Next.js 16 (App Router) actúa como **BFF (Backend-for-Frontend)** frente a `Tek
 navegador nunca le habla directo a la API de NestJS. Todo pasa por un proxy autenticado que:
 
 - cifra el password con RSA antes de loguear (nunca texto plano hacia el backend real),
-- inyecta las credenciales de cliente (Basic Auth) que la API exige, sin exponerlas jamás al navegador,
+- se identifica ante la API con un token `client_credentials` de guardian en las rutas previas a la sesión, sin exponerlo jamás al navegador,
 - traduce entre las cookies httpOnly que usa el backend y el header `Authorization: Bearer` que sus rutas protegidas realmente esperan.
 
 ```
@@ -112,7 +121,7 @@ src/
 
 Mapeo completo del razonamiento (por qué Next.js, cómo se resuelve cada fricción de auth del
 backend, riesgos conocidos a validar con el equipo de backend) en
-`.claude/documentation/architecture.md`.
+`.agents/documentation/architecture.md`.
 
 ### Stack
 
@@ -137,17 +146,38 @@ backend, riesgos conocidos a validar con el equipo de backend) en
 **Requisitos:** Node.js 22+, pnpm 10+, y `TekoApp-Backend` corriendo (ver su propio README).
 
 ```bash
-git clone https://github.com/josepanz/TekoApp-Frontend-Web.git
+git clone https://github.com/tekoapp/TekoApp-Frontend-Web.git
 cd TekoApp-Frontend-Web
 pnpm install
 
 cp .env.example .env.local
-# completar BACKEND_API_URL, BACKEND_CLIENT_ID/SECRET, BACKEND_JWT_PUBLIC_KEY, etc.
+# completar BACKEND_API_URL, GUARDIAN_ISSUER/CLIENT_ID/CLIENT_SECRET, BACKEND_JWT_PUBLIC_KEY, etc.
 # (ver .env.example — cada variable tiene su explicación)
 
 pnpm tokens:build          # genera theme.generated.css desde tokens.json
 pnpm dev                    # http://localhost:3001
 ```
+
+### Variables del servidor para producción
+
+- `GUARDIAN_ISSUER`, `GUARDIAN_CLIENT_ID`, `GUARDIAN_CLIENT_SECRET` (obligatorias): cliente de máquina con el
+  que el BFF se identifica ante el backend (audiencia `urn:tekoapp:api`, scopes `tekoapp:auth.public` y
+  `tekoapp:ip.forward`; el `client_id` debe estar en `TRUSTED_CLIENT_IDS` del backend). Con el emisor caído,
+  las pantallas previas a la sesión responden 503.
+- La IP del navegador se informa al backend con ese mismo token. Requiere que el proxy de entrada (Vercel,
+  ingress) pise `x-forwarded-for`.
+- `CAPTCHA_FRAME_ORIGIN` (opcional): origen https del servidor de captcha; la CSP lo agrega a
+  `frame-src`. Debe coincidir con el `issuer` que informa el backend: vacío o distinto, el widget no se
+  muestra (`openspec/specs/auth-captcha.md`). El modo y la sitekey los informa el backend;
+  `CAPTCHA_CONFIG_TTL_MS` ajusta su caché.
+- `CAPTCHA_PROVIDER_ORIGINS` (opcional): orígenes https del proveedor externo, separados por comas, para el
+  modo `providerRender: "host"` de guardian (el proveedor se dibuja en la página de la Web). Vacío:
+  `https://challenges.cloudflare.com` (Turnstile). La CSP los agrega a `script-src` y `frame-src` solo con
+  `CAPTCHA_FRAME_ORIGIN` válido. reCAPTCHA necesita `https://www.google.com,https://www.gstatic.com`;
+  hCaptcha no está soportado (pide además `style-src`, `connect-src` y comodines).
+- `PAYMENT_GATEWAY_ORIGINS`: orígenes de la pasarela, separados por comas, que la CSP permite en el
+  iframe y el form POST del checkout. **Sin esta variable el checkout de una pasarela externa se
+  bloquea.** Si el flujo (por ejemplo 3-D Secure) navega el iframe a otro dominio, agregarlo también.
 
 ### Comandos útiles
 
@@ -179,7 +209,7 @@ docker run -p 3001:3001 --env-file .env tekoapp-frontend-web:latest
 5. Pull Request describiendo el cambio y su motivación.
 
 > Todo el código fuertemente tipado — no se aceptan PRs con `any` ni sin test para lógica nueva.
-> Ver `.claude/CLAUDE.md` para las reglas completas del proyecto.
+> Ver `.agents/AGENTS.md` para las reglas completas del proyecto.
 
 ---
 
@@ -191,3 +221,7 @@ docker run -p 3001:3001 --env-file .env tekoapp-frontend-web:latest
 - Email: josepanza1@gmail.com
 
 ✨ _"Conectando talento con necesidad, donde sea, cuando sea."_
+
+## Licencia
+
+Software propietario. © 2026 José Panza. Todos los derechos reservados; ver [LICENSE](LICENSE). Para contribuir: [`.github/CONTRIBUTING.md`](.github/CONTRIBUTING.md). Seguridad: [`.github/SECURITY.md`](.github/SECURITY.md).

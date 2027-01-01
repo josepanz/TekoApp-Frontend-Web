@@ -29,3 +29,41 @@ export function getAdminContractsQueue({
     `admin/contracts?${query.toString()}`,
   );
 }
+
+export type ContractSummary =
+  components['schemas']['MyContractSummaryResponseDTO'];
+export type ContractDetail = components['schemas']['ContractResponseDTO'];
+export type SignContractDto = components['schemas']['SignContractRequestDTO'];
+
+// GET /contracts — contratos propios (como cliente o como profesional) con envelope `{ data }`
+// propio del recurso. El resumen NO trae el referenceId del servicio (DEF-BE-056): por eso la
+// lista identifica el contrato por el título del servicio.
+export async function getMyContracts(): Promise<ContractSummary[]> {
+  const res = await apiFetch<{ data: ContractSummary[] }>('contracts');
+  return res.data;
+}
+
+// GET /contracts/:referenceId — solo las partes (403 para un tercero). `viewerRole` dice si quien
+// mira es el cliente o el profesional: de ahí sale a quién le toca firmar.
+export function getContract(referenceId: string): Promise<ContractDetail> {
+  return apiFetch<ContractDetail>(`contracts/${referenceId}`);
+}
+
+// POST /contracts/:referenceId/sign — firma secuencial: primero el cliente, después el profesional
+// (fuera de turno -> 409 con mensaje claro).
+export function signContract(
+  referenceId: string,
+  dto: SignContractDto,
+): Promise<ContractDetail> {
+  return apiFetch<ContractDetail>(`contracts/${referenceId}/sign`, {
+    method: 'POST',
+    body: JSON.stringify(dto),
+  });
+}
+
+// GET /contracts/:referenceId/pdf — URL prefirmada; 403 hasta que firmen ambas partes.
+export function getContractPdfUrl(
+  referenceId: string,
+): Promise<{ url: string }> {
+  return apiFetch<{ url: string }>(`contracts/${referenceId}/pdf`);
+}

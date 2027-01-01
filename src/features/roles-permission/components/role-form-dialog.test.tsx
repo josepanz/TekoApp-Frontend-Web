@@ -43,7 +43,7 @@ describe('RoleFormDialog', () => {
     // Arrange
     let capturedBody: unknown;
     server.use(
-      http.post('/api/backend/roles', async ({ request }) => {
+      http.post('/api/backend/admin/roles', async ({ request }) => {
         capturedBody = await request.json();
         return HttpResponse.json(
           {

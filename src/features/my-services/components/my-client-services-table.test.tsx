@@ -30,7 +30,7 @@ describe('MyClientServicesTable', () => {
       screen.getByRole('button', { name: 'Cancelar' }),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole('button', { name: 'Calificar profesional' }),
+      await screen.findByRole('button', { name: 'Calificar profesional' }),
     ).toBeInTheDocument();
   });
 });

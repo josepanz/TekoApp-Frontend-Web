@@ -1,5 +1,4 @@
-import { Button } from '@/components/ui/button';
-import { RoleFormDialog } from '@/features/roles-permission/components/role-form-dialog';
+import { NewRoleButton } from '@/features/roles-permission/components/new-role-button';
 import { RolesTable } from '@/features/roles-permission/components/roles-table';
 import { getTranslations } from 'next-intl/server';
 
@@ -14,7 +13,7 @@ export default async function RolesPermissionPage() {
           </h1>
           <p className="text-muted-foreground">{t('description')}</p>
         </div>
-        <RoleFormDialog trigger={<Button>{t('newButton')}</Button>} />
+        <NewRoleButton />
       </div>
       <RolesTable />
     </div>

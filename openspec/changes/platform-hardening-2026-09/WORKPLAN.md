@@ -1,8 +1,8 @@
 # WORKPLAN — Endurecimiento de plataforma, tajada Web (`platform-hardening-2026-09`)
 
-> **Auditoría y especificación**: Opus 5 (2026-09-04), sobre la rama `audit/2026-09-04`,
+> **Auditoría y especificación**: agente auditor (2026-09-04), sobre la rama `audit/2026-09-04`,
 > partiendo de `develop` en `f8ef477`.
-> **Ejecución**: Sonnet, workflow por workflow, en el orden de este archivo.
+> **Ejecución**: agente de código, workflow por workflow, en el orden de este archivo.
 >
 > Este archivo es autocontenido: no hace falta leer la conversación que lo originó ni la
 > auditoría transversal. Todo lo que el modelo ejecutor necesita (contexto, causa raíz,
@@ -23,8 +23,8 @@
   línea son del estado de la rama al 2026-09-04 y pueden correrse. Si la verificación previa NO
   reproduce el problema, **no toques nada**: anotalo en §8 como "no reproduce" y seguí.
 - Los hallazgos marcados **[VERIFICADO A MANO]** los confirmé abriendo el archivo yo mismo.
-- **Este repo tiene documentación que envejeció y genera falsos positivos.** `.claude/rules/auth.md`
-  declara abierto un bug de `getSession()` que **ya está corregido**, y `.claude/rules/test.md`
+- **Este repo tiene documentación que envejeció y genera falsos positivos.** `.agents/rules/auth.md`
+  declara abierto un bug de `getSession()` que **ya está corregido**, y `.agents/rules/test.md`
   describe mal la cobertura e2e real. Corregir ambos es parte del plan (C-05, I-03). No confíes
   en las reglas sobre el estado del código sin verificar.
 
@@ -110,7 +110,7 @@ Estado al momento de esta auditoría: rama `audit/2026-09-04` sobre `develop` en
 
 ### 1.1 Convenciones NO negociables
 
-1. **Los commits NUNCA llevan `Co-Authored-By`, ni referencia a Claude, a un modelo o a IA.**
+1. **Los commits NUNCA llevan `Co-Authored-By`, ni referencia a asistentes, modelos o IA.**
    Autoría exclusiva de `josepanz`.
 2. **Conventional Commits en español**, porque semantic-release lee los prefijos.
 3. **Nunca commitear directo a `develop`/`qa`/`master`.** Todo va en `audit/2026-09-04`.
@@ -175,7 +175,7 @@ Si un test existente se rompe: **no lo ajustes para que pase.** Entendé por qu�
 
 - **`getSession()` YA distingue 401 de 5xx correctamente** (`src/core/auth/session.ts`: 401 →
   `null`, resto y errores de red → `SessionUnavailableError`). Lo que está desactualizado es
-  `.claude/rules/auth.md`. **No "arregles" `session.ts`** — está bien.
+  `.agents/rules/auth.md`. **No "arregles" `session.ts`** — está bien.
 - **Los botones solo-ícono revisados SÍ tienen `aria-label`** (paginación de `data-table`,
   `notification-bell`, `my-portfolio-manager`). La regla se está cumpliendo donde se miró.
 - **El estado nunca se comunica solo por color** en las tablas revisadas (`ratings-table`,
@@ -219,7 +219,7 @@ Faltan **cinco** que sí existen en el backend:
 
 **Consecuencia concreta**: `src/features/payments/api.ts` menciona `payments.audit:read` **en
 un comentario**, porque no hay constante que referenciar — exactamente lo que
-`.claude/rules/typescript.md` prohíbe ("nunca comparar con un string literal").
+`.agents/rules/typescript.md` prohíbe ("nunca comparar con un string literal").
 
 **Verificación previa obligatoria**:
 
@@ -348,7 +348,7 @@ mantener sincronizados es exactamente la clase de drift que esta auditoría fue 
 
 **[VERIFICADO A MANO]** (`session.ts` maneja 401 y 5xx por separado, correctamente)
 
-**Archivos**: `.claude/rules/auth.md`.
+**Archivos**: `.agents/rules/auth.md`.
 
 **Síntoma**: la regla afirma que `getSession()` "colapsa 401 y 5xx en el mismo `null`" y lo
 marca como "fix pendiente (backlog)". **Eso ya no es cierto**: el código distingue 401 (→
@@ -678,7 +678,7 @@ contrato: **coordinar la copia de los avisos legales con ella**, no redactarla d
 
 ### I-03 · BAJO · Faltan e2e de los flujos críticos (y el doc los describe mal)
 
-**Primero corregí el doc**: `.claude/rules/test.md` dice que Playwright cubre "login + users
+**Primero corregí el doc**: `.agents/rules/test.md` dice que Playwright cubre "login + users
 CRUD". Lo real en `e2e/` es `login.spec.ts`, `admin-categories.spec.ts`,
 `client-solicitar.spec.ts` y `smoke.spec.ts` — o sea, users CRUD **no** está cubierto y sí lo
 están categorías y la solicitud de servicio. **Verificá el contenido de `e2e/` antes de

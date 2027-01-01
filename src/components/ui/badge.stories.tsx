@@ -45,7 +45,7 @@ export const Ghost: Story = { args: { variant: 'ghost' } };
 export const Link: Story = { args: { variant: 'link' } };
 
 // Los 4 slots semánticos juntos — el estado NO depende solo del color (llevan ícono + texto).
-// Ver .claude/rules/accessibility.md.
+// Ver .agents/rules/accessibility.md.
 export const SemanticStates: Story = {
   render: () => (
     <div className="flex flex-wrap gap-2">

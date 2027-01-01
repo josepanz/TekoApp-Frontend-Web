@@ -33,7 +33,7 @@ describe('UserDetailView', () => {
   it('muestra un mensaje de error si el usuario no existe', async () => {
     // Arrange
     server.use(
-      http.get('/api/backend/users/reference/:referenceId', () => {
+      http.get('/api/backend/admin/users/reference/:referenceId', () => {
         return new HttpResponse(null, { status: 404 });
       }),
     );

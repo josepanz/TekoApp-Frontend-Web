@@ -1,4 +1,5 @@
 import { apiFetch } from '@/core/api-client/client';
+import { captchaHeaders } from '@/core/captcha/header';
 import type { components } from '@/core/api-client/types.generated';
 
 export type Category = components['schemas']['CategoryDetailResponseDTO'];
@@ -19,9 +20,11 @@ export function getServiceTypes(): Promise<ServiceType[]> {
 
 export function createServiceRequest(
   dto: CreateServiceRequest,
+  captchaToken?: string,
 ): Promise<Service> {
   return apiFetch<Service>('services', {
     method: 'POST',
+    headers: captchaHeaders(captchaToken),
     body: JSON.stringify(dto),
   });
 }

@@ -32,6 +32,18 @@ export function cancelAccountDeletion(): Promise<DeletionCancelResponse> {
   });
 }
 
+/**
+ * `409 DELETION_NOT_AVAILABLE`: la cuenta no está en un estado que permita pedir la baja (solo una
+ * cuenta activa o sin verificar puede; p. ej. una bloqueada o suspendida no). OBS-WEB-W4-03.
+ */
+export function isDeletionNotAvailableError(error: unknown): boolean {
+  return (
+    error instanceof ApiError &&
+    error.status === 409 &&
+    error.errorCode === 'DELETION_NOT_AVAILABLE'
+  );
+}
+
 // `errorCode`/`details` ahora vienen tipados en `ApiError` (ver `core/api-client/client.ts`,
 // `extractErrorInfo` los saca del envelope real del backend `{success:false,error:{...}}`) — ya
 // no hace falta cavar en `error.body` a mano acá.

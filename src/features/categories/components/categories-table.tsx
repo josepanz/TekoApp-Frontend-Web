@@ -2,7 +2,6 @@
 
 import { useQueryClient } from '@tanstack/react-query';
 import type { ColumnDef } from '@tanstack/react-table';
-import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { toast } from 'sonner';
@@ -19,25 +18,30 @@ import {
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { BulkActionsBar } from '@/components/layout/bulk-actions-bar';
-import { DataTable } from '@/components/layout/data-table';
-import { Skeleton } from '@/components/ui/skeleton';
+import { DataTable } from '@/components/data-table';
 import { Switch } from '@/components/ui/switch';
 import { runBulkAction } from '@/lib/run-bulk-action';
 import { deleteCategory, type Category } from '../api';
 import { CategoryIcon } from './category-label';
 import {
   CATEGORIES_QUERY_KEY,
-  useCategoriesQuery,
+  useCategoriesPageQuery,
   useDeleteCategoryMutation,
   useToggleCategoryVisibilityMutation,
 } from '../hooks';
 import { CategoryFormDialog } from './category-form-dialog';
 
+const PAGE_SIZE = 10;
+
 export function CategoriesTable() {
   const t = useTranslations('categories');
   const tCommon = useTranslations('common');
   const queryClient = useQueryClient();
-  const { data, isPending, isError } = useCategoriesQuery();
+  const [page, setPage] = useState(1);
+  const { data, isPending, isError, refetch } = useCategoriesPageQuery({
+    page,
+    pageSize: PAGE_SIZE,
+  });
   const toggleVisibilityMutation = useToggleCategoryVisibilityMutation();
   const deleteMutation = useDeleteCategoryMutation();
   const [editingCategory, setEditingCategory] = useState<Category | null>(null);
@@ -97,43 +101,15 @@ export function CategoriesTable() {
         </div>
       ),
     },
-    {
-      id: 'actions',
-      header: t('table.actions'),
-      cell: ({ row }) => (
-        <div className="flex gap-2">
-          <Button
-            variant="outline"
-            size="sm"
-            nativeButton={false}
-            render={
-              <Link href={`/admin/categories/${row.original.id}`}>
-                {tCommon('actions.view')}
-              </Link>
-            }
-          />
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => setEditingCategory(row.original)}
-          >
-            {tCommon('actions.edit')}
-          </Button>
-          <Button
-            variant="destructive"
-            size="sm"
-            onClick={() => setDeletingCategory(row.original)}
-          >
-            {tCommon('actions.delete')}
-          </Button>
-        </div>
-      ),
-    },
   ];
+
+  // Si se borra la ultima fila de la ultima pagina, vuelve a la ultima pagina que aun existe.
+  const totalPages = data?.pagination.totalPages;
+  if (totalPages && page > totalPages) setPage(totalPages);
 
   async function handleBulkDelete() {
     if (!data) return;
-    const selected = data.filter((category) =>
+    const selected = data.data.filter((category) =>
       selectedIds.includes(String(category.id)),
     );
     setIsBulkDeleting(true);
@@ -161,12 +137,17 @@ export function CategoriesTable() {
     }
   }
 
-  if (isPending) {
-    return <Skeleton className="h-64" />;
-  }
-
-  if (isError) {
-    return <p className="text-muted-foreground">{t('table.loadError')}</p>;
+  if (isPending || isError) {
+    return (
+      <DataTable
+        columns={columns}
+        data={[]}
+        isLoading={isPending}
+        isError={isError}
+        errorMessage={t('table.loadError')}
+        onRetry={() => void refetch()}
+      />
+    );
   }
 
   return (
@@ -186,8 +167,25 @@ export function CategoriesTable() {
 
       <DataTable
         columns={columns}
-        data={data}
+        data={data.data}
+        getRowHref={(category) => `/admin/categories/${category.id}`}
+        getRowMenuItems={(category) => [
+          {
+            label: tCommon('actions.edit'),
+            onSelect: () => setEditingCategory(category),
+          },
+          {
+            label: tCommon('actions.delete'),
+            destructive: true,
+            onSelect: () => setDeletingCategory(category),
+          },
+        ]}
         emptyMessage={t('table.empty')}
+        pagination={{
+          page: data.pagination.page,
+          totalPages: data.pagination.totalPages,
+          onPageChange: setPage,
+        }}
         selection={{
           selectedIds,
           onSelectionChange: setSelectedIds,
