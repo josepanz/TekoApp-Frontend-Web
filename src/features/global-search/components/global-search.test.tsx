@@ -230,6 +230,34 @@ describe('GlobalSearch: acciones', () => {
     expect(logout).toHaveBeenCalled();
   });
 
+  it.each([
+    ['Crear promoción', '/admin/promotions?create=1'],
+    ['Crear rol', '/admin/roles-permission?create=1'],
+    ['Crear notificación', '/admin/notifications?create=1'],
+    [
+      'Revisar solicitudes de reembolso',
+      '/admin/refund-requests?status=PENDING',
+    ],
+  ])('«%s» navega a %s', async (name, href) => {
+    const { user } = await openPalette();
+
+    await user.click(within(group('Acciones')).getByRole('option', { name }));
+
+    expect(mockPush).toHaveBeenCalledWith(href);
+  });
+
+  it('ofrece las altas en pantalla según la sección permitida', async () => {
+    await openPalette([PERMISSIONS.ROLE.READ]);
+    const actions = within(group('Acciones'));
+
+    expect(
+      actions.getByRole('option', { name: 'Crear rol' }),
+    ).toBeInTheDocument();
+    for (const name of ['Crear promoción', 'Crear notificación']) {
+      expect(actions.queryByRole('option', { name })).not.toBeInTheDocument();
+    }
+  });
+
   it('abre el formulario de alta de categoría', async () => {
     const { user, input } = await openPalette();
 

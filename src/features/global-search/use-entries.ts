@@ -34,6 +34,8 @@ import { SCREEN_KEYWORDS } from './keywords';
 export type CreateDialog =
   'category' | 'material' | 'documentType' | 'legalVersion';
 
+const CREATE_KEYWORDS = ['nuevo', 'agregar', 'alta', 'new', 'add'] as const;
+
 export interface PaletteEntry {
   /** Estable entre idiomas: es lo único que se guarda como reciente. */
   key: string;
@@ -140,9 +142,29 @@ export function usePaletteEntries({ permissions, openDialog }: Options): {
         key: `action:create-${dialog}`,
         label,
         icon: PlusIcon,
-        keywords: ['nuevo', 'agregar', 'alta', 'new', 'add'],
+        keywords: CREATE_KEYWORDS,
         opensDialog: true,
         run: () => openDialog(dialog),
+      },
+    ];
+  }
+
+  // Altas cuyo diálogo vive en su pantalla: se abren con `?create=1` (ver useCreateDialog).
+  function createOnScreen(
+    section: AdminSectionId,
+    href: string,
+    id: string,
+    label: string,
+  ): PaletteEntry[] {
+    if (!can(section)) return [];
+    return [
+      {
+        key: `action:create-${id}`,
+        label,
+        icon: PlusIcon,
+        keywords: CREATE_KEYWORDS,
+        opensDialog: true,
+        run: () => router.push(`${href}?create=1`),
       },
     ];
   }
@@ -167,6 +189,24 @@ export function usePaletteEntries({ permissions, openDialog }: Options): {
       'legalVersion',
       t('actions.createLegalVersion'),
     ),
+    ...createOnScreen(
+      'promotions',
+      '/admin/promotions',
+      'promotion',
+      t('actions.createPromotion'),
+    ),
+    ...createOnScreen(
+      'rolesPermission',
+      '/admin/roles-permission',
+      'role',
+      t('actions.createRole'),
+    ),
+    ...createOnScreen(
+      'notifications',
+      '/admin/notifications',
+      'notification',
+      t('actions.createNotification'),
+    ),
     ...(can('refundRequests')
       ? [
           {
@@ -174,7 +214,7 @@ export function usePaletteEntries({ permissions, openDialog }: Options): {
             label: t('actions.reviewRefunds'),
             icon: Undo2,
             keywords: ['pendientes', 'devoluciones', 'pending', 'refunds'],
-            run: () => router.push('/admin/refund-requests'),
+            run: () => router.push('/admin/refund-requests?status=PENDING'),
           },
         ]
       : []),
