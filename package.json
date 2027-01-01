@@ -109,7 +109,7 @@
     "typescript": "^5",
     "vite": "^8.4.4",
     "vite-tsconfig-paths": "^6.1.1",
-    "vitest": "^4.1.10"
+    "vitest": "^4.1.11"
   },
   "pnpm": {
     "onlyBuiltDependencies": [
