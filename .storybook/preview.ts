@@ -19,7 +19,7 @@ const preview: Preview = {
     },
   },
   // Toggle de tema en la toolbar: aplica la clase `.dark` sobre <html>, igual que next-themes
-  // (estrategia `class`) en la app real. Ver .claude/rules/design-system.md (dark mode).
+  // (estrategia `class`) en la app real. Ver .agents/rules/design-system.md (dark mode).
   decorators: [
     withThemeByClassName({
       themes: {

@@ -21,11 +21,10 @@ export interface GetUsersParams {
 // `ListUsersRequestDTO` — el Swagger no documenta `description` para varios de sus campos
 // (`name`/`email`/`documentNumber`), por eso no salen con comentario en
 // `types.generated.ts`, pero sí están tipados y sí los aplica el backend.
-export function getUsers({
-  page,
-  pageSize,
-  name,
-}: GetUsersParams): Promise<UsersListResponse> {
+export function getUsers(
+  { page, pageSize, name }: GetUsersParams,
+  init?: RequestInit,
+): Promise<UsersListResponse> {
   const query = new URLSearchParams({
     page: String(page),
     pageSize: String(pageSize),
@@ -33,18 +32,18 @@ export function getUsers({
   if (name) {
     query.set('name', name);
   }
-  return apiFetch<UsersListResponse>(`users?${query.toString()}`);
+  return apiFetch<UsersListResponse>(`admin/users?${query.toString()}`, init);
 }
 
 export function getUserByReference(referenceId: string): Promise<User> {
-  return apiFetch<User>(`users/reference/${referenceId}`);
+  return apiFetch<User>(`admin/users/reference/${referenceId}`);
 }
 
 export function updateUserByReference(
   referenceId: string,
   dto: UpdateUserDto,
 ): Promise<User> {
-  return apiFetch<User>(`users/reference/${referenceId}`, {
+  return apiFetch<User>(`admin/users/reference/${referenceId}`, {
     method: 'PUT',
     body: JSON.stringify(dto),
   });

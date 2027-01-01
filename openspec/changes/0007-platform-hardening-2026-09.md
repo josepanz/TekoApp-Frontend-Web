@@ -7,7 +7,7 @@ Contrapartes: `TekoApp-Backend/openspec/changes/0013-platform-hardening-2026-09.
 ## Contexto
 
 Auditoría pedida por José 2026-09-04 sobre los 3 repos. Todos los hallazgos fueron verificados
-abriendo el archivo citado. Nota importante para quien lea esto después: **`.claude/rules/auth.md`
+abriendo el archivo citado. Nota importante para quien lea esto después: **`.agents/rules/auth.md`
 declara abierto un bug de `getSession()` que ya está corregido** (`core/auth/session.ts:90-95`
 distingue correctamente 401 → `null` de 5xx/red → `SessionUnavailableError`). Corregir el doc es
 parte de esta fase (C4) justamente para que futuras auditorías no lo vuelvan a reportar.
@@ -30,7 +30,7 @@ parte de esta fase (C4) justamente para que futuras auditorías no lo vuelvan a 
       caído" de "backend respondió mal".
 - [ ] C4 — Extraer el bloque duplicado de parseo de error de `apiFetch` (`client.ts:43-55`) y
       `uploadFile` (`:77-110`) a un `parseErrorResponse(response)` compartido.
-- [ ] C5 — Corregir `.claude/rules/auth.md`: el bug de `getSession()` está resuelto, el doc no.
+- [ ] C5 — Corregir `.agents/rules/auth.md`: el bug de `getSession()` está resuelto, el doc no.
 - [ ] **Checkpoint C**: `pnpm check:types`/`lint`/`test` en verde.
 
 ## Fase E — Accesibilidad en el flujo de ingresos (CRÍTICO)

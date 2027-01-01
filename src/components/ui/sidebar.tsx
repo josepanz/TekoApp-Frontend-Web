@@ -207,7 +207,7 @@ function Sidebar({
 
   return (
     <div
-      className="group peer hidden text-sidebar-foreground md:block"
+      className="group peer hidden text-sidebar-foreground md:flex"
       data-state={state}
       data-collapsible={state === 'collapsed' ? collapsible : ''}
       data-variant={variant}
@@ -218,7 +218,12 @@ function Sidebar({
       <div
         data-slot="sidebar-gap"
         className={cn(
-          'relative w-(--sidebar-width) bg-transparent transition-[width] duration-200 ease-linear',
+          // El contenedor real es `fixed` (alto del viewport): sin fondo propio, el sidebar "se corta"
+          // en páginas largas y en capturas fullPage (UI-WEB-006). El gap ocupa todo el alto del
+          // wrapper, así que le damos el fondo y el borde del sidebar.
+          'relative shrink-0 self-stretch w-(--sidebar-width) bg-transparent transition-[width] duration-200 ease-linear',
+          variant === 'sidebar' &&
+            'bg-sidebar group-data-[side=left]:border-r group-data-[side=right]:border-l',
           'group-data-[collapsible=offcanvas]:w-0',
           'group-data-[side=right]:rotate-180',
           variant === 'floating' || variant === 'inset'

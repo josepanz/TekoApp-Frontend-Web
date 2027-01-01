@@ -1,10 +1,9 @@
 'use client';
 
 import { standardSchemaResolver } from '@hookform/resolvers/standard-schema';
-import { AlertCircle } from 'lucide-react';
+import { AlertCircle, MailCheck } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import { Controller, useForm } from 'react-hook-form';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
@@ -13,18 +12,33 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { PasswordInput } from '@/components/ui/password-input';
 import { ApiError } from '@/core/api-client/errors';
+import { applyApiFieldErrors } from '@/core/api-client/form-errors';
+import { CaptchaField } from '../captcha/captcha-field';
+import { captchaErrorKey } from '../captcha/errors';
+import { useCaptcha } from '../captcha/use-captcha';
 import { useRegisterMutation } from '../hooks';
 import { registerSchema, type RegisterFormValues } from '../schemas';
 
+const REGISTER_FIELDS = [
+  'firstName',
+  'lastName',
+  'email',
+  'phoneNumber',
+  'password',
+  'confirmPassword',
+] as const;
+
 export function RegisterForm() {
   const t = useTranslations('auth.register');
-  const router = useRouter();
+  const tCaptcha = useTranslations('auth.captcha');
+  const captcha = useCaptcha('register');
   const registerMutation = useRegisterMutation();
 
   const {
     register,
     control,
     handleSubmit,
+    setError,
     formState: { errors },
   } = useForm<RegisterFormValues>({
     resolver: standardSchemaResolver(registerSchema),
@@ -40,17 +54,46 @@ export function RegisterForm() {
   });
 
   function onSubmit(values: RegisterFormValues) {
-    registerMutation.mutate(values, {
-      onSuccess: () => router.push('/login?registered=1'),
-    });
+    registerMutation.mutate(
+      { values, captchaToken: captcha.takeToken() },
+      {
+        // El token es de un solo uso: cada intento necesita otro.
+        onSettled: captcha.reset,
+        // 400 con `errors[]`: se muestran como error de cada campo.
+        onError: (error) =>
+          applyApiFieldErrors(error, setError, REGISTER_FIELDS),
+      },
+    );
   }
 
-  const errorMessage =
-    registerMutation.error instanceof ApiError
+  const captchaKey = captchaErrorKey(registerMutation.error);
+  const errorMessage = captchaKey
+    ? tCaptcha(captchaKey)
+    : registerMutation.error instanceof ApiError
       ? registerMutation.error.message
       : registerMutation.error
         ? t('genericError')
         : null;
+
+  // Misma confirmación para un correo nuevo o ya registrado.
+  if (registerMutation.isSuccess) {
+    return (
+      <div className="flex flex-col items-center gap-4 text-center">
+        <div role="status" className="flex flex-col items-center gap-2">
+          <MailCheck className="text-primary size-10" aria-hidden />
+          <h2 className="font-heading text-xl font-semibold">
+            {t('sent.title')}
+          </h2>
+          <p className="text-muted-foreground text-sm">
+            {t('sent.description')}
+          </p>
+        </div>
+        <Link href="/login" className="text-primary text-sm underline">
+          {t('signIn')}
+        </Link>
+      </div>
+    );
+  }
 
   return (
     <form
@@ -178,6 +221,8 @@ export function RegisterForm() {
           </div>
         )}
       />
+
+      <CaptchaField captcha={captcha} />
 
       <Button type="submit" disabled={registerMutation.isPending}>
         {registerMutation.isPending ? t('submitting') : t('submit')}

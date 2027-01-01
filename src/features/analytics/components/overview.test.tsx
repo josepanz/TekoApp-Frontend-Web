@@ -29,7 +29,7 @@ describe('Overview', () => {
   it('muestra un mensaje de error si la carga falla', async () => {
     // Arrange
     server.use(
-      http.get('/api/backend/analytics/dashboard', () =>
+      http.get('/api/backend/admin/analytics/dashboard', () =>
         HttpResponse.json({ message: 'Error interno' }, { status: 500 }),
       ),
     );

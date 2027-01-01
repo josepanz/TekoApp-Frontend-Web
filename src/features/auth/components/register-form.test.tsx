@@ -1,15 +1,11 @@
 import { QueryClientProvider } from '@tanstack/react-query';
 import { render, screen } from '@/test/render';
 import userEvent from '@testing-library/user-event';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { http, HttpResponse } from 'msw';
+import { describe, expect, it } from 'vitest';
+import { server } from '@/test/msw/server';
 import { createTestQueryClient } from '@/test/query-client';
 import { RegisterForm } from './register-form';
-
-const mockPush = vi.fn();
-
-vi.mock('next/navigation', () => ({
-  useRouter: () => ({ push: mockPush }),
-}));
 
 function renderRegisterForm() {
   const queryClient = createTestQueryClient();
@@ -44,10 +40,6 @@ async function fillValidForm(
 }
 
 describe('RegisterForm', () => {
-  beforeEach(() => {
-    mockPush.mockClear();
-  });
-
   it('muestra errores de validación si se envía el formulario vacío', async () => {
     // Arrange
     const user = userEvent.setup();
@@ -82,34 +74,56 @@ describe('RegisterForm', () => {
     ).toBeInTheDocument();
   });
 
-  it('redirige al login cuando el registro es exitoso', async () => {
-    // Arrange
+  // CP-WEB-ENUM-005
+  it.each(['nuevo@tekoapp.com.py', 'ya-existe@tekoapp.com.py'])(
+    'confirma "revisá tu correo" igual para %s',
+    async (email) => {
+      // Arrange
+      const user = userEvent.setup();
+      renderRegisterForm();
+
+      // Act
+      await fillValidForm(user, { email });
+      await user.click(screen.getByRole('button', { name: 'Crear cuenta' }));
+
+      // Assert
+      expect(await screen.findByRole('status')).toHaveTextContent(
+        'Revisá tu correo',
+      );
+      expect(screen.getByRole('status')).toHaveTextContent(
+        'Tenés que confirmar tu correo antes de iniciar sesión',
+      );
+      expect(
+        screen.queryByRole('button', { name: 'Crear cuenta' }),
+      ).not.toBeInTheDocument();
+      expect(
+        screen.getByRole('link', { name: 'Iniciá sesión' }),
+      ).toHaveAttribute('href', '/login');
+    },
+  );
+
+  // CP-WEB-ENUM-006
+  it('ante un 429 muestra el error y conserva el formulario', async () => {
+    server.use(
+      http.post('/api/auth/register', () =>
+        HttpResponse.json(
+          {
+            success: false,
+            error: { code: 429, message: 'Demasiados pedidos' },
+          },
+          { status: 429 },
+        ),
+      ),
+    );
     const user = userEvent.setup();
     renderRegisterForm();
 
-    // Act
     await fillValidForm(user);
     await user.click(screen.getByRole('button', { name: 'Crear cuenta' }));
 
-    // Assert
-    await vi.waitFor(() =>
-      expect(mockPush).toHaveBeenCalledWith('/login?registered=1'),
-    );
-  });
-
-  it('muestra un mensaje de error si el backend rechaza el registro', async () => {
-    // Arrange
-    const user = userEvent.setup();
-    renderRegisterForm();
-
-    // Act
-    await fillValidForm(user, { email: 'ya-existe@tekoapp.com.py' });
-    await user.click(screen.getByRole('button', { name: 'Crear cuenta' }));
-
-    // Assert
+    expect(await screen.findByText('Demasiados pedidos')).toBeInTheDocument();
     expect(
-      await screen.findByText('El email ya está registrado'),
+      screen.getByRole('button', { name: 'Crear cuenta' }),
     ).toBeInTheDocument();
-    expect(mockPush).not.toHaveBeenCalled();
   });
 });

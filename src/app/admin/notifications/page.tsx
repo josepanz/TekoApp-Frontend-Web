@@ -1,4 +1,4 @@
-import { NewNotificationDialog } from '@/features/notifications/components/new-notification-dialog';
+import { NewNotificationButton } from '@/features/notifications/components/new-notification-button';
 import { NotificationsTable } from '@/features/notifications/components/notifications-table';
 import { getTranslations } from 'next-intl/server';
 
@@ -13,7 +13,7 @@ export default async function NotificationsPage() {
           </h1>
           <p className="text-muted-foreground">{t('description')}</p>
         </div>
-        <NewNotificationDialog />
+        <NewNotificationButton />
       </div>
       <NotificationsTable />
     </div>

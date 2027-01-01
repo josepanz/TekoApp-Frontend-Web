@@ -1,11 +1,9 @@
 'use client';
 
 import type { ColumnDef } from '@tanstack/react-table';
-import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
 import {
   Select,
   SelectContent,
@@ -13,8 +11,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { Skeleton } from '@/components/ui/skeleton';
-import { DataTable } from '@/components/layout/data-table';
+import { DataTable } from '@/components/data-table';
 import { CategoryLabel } from '@/features/categories/components/category-label';
 import { useAppLocale } from '@/i18n/use-app-locale';
 import { formatCurrency, formatDate } from '@/lib/formatters';
@@ -58,11 +55,10 @@ const PAGE_SIZE = 10;
 
 export function ServicesTable() {
   const t = useTranslations('services');
-  const tCommon = useTranslations('common');
   const locale = useAppLocale();
   const [page, setPage] = useState(1);
   const [status, setStatus] = useState<ServiceStatus | undefined>(undefined);
-  const { data, isPending, isError } = useServicesQuery({
+  const { data, isPending, isError, isFetching, refetch } = useServicesQuery({
     page,
     pageSize: PAGE_SIZE,
     status,
@@ -133,22 +129,6 @@ export function ServicesTable() {
       header: t('table.date'),
       cell: ({ row }) => formatDate(row.original.createdAt, locale),
     },
-    {
-      id: 'actions',
-      header: t('table.actions'),
-      cell: ({ row }) => (
-        <Button
-          variant="outline"
-          size="sm"
-          nativeButton={false}
-          render={
-            <Link href={`/admin/services/${row.original.id}`}>
-              {tCommon('actions.view')}
-            </Link>
-          }
-        />
-      ),
-    },
   ];
 
   return (
@@ -175,22 +155,27 @@ export function ServicesTable() {
         </SelectContent>
       </Select>
 
-      {isPending ? (
-        <Skeleton className="h-64" />
-      ) : isError ? (
-        <p className="text-muted-foreground">{t('table.loadError')}</p>
-      ) : (
-        <DataTable
-          columns={columns}
-          data={data.data}
-          emptyMessage={t('table.empty')}
-          pagination={{
-            page: data.pagination.page,
-            totalPages: data.pagination.totalPages,
-            onPageChange: setPage,
-          }}
-        />
-      )}
+      <DataTable
+        isLoading={isPending}
+        isFetching={isFetching}
+        isError={isError}
+        errorMessage={t('table.loadError')}
+        onRetry={() => void refetch()}
+        isFiltered={status !== undefined}
+        columns={columns}
+        data={data?.data ?? []}
+        getRowHref={(service) => `/admin/services/${service.id}`}
+        emptyMessage={t('table.empty')}
+        pagination={
+          data
+            ? {
+                page: data.pagination.page,
+                totalPages: data.pagination.totalPages,
+                onPageChange: setPage,
+              }
+            : undefined
+        }
+      />
     </div>
   );
 }

@@ -1,6 +1,7 @@
 'use client';
 
 import { AlertTriangle } from 'lucide-react';
+import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { toast } from 'sonner';
@@ -18,9 +19,14 @@ import {
 } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
 import type { SessionUser } from '@/core/auth/session';
+import { logout } from '@/features/auth/api';
 import { useAppLocale } from '@/i18n/use-app-locale';
 import { formatDate } from '@/lib/formatters';
-import { extractDeletionBlockers, type DeletionBlocker } from '../api';
+import {
+  extractDeletionBlockers,
+  isDeletionNotAvailableError,
+  type DeletionBlocker,
+} from '../api';
 import {
   useCancelAccountDeletionMutation,
   useRequestAccountDeletionMutation,
@@ -64,6 +70,7 @@ export function AccountDeletionSection({
 }: AccountDeletionSectionProps) {
   const t = useTranslations('accountDeletion');
   const locale = useAppLocale();
+  const router = useRouter();
   const [scheduledAt, setScheduledAt] = useState(session.deletionScheduledAt);
   const [open, setOpen] = useState(false);
   const [step, setStep] = useState<DialogStep>('info');
@@ -89,7 +96,17 @@ export function AccountDeletionSection({
   function handleConfirm() {
     setBlockers(null);
     requestMutation.mutate(undefined, {
-      onSuccess: (data) => {
+      onSuccess: async (data) => {
+        // DEF-BE-077: una cuenta sin verificar se borra al instante (`DELETED`, sin ventana de
+        // gracia). La sesión ya no sirve: avisar, cerrarla y volver al login.
+        if (data.status === 'DELETED') {
+          handleOpenChange(false);
+          toast.success(t('confirm.deletedNow'));
+          await logout();
+          router.push('/login');
+          router.refresh();
+          return;
+        }
         setScheduledAt(data.deletionScheduledAt);
         handleOpenChange(false);
         toast.success(t('confirm.success'));
@@ -98,6 +115,8 @@ export function AccountDeletionSection({
         const found = extractDeletionBlockers(error);
         if (found && found.length > 0) {
           setBlockers(found);
+        } else if (isDeletionNotAvailableError(error)) {
+          toast.error(t('confirm.notAvailable'));
         } else {
           toast.error(t('confirm.genericError'));
         }

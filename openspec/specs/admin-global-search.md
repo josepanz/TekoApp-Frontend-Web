@@ -5,6 +5,25 @@ sostenibilidad). Una de 4 features independientes de ese hallazgo — ver tambi�
 `admin-audit-log-viewer.md`, `admin-bulk-actions.md`, `admin-data-export.md`. No agrupar la
 implementación de estas 4 specs en una sola tarea.
 
+## Estado actual: paleta de comandos (2026-12-31)
+
+`Ctrl/Cmd + K` en el panel abre una paleta con grupos **Recientes, Pantallas, Acciones, Usuarios y
+Profesionales**, navegable con teclado (combobox + listbox).
+
+- Pantallas: el menú lateral filtrado con la misma regla de permisos, más cuenta, modo cliente y
+  modo profesional (si corresponde). Búsqueda sin acentos ni mayúsculas, con sinónimos
+  (`features/global-search/keywords.ts`).
+- Acciones: altas que abren su formulario (categoría, material, tipo de documento, versión legal),
+  altas en su pantalla vía `?create=1` (promoción, rol, notificación; `hooks/use-create-dialog.ts`),
+  reembolsos pendientes (`/admin/refund-requests?status=PENDING`, filtro reflejado en la URL),
+  tema, idioma y cerrar sesión. Gateadas por permiso.
+- Datos: federado client-side (`/admin/users?name=` y `/professionals?search=`), 250 ms de espera,
+  mínimo 2 caracteres, peticiones viejas abortadas, estado por grupo. Solo se consulta lo que el
+  usuario puede abrir.
+- Recientes: `localStorage` por usuario, máximo 8, solo pantallas y acciones (sin datos personales).
+
+El resto de este documento es el análisis original; el endpoint agregador sigue pendiente.
+
 ## Objetivo
 
 Que staff pueda buscar "este usuario"/"este profesional"/"este servicio" desde un solo lugar, sin

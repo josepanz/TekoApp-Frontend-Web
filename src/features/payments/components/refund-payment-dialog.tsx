@@ -84,9 +84,9 @@ export function RefundPaymentDialog({
       open={open}
       onOpenChange={(nextOpen: boolean) => {
         setOpen(nextOpen);
-        if (!nextOpen) {
-          reset();
-        }
+        // Al abrir y al cerrar se vuelve a los valores actuales: tras un reembolso parcial el saldo
+        // cambia y el monto propuesto no puede quedar en el total del primer render (DEF-WEB-016).
+        reset({ amount, reason: 'customer_request', description: '' });
       }}
     >
       <AlertDialogTrigger

@@ -5,8 +5,7 @@ import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Skeleton } from '@/components/ui/skeleton';
-import { DataTable } from '@/components/layout/data-table';
+import { DataTable } from '@/components/data-table';
 import { useAppLocale } from '@/i18n/use-app-locale';
 import { formatDate } from '@/lib/formatters';
 import {
@@ -30,6 +29,8 @@ const TYPE_VARIANT: Record<
   contract_awaiting_signature: 'outline',
   contract_signed: 'default',
   payment_refunded: 'outline',
+  refund_request_approved: 'default',
+  refund_request_rejected: 'destructive',
   document_approved: 'default',
   document_rejected: 'destructive',
   dispute_opened: 'destructive',
@@ -61,16 +62,10 @@ export function NotificationsTable() {
   const t = useTranslations('notifications');
   const locale = useAppLocale();
   const [limit, setLimit] = useState(DEFAULT_LIMIT);
-  const { data, isPending, isError } = useNotificationsQuery({ limit });
+  const { data, isPending, isError, refetch } = useNotificationsQuery({
+    limit,
+  });
   const markAsReadMutation = useMarkNotificationAsReadMutation();
-
-  if (isPending) {
-    return <Skeleton className="h-64" />;
-  }
-
-  if (isError) {
-    return <p className="text-muted-foreground">{t('table.loadError')}</p>;
-  }
 
   const columns: ColumnDef<Notification, unknown>[] = [
     {
@@ -90,8 +85,11 @@ export function NotificationsTable() {
       accessorKey: 'type',
       header: t('table.type'),
       cell: ({ row }) => (
-        <Badge variant={TYPE_VARIANT[row.original.type]}>
-          {t(`type.${row.original.type}`)}
+        // Un tipo que el portal todavía no conoce se muestra tal cual, sin romper la tabla.
+        <Badge variant={TYPE_VARIANT[row.original.type] ?? 'outline'}>
+          {row.original.type in TYPE_VARIANT
+            ? t(`type.${row.original.type}`)
+            : row.original.type}
         </Badge>
       ),
     },
@@ -130,6 +128,19 @@ export function NotificationsTable() {
         ) : null,
     },
   ];
+
+  if (isPending || isError) {
+    return (
+      <DataTable
+        columns={columns}
+        data={[]}
+        isLoading={isPending}
+        isError={isError}
+        errorMessage={t('table.loadError')}
+        onRetry={() => void refetch()}
+      />
+    );
+  }
 
   return (
     <div className="flex flex-col gap-4">

@@ -1,4 +1,5 @@
 import type { NextRequest } from 'next/server';
+import { isSafePathSegment } from '@/core/api-client/backend-paths';
 import { proxyToBackend } from '@/core/api-client/backend-proxy';
 
 // Proxy reverso genérico — TODAS las llamadas de dominio (users, professionals, services,
@@ -9,6 +10,9 @@ async function handler(
   { params }: { params: Promise<{ path: string[] }> },
 ): Promise<Response> {
   const { path } = await params;
+  if (!path.every(isSafePathSegment)) {
+    return Response.json({ message: 'invalid_path' }, { status: 400 });
+  }
   return proxyToBackend(request, path.join('/'));
 }
 

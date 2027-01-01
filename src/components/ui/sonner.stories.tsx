@@ -14,7 +14,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 // Los toasts llevan ícono por tipo (success/info/warning/error) — el estado no depende solo del
-// color. Ver .claude/rules/accessibility.md.
+// color. Ver .agents/rules/accessibility.md.
 export const Default: Story = {
   render: () => (
     <div className="flex flex-wrap gap-2">

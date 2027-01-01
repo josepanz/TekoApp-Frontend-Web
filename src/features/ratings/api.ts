@@ -10,11 +10,5 @@ export type Rating = components['schemas']['RatingDetailResponseDTO'];
 // devolvía — bug real de anotación, corregido en el backend 2026-08-02; ver
 // `ratings.docs.ts`/`ratings.controller.ts`).
 export function getRatings(): Promise<Rating[]> {
-  return apiFetch<Rating[]>('ratings');
-}
-
-// DELETE /ratings/{id} (RatingsController_remove) — el id es un UUID (string), responde 204 sin
-// body.
-export function deleteRating(id: string): Promise<void> {
-  return apiFetch<void>(`ratings/${id}`, { method: 'DELETE' });
+  return apiFetch<Rating[]>('admin/ratings');
 }

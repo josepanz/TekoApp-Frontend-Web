@@ -1,14 +1,23 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import {
+  applyPromotion,
   createPromotion,
   deletePromotion,
   getPromotionById,
   getPromotions,
   updatePromotion,
+  validatePromotion,
   type CreatePromotionRequest,
   type UpdatePromotionRequest,
 } from './api';
+import { ApiError } from '@/core/api-client/errors';
+
+// El backend explica el motivo (código repetido, falta de permiso, promo inexistente): se muestra tal
+// cual en vez de un texto genérico que no deja corregir nada (DEF-WEB-015).
+function getErrorMessage(error: unknown, fallback: string): string {
+  return error instanceof ApiError ? error.message : fallback;
+}
 
 export const PROMOTIONS_QUERY_KEY = ['promotions'] as const;
 
@@ -35,8 +44,13 @@ export function useCreatePromotionMutation() {
       void queryClient.invalidateQueries({ queryKey: PROMOTIONS_QUERY_KEY });
       toast.success('Promoción creada correctamente.');
     },
-    onError: () => {
-      toast.error('No se pudo crear la promoción. Intentá de nuevo.');
+    onError: (error) => {
+      toast.error(
+        getErrorMessage(
+          error,
+          'No se pudo crear la promoción. Intentá de nuevo.',
+        ),
+      );
     },
   });
 }
@@ -51,8 +65,13 @@ export function useUpdatePromotionMutation() {
       void queryClient.invalidateQueries({ queryKey: PROMOTIONS_QUERY_KEY });
       toast.success('Promoción actualizada correctamente.');
     },
-    onError: () => {
-      toast.error('No se pudo actualizar la promoción. Intentá de nuevo.');
+    onError: (error) => {
+      toast.error(
+        getErrorMessage(
+          error,
+          'No se pudo actualizar la promoción. Intentá de nuevo.',
+        ),
+      );
     },
   });
 }
@@ -66,8 +85,21 @@ export function useDeletePromotionMutation() {
       void queryClient.invalidateQueries({ queryKey: PROMOTIONS_QUERY_KEY });
       toast.success('Promoción desactivada correctamente.');
     },
-    onError: () => {
-      toast.error('No se pudo desactivar la promoción. Intentá de nuevo.');
+    onError: (error) => {
+      toast.error(
+        getErrorMessage(
+          error,
+          'No se pudo desactivar la promoción. Intentá de nuevo.',
+        ),
+      );
     },
   });
+}
+
+export function useValidatePromotionMutation() {
+  return useMutation({ mutationFn: validatePromotion });
+}
+
+export function useApplyPromotionMutation() {
+  return useMutation({ mutationFn: applyPromotion });
 }

@@ -12,10 +12,51 @@ export type UpdateCategoryDto = components['schemas']['UpdateCategoryDto'];
 // categorías). GET /categories/all (CategoriesController_findAllWithRelations) está documentado
 // explícitamente como "para panel de administración" y devuelve el listado completo sin filtrar
 // por estado/visibilidad — por eso es el que usamos acá pese a no ser la ruta obvia por nombre.
-// Pese al nombre ("WithRelations") y a la descripción ("árbol completo"), el tipo de respuesta
-// generado sigue siendo un array plano de CategoryDetailResponseDTO (no paginado, no anidado).
-export function getCategories(): Promise<Category[]> {
-  return apiFetch<Category[]>('categories/all');
+//
+// Contrato (DEF-BE-012): pagina. Request `?page` (>=1) y `?pageSize` (1..100); respuesta
+// `{data:{data:[...], pagination}}`, doble envuelto igual que `/countries` — `apiFetch` desenvuelve
+// el primer `data` y queda `{data, pagination}`. El Swagger sigue declarando un array plano, por
+// eso el tipo de respuesta se arma acá en vez de usar el generado.
+export type CategoriesListResponse = {
+  data: Category[];
+  pagination: components['schemas']['PaginationResponseDTO'];
+};
+
+export interface GetCategoriesParams {
+  page?: number;
+  pageSize?: number;
+}
+
+export const CATEGORIES_MAX_PAGE_SIZE = 100;
+
+export function getCategoriesPage({
+  page = 1,
+  pageSize = 10,
+}: GetCategoriesParams = {}): Promise<CategoriesListResponse> {
+  const query = new URLSearchParams({
+    page: String(page),
+    pageSize: String(pageSize),
+  });
+  return apiFetch<CategoriesListResponse>(
+    `admin/categories/all?${query.toString()}`,
+  );
+}
+
+// Para selectores (material-catalog, tipos de documento) que necesitan TODAS las categorías:
+// recorre las páginas de `/categories/all` con el pageSize máximo.
+export async function getCategories(): Promise<Category[]> {
+  const first = await getCategoriesPage({
+    page: 1,
+    pageSize: CATEGORIES_MAX_PAGE_SIZE,
+  });
+  const rest = await Promise.all(
+    Array.from(
+      { length: Math.max(first.pagination.totalPages - 1, 0) },
+      (_, i) =>
+        getCategoriesPage({ page: i + 2, pageSize: CATEGORIES_MAX_PAGE_SIZE }),
+    ),
+  );
+  return [first, ...rest].flatMap((response) => response.data);
 }
 
 // GET /categories/:id (CategoriesController_findOne) — sin guard, devuelve el detalle completo de
@@ -33,7 +74,7 @@ export function getCategoryStats(id: number): Promise<CategoryStats> {
 }
 
 export function createCategory(dto: CreateCategoryDto): Promise<Category> {
-  return apiFetch<Category>('categories', {
+  return apiFetch<Category>('admin/categories', {
     method: 'POST',
     body: JSON.stringify(dto),
   });
@@ -43,20 +84,20 @@ export function updateCategory(
   id: number,
   dto: UpdateCategoryDto,
 ): Promise<Category> {
-  return apiFetch<Category>(`categories/${id}`, {
+  return apiFetch<Category>(`admin/categories/${id}`, {
     method: 'PATCH',
     body: JSON.stringify(dto),
   });
 }
 
 export function deleteCategory(id: number): Promise<void> {
-  return apiFetch<void>(`categories/${id}`, { method: 'DELETE' });
+  return apiFetch<void>(`admin/categories/${id}`, { method: 'DELETE' });
 }
 
 // PATCH, no POST — el Swagger documenta esta ruta con verbo PATCH (CategoriesController_toggleVisibility)
 // pese a que el nombre del endpoint sugiere una acción tipo POST. No requiere body.
 export function toggleCategoryVisibility(id: number): Promise<Category> {
-  return apiFetch<Category>(`categories/${id}/toggle-visibility`, {
+  return apiFetch<Category>(`admin/categories/${id}/toggle-visibility`, {
     method: 'PATCH',
   });
 }

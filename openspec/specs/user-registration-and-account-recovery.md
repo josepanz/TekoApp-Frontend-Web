@@ -4,6 +4,41 @@ Backend: `TekoApp-Backend/openspec/specs/user-registration-and-account-emails.md
 ahí está el contrato completo de endpoints, DTOs, y el riesgo explícito de `GET /auth/user-verify`
 requiriendo sesión activa).
 
+## Implementado: pantallas de los links de correo (2026-12-27)
+
+Reemplaza lo que esta spec dice sobre `user-verify`, rutas BFF y rutas de páginas de estos links.
+
+| Página                              | Llamada                                                         |
+| ----------------------------------- | --------------------------------------------------------------- |
+| `/auth/verify-email/confirm?token=` | `POST /api/backend/auth/email/verify` (proxy, token de cliente) |
+| `/auth/reset-password?token=`       | `POST /api/auth/reset-password` → `PUT /auth/forgot-password`   |
+| `/auth/set-password?token=`         | `POST /api/auth/set-password` → `POST /auth/create-password`    |
+
+- El token se lee una vez, se quita de la URL y vive solo en memoria; `/auth/*` responde con
+  `Referrer-Policy: no-referrer` y se puede abrir con o sin sesión.
+- Ante un 401 se ofrece pedir otro link; la confirmación es la misma exista o no la cuenta.
+- `/auth/forgot-password` (enlazada desde el login) pide el link de recuperación.
+- El login no distingue una cuenta sin contraseña (ver "Sin enumeración de cuentas").
+- `types.generated.ts` se editó a mano para este contrato: regenerar con `pnpm generate:api-types`.
+
+## Implementado: sin enumeración de cuentas (2026-12-30)
+
+Reemplaza lo que esta spec dice sobre el resultado del registro, del login y de los pedidos de link.
+Contrato del backend: `openspec/decisions.md` de TekoApp-Backend (AUTH-1).
+
+- **Registro**: `POST /onboarding` responde 202 exista o no el correo. La pantalla reemplaza el
+  formulario por "Revisá tu correo" (hay que confirmar antes de iniciar sesión; no hay auto-login)
+  con un enlace al login; no hay 409 ni datos de la cuenta. Un 400
+  (validación) o 429 se muestran en el formulario.
+- **Login**: exige correo confirmado. Un 401 `INVALID_CREDENTIALS` muestra un único texto
+  ("Credenciales inválidas. Si recién te registraste, confirmá tu correo: te reenviamos el enlace. Si
+  tu cuenta todavía no tiene contraseña, te enviamos uno para crearla."). Los demás 401 solo
+  llegan con la contraseña correcta y muestran el mensaje genérico sin ese aviso. El 429
+  `ACCOUNT_TEMPORARILY_LOCKED` informa la espera. Se eliminó `requiredNewPassword`.
+- **Pedidos de link** (`send-password-reset`, `send-verification`, `send-create-password`): el 202
+  muestra la confirmación neutra; 400, 429 y 5xx se informan como error.
+- `auth/verification-status` dejó de existir en el backend y en la lista de rutas del BFF.
+
 ## Objetivo
 
 Hoy `src/app/(auth)/` solo tiene `login/` — no existe ninguna forma de que un usuario nuevo se
@@ -32,7 +67,7 @@ cuando hace falta cifrado RSA-OAEP pre-login, como ya hace `login`).
 | Ruta BFF                                 | Backend real                           | Qué hace                                                                                                                |
 | ---------------------------------------- | -------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
 | `POST /api/auth/register`                | `POST /onboarding`                     | Cifra `password`/`confirmPassword` con RSA-OAEP (clave pública del backend, mismo helper que `login`) antes de reenviar |
-| `POST /api/auth/forgot-password/request` | `POST /auth/email/send-password-reset` | Dispara el email — Basic Auth de cliente agregado server-side                                                           |
+| `POST /api/auth/forgot-password/request` | `POST /auth/email/send-password-reset` | Dispara el email — token de cliente agregado server-side                                                                |
 | `POST /api/auth/forgot-password/confirm` | `PUT /auth/forgot-password`            | Cifra la nueva contraseña con RSA-OAEP antes de reenviar `{token, encryptedNewPassword, encryptedConfirmPassword}`      |
 | `POST /api/auth/verify-email`            | `GET /auth/user-verify`                | Ver riesgo explícito abajo — este endpoint exige `Bearer` (sesión activa), no un token de query suelto                  |
 

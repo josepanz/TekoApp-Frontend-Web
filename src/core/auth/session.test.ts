@@ -3,10 +3,13 @@ import { describe, expect, it, vi, beforeEach } from 'vitest';
 const mockCookiesGet = vi.fn();
 vi.mock('next/headers', () => ({
   cookies: vi.fn(async () => ({ get: mockCookiesGet })),
+  headers: vi.fn(async () => new Headers({ 'x-forwarded-for': '203.0.113.7' })),
 }));
 
 vi.mock('@/core/config/env', () => ({
-  env: { BACKEND_API_URL: 'http://backend.test' },
+  env: {
+    BACKEND_API_URL: 'http://backend.test',
+  },
 }));
 
 vi.mock('@/core/api-client/backend-paths', () => ({
@@ -14,11 +17,30 @@ vi.mock('@/core/api-client/backend-paths', () => ({
 }));
 
 import { getSession, SessionUnavailableError } from './session';
+import { primeClientTokenCache } from '@/core/api-client/client-token';
 
 describe('getSession', () => {
   beforeEach(() => {
+    primeClientTokenCache('m2m-token');
     vi.restoreAllMocks();
     mockCookiesGet.mockReturnValue(undefined);
+  });
+
+  it('envía la IP real del navegador y el token de cliente al pedir el scope', async () => {
+    // Arrange
+    mockCookiesGet.mockReturnValue({ value: 'token-123' });
+    const fetchMock = vi.fn().mockResolvedValue({ ok: false, status: 401 });
+    vi.stubGlobal('fetch', fetchMock);
+
+    // Act
+    await getSession();
+
+    // Assert
+    expect(fetchMock.mock.calls[0]?.[1].headers).toEqual({
+      Authorization: 'Bearer token-123',
+      'X-Teko-Client-Ip': '203.0.113.7',
+      'X-Teko-Client-Token': 'm2m-token',
+    });
   });
 
   it('retorna null cuando no hay cookie de accessToken', async () => {

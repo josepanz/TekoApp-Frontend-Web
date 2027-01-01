@@ -1,7 +1,7 @@
 # Contexto del proyecto (web)
 
-Ver `.claude/CLAUDE.md` (dominio, estructura `src/app`/`src/features`/`src/core`, BFF, auth,
-design system) y `.claude/rules/*.md` — este archivo no los repite, solo ancla qué asume esta
+Ver `.agents/AGENTS.md` (dominio, estructura `src/app`/`src/features`/`src/core`, BFF, auth,
+design system) y `.agents/rules/*.md` — este archivo no los repite, solo ancla qué asume esta
 carpeta `openspec/`:
 
 - Next.js 16 App Router como BFF — ningún componente cliente llama la URL del backend directo,

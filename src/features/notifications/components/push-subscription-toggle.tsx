@@ -16,7 +16,7 @@ const STORAGE_KEY = 'teko-push-subscription-reference-id';
 type SupportState = 'checking' | 'unsupported' | 'denied' | 'ready';
 
 /**
- * Opt-in de Web Push (VAPID) — ver TekoApp-Backend/.claude/documentation/notifications-push-architecture.md.
+ * Opt-in de Web Push (VAPID) — ver TekoApp-Backend/.agents/documentation/notifications-push-architecture.md.
  * Complementario al SSE de `NotificationBell` (que solo cubre "pestaña abierta ahora mismo"): esto
  * cubre notificación con el navegador cerrado, vía el Service Worker registrado en `public/sw.js`.
  */

@@ -5,7 +5,9 @@ import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
 import { getSession } from '@/core/auth/session';
 import { AccountDeletionSection } from '@/features/account-deletion/components/account-deletion-section';
+import { MfaLinkCard } from '@/features/mfa/components/mfa-link-card';
 import { ProfileForm } from '@/features/my-profile/components/profile-form';
+import { SessionsLinkCard } from '@/features/sessions/components/sessions-link-card';
 import { BRAND_NAME } from '@/design-system/tokens/brand';
 
 export const metadata: Metadata = {
@@ -37,6 +39,8 @@ export default async function PerfilPage() {
         <p className="text-muted-foreground text-sm">{t('subtitle')}</p>
       </div>
       <ProfileForm session={session} />
+      <MfaLinkCard />
+      <SessionsLinkCard />
       <AccountDeletionSection session={session} />
     </div>
   );

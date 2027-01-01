@@ -37,16 +37,26 @@ interface RoleFormDialogProps {
    */
   role?: Pick<Role, 'id' | 'name' | 'description'>;
   trigger: React.ReactElement;
+  /** Control externo opcional (alta desde `?create=1`). */
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
 }
 
 // Diálogo reusado para crear y editar un rol. El selector de permisos (PermissionsPicker) se
 // valida en el formulario para UX, pero -- como se documenta en features/roles-permission/api.ts
 // -- el backend todavía no acepta un campo `permissions` en CreateRoleRequestDTO/
 // UpdateRoleRequestDTO, así que el payload enviado a la mutation nunca lo incluye.
-export function RoleFormDialog({ role, trigger }: RoleFormDialogProps) {
+export function RoleFormDialog({
+  role,
+  trigger,
+  open: controlledOpen,
+  onOpenChange,
+}: RoleFormDialogProps) {
   const t = useTranslations('rolesPermission.form');
   const tCommon = useTranslations('common');
-  const [open, setOpen] = useState(false);
+  const [localOpen, setLocalOpen] = useState(false);
+  const open = controlledOpen ?? localOpen;
+  const setOpen = onOpenChange ?? setLocalOpen;
   const isEditing = Boolean(role);
   const createMutation = useCreateRoleMutation();
   const updateMutation = useUpdateRoleMutation();

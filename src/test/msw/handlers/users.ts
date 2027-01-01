@@ -34,7 +34,7 @@ export const fakeUsersPage1: UsersListResponse = {
 };
 
 export const usersHandlers = [
-  http.get('/api/backend/users', ({ request }) => {
+  http.get('/api/backend/admin/users', ({ request }) => {
     const page = Number(new URL(request.url).searchParams.get('page') ?? '1');
     return HttpResponse.json({
       data: fakeUsersPage1.data,
@@ -42,14 +42,17 @@ export const usersHandlers = [
     });
   }),
 
-  http.get('/api/backend/users/reference/:referenceId', ({ params }) => {
+  http.get('/api/backend/admin/users/reference/:referenceId', ({ params }) => {
     return HttpResponse.json(
       buildUser({ referenceId: String(params.referenceId) }),
     );
   }),
 
-  http.put('/api/backend/users/reference/:referenceId', async ({ request }) => {
-    const body = (await request.json()) as Partial<User>;
-    return HttpResponse.json(buildUser(body));
-  }),
+  http.put(
+    '/api/backend/admin/users/reference/:referenceId',
+    async ({ request }) => {
+      const body = (await request.json()) as Partial<User>;
+      return HttpResponse.json(buildUser(body));
+    },
+  ),
 ];

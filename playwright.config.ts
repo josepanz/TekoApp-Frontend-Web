@@ -12,7 +12,8 @@ const TEST_JWT_PUBLIC_KEY =
 
 export default defineConfig({
   testDir: './e2e',
-  testIgnore: '**/fake-backend/**',
+  // `e2e/real` corre solo con `playwright.real.config.ts` (backend real), no en el CI con fake-backend.
+  testIgnore: ['**/fake-backend/**', '**/real/**'],
   // Un solo worker: los webServer (fake-backend + Next standalone) son una única instancia
   // compartida, no pensada para servir carga concurrente de varios browser contexts a la vez —
   // 5 workers en paralelo generaban fallas intermitentes de red bajo contención, no bugs reales.
@@ -34,7 +35,7 @@ export default defineConfig({
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
   webServer: [
     {
-      command: `node e2e/fake-backend/server.mjs`,
+      command: `node scripts/qa/tee.mjs fake-backend node e2e/fake-backend/server.mjs`,
       // `port` (no `url`): Playwright solo espera que el puerto acepte conexiones TCP — el
       // fake-backend no tiene healthcheck propio y devuelve 404 en "/", que `url` NO acepta
       // como señal de "listo" (solo 2xx/3xx/400-403).
@@ -49,7 +50,7 @@ export default defineConfig({
       // después de que Playwright ya interactuó con el HTML servido por SSR, causando un
       // submit nativo del <form> (GET con los campos como query string) en vez del handler de
       // React — no reproducible contra un build real.
-      command: 'pnpm build && pnpm start',
+      command: 'pnpm build && node scripts/qa/tee.mjs next pnpm start',
       url: 'http://127.0.0.1:3001',
       reuseExistingServer: !process.env.CI,
       timeout: 180_000,
@@ -57,8 +58,14 @@ export default defineConfig({
       stderr: 'pipe',
       env: {
         BACKEND_API_URL: FAKE_BACKEND_URL,
-        BACKEND_CLIENT_ID: 'e2e-test-client',
-        BACKEND_CLIENT_SECRET: 'e2e-test-secret',
+        // Los specs cambian el modo del captcha en caliente: sin caché.
+        CAPTCHA_CONFIG_TTL_MS: '0',
+        // Origen del captcha simulado (distinto del backend, que usa 127.0.0.1).
+        CAPTCHA_FRAME_ORIGIN: `http://localhost:${FAKE_BACKEND_PORT}`,
+        // Emisor de tokens de cliente simulado por el propio fake-backend.
+        GUARDIAN_ISSUER: `http://127.0.0.1:${FAKE_BACKEND_PORT}/guardian`,
+        GUARDIAN_CLIENT_ID: 'e2e-test-client',
+        GUARDIAN_CLIENT_SECRET: 'e2e-test-secret',
         BACKEND_JWT_PUBLIC_KEY: TEST_JWT_PUBLIC_KEY,
         BACKEND_SOCKET_URL: `http://127.0.0.1:${FAKE_BACKEND_PORT}`,
       },

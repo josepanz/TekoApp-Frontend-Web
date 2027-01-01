@@ -35,9 +35,20 @@ import {
 // Las etiquetas de tipo (`notifications.type.*`) se comparten con la tabla de notificaciones; las
 // de canal viven en `notifications.channel.*`.
 
-export function NewNotificationDialog() {
+interface NewNotificationDialogProps {
+  /** Control externo opcional (alta desde `?create=1`). */
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+}
+
+export function NewNotificationDialog({
+  open: controlledOpen,
+  onOpenChange,
+}: NewNotificationDialogProps) {
   const t = useTranslations('notifications');
-  const [open, setOpen] = useState(false);
+  const [localOpen, setLocalOpen] = useState(false);
+  const open = controlledOpen ?? localOpen;
+  const setOpen = onOpenChange ?? setLocalOpen;
   const createNotificationMutation = useCreateNotificationMutation();
 
   const {

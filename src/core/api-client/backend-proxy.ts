@@ -1,5 +1,7 @@
 import 'server-only';
 import type { NextRequest } from 'next/server';
+import { fetchWithSession, SessionSendError } from '@/core/auth/refresh';
+import { CAPTCHA_HEADER, captchaHeaders } from '@/core/captcha/header';
 import { env } from '@/core/config/env';
 import { logger } from '@/core/logging/logger';
 import {
@@ -7,7 +9,14 @@ import {
   deriveSessionId,
   REQUEST_ID_HEADER,
 } from '@/core/logging/request-context';
-import { resolveBackendPath, requiresBasicAuth } from './backend-paths';
+import { resolveBackendPath, requiresClientToken } from './backend-paths';
+import { clientIpHeaders } from './client-ip';
+import {
+  ClientTokenError,
+  clientUnavailableResponse,
+  fetchAsClient,
+  userClientHeaders,
+} from './client-token';
 
 /**
  * Proxy reverso genérico y autenticado hacia TekoApp-Backend. Ver
@@ -16,9 +25,12 @@ import { resolveBackendPath, requiresBasicAuth } from './backend-paths';
  * Puentea, invisible para el browser:
  * - Bearer vs Cookie: el backend protege rutas leyendo `Authorization: Bearer`, pero él mismo
  *   setea el access token como cookie httpOnly — acá se copia el valor de la cookie al header.
- * - Basic Auth de cliente: inyectado solo en los paths que lo requieren (BASIC_AUTH_PATHS).
+ * - Token de cliente (guardian): va en `Authorization` en las rutas previas a la sesión; en las
+ *   demás solo acompaña a la IP del navegador en `X-Teko-Client-Token` (`client-token.ts`).
  * - Cookies del browser (incluida `refreshToken`) se reenvían tal cual en el header `Cookie`.
  * - Los `Set-Cookie` de la respuesta del backend se reenvían tal cual al browser.
+ * - Access ausente, por vencer o rechazado: se renueva con el refresh y se reintenta una vez
+ *   (`core/auth/refresh.ts`). Para poder reintentar, el body se guarda en memoria si hay refresh.
  */
 export async function proxyToBackend(
   request: NextRequest,
@@ -30,39 +42,75 @@ export async function proxyToBackend(
   const backendPath = resolveBackendPath(path);
   const targetUrl = `${env.BACKEND_API_URL}/${backendPath}${request.nextUrl.search}`;
 
-  const headers = new Headers();
+  const preSession = requiresClientToken(path);
+  const headers = new Headers(
+    preSession
+      ? clientIpHeaders(request.headers)
+      : await userClientHeaders(request.headers),
+  );
   const contentType = request.headers.get('content-type');
   if (contentType) headers.set('content-type', contentType);
   const accept = request.headers.get('accept');
   if (accept) headers.set('accept', accept);
 
+  // Pedidos de correo y cambio de contraseña vencida: el backend verifica el token.
+  for (const [name, value] of Object.entries(
+    captchaHeaders(request.headers.get(CAPTCHA_HEADER)),
+  )) {
+    headers.set(name, value);
+  }
   const cookieHeader = request.headers.get('cookie');
   if (cookieHeader) headers.set('cookie', cookieHeader);
 
+  // Las rutas previas a la sesión no usan el access del usuario: no hay nada que renovar.
   const accessToken = request.cookies.get('accessToken')?.value;
-  if (accessToken) headers.set('authorization', `Bearer ${accessToken}`);
-
-  if (requiresBasicAuth(path)) {
-    const basic = Buffer.from(
-      `${env.BACKEND_CLIENT_ID}:${env.BACKEND_CLIENT_SECRET}`,
-    ).toString('base64');
-    headers.set('authorization', `Basic ${basic}`);
-  }
+  const refreshToken = preSession
+    ? undefined
+    : request.cookies.get('refreshToken')?.value;
 
   const isBodylessMethod =
     request.method === 'GET' || request.method === 'HEAD';
+  let body: BodyInit | null | undefined;
+  if (!isBodylessMethod) {
+    // En memoria cuando puede haber reintento (sesión renovada o token de cliente rechazado).
+    body =
+      preSession || refreshToken ? await request.arrayBuffer() : request.body;
+  }
 
-  let backendResponse: Response;
-  try {
-    backendResponse = await fetch(targetUrl, {
+  const send = (token: string | undefined): Promise<Response> => {
+    const sent = new Headers(headers);
+    if (token && !preSession) {
+      sent.set('authorization', `Bearer ${token}`);
+      // Tras renovar, la cookie reenviada no debe seguir llevando el access anterior.
+      if (cookieHeader && token !== accessToken) {
+        sent.set(
+          'cookie',
+          cookieHeader.replace(
+            /(^|;\s*)accessToken=[^;]*/,
+            `$1accessToken=${token}`,
+          ),
+        );
+      }
+    }
+    return (preSession ? fetchAsClient : fetch)(targetUrl, {
       method: request.method,
-      headers,
-      body: isBodylessMethod ? undefined : request.body,
+      headers: sent,
+      body,
       // @ts-expect-error -- 'duplex' es requerido por fetch cuando el body es un stream, todavía no está en el tipo de RequestInit de TS
       duplex: isBodylessMethod ? undefined : 'half',
       redirect: 'manual',
     });
+  };
+
+  let backendResponse: Response;
+  let setCookies: string[];
+  try {
+    ({ response: backendResponse, setCookies } = await fetchWithSession(
+      { path, accessToken, refreshToken, headers: request.headers },
+      send,
+    ));
   } catch (error) {
+    const cause = error instanceof SessionSendError ? error.cause : error;
     // No relanzar: Next lo convertiría en un 500 opaco sin cuerpo, indistinguible para el caller
     // de un backend que respondió mal. Acá el backend directamente no respondió (caído, DNS,
     // timeout) — se lo comunica como un 502 estructurado y parseable por `apiFetch`. El detalle
@@ -74,25 +122,38 @@ export async function proxyToBackend(
       method: request.method,
       path: backendPath,
       durationMs: Date.now() - start,
-      err: error,
+      err: cause,
     });
-    return Response.json(
-      { message: 'backend_unreachable' },
-      { status: 502, headers: { [REQUEST_ID_HEADER]: requestId } },
-    );
+    const failure =
+      cause instanceof ClientTokenError
+        ? clientUnavailableResponse()
+        : Response.json({ message: 'backend_unreachable' }, { status: 502 });
+    failure.headers.set(REQUEST_ID_HEADER, requestId);
+    // La sesión pudo haberse rotado antes del fallo: sus cookies tienen que llegar al navegador.
+    if (error instanceof SessionSendError) {
+      for (const setCookie of error.setCookies) {
+        failure.headers.append('set-cookie', setCookie);
+      }
+    }
+    return failure;
   }
 
   const responseHeaders = new Headers(backendResponse.headers);
   responseHeaders.delete('content-encoding');
   responseHeaders.delete('content-length');
 
+  responseHeaders.delete('set-cookie');
   const response = new Response(backendResponse.body, {
     status: backendResponse.status,
     statusText: backendResponse.statusText,
     headers: responseHeaders,
   });
 
-  for (const setCookie of backendResponse.headers.getSetCookie()) {
+  // Primero las de la renovación; las del endpoint llamado tienen la última palabra.
+  for (const setCookie of [
+    ...setCookies,
+    ...backendResponse.headers.getSetCookie(),
+  ]) {
     response.headers.append('set-cookie', setCookie);
   }
 

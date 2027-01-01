@@ -5,7 +5,6 @@ import {
   useQueryClient,
 } from '@tanstack/react-query';
 import { toast } from 'sonner';
-import { ApiError } from '@/core/api-client/errors';
 import {
   getMyProfessionalRatingStats,
   getMyReviews,
@@ -41,16 +40,10 @@ export function useRateClientMutation() {
     mutationFn: rateClient,
     onSuccess: () => {
       toast.success('Calificación enviada');
+      void queryClient.invalidateQueries({ queryKey: ['ratings', 'service'] });
       void queryClient.invalidateQueries({
         queryKey: ['professional-services'],
       });
-    },
-    onError: (error) => {
-      toast.error(
-        error instanceof ApiError
-          ? error.message
-          : 'No se pudo enviar la calificación. Intentá de nuevo.',
-      );
     },
   });
 }

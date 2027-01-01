@@ -1,10 +1,10 @@
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
-import { ApiError } from '@/core/api-client/errors';
 import {
   createServiceRequest,
   getActiveCategories,
   getServiceTypes,
+  type CreateServiceRequest,
 } from './api';
 
 export function useActiveCategoriesQuery() {
@@ -22,18 +22,20 @@ export function useServiceTypesQuery() {
 }
 
 export function useCreateServiceRequestMutation() {
+  const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: createServiceRequest,
+    mutationFn: ({
+      dto,
+      captchaToken,
+    }: {
+      dto: CreateServiceRequest;
+      captchaToken?: string;
+    }) => createServiceRequest(dto, captchaToken),
     onSuccess: () => {
+      // La home y "Mis servicios" comparten esta caché: sin invalidar, mostrarían la lista vieja.
+      void queryClient.invalidateQueries({ queryKey: ['my-client-services'] });
       toast.success(
         'Solicitud enviada. Te avisaremos cuando un profesional la acepte.',
-      );
-    },
-    onError: (error) => {
-      toast.error(
-        error instanceof ApiError
-          ? error.message
-          : 'No se pudo enviar la solicitud. Intentá de nuevo.',
       );
     },
   });
