@@ -4,6 +4,12 @@ allowBuilds:
   sharp: true
   unrs-resolver: true
 
+# Edad mínima de 7 días para dependencias; solo se exceptúan los paquetes propios.
+minimumReleaseAge: 10080
+minimumReleaseAgeExclude:
+  - '@josepanz/guardian-*'
+  - '@konnectere/*'
+
 # Fase S1 (2026-12-20): forzar versiones parcheadas de dependencias transitivas con
 # advisories high/critical cuyo padre aún no las sube (revisar y quitar cuando el padre actualice).
 overrides:
