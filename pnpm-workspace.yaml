@@ -12,3 +12,11 @@ overrides:
   ws@>=8.0.0 <8.23.0: ^8.23.0 # socket.io-client > engine.io-client
   es-toolkit@>=1.26.0 <1.53.1: ^1.53.1 # commitlint (solo dev)
   parse5@>=8.0.0 <8.1.1: ^8.1.1 # jsdom (solo tests)
+  hono@<4.13.26: ^4.13.26 # shadcn > @modelcontextprotocol/sdk
+  '@hono/node-server@<1.19.18': ^1.19.18 # idem (la 2.x es major, queda pendiente)
+  semver@>=7.0.0 <7.8.6: ^7.8.6
+  semver@<6.3.2: ^6.3.2
+  postcss-selector-parser@>=7.0.0 <7.1.8: ^7.1.8 # shadcn
+  minimatch@>=7.0.0 <11.0.8: ^11.0.8
+  glob@>=10.4.0 <15.0.5: ^15.0.5
+  qs@<6.16.1: ^6.16.3 # express (shadcn), url
