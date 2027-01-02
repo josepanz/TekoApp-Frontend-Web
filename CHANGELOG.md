@@ -1,3 +1,5 @@
+## [3.1.0](https://github.com/tekoapp/TekoApp-Frontend-Web/compare/v3.0.0...v3.1.0) (2027-01-02)
+
 ## [3.1.0-qa.1](https://github.com/tekoapp/TekoApp-Frontend-Web/compare/v3.0.0...v3.1.0-qa.1) (2027-01-02)
 
 ## [3.0.0-qa.2](https://github.com/tekoapp/TekoApp-Frontend-Web/compare/v3.0.0-qa.1...v3.0.0-qa.2) (2027-01-02)
