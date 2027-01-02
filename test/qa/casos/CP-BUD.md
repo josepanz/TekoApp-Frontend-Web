@@ -273,6 +273,36 @@ Oleada W3. Contra el backend real de e2e (rama `test/e2e-w3-presupuesto-contrato
 | Resultado esperado | Se cumple lo descrito: muestra un error con reintento si el servicio no carga.                                                                                                                                   |
 | Automatizado en    | `src/features/my-services/components/client-service-view.test.tsx` — `muestra un error con reintento si el servicio no carga`                                                                                    |
 
+### CP-WEB-BUD-319 — en el marketplace muestra la dirección reducida marcada como zona aproximada
+
+| Campo              | Contenido                                                                                                                                     |
+| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| ID                 | CP-WEB-BUD-319                                                                                                                                |
+| Título             | en el marketplace muestra la dirección reducida marcada como zona aproximada                                                                  |
+| Tipo / Nivel       | unitaria                                                                                                                                      |
+| Prioridad          | P1                                                                                                                                            |
+| Trazabilidad       | Roadmap Fase S, S2 API3 (respuestas con campos explícitos)                                                                                    |
+| Precondiciones     | Vitest + Testing Library; msw con GET services/:id y professionals/me.                                                                        |
+| Pasos              | 1. Montar `ProBudgetScreen` sin oferta previa.<br>2. Esperar la carga del servicio.<br>3. Verificar el subtítulo con la dirección.            |
+| Datos de prueba    | Fixtures del propio test (ids fijos).                                                                                                         |
+| Resultado esperado | Con `isLocationApproximate: true` el subtítulo muestra "barrio, ciudad · zona aproximada".                                                    |
+| Automatizado en    | `src/features/budgets/components/pro-budget-screen.test.tsx` — `en el marketplace muestra la dirección reducida marcada como zona aproximada` |
+
+### CP-WEB-BUD-320 — con la dirección completa (respuesta sin el indicador) la muestra tal cual
+
+| Campo              | Contenido                                                                                                                                   |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| ID                 | CP-WEB-BUD-320                                                                                                                              |
+| Título             | con la dirección completa (respuesta sin el indicador) la muestra tal cual                                                                  |
+| Tipo / Nivel       | unitaria                                                                                                                                    |
+| Prioridad          | P1                                                                                                                                          |
+| Trazabilidad       | Roadmap Fase S, S2 API3 (respuestas con campos explícitos)                                                                                  |
+| Precondiciones     | Vitest + Testing Library; msw con GET services/:id y professionals/me.                                                                      |
+| Pasos              | 1. Montar `ProBudgetScreen` sin oferta previa.<br>2. Esperar la carga del servicio.<br>3. Verificar el subtítulo con la dirección.          |
+| Datos de prueba    | Fixtures del propio test (ids fijos).                                                                                                       |
+| Resultado esperado | Sin el indicador (respuesta completa o backend anterior) la dirección se muestra sin la marca de zona aproximada.                           |
+| Automatizado en    | `src/features/budgets/components/pro-budget-screen.test.tsx` — `con la dirección completa (respuesta sin el indicador) la muestra tal cual` |
+
 ### CP-WEB-BUD-201 — el pro crea la oferta y arma un presupuesto de 2 opciones con catalogo; el cliente ve los totales
 
 | Campo              | Contenido                                                                                                                                                                                                                                                                                                                                                                |
@@ -392,3 +422,95 @@ Oleada W3. Contra el backend real de e2e (rama `test/e2e-w3-presupuesto-contrato
 | Datos de prueba    | Oferta de pro_aprobado.                                                                                                                                                                                                                                                          |
 | Resultado esperado | Nombre y apellido del profesional en `professional.user`. Corregido; ya no es `test.fail`.                                                                                                                                                                                       |
 | Automatizado en    | `e2e/real/w3b-2-comparador.spec.ts` — `CP-WEB-BUD-214 DEF-BE-054: la oferta incluye el nombre del profesional para que el cliente sepa quien oferta`                                                                                                                             |
+
+## H-06 — Presupuesto con ítems a elección y adicionales (2027-01-02)
+
+### CP-WEB-BUD-321 — El cliente elige alternativa y opcionales; se mandan solo referencias y se muestra el total del servidor
+
+| Campo              | Contenido                                                                                                                                                                                                                                                                 |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ID                 | CP-WEB-BUD-321                                                                                                                                                                                                                                                            |
+| Título             | El cliente elige alternativa y opcionales; se mandan solo referencias y se muestra el total del servidor                                                                                                                                                                  |
+| Tipo / Nivel       | unitaria (componente + MSW)                                                                                                                                                                                                                                               |
+| Prioridad          | P1                                                                                                                                                                                                                                                                        |
+| Trazabilidad       | Matriz S2 H-06 (Backend #116); el total definitivo lo calcula el backend                                                                                                                                                                                                  |
+| Precondiciones     | Handlers MSW del caso; sin backend real.                                                                                                                                                                                                                                  |
+| Pasos              | Renderizar la pantalla, interactuar como indica el test y observar el request y la UI.                                                                                                                                                                                    |
+| Datos de prueba    | Opción con base obligatoria, repuesto en 2 alternativas y un opcional                                                                                                                                                                                                     |
+| Resultado esperado | Rango "Entre ... y ..."; el diálogo agrupa con fieldset/legend, radio marcado por defecto en la primera alternativa; el estimado cambia al elegir; el PATCH lleva solo `selectedItemReferenceIds`; la tarjeta muestra el total devuelto y "No incluido" en lo no elegido. |
+| Automatizado en    | `src/features/budgets/components/budget-comparator.test.tsx`                                                                                                                                                                                                              |
+
+### CP-WEB-BUD-322 — Reglas del armado y estimados de selección
+
+| Campo              | Contenido                                                                                                 |
+| ------------------ | --------------------------------------------------------------------------------------------------------- |
+| ID                 | CP-WEB-BUD-322                                                                                            |
+| Título             | Reglas del armado y estimados de selección                                                                |
+| Tipo / Nivel       | unitaria (componente + MSW)                                                                               |
+| Prioridad          | P1                                                                                                        |
+| Trazabilidad       | Matriz S2 H-06 (Backend #116); el total definitivo lo calcula el backend                                  |
+| Precondiciones     | Handlers MSW del caso; sin backend real.                                                                  |
+| Pasos              | Renderizar la pantalla, interactuar como indica el test y observar el request y la UI.                    |
+| Datos de prueba    | Ítems con y sin grupo                                                                                     |
+| Resultado esperado | Errores `groupRequired`, `groupTooSmall`, `onlyOptional`; rango mínimo/máximo y estimado local correctos. |
+| Automatizado en    | `src/features/budgets/schemas.test.ts`                                                                    |
+
+### CP-WEB-BUD-323 — El cliente acepta parcialmente un presupuesto adicional
+
+| Campo              | Contenido                                                                                                      |
+| ------------------ | -------------------------------------------------------------------------------------------------------------- |
+| ID                 | CP-WEB-BUD-323                                                                                                 |
+| Título             | El cliente acepta parcialmente un presupuesto adicional                                                        |
+| Tipo / Nivel       | unitaria (componente + MSW)                                                                                    |
+| Prioridad          | P1                                                                                                             |
+| Trazabilidad       | Matriz S2 H-06 (Backend #116); el total definitivo lo calcula el backend                                       |
+| Precondiciones     | Handlers MSW del caso; sin backend real.                                                                       |
+| Pasos              | Renderizar la pantalla, interactuar como indica el test y observar el request y la UI.                         |
+| Datos de prueba    | Adicional pendiente con alternativas y opcional                                                                |
+| Resultado esperado | Estado en texto ("Pendiente de tu respuesta"); el POST accept lleva solo las referencias elegidas, sin montos. |
+| Automatizado en    | `src/features/budgets/components/additional-budgets-client-section.test.tsx`                                   |
+
+### CP-WEB-BUD-324 — Estados de los adicionales con texto y total aceptado
+
+| Campo              | Contenido                                                                                                                    |
+| ------------------ | ---------------------------------------------------------------------------------------------------------------------------- |
+| ID                 | CP-WEB-BUD-324                                                                                                               |
+| Título             | Estados de los adicionales con texto y total aceptado                                                                        |
+| Tipo / Nivel       | unitaria (componente + MSW)                                                                                                  |
+| Prioridad          | P1                                                                                                                           |
+| Trazabilidad       | Matriz S2 H-06 (Backend #116); el total definitivo lo calcula el backend                                                     |
+| Precondiciones     | Handlers MSW del caso; sin backend real.                                                                                     |
+| Pasos              | Renderizar la pantalla, interactuar como indica el test y observar el request y la UI.                                       |
+| Datos de prueba    | Un adicional aceptado y uno rechazado                                                                                        |
+| Resultado esperado | "Aceptado" con total aceptado y renglones "No incluido"; "Rechazado" sin acciones; sección oculta con el servicio pendiente. |
+| Automatizado en    | `src/features/budgets/components/additional-budgets-client-section.test.tsx`                                                 |
+
+### CP-WEB-BUD-325 — El profesional asignado envía un presupuesto adicional
+
+| Campo              | Contenido                                                                                                      |
+| ------------------ | -------------------------------------------------------------------------------------------------------------- |
+| ID                 | CP-WEB-BUD-325                                                                                                 |
+| Título             | El profesional asignado envía un presupuesto adicional                                                         |
+| Tipo / Nivel       | unitaria (componente + MSW)                                                                                    |
+| Prioridad          | P1                                                                                                             |
+| Trazabilidad       | Matriz S2 H-06 (Backend #116); el total definitivo lo calcula el backend                                       |
+| Precondiciones     | Handlers MSW del caso; sin backend real.                                                                       |
+| Pasos              | Renderizar la pantalla, interactuar como indica el test y observar el request y la UI.                         |
+| Datos de prueba    | Servicio en curso y servicio completado                                                                        |
+| Resultado esperado | POST con `selectionType` por renglón; aviso de precio pactado fijo; sin formulario con el servicio completado. |
+| Automatizado en    | `src/features/budgets/components/pro-additional-budget-screen.test.tsx`                                        |
+
+### CP-WEB-BUD-326 — Precio fijado tras aceptar y acceso al adicional
+
+| Campo              | Contenido                                                                                                                                                                               |
+| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ID                 | CP-WEB-BUD-326                                                                                                                                                                          |
+| Título             | Precio fijado tras aceptar y acceso al adicional                                                                                                                                        |
+| Tipo / Nivel       | unitaria (componente + MSW)                                                                                                                                                             |
+| Prioridad          | P1                                                                                                                                                                                      |
+| Trazabilidad       | Matriz S2 H-06 (Backend #116); el total definitivo lo calcula el backend                                                                                                                |
+| Precondiciones     | Handlers MSW del caso; sin backend real.                                                                                                                                                |
+| Pasos              | Renderizar la pantalla, interactuar como indica el test y observar el request y la UI.                                                                                                  |
+| Datos de prueba    | Servicios ACCEPTED / IN_PROGRESS                                                                                                                                                        |
+| Resultado esperado | Acción "Presupuesto adicional" hacia `/pro/servicios/:id/adicional`; el cliente ve "El precio quedó fijado al aceptar" y la sección de adicionales. No existe edición de precio en Web. |
+| Automatizado en    | `src/features/professional-services/components/my-services-table.test.tsx`, `src/features/my-services/components/client-service-view.test.tsx`                                          |

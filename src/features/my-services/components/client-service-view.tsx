@@ -14,6 +14,7 @@ import {
 } from '@/components/ui/card';
 import { EmptyState } from '@/components/ui/empty-state';
 import { Skeleton } from '@/components/ui/skeleton';
+import { AdditionalBudgetsClientSection } from '@/features/budgets/components/additional-budgets-client-section';
 import { BudgetComparator } from '@/features/budgets/components/budget-comparator';
 import { useServiceOffersQuery } from '@/features/budgets/hooks';
 import type { ServiceOfferWithProfessional } from '@/features/budgets/api';
@@ -95,6 +96,9 @@ export function ClientServiceView({ id }: { id: string }) {
               <strong>{formatCurrency(Number(amount))}</strong>
             </p>
           )}
+          {service.status !== 'PENDING' && service.status !== 'CANCELLED' && (
+            <p className="text-muted-foreground text-xs">{t('priceLocked')}</p>
+          )}
           {service.professional && (
             <p>
               {t('professional')}:{' '}
@@ -116,6 +120,8 @@ export function ClientServiceView({ id }: { id: string }) {
         )}
 
       <OffersSection serviceId={id} status={service.status} />
+
+      <AdditionalBudgetsClientSection serviceId={id} status={service.status} />
 
       <ServicePaymentSection serviceId={id} status={service.status} />
     </div>

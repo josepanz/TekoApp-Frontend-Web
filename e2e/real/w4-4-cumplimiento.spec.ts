@@ -5,8 +5,9 @@
  * Tipo: e2e multi-rol (+ a11y + captura)   Prioridad: P1
  * Precondiciones: stack e2e del Backend arriba y sembrado; cliente_a, cliente_b, pro_aprobado, compliance y
  *   admin. Los usuarios que piden la baja o no tienen consentimientos son DESCARTABLES (registrados en el
- *   test; los de la seed no se tocan). Un usuario nuevo queda PENDING_VERIFICATION: para la baja se pasa a
- *   ACTIVE con SQL en el Postgres e2e local (CONFIRMACION SIMULADA: no hay envio de email en el e2e).
+ *   test; los de la seed no se tocan). `registerViaApi` confirma el correo por MailHog; la cuenta sin
+ *   verificar de CP-WEB-CMP-325 se obtiene volviendola a PENDING_VERIFICATION por SQL en el Postgres e2e
+ *   local con la sesion ya abierta.
  * Trazabilidad: plan maestro M9; `/analytics/*` exige sesion + `dashboard:read`/`admin:all`; endpoints de roles
  *   y asignaciones con PermissionsGuard; bitacora con foto exige IMAGE_USAGE_CONSENT; revocar consentimiento
  *   ajeno -> 404; durante la ventana de gracia la sesion sigue valida; cuenta sin verificar ->
@@ -14,6 +15,7 @@
  *   OBS-BE-W4-03 (resuelta 2026-12-21: el backend exige USER_CONTENT_LIABILITY_DISCLAIMER, ver CP-WEB-CMP-329).
  */
 import { expect, test, type APIRequestContext } from '@playwright/test';
+import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import {
   captureScreen,
@@ -44,6 +46,22 @@ test.beforeAll(async ({}, testInfo) => {
 });
 
 const FIXTURES = resolve(process.cwd(), 'e2e', 'real', 'fixtures');
+
+/**
+ * Sesion BFF de una cuenta descartable en PENDING_VERIFICATION. Se registra confirmada (el login lo
+ * exige) y, con la sesion ya abierta, vuelve a PENDING_VERIFICATION por SQL en el Postgres e2e local.
+ */
+async function unverifiedAccountSession(
+  firstName: string,
+  lastName: string,
+): Promise<APIRequestContext> {
+  const creds = await registerViaApi(baseURL, { firstName, lastName });
+  const api = await newBffContextWith(baseURL, creds);
+  psql(
+    `UPDATE users SET status='PENDING_VERIFICATION' WHERE email='${creds.email}'`,
+  );
+  return api;
+}
 
 /** Profesional descartable APROBADO y SIN consentimientos aceptados. */
 async function throwawayApprovedPro(label: string) {
@@ -99,10 +117,24 @@ test.describe('W4-4 Cumplimiento', () => {
       (await p.ctx.post(be(`services/${svc.referenceId}/start`))).status(),
     ).toBe(201);
     const progress = be(`services/${svc.referenceId}/progress`);
+    // Desde BE #114 la bitacora solo acepta fotos subidas por el mismo usuario (una key inventada da
+    // 400 antes de llegar al chequeo de consentimiento): el pro sube una imagen propia y usa esa key.
+    const uploaded = await p.ctx.post(be('uploads/image'), {
+      multipart: {
+        file: {
+          name: `bitacora-${RUN}.png`,
+          mimeType: 'image/png',
+          buffer: readFileSync(resolve(FIXTURES, 'pixel.png')),
+        },
+      },
+    });
+    expect(uploaded.status(), 'subir la foto de la bitacora').toBe(201);
+    const photoKey = (await json<{ key: string }>(uploaded))!.key;
+    expect(photoKey).toBeTruthy();
 
     await test.step('sin consentimiento: la foto da 403 CONSENT_REQUIRED y el texto solo se acepta', async () => {
       const denied = await p.ctx.post(progress, {
-        data: { note: 'con foto', images: ['progress/e2e-foto.png'] },
+        data: { note: 'con foto', images: [photoKey] },
       });
       expect(denied.status()).toBe(403);
       expect(await denied.text()).toContain('CONSENT_REQUIRED');
@@ -137,7 +169,7 @@ test.describe('W4-4 Cumplimiento', () => {
 
     await test.step('con el consentimiento vigente la foto de la bitacora se registra', async () => {
       const ok = await p.ctx.post(progress, {
-        data: { note: `con foto ${RUN}`, images: ['progress/e2e-foto.png'] },
+        data: { note: `con foto ${RUN}`, images: [photoKey] },
       });
       expect(ok.status()).toBe(201);
     });
@@ -332,11 +364,7 @@ test.describe('W4-4 Cumplimiento', () => {
     await test.step('PENDING_VERIFICATION -> borrado inmediato (DEF-BE-077): 200 con estado DELETED, sin gracia', async () => {
       // El 409 DELETION_NOT_AVAILABLE que antes recibia una cuenta sin verificar ya no ocurre: se borra
       // de inmediato. El mensaje de ese codigo se prueba en CP-WEB-CMP-330 (cuentas en otro estado).
-      const creds = await registerViaApi(baseURL, {
-        firstName: 'Sin',
-        lastName: 'Verificar',
-      });
-      const api = await newBffContextWith(baseURL, creds);
+      const api = await unverifiedAccountSession('Sin', 'Verificar');
       const res = await api.post(be('auth/me/deletion-request'));
       expect(res.status()).toBeLessThan(300);
       expect(await res.text()).toContain('DELETED');

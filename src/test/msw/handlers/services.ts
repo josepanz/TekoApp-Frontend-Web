@@ -16,6 +16,7 @@ export function buildService(overrides: Partial<Service> = {}): Service {
     latitude: -25.2637,
     longitude: -57.5759,
     address: 'Av. España 1234, Asunción',
+    isLocationApproximate: false,
     images: [],
     isUrgent: false,
     createdAt: '2026-06-17T14:00:00Z',
@@ -112,4 +113,9 @@ export const servicesHandlers = [
     }
     return HttpResponse.json(service);
   }),
+
+  // H-06: por defecto un servicio no tiene presupuestos adicionales.
+  http.get('/api/backend/services/:id/additional-budgets', () =>
+    HttpResponse.json({ data: [] }),
+  ),
 ];

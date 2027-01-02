@@ -1,6 +1,6 @@
 /**
  * Suite: Comparador de opciones de presupuesto del cliente (W3b-2).
- * Casos: CP-WEB-BUD-311..315 (ver test/qa/casos/CP-BUD.md)
+ * Casos: CP-WEB-BUD-311..315 y 321 (ver test/qa/casos/CP-BUD.md)
  * Tipo: unitaria   Prioridad: P1
  * Precondiciones: msw con GET budget-options y PATCH select.
  * Trazabilidad: plan maestro §8a pantalla 2; select de una oferta no PENDING responde 409.
@@ -185,5 +185,100 @@ describe('BudgetComparator', () => {
     expect(
       screen.getByRole('button', { name: 'Reintentar' }),
     ).toBeInTheDocument();
+  });
+
+  // CP-WEB-BUD-321 (H-06)
+  it('con ítems a elección pide elegir alternativa y opcionales, manda solo referencias y muestra el total del servidor', async () => {
+    // Arrange
+    const user = userEvent.setup();
+    const variant = (
+      id: string,
+      description: string,
+      subtotal: number,
+      selectionType: string,
+      alternativeGroup: string | null = null,
+      isSelected = true,
+    ) => ({
+      ...line(id, description, subtotal),
+      selectionType,
+      alternativeGroup,
+      isSelected,
+    });
+    const withVariants = {
+      referenceId: 'opt-v',
+      label: 'Con variantes',
+      totalPrice: 120000,
+      minTotalPrice: 120000,
+      maxTotalPrice: 210000,
+      isSelected: false,
+      lineItems: [
+        variant('base', 'Mano de obra base', 100000, 'REQUIRED'),
+        variant('eco', 'Repuesto económico', 20000, 'ALTERNATIVE', 'repuesto'),
+        variant('orig', 'Repuesto original', 50000, 'ALTERNATIVE', 'repuesto'),
+        variant('extra', 'Limpieza', 30000, 'OPTIONAL'),
+      ],
+    };
+    let body: unknown;
+    let selectedState = false;
+    server.use(
+      http.get(BASE, () =>
+        HttpResponse.json({
+          data: [
+            selectedState
+              ? {
+                  ...withVariants,
+                  isSelected: true,
+                  totalPrice: 180000,
+                  lineItems: withVariants.lineItems.map((l) => ({
+                    ...l,
+                    isSelected: l.referenceId !== 'eco',
+                  })),
+                }
+              : withVariants,
+          ],
+        }),
+      ),
+      http.patch(`${BASE}/opt-v/select`, async ({ request }) => {
+        body = await request.json();
+        selectedState = true;
+        return HttpResponse.json(withVariants);
+      }),
+    );
+    renderComparator();
+
+    // Act
+    expect(
+      await screen.findByText(/Entre Gs\.?\s?120\.000 y Gs\.?\s?210\.000/),
+    ).toBeInTheDocument();
+    await user.click(
+      screen.getByRole('button', { name: 'Elegir Con variantes' }),
+    );
+    const dialog = await screen.findByRole('alertdialog');
+    const group = within(dialog).getByRole('group', {
+      name: 'Elegí una opción: repuesto',
+    });
+    expect(
+      within(group).getByRole('radio', { name: /Repuesto económico/ }),
+    ).toBeChecked();
+    await user.click(
+      within(group).getByRole('radio', { name: /Repuesto original/ }),
+    );
+    await user.click(
+      within(dialog).getByRole('checkbox', { name: /Limpieza/ }),
+    );
+    expect(
+      within(dialog).getByText(/Total estimado: Gs\.?\s?180\.000/),
+    ).toBeInTheDocument();
+    await user.click(
+      within(dialog).getByRole('button', { name: 'Sí, elegir' }),
+    );
+
+    // Assert
+    await waitFor(() =>
+      expect(body).toEqual({ selectedItemReferenceIds: ['extra', 'orig'] }),
+    );
+    const card = await screen.findByTestId('compare-option-Con variantes');
+    await waitFor(() => expect(card).toHaveTextContent(/Gs\.?\s?180\.000/));
+    expect(within(card).getByText(/No incluido/)).toBeInTheDocument();
   });
 });

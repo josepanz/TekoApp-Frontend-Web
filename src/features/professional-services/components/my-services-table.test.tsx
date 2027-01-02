@@ -1,6 +1,6 @@
 /**
  * Suite: MyServicesTable (servicios asignados al profesional)
- * Casos: CP-WEB-MKT-002 (ver test/qa/casos/CP-MKT.md)
+ * Casos: CP-WEB-MKT-002 (ver test/qa/casos/CP-MKT.md), CP-WEB-BUD-326 (CP-BUD.md)
  * Tipo: unitaria (componente + MSW)   Prioridad: P1
  * Precondiciones: handlers MSW de professional-mode; sin backend real.
  * Trazabilidad: DEF-WEB-011 (vista desactualizada tras un 409 de transicion), plan maestro M4.
@@ -43,6 +43,23 @@ describe('MyServicesTable', () => {
     expect(
       await screen.findByRole('button', { name: 'Calificar cliente' }),
     ).toBeInTheDocument();
+  });
+
+  // CP-WEB-BUD-326 (H-06)
+  it('ofrece el presupuesto adicional en los servicios aceptados o en curso, sin edición de precio', async () => {
+    // Arrange & Act
+    renderTable();
+
+    // Assert
+    await screen.findAllByText('Reparación de cañería');
+    const links = screen.getAllByRole('button', {
+      name: 'Presupuesto adicional',
+    });
+    expect(links.length).toBeGreaterThan(0);
+    expect(links[0]).toHaveAttribute(
+      'href',
+      expect.stringMatching(/^\/pro\/servicios\/.+\/adicional$/),
+    );
   });
 
   // DEF-WEB-011

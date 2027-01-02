@@ -4,6 +4,12 @@ allowBuilds:
   sharp: true
   unrs-resolver: true
 
+# Edad mínima de 7 días para dependencias; solo se exceptúan los paquetes propios.
+minimumReleaseAge: 10080
+minimumReleaseAgeExclude:
+  - '@josepanz/guardian-*'
+  - '@konnectere/*'
+
 # Fase S1 (2026-12-20): forzar versiones parcheadas de dependencias transitivas con
 # advisories high/critical cuyo padre aún no las sube (revisar y quitar cuando el padre actualice).
 overrides:
@@ -12,3 +18,11 @@ overrides:
   ws@>=8.0.0 <8.23.0: ^8.23.0 # socket.io-client > engine.io-client
   es-toolkit@>=1.26.0 <1.53.1: ^1.53.1 # commitlint (solo dev)
   parse5@>=8.0.0 <8.1.1: ^8.1.1 # jsdom (solo tests)
+  hono@<4.13.26: ^4.13.26 # shadcn > @modelcontextprotocol/sdk
+  '@hono/node-server@<1.19.18': ^1.19.18 # idem (la 2.x es major, queda pendiente)
+  semver@>=7.0.0 <7.8.6: ^7.8.6
+  semver@<6.3.2: ^6.3.2
+  postcss-selector-parser@>=7.0.0 <7.1.8: ^7.1.8 # shadcn
+  minimatch@>=7.0.0 <11.0.25: ^11.0.25
+  glob@>=9.2.0 <15.0.14: ^15.0.14
+  qs@<6.16.1: ^6.16.3 # express (shadcn), url

@@ -34,6 +34,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/tekoapp-backend/api/v1/auth/captcha-config": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Configuración pública del captcha.
+         * @description Modo, sitekey, URL del emisor y acción de cada formulario. Con `mode=off`, `siteKey` e `issuer` son null. Con `enforce`, login, cambio de contraseña expirada, registro y los `send-*` exigen la cabecera `X-Captcha-Token`.
+         */
+        get: operations["AuthApiController_captchaConfig"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/tekoapp-backend/api/v1/auth/login": {
         parameters: {
             query?: never;
@@ -45,9 +65,29 @@ export interface paths {
         put?: never;
         /**
          * Login del usuario con hash dinámico y nonce.
-         * @description Login del usuario, si es primer login se importan sus datos y configuraciones.
+         * @description Correo inexistente, contraseña incorrecta, cuenta sin contraseña y correo sin verificar responden el mismo 401 (errorCode INVALID_CREDENTIALS). Después de responder, a una cuenta sin contraseña se le envía el link para crearla y, con la contraseña correcta, a una sin verificar se le reenvía la verificación. Los estados de la cuenta solo se informan con la contraseña correcta. El bloqueo temporal (429 ACCOUNT_TEMPORARILY_LOCKED) aplica por correo, exista o no.
          */
         post: operations["AuthApiController_login"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/tekoapp-backend/api/v1/auth/login/mfa": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Segundo paso del login con MFA.
+         * @description Completa el login con el `mfaToken` y un código TOTP o de recuperación. Responde como el login (cookies y accessToken). Cada desafío admite 5 intentos y vence a los 5 minutos; solo vale el último emitido por usuario. Cada código incorrecto suma al bloqueo temporal del login.
+         */
+        post: operations["AuthApiController_loginMfa"];
         delete?: never;
         options?: never;
         head?: never;
@@ -209,7 +249,7 @@ export interface paths {
         put?: never;
         /**
          * Refresca el token de acceso usando el token de refresco.
-         * @description Endpoint para obtener un nuevo token de acceso a partir de un token de refresco válido.
+         * @description Requiere identificar la aplicación cliente y la cookie refreshToken. Devuelve un access token nuevo y rota el refresh token (cookie refreshToken nueva, que el cliente debe conservar). Exige el correo verificado. Reusar un refresh ya rotado fuera de la ventana de gracia (REFRESH_REUSE_GRACE_SECONDS) revoca la sesión.
          */
         post: operations["AuthApiController_refreshToken"];
         delete?: never;
@@ -283,7 +323,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Enviar email de verificación */
+        /**
+         * Enviar email de verificación
+         * @description Responde siempre lo mismo, exista o no la cuenta. La búsqueda y el envío ocurren después de responder; al superar el cupo por dirección el correo se descarta en silencio. El 429 solo aplica por IP.
+         */
         post: operations["AuthApiController_sendVerificationEmail"];
         delete?: never;
         options?: never;
@@ -300,7 +343,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Enviar email para recuperación de contraseña */
+        /**
+         * Enviar email para crear la contraseña
+         * @description Responde siempre lo mismo, exista o no la cuenta. La búsqueda y el envío ocurren después de responder; al superar el cupo por dirección el correo se descarta en silencio. El 429 solo aplica por IP.
+         */
         post: operations["sendCreatePasswordEmail"];
         delete?: never;
         options?: never;
@@ -317,8 +363,168 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Enviar email para recuperación de contraseña */
+        /**
+         * Enviar email para recuperación de contraseña
+         * @description Responde siempre lo mismo, exista o no la cuenta. La búsqueda y el envío ocurren después de responder; al superar el cupo por dirección el correo se descarta en silencio. El 429 solo aplica por IP.
+         */
         post: operations["AuthApiController_sendPasswordResetEmail"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/tekoapp-backend/api/v1/auth/sessions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Sesiones (dispositivos) abiertas del usuario autenticado.
+         * @description Solo las vigentes, ordenadas por último uso. `current` marca la sesión del access token usado; es false en todas si el token no tiene `sid`.
+         */
+        get: operations["AuthSessionsApiController_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/tekoapp-backend/api/v1/auth/sessions/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Cierra una sesión propia.
+         * @description Impide renovar esa sesión (puede ser la actual). Sus access token ya emitidos siguen valiendo hasta vencer, salvo en /auth/sessions.
+         */
+        delete: operations["AuthSessionsApiController_revoke"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/tekoapp-backend/api/v1/auth/sessions/revoke-others": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Cierra todas las demás sesiones del usuario.
+         * @description Impide renovar las otras sesiones. Sus access token ya emitidos siguen valiendo hasta vencer, salvo en /auth/sessions.
+         */
+        post: operations["AuthSessionsApiController_revokeOthers"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/tekoapp-backend/api/v1/auth/mfa": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Estado del MFA del usuario autenticado. */
+        get: operations["AuthMfaApiController_status"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/tekoapp-backend/api/v1/auth/mfa/enroll": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Inicia el alta del MFA (TOTP).
+         * @description Exige la contraseña (cifrada como en el login, con un nonce nuevo). Crea o reemplaza un secreto pendiente; no queda activo hasta confirmarlo.
+         */
+        post: operations["AuthMfaApiController_enroll"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/tekoapp-backend/api/v1/auth/mfa/enroll/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Confirma el alta del MFA y entrega los códigos de recuperación.
+         * @description Cierra las demás sesiones del usuario (no se pueden renovar) y conserva la actual.
+         */
+        post: operations["AuthMfaApiController_confirm"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/tekoapp-backend/api/v1/auth/mfa/disable": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Desactiva el MFA.
+         * @description Exige la contraseña (cifrada como en el login, con un nonce nuevo) y un código TOTP o de recuperación.
+         */
+        post: operations["AuthMfaApiController_disable"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/tekoapp-backend/api/v1/auth/mfa/recovery-codes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Regenera los códigos de recuperación.
+         * @description Invalida los anteriores. Solo con un código TOTP.
+         */
+        post: operations["AuthMfaApiController_regenerateRecoveryCodes"];
         delete?: never;
         options?: never;
         head?: never;
@@ -546,7 +752,7 @@ export interface paths {
         put?: never;
         /**
          * Onboarding de un nuevo usuario
-         * @description Registrar un nuevo usuario con datos proveidos
+         * @description Responde lo mismo si el correo es nuevo o ya estaba registrado. En el segundo caso la cuenta no se modifica y se avisa a su dueño por correo.
          */
         post: operations["OnboardingController_onboarding"];
         delete?: never;
@@ -627,6 +833,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/tekoapp-backend/api/v1/admin/users/reference/{referenceId}/mfa/reset": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Restablecer la verificación en dos pasos de un usuario
+         * @description Soporte: da de baja el MFA, cierra las sesiones del usuario y le avisa por correo. Queda auditado con el motivo.
+         */
+        post: operations["AdminUsersController_resetMfa"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/tekoapp-backend/api/v1/admin/users/{id}": {
         parameters: {
             query?: never;
@@ -689,6 +915,23 @@ export interface paths {
          * @description Desbloquea un usuario por su ID numérico y registra el motivo. Uso interno/backend.
          */
         patch: operations["AdminUsersController_unblock"];
+        trace?: never;
+    };
+    "/tekoapp-backend/api/v1/admin/mfa/reencrypt": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Recifrar los secretos MFA con la clave vigente (rotación) */
+        post: operations["AdminMfaController_reencrypt"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/tekoapp-backend/api/v1/professionals": {
@@ -890,6 +1133,26 @@ export interface paths {
         };
         /** Obtener estadísticas del profesional */
         get: operations["ProfessionalsController_getProfessionalStats"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/tekoapp-backend/api/v1/admin/professionals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Buscar y listar profesionales (staff, solo lectura)
+         * @description Incluye todos los estados e inactivos, más recientes primero. page/pageSize (máx. 100).
+         */
+        get: operations["AdminProfessionalsController_findAll"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1615,6 +1878,43 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/tekoapp-backend/api/v1/payments/received": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Cobros recibidos por el profesional autenticado
+         * @description Paginado. No incluye datos del pagador.
+         */
+        get: operations["PaymentController_findReceived"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/tekoapp-backend/api/v1/payments/received/{referenceId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Detalle de un cobro propio del profesional */
+        get: operations["PaymentController_findReceivedOne"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/tekoapp-backend/api/v1/payments/{id}": {
         parameters: {
             query?: never;
@@ -1853,6 +2153,23 @@ export interface paths {
          * @description Reembolso agnóstico a la pasarela: si el provider puede (tipo, ventana y primer reembolso) lo ejecuta (refund.method=GATEWAY, COMPLETED). Si no, se registra un reembolso MANUAL (refund.method=MANUAL, status PENDING_MANUAL) con refund.reason = PROVIDER_NO_PARTIAL | PROVIDER_NO_MULTIPLE | OUTSIDE_REFUND_WINDOW | ... hasta que staff lo confirme en POST /admin/payments/:id/refunds/:refundId/confirm. Reglas: parciales consecutivos, nunca por encima del total.
          */
         post: operations["AdminPaymentsController_refund"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/tekoapp-backend/api/v1/admin/payments/{referenceId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Detalle de un pago con su saldo reembolsable y sus reembolsos */
+        get: operations["AdminPaymentsController_findOne"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -2440,7 +2757,8 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /** Detalle de una categoría, incluidas las ocultas o inactivas */
+        get: operations["AdminCategoriesController_findOne"];
         put?: never;
         post?: never;
         /** Eliminar físicamente una categoría */
@@ -2807,6 +3125,26 @@ export interface paths {
          * @description Quién subió qué contenido, con qué alcance de uso, vigente o revocado — paginado.
          */
         get: operations["AdminLegalConsentsController_getContentConsentGrantsAudit"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/tekoapp-backend/api/v1/legal/documents/current": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Versión vigente de un documento legal (sin sesión)
+         * @description Versión activa ya publicada más reciente. Con `country` se prefiere la del país; si no hay, la internacional (sin país).
+         */
+        get: operations["PublicLegalDocumentsController_getCurrent"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3243,9 +3581,73 @@ export interface paths {
         head?: never;
         /**
          * Elegir una opción de presupuesto
-         * @description Acepta la propuesta con esa opción — mismo efecto que aceptar una ServiceRequests (competidoras auto-rechazadas).
+         * @description Acepta la propuesta con esa opción — mismo efecto que aceptar una ServiceRequests (competidoras auto-rechazadas). El cliente indica los opcionales y la alternativa de cada grupo; el total lo calcula el servidor.
          */
         patch: operations["BudgetsController_select"];
+        trace?: never;
+    };
+    "/tekoapp-backend/api/v1/services/{id}/additional-budgets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Listar los presupuestos adicionales de un servicio
+         * @description Cliente dueño o profesional asignado.
+         */
+        get: operations["AdditionalBudgetsController_list"];
+        put?: never;
+        /**
+         * Enviar un presupuesto adicional
+         * @description Solo el profesional asignado, con el servicio ACCEPTED o IN_PROGRESS (trabajo real encontrado al llegar). Mismo esquema de ítems que las opciones; subtotales y total calculados por el servidor.
+         */
+        post: operations["AdditionalBudgetsController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/tekoapp-backend/api/v1/services/{id}/additional-budgets/{budgetReferenceId}/accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Aceptar (total o parcialmente) un presupuesto adicional
+         * @description Solo el cliente dueño. Elige opcionales y una alternativa por grupo; el total lo calcula el servidor y se suma al monto final del servicio.
+         */
+        post: operations["AdditionalBudgetsController_accept"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/tekoapp-backend/api/v1/services/{id}/additional-budgets/{budgetReferenceId}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Rechazar un presupuesto adicional
+         * @description Solo el cliente dueño; el monto del servicio no cambia.
+         */
+        post: operations["AdditionalBudgetsController_reject"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/tekoapp-backend/api/v1/contracts": {
@@ -3713,6 +4115,37 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        CaptchaActionModesDTO: {
+            /** @enum {string} */
+            payment: "off" | "shadow" | "enforce";
+            /** @enum {string} */
+            service_create: "off" | "shadow" | "enforce";
+        };
+        CaptchaActionsDTO: {
+            /** @example login */
+            login: string;
+            /** @example register */
+            register: string;
+            /** @example reset */
+            reset: string;
+            /** @example email */
+            email: string;
+            /** @example payment */
+            payment: string;
+            /** @example service_create */
+            service_create: string;
+        };
+        CaptchaConfigResponseDTO: {
+            /** @enum {string} */
+            mode: "off" | "shadow" | "enforce";
+            /** @description Modo de las acciones con sesión; independiente de `mode` (cuentas). */
+            actionModes: components["schemas"]["CaptchaActionModesDTO"];
+            siteKey: string | null;
+            /** @description URL base del emisor del captcha. */
+            issuer: string | null;
+            /** @description Acción con la que pedir el token en cada formulario. */
+            actions: components["schemas"]["CaptchaActionsDTO"];
+        };
         LoginUserDTO: {
             /**
              * @description Email del usuario.
@@ -3738,6 +4171,13 @@ export interface components {
              */
             login: boolean;
             /**
+             * @description Solo presente si la cuenta tiene MFA: no hay sesión todavía (`login` y `accessToken` ausentes) y hay que completar con `POST /auth/login/mfa`.
+             * @example true
+             */
+            mfaRequired?: boolean;
+            /** @description Desafío para `POST /auth/login/mfa`, junto con `mfaRequired`. */
+            mfaToken?: string;
+            /**
              * @description Token de acceso JWT.
              * @example eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9...
              */
@@ -3749,6 +4189,28 @@ export interface components {
             refreshToken?: string;
         };
         UnauthorizedException: Record<string, never>;
+        LoginMfaDTO: {
+            /**
+             * @description Desafío devuelto por el login (5 minutos, un solo uso).
+             * @example 3q2-7wEXAMPLEtokenOpaco
+             */
+            mfaToken: string;
+            /**
+             * @description Código TOTP. Se envía este o `recoveryCode`.
+             * @example 123456
+             */
+            code?: string;
+            /**
+             * @description Código de recuperación de un solo uso.
+             * @example abcde-fgh23
+             */
+            recoveryCode?: string;
+            /**
+             * @description Si se omite, vale el enviado en el login.
+             * @example true
+             */
+            rememberMe?: boolean;
+        };
         CreatePasswordDTO: {
             /**
              * @description Opcional: el usuario sale del link. Si se envía, debe ser el del link.
@@ -3924,6 +4386,12 @@ export interface components {
              */
             shareContactInfo?: boolean;
         };
+        RefreshTokenResponseDTO: {
+            /** @description Mensaje descriptivo del resultado de la operación */
+            message: string;
+            /** @description Token de acceso actualizado */
+            accessToken: string;
+        };
         RoleScopeDTO: {
             /** @example merchant-admin */
             name: string;
@@ -3969,9 +4437,116 @@ export interface components {
              */
             email: string;
         };
-        PasswordOnlyMessageResponseDTO: {
-            /** @description Mensaje descriptivo del resultado de la operación */
+        AccountEmailAcceptedResponseDTO: {
+            /**
+             * @description El pedido se aceptó. No indica que exista una cuenta ni que se haya enviado un correo.
+             * @example true
+             */
+            accepted: boolean;
+            /** @description Texto para mostrar, igual en todos los casos */
             message: string;
+        };
+        SessionResponseDTO: {
+            /**
+             * @description Identificador público de la sesión.
+             * @example 123e4567-e89b-12d3-a456-426614174000
+             */
+            id: string;
+            /** @example Mozilla/5.0 */
+            userAgent: string | null;
+            /** @example 203.0.113.10 */
+            ip: string | null;
+            /**
+             * Format: date-time
+             * @description Inicio de la sesión.
+             */
+            createdAt: string;
+            /**
+             * Format: date-time
+             * @description Último inicio o renovación.
+             */
+            lastUsedAt: string;
+            /**
+             * Format: date-time
+             * @description Vencimiento de la sesión.
+             */
+            expiresAt: string;
+            /** @description Es la sesión del access token usado. */
+            current: boolean;
+        };
+        RevokedSessionsResponseDTO: {
+            /**
+             * @description Sesiones cerradas.
+             * @example 2
+             */
+            revoked: number;
+        };
+        MfaStatusResponseDTO: {
+            /** @example true */
+            enabled: boolean;
+            /** Format: date-time */
+            enabledAt: string | null;
+            /**
+             * @description Códigos de recuperación sin usar.
+             * @example 10
+             */
+            recoveryCodesRemaining: number;
+        };
+        EnrollMfaRequestDTO: {
+            /**
+             * Format: password
+             * @description Igual que `encryptedPassword` del login: RSA-OAEP de `{ password, nonce }`.
+             */
+            password: string;
+        };
+        MfaEnrollmentResponseDTO: {
+            /**
+             * @description Secreto en base32, para cargarlo a mano.
+             * @example JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP
+             */
+            secret: string;
+            /**
+             * @description URI para mostrar como QR.
+             * @example otpauth://totp/TekoApp:user%40example.com?secret=JBSWY3DPEHPK3PXP&issuer=TekoApp
+             */
+            otpauthUri: string;
+        };
+        ConfirmMfaRequestDTO: {
+            /**
+             * @description Código TOTP vigente.
+             * @example 123456
+             */
+            code: string;
+        };
+        MfaRecoveryCodesResponseDTO: {
+            /**
+             * @description Se muestran solo en esta respuesta.
+             * @example [
+             *       "abcde-fgh23"
+             *     ]
+             */
+            recoveryCodes: string[];
+        };
+        DisableMfaRequestDTO: {
+            /**
+             * Format: password
+             * @description Igual que `encryptedPassword` del login: RSA-OAEP de `{ password, nonce }`.
+             */
+            password: string;
+            /**
+             * @description Código TOTP. Se envía este o `recoveryCode`.
+             * @example 123456
+             */
+            code?: string;
+            /** @example abcde-fgh23 */
+            recoveryCode?: string;
+        };
+        RegenerateRecoveryCodesRequestDTO: {
+            /**
+             * @description Código TOTP vigente.
+             * @example 123456
+             */
+            code: string;
         };
         FileInfoResponseDTO: {
             /** @description Nombre único del archivo en el sistema */
@@ -4506,15 +5081,6 @@ export interface components {
              */
             assignedBy: string;
         };
-        AccountEmailAcceptedResponseDTO: {
-            /**
-             * @description El pedido se aceptó. No indica que exista una cuenta ni que se haya enviado un correo.
-             * @example true
-             */
-            accepted: boolean;
-            /** @description Texto para mostrar, igual en todos los casos */
-            message: string;
-        };
         OnboardingUserRequestDTO: {
             /**
              * @description El primer nombre del usuario.
@@ -4796,6 +5362,13 @@ export interface components {
              */
             changedReason?: string;
         };
+        ResetUserMfaRequestDTO: {
+            /**
+             * @description Motivo del restablecimiento; queda en la auditoría
+             * @example Perdió el teléfono; identidad verificada por videollamada
+             */
+            reason: string;
+        };
         BlockUserRequestDTO: {
             /**
              * @description Motivo del bloqueo del usuario
@@ -4809,6 +5382,14 @@ export interface components {
              * @example Se validó identidad y se restableció acceso
              */
             reason: string;
+        };
+        MfaReencryptResponseDTO: {
+            scanned: number;
+            reencrypted: number;
+            /** @description Secretos que ninguna clave configurada puede descifrar */
+            failed: number;
+            /** @description Cuentas con códigos de recuperación sin usar que dependen de una clave anterior */
+            staleRecoveryCodeAccounts: number;
         };
         CreateProfessionalRequestDTO: {
             /**
@@ -4853,16 +5434,27 @@ export interface components {
             yearsOfExperience?: number;
         };
         UserSummaryResponseDTO: {
-            /** @example 1 */
-            id: number;
-            /** @example juan@example.com */
-            email: string;
+            /** @example c3d4e5f6-a7b8-9012-cdef-123456789012 */
+            referenceId: string;
             /** @example Juan */
             firstName: string;
             /** @example Pérez */
             lastName: string;
-            /** @example +595981234567 */
-            phoneNumber?: string;
+            /**
+             * @description URL presignada de la foto de perfil (expira), o `null` sin foto.
+             * @example https://bucket.s3.amazonaws.com/avatars/...
+             */
+            avatarUrl?: string | null;
+            /**
+             * @description Solo para el propio profesional, gestión y un cliente con un servicio en curso con él (en ese caso, si el profesional comparte su contacto). En el resto de las vistas la clave no viaja.
+             * @example juan@example.com
+             */
+            email?: string;
+            /**
+             * @description Mismo criterio que `email`.
+             * @example +595981234567
+             */
+            phoneNumber?: string | null;
         };
         CategorySummaryResponseDTO: {
             /** @example 1 */
@@ -4881,8 +5473,6 @@ export interface components {
             id: number;
             /** @example a1b2c3d4-e5f6-7890-abcd-ef1234567890 */
             referenceId: string;
-            /** @example 5 */
-            userId: number;
             /** @example 2 */
             categoryId: number;
             /** @example Plomero con 10 años de experiencia */
@@ -4925,10 +5515,21 @@ export interface components {
              * @example true
              */
             requiredDocumentsVerified: boolean;
-            /** @example -25.2637 */
-            currentLatitude?: number;
-            /** @example -57.5759 */
-            currentLongitude?: number;
+            /**
+             * @description Exacta solo para el propio profesional, un admin o un cliente con un servicio en curso con él; en el resto, aproximada (misma ofuscación que `/locations`). Ver `isLocationApproximate`.
+             * @example -25.2637
+             */
+            currentLatitude?: number | null;
+            /**
+             * @description Mismo criterio que `currentLatitude`.
+             * @example -57.5759
+             */
+            currentLongitude?: number | null;
+            /**
+             * @description `true` cuando `currentLatitude`/`currentLongitude` son aproximadas (~200-300 m).
+             * @example true
+             */
+            isLocationApproximate: boolean;
             /** Format: date-time */
             lastLocationUpdate?: string;
             /** @example 42 */
@@ -4939,6 +5540,16 @@ export interface components {
             totalRatings: number;
             /** Format: date-time */
             createdAt: string;
+            /**
+             * @description Solo para el propio profesional y gestión.
+             * @example true
+             */
+            isActive?: boolean;
+            /**
+             * @description Motivo de la última transición de estado (suspensión, rechazo, reactivación). Solo para el propio profesional y gestión.
+             * @example Documentación ilegible
+             */
+            changedReason?: string | null;
             user: components["schemas"]["UserSummaryResponseDTO"];
             category: components["schemas"]["CategorySummaryResponseDTO"];
         };
@@ -5085,8 +5696,31 @@ export interface components {
             /** @example 35 */
             totalRatings: number;
         };
+        AdminProfessionalListItemDTO: {
+            /** @example 10 */
+            id: number;
+            /** Format: uuid */
+            referenceId: string;
+            /** Format: uuid */
+            userReferenceId: string;
+            firstName: string;
+            lastName: string;
+            email: string;
+            documentNumber: string | null;
+            /** @enum {string} */
+            status: "PENDING" | "APPROVED" | "REJECTED" | "SUSPENDED";
+            categoryName: string;
+            /** @description Falso mientras est� suspendido o dado de baja */
+            isActive: boolean;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        AdminProfessionalsListResponseDTO: {
+            data: components["schemas"]["AdminProfessionalListItemDTO"][];
+            pagination: components["schemas"]["PaginationResponseDTO"];
+        };
         StatusHistoryActorDTO: {
-            /** @description referenceId del usuario que hizo el cambio (null si no quedó registrado) */
+            /** @description referenceId del usuario o del staff que hizo el cambio (null si no quedó registrado) */
             referenceId: string | null;
             /** @example Ada Lovelace */
             name: string | null;
@@ -5154,7 +5788,7 @@ export interface components {
              * @example service_request
              * @enum {string}
              */
-            type: "service_request" | "service_accepted" | "service_rejected" | "service_completed" | "service_cancelled" | "budget_options_ready" | "budget_option_selected" | "contract_created" | "contract_awaiting_signature" | "contract_signed" | "payment_refunded" | "refund_request_approved" | "refund_request_rejected" | "document_approved" | "document_rejected" | "dispute_opened" | "dispute_resolved" | "account_deletion_requested" | "account_deletion_cancelled" | "professional_verified" | "professional_verification_rejected" | "professional_suspended" | "payment_received" | "rating_received" | "promotion" | "system" | "document_expired";
+            type: "service_request" | "service_accepted" | "service_rejected" | "service_completed" | "service_cancelled" | "budget_options_ready" | "budget_option_selected" | "budget_additional_sent" | "budget_additional_answered" | "contract_created" | "contract_awaiting_signature" | "contract_signed" | "payment_refunded" | "refund_request_approved" | "refund_request_rejected" | "document_approved" | "document_rejected" | "dispute_opened" | "dispute_resolved" | "account_deletion_requested" | "account_deletion_cancelled" | "professional_verified" | "professional_verification_rejected" | "professional_suspended" | "payment_received" | "payment_collected" | "rating_received" | "promotion" | "system" | "document_expired";
             /**
              * @description Objeto con datos dinámicos requeridos por el cliente (Payload útil)
              * @example {
@@ -5209,7 +5843,7 @@ export interface components {
              * @example payment_received
              * @enum {string}
              */
-            type: "service_request" | "service_accepted" | "service_rejected" | "service_completed" | "service_cancelled" | "budget_options_ready" | "budget_option_selected" | "contract_created" | "contract_awaiting_signature" | "contract_signed" | "payment_refunded" | "refund_request_approved" | "refund_request_rejected" | "document_approved" | "document_rejected" | "dispute_opened" | "dispute_resolved" | "account_deletion_requested" | "account_deletion_cancelled" | "professional_verified" | "professional_verification_rejected" | "professional_suspended" | "payment_received" | "rating_received" | "promotion" | "system" | "document_expired";
+            type: "service_request" | "service_accepted" | "service_rejected" | "service_completed" | "service_cancelled" | "budget_options_ready" | "budget_option_selected" | "budget_additional_sent" | "budget_additional_answered" | "contract_created" | "contract_awaiting_signature" | "contract_signed" | "payment_refunded" | "refund_request_approved" | "refund_request_rejected" | "document_approved" | "document_rejected" | "dispute_opened" | "dispute_resolved" | "account_deletion_requested" | "account_deletion_cancelled" | "professional_verified" | "professional_verification_rejected" | "professional_suspended" | "payment_received" | "payment_collected" | "rating_received" | "promotion" | "system" | "document_expired";
             /**
              * @example read
              * @enum {string}
@@ -5335,7 +5969,7 @@ export interface components {
              * @example promotion
              * @enum {string}
              */
-            type: "service_request" | "service_accepted" | "service_rejected" | "service_completed" | "service_cancelled" | "budget_options_ready" | "budget_option_selected" | "contract_created" | "contract_awaiting_signature" | "contract_signed" | "payment_refunded" | "refund_request_approved" | "refund_request_rejected" | "document_approved" | "document_rejected" | "dispute_opened" | "dispute_resolved" | "account_deletion_requested" | "account_deletion_cancelled" | "professional_verified" | "professional_verification_rejected" | "professional_suspended" | "payment_received" | "rating_received" | "promotion" | "system" | "document_expired";
+            type: "service_request" | "service_accepted" | "service_rejected" | "service_completed" | "service_cancelled" | "budget_options_ready" | "budget_option_selected" | "budget_additional_sent" | "budget_additional_answered" | "contract_created" | "contract_awaiting_signature" | "contract_signed" | "payment_refunded" | "refund_request_approved" | "refund_request_rejected" | "document_approved" | "document_rejected" | "dispute_opened" | "dispute_resolved" | "account_deletion_requested" | "account_deletion_cancelled" | "professional_verified" | "professional_verification_rejected" | "professional_suspended" | "payment_received" | "payment_collected" | "rating_received" | "promotion" | "system" | "document_expired";
             /**
              * @description false si el usuario desactivó explícitamente este tipo.
              * @example true
@@ -5352,7 +5986,7 @@ export interface components {
              * @example promotion
              * @enum {string}
              */
-            type: "service_request" | "service_accepted" | "service_rejected" | "service_completed" | "service_cancelled" | "budget_options_ready" | "budget_option_selected" | "contract_created" | "contract_awaiting_signature" | "contract_signed" | "payment_refunded" | "refund_request_approved" | "refund_request_rejected" | "document_approved" | "document_rejected" | "dispute_opened" | "dispute_resolved" | "account_deletion_requested" | "account_deletion_cancelled" | "professional_verified" | "professional_verification_rejected" | "professional_suspended" | "payment_received" | "rating_received" | "promotion" | "system" | "document_expired";
+            type: "service_request" | "service_accepted" | "service_rejected" | "service_completed" | "service_cancelled" | "budget_options_ready" | "budget_option_selected" | "budget_additional_sent" | "budget_additional_answered" | "contract_created" | "contract_awaiting_signature" | "contract_signed" | "payment_refunded" | "refund_request_approved" | "refund_request_rejected" | "document_approved" | "document_rejected" | "dispute_opened" | "dispute_resolved" | "account_deletion_requested" | "account_deletion_cancelled" | "professional_verified" | "professional_verification_rejected" | "professional_suspended" | "payment_received" | "payment_collected" | "rating_received" | "promotion" | "system" | "document_expired";
             /**
              * @description true = el usuario quiere seguir recibiendo este tipo; false = lo desactivó. Se guarda por switch (auto-save), no hace falta mandar el resto de las preferencias.
              * @example false
@@ -5395,7 +6029,7 @@ export interface components {
             /** @example a1b2c3d4-e5f6-7890-abcd-ef1234567890 */
             referenceId: string;
             /**
-             * @description Ausente (no `null`, la clave directamente no viaja) cuando el dueño de esta cuenta desactivó `shareContactInfo` — ver services-response.helper.ts#maskContactIfNotShared. Tarea 8, platform-hardening-2026-09.
+             * @description Solo en la vista completa (cliente dueño, profesional asignado, admin) y si el dueño de esta cuenta comparte su contacto (`shareContactInfo`). En el resto de los casos la clave no viaja (no `null`). Ver services-response.helper.ts.
              * @example juan@example.com
              */
             email?: string;
@@ -5427,6 +6061,52 @@ export interface components {
             icon?: string;
             /** @example #FF5733 */
             color?: string;
+        };
+        ServiceRequestProfessionalUserResponseDTO: {
+            /** @example 7 */
+            id: number;
+            /** @example a1b2c3d4-e5f6-7890-abcd-ef1234567890 */
+            referenceId: string;
+            /** @example Juan */
+            firstName: string;
+            /** @example Pérez */
+            lastName: string;
+        };
+        ServiceRequestProfessionalResponseDTO: {
+            /** @example 2 */
+            id: number;
+            /** @example a1b2c3d4-e5f6-7890-abcd-ef1234567890 */
+            referenceId: string;
+            /** @description Nombre del profesional que oferta (DEF-BE-054). Sin email ni teléfono. */
+            user?: components["schemas"]["ServiceRequestProfessionalUserResponseDTO"];
+        };
+        ServiceRequestDetailResponseDTO: {
+            /**
+             * @description ID interno secuencial — solo para ordenamiento, nunca para consultar/rutear
+             * @example 42
+             */
+            id: number;
+            /** @example b72c6323-ec6f-5fg6-a725-837725285111 */
+            referenceId: string;
+            /** @example a63b5212-db5e-4ef5-9614-726614174000 */
+            serviceId: string;
+            /** @example 2 */
+            professionalId: number;
+            /**
+             * @example PENDING
+             * @enum {string}
+             */
+            status: "PENDING" | "ACCEPTED" | "REJECTED" | "EXPIRED";
+            /** @example 120000 */
+            proposedPrice?: number;
+            /** @example 3 */
+            proposedHours?: number;
+            /** @example Puedo atenderle esta tarde */
+            message?: string;
+            /** @description Profesional autor de la oferta (solo en el listado). */
+            professional?: components["schemas"]["ServiceRequestProfessionalResponseDTO"];
+            /** Format: date-time */
+            createdAt: string;
         };
         ServiceDetailResponseDTO: {
             /**
@@ -5465,12 +6145,26 @@ export interface components {
             totalAmount?: number;
             /** @example 100000 */
             finalAmount?: number;
-            /** @example -25.2637 */
+            /**
+             * @description Exacta para el cliente dueño, el profesional asignado y admin; aproximada (~200-300 m, misma ofuscación que `/locations`) en el marketplace. Ver `isLocationApproximate`.
+             * @example -25.2637
+             */
             latitude: number;
-            /** @example -57.5759 */
+            /**
+             * @description Mismo criterio que `latitude`.
+             * @example -57.5759
+             */
             longitude: number;
-            /** @example Av. España 1234, Asunción */
+            /**
+             * @description Completa para el cliente dueño, el profesional asignado y admin; en el marketplace, reducida a barrio/ciudad (sin calle ni número).
+             * @example Av. España 1234, Villa Morra, Asunción
+             */
             address: string;
+            /**
+             * @description `true` en la vista de marketplace: `latitude`/`longitude` aproximadas y `address` reducida.
+             * @example false
+             */
+            isLocationApproximate: boolean;
             /** @example Tocar el timbre del primer piso */
             additionalNotes?: string;
             /**
@@ -5496,6 +6190,8 @@ export interface components {
             users: components["schemas"]["ServiceUserSummaryResponseDTO"];
             professional?: components["schemas"]["ServiceProfessionalSummaryResponseDTO"];
             category?: components["schemas"]["ServiceCategorySummaryResponseDTO"];
+            /** @description Solo en el detalle: el cliente dueño y admin ven todas las ofertas; un profesional, solo la suya. */
+            requests?: components["schemas"]["ServiceRequestDetailResponseDTO"][];
         };
         ServicesListResponseDTO: {
             /** @description Lista de servicios */
@@ -5560,52 +6256,6 @@ export interface components {
             proposedHours?: number;
             /** @description Mensaje del profesional al cliente */
             message?: string;
-        };
-        ServiceRequestProfessionalUserResponseDTO: {
-            /** @example 7 */
-            id: number;
-            /** @example a1b2c3d4-e5f6-7890-abcd-ef1234567890 */
-            referenceId: string;
-            /** @example Juan */
-            firstName: string;
-            /** @example Pérez */
-            lastName: string;
-        };
-        ServiceRequestProfessionalResponseDTO: {
-            /** @example 2 */
-            id: number;
-            /** @example a1b2c3d4-e5f6-7890-abcd-ef1234567890 */
-            referenceId: string;
-            /** @description Nombre del profesional que oferta (DEF-BE-054). Sin email ni teléfono. */
-            user?: components["schemas"]["ServiceRequestProfessionalUserResponseDTO"];
-        };
-        ServiceRequestDetailResponseDTO: {
-            /**
-             * @description ID interno secuencial — solo para ordenamiento, nunca para consultar/rutear
-             * @example 42
-             */
-            id: number;
-            /** @example b72c6323-ec6f-5fg6-a725-837725285111 */
-            referenceId: string;
-            /** @example a63b5212-db5e-4ef5-9614-726614174000 */
-            serviceId: string;
-            /** @example 2 */
-            professionalId: number;
-            /**
-             * @example PENDING
-             * @enum {string}
-             */
-            status: "PENDING" | "ACCEPTED" | "REJECTED" | "EXPIRED";
-            /** @example 120000 */
-            proposedPrice?: number;
-            /** @example 3 */
-            proposedHours?: number;
-            /** @example Puedo atenderle esta tarde */
-            message?: string;
-            /** @description Profesional autor de la oferta (solo en el listado). */
-            professional?: components["schemas"]["ServiceRequestProfessionalResponseDTO"];
-            /** Format: date-time */
-            createdAt: string;
         };
         ServiceRequestsListResponseDTO: {
             /** @description Lista de solicitudes del servicio */
@@ -6129,6 +6779,31 @@ export interface components {
             /** Format: date-time */
             updatedAt: string;
         };
+        ReceivedPaymentResponseDTO: {
+            referenceId: string;
+            /** @description referenceId del servicio cobrado */
+            serviceId: string;
+            amount: number;
+            platformFee: number;
+            tax: number;
+            totalAmount: number;
+            professionalNetAmount: number;
+            /** @example PYG */
+            currencyCode: string;
+            /** @enum {string} */
+            status: "PENDING" | "PAID" | "FAILED" | "REFUNDED" | "PARTIAL_REFUNDED" | "CANCELLED" | "PROCESSING" | "COMPLETED";
+            /** Format: date-time */
+            paidAt?: string | null;
+            tip?: components["schemas"]["TipResponseDTO"] | null;
+            /** @description Monto reembolsado al cliente hasta ahora */
+            refundedAmount: number;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        ReceivedPaymentsListResponseDTO: {
+            data: components["schemas"]["ReceivedPaymentResponseDTO"][];
+            pagination: components["schemas"]["PaginationResponseDTO"];
+        };
         UpdatePaymentDto: {
             /**
              * @deprecated
@@ -6443,6 +7118,71 @@ export interface components {
              *     }
              */
             metadata?: Record<string, never>;
+        };
+        AdminPaymentPayerResponseDTO: {
+            referenceId: string;
+            firstName: string;
+            lastName: string;
+            email: string;
+        };
+        AdminPaymentProfessionalResponseDTO: {
+            referenceId: string;
+            firstName: string;
+            lastName: string;
+        };
+        AdminPaymentRefundResponseDTO: {
+            /** @description referenceId de la transacción (`refundId` al confirmar) */
+            transactionId: string;
+            amount: number;
+            /** @enum {string} */
+            status: "PENDING" | "PROCESSING" | "COMPLETED" | "FAILED" | "CANCELLED" | "REVERSED";
+            /** @enum {string|null} */
+            method?: "GATEWAY" | "MANUAL" | null;
+            /** @description Por qué quedó manual */
+            manualReason?: string | null;
+            refundReason?: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            processedAt?: string | null;
+            failureReason?: string | null;
+            confirmedBy?: string | null;
+            confirmedAt?: string | null;
+            confirmationNote?: string | null;
+        };
+        AdminPaymentDetailResponseDTO: {
+            referenceId: string;
+            serviceReferenceId: string;
+            payer: components["schemas"]["AdminPaymentPayerResponseDTO"];
+            professional?: components["schemas"]["AdminPaymentProfessionalResponseDTO"] | null;
+            /** @enum {string} */
+            status: "PENDING" | "PAID" | "FAILED" | "REFUNDED" | "PARTIAL_REFUNDED" | "CANCELLED" | "PROCESSING" | "COMPLETED";
+            amount: number;
+            fee: number;
+            platformFee: number;
+            tax: number;
+            totalAmount: number;
+            currencyCode: string;
+            refundedAmount: number;
+            /** @description Saldo que todavía admite reembolso (0 si el estado no lo permite) */
+            refundableAmount: number;
+            /** @enum {string} */
+            paymentMethod: "CASH" | "CREDIT_CARD" | "DEBIT_CARD" | "PREPAID_CARD" | "QR" | "LINK" | "TRANSFER" | "WALLET" | "MOBILE_WALLET" | "CRYPTO";
+            /** @enum {string} */
+            paymentProvider: "STRIPE" | "BANCARD" | "INFONET" | "PAYPAL" | "MERCADO_PAGO" | "RAPIPAGO" | "PAGOFACIL" | "CASH" | "DINELCO" | "BEPSA";
+            gatewayProvider?: string | null;
+            transactionId: string;
+            description?: string | null;
+            failureReason?: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            paidAt?: string | null;
+            /** Format: date-time */
+            processedAt?: string | null;
+            /** Format: date-time */
+            failedAt?: string | null;
+            refunds: components["schemas"]["AdminPaymentRefundResponseDTO"][];
         };
         TaxConfigResponseDTO: {
             /**
@@ -7672,6 +8412,14 @@ export interface components {
             data: components["schemas"]["ContentConsentGrantAuditResponseDTO"][];
             pagination: components["schemas"]["PaginationResponseDTO"];
         };
+        PublicLegalDocumentResponseDTO: {
+            /** @enum {string} */
+            documentType: "TERMS_OF_SERVICE" | "PRIVACY_POLICY" | "DATA_PROCESSING_CONSENT" | "IMAGE_USAGE_CONSENT" | "SERVICE_CONTRACT_TERMS" | "USER_CONTENT_LIABILITY_DISCLAIMER";
+            version: string;
+            contentUrl: string;
+            /** Format: date-time */
+            publishedAt: string;
+        };
         DeclareAiDisclosureRequestDTO: {
             /** @enum {string} */
             entityType: "SERVICE_DESCRIPTION" | "BUDGET_OPTION" | "PROGRESS_NOTE" | "PROFESSIONAL_DESCRIPTION" | "IMAGE" | "OTHER";
@@ -7981,6 +8729,17 @@ export interface components {
              * @example 45000
              */
             unitPrice: number;
+            /**
+             * @description REQUIRED: siempre se hace. OPTIONAL: el cliente decide. ALTERNATIVE: el cliente elige una por alternativeGroup.
+             * @default REQUIRED
+             * @enum {string}
+             */
+            selectionType: "REQUIRED" | "OPTIONAL" | "ALTERNATIVE";
+            /**
+             * @description Obligatorio si selectionType = ALTERNATIVE (p. ej. "repuesto"); se ignora en los demás tipos.
+             * @example repuesto
+             */
+            alternativeGroup?: string;
         };
         BudgetOptionInputDTO: {
             /** @example Estándar */
@@ -8005,20 +8764,41 @@ export interface components {
             unitPrice: number;
             /** @description quantity * unitPrice, recalculado server-side */
             subtotal: number;
+            /** @enum {string} */
+            selectionType: "REQUIRED" | "OPTIONAL" | "ALTERNATIVE";
+            /** @description Solo en ítems ALTERNATIVE */
+            alternativeGroup?: string;
+            /** @description Si el ítem entra en la selección vigente (ver totalPrice) */
+            isSelected: boolean;
         };
         BudgetOptionResponseDTO: {
             /** @description referenceId (UUID) público */
             referenceId: string;
             label: string;
             description?: string;
-            /** @description Suma de los subtotales, recalculada server-side */
+            /** @description Total de la selección vigente (ítems con isSelected), recalculado server-side. Antes de aceptar: obligatorios + primera alternativa de cada grupo. */
             totalPrice: number;
+            /** @description Total mínimo posible (sin opcionales, alternativa más barata) */
+            minTotalPrice: number;
+            /** @description Total máximo posible (todos los opcionales, alternativa más cara) */
+            maxTotalPrice: number;
+            /** @enum {string} */
+            kind: "PROPOSAL" | "ADDITIONAL";
+            /**
+             * @description Solo en presupuestos adicionales (kind = ADDITIONAL)
+             * @enum {string}
+             */
+            additionalStatus?: "PENDING" | "ACCEPTED" | "REJECTED";
             estimatedHours?: number;
             isSelected: boolean;
             lineItems: components["schemas"]["BudgetLineItemResponseDTO"][];
         };
         BudgetOptionsListResponseDTO: {
             data: components["schemas"]["BudgetOptionResponseDTO"][];
+        };
+        SelectBudgetItemsRequestDTO: {
+            /** @description referenceId de los ítems opcionales y alternativos elegidos. Puede omitirse solo si el presupuesto no tiene alternativas. */
+            selectedItemReferenceIds?: string[];
         };
         MyContractSummaryResponseDTO: {
             referenceId: string;
@@ -8048,6 +8828,13 @@ export interface components {
         ContractLineItemSnapshotDTO: {
             /** @enum {string} */
             itemType: "MATERIAL" | "LABOR" | "OTHER";
+            /**
+             * @description Tipo de ítem elegido (H-06). Ausente en contratos generados antes de la selección por ítems.
+             * @enum {string}
+             */
+            selectionType?: "REQUIRED" | "OPTIONAL" | "ALTERNATIVE";
+            /** @description Grupo de la alternativa elegida */
+            alternativeGroup?: string;
             /** @description null si era un ítem libre */
             catalogItemName?: string;
             description: string;
@@ -8304,6 +9091,11 @@ export interface components {
             decidedBy?: string;
             /** @description referenceId de la transacción REFUND */
             refundTransactionRef?: string;
+            /**
+             * Format: date-time
+             * @description Inicio de un reembolso en curso; null si no hay ninguno
+             */
+            processingAt?: string | null;
             /** @enum {string} */
             paymentStatus: "PENDING" | "PAID" | "FAILED" | "REFUNDED" | "PARTIAL_REFUNDED" | "CANCELLED" | "PROCESSING" | "COMPLETED";
             paymentTotalAmount: number;
@@ -8462,10 +9254,32 @@ export interface operations {
             };
         };
     };
-    AuthApiController_login: {
+    AuthApiController_captchaConfig: {
         parameters: {
             query?: never;
             header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CaptchaConfigResponseDTO"];
+                };
+            };
+        };
+    };
+    AuthApiController_login: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Token de captcha de un solo uso (acción `login`). Obligatorio con CAPTCHA_MODE=enforce. */
+                "X-Captcha-Token"?: string;
+            };
             path?: never;
             cookie?: never;
         };
@@ -8492,6 +9306,71 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["UnauthorizedException"];
                 };
+            };
+            /** @description CAPTCHA_REQUIRED: falta el token, no es válido o es de otra acción. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description ACCOUNT_TEMPORARILY_LOCKED (con retryAfter) o límite por IP. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description CAPTCHA_UNAVAILABLE: no se pudo verificar el captcha. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AuthApiController_loginMfa: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LoginMfaDTO"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LoginUserResponseDTO"];
+                };
+            };
+            /** @description MFA_INVALID_CODE, o MFA_CHALLENGE_EXPIRED (volver a iniciar sesión). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Límite por IP. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description MFA_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -8541,7 +9420,10 @@ export interface operations {
     AuthApiController_changeExpiredPassword: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Token de captcha de un solo uso (acción `login`). Obligatorio con CAPTCHA_MODE=enforce. */
+                "X-Captcha-Token"?: string;
+            };
             path?: never;
             cookie?: never;
         };
@@ -8567,8 +9449,22 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Credenciales inválidas. */
+            /** @description INVALID_CREDENTIALS: mismo 401 para usuario inexistente, sin contraseña, sin verificar (se reenvía la verificación) o contraseña actual incorrecta. */
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description CAPTCHA_REQUIRED: falta el token, no es válido o es de otra acción. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description CAPTCHA_UNAVAILABLE: no se pudo verificar el captcha. */
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -8716,6 +9612,15 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
+                content: {
+                    "application/json": components["schemas"]["RefreshTokenResponseDTO"];
+                };
+            };
+            /** @description Refresh token inválido, expirado o sesión revocada. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
                 content?: never;
             };
         };
@@ -8781,7 +9686,10 @@ export interface operations {
     AuthApiController_sendVerificationEmail: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Token de captcha de un solo uso (acción `email`). Obligatorio con CAPTCHA_MODE=enforce. */
+                "X-Captcha-Token"?: string;
+            };
             path?: never;
             cookie?: never;
         };
@@ -8801,6 +9709,20 @@ export interface operations {
             };
             /** @description Solicitud inválida. */
             400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description CAPTCHA_REQUIRED: falta el token, no es válido o es de otra acción. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description CAPTCHA_UNAVAILABLE: no se pudo verificar el captcha. */
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -8811,7 +9733,10 @@ export interface operations {
     sendCreatePasswordEmail: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Token de captcha de un solo uso (acción `email`). Obligatorio con CAPTCHA_MODE=enforce. */
+                "X-Captcha-Token"?: string;
+            };
             path?: never;
             cookie?: never;
         };
@@ -8836,12 +9761,29 @@ export interface operations {
                 };
                 content?: never;
             };
+            /** @description CAPTCHA_REQUIRED: falta el token, no es válido o es de otra acción. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description CAPTCHA_UNAVAILABLE: no se pudo verificar el captcha. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
         };
     };
     AuthApiController_sendPasswordResetEmail: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Token de captcha de un solo uso (acción `reset`). Obligatorio con CAPTCHA_MODE=enforce. */
+                "X-Captcha-Token"?: string;
+            };
             path?: never;
             cookie?: never;
         };
@@ -8861,6 +9803,337 @@ export interface operations {
             };
             /** @description Solicitud inválida. */
             400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description CAPTCHA_REQUIRED: falta el token, no es válido o es de otra acción. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description CAPTCHA_UNAVAILABLE: no se pudo verificar el captcha. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AuthSessionsApiController_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Sesiones obtenidas con éxito. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SessionResponseDTO"][];
+                };
+            };
+            /** @description Token inválido o expirado, o sesión ya cerrada. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AuthSessionsApiController_revoke: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Sesión cerrada. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Token inválido o expirado, o sesión ya cerrada. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No existe, no es del usuario o ya no está vigente. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AuthSessionsApiController_revokeOthers: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Cantidad de sesiones cerradas. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RevokedSessionsResponseDTO"];
+                };
+            };
+            /** @description Token inválido o expirado, o sesión ya cerrada. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description CURRENT_SESSION_UNKNOWN: el access token no identifica la sesión actual. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AuthMfaApiController_status: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MfaStatusResponseDTO"];
+                };
+            };
+            /** @description Token inválido o expirado, o sesión ya cerrada. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AuthMfaApiController_enroll: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EnrollMfaRequestDTO"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MfaEnrollmentResponseDTO"];
+                };
+            };
+            /** @description MFA_INVALID_CREDENTIALS. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description MFA_ALREADY_ENABLED. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description MFA_TOO_MANY_ATTEMPTS. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description MFA_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AuthMfaApiController_confirm: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConfirmMfaRequestDTO"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MfaRecoveryCodesResponseDTO"];
+                };
+            };
+            /** @description MFA_INVALID_CODE. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description MFA_NOT_PENDING. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description MFA_TOO_MANY_ATTEMPTS. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description MFA_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AuthMfaApiController_disable: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DisableMfaRequestDTO"];
+            };
+        };
+        responses: {
+            /** @description MFA desactivado. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description MFA_INVALID_CREDENTIALS: contraseña o código incorrectos. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description MFA_TOO_MANY_ATTEMPTS. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description MFA_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AuthMfaApiController_regenerateRecoveryCodes: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RegenerateRecoveryCodesRequestDTO"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MfaRecoveryCodesResponseDTO"];
+                };
+            };
+            /** @description MFA_INVALID_CODE. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description MFA_NOT_ENABLED. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description MFA_TOO_MANY_ATTEMPTS. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description MFA_UNAVAILABLE. */
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -9316,7 +10589,10 @@ export interface operations {
     OnboardingController_onboarding: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Token de captcha de un solo uso (acción `register`). Obligatorio con CAPTCHA_MODE=enforce. */
+                "X-Captcha-Token"?: string;
+            };
             path?: never;
             cookie?: never;
         };
@@ -9351,7 +10627,7 @@ export interface operations {
                     "application/json": components["schemas"]["UnauthorizedException"];
                 };
             };
-            /** @description Usuario bloqueado. */
+            /** @description CAPTCHA_REQUIRED: falta el token, no es válido o es de otra acción. */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -9360,6 +10636,13 @@ export interface operations {
             };
             /** @description Error interno del servidor al procesar la solicitud. */
             500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description CAPTCHA_UNAVAILABLE: no se pudo verificar el captcha. */
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -9376,6 +10659,7 @@ export interface operations {
                 orderDir?: "asc" | "desc";
                 startDate?: string;
                 endDate?: string;
+                /** @description Nombre, apellido o correo (parcial, sin distinguir mayúsculas; cada palabra debe coincidir) */
                 name?: string;
                 email?: string;
                 documentNumber?: string;
@@ -9689,6 +10973,58 @@ export interface operations {
             };
         };
     };
+    AdminUsersController_resetMfa: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                referenceId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ResetUserMfaRequestDTO"];
+            };
+        };
+        responses: {
+            /** @description Verificación en dos pasos dada de baja */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Sin permiso, cuenta propia o cuenta de staff sin `admin:all`. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Usuario no encontrado. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description El usuario no tiene MFA activo. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Límite por usuario alcanzado; ver `Retry-After`. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     AdminUsersController_findOne: {
         parameters: {
             query?: never;
@@ -9845,6 +11181,32 @@ export interface operations {
             };
             /** @description Usuario no encontrado. */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminMfaController_reencrypt: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MfaReencryptResponseDTO"];
+                };
+            };
+            /** @description Límite por usuario alcanzado; ver `Retry-After`. */
+            429: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -10287,6 +11649,31 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ProfessionalStatsResponseDTO"];
+                };
+            };
+        };
+    };
+    AdminProfessionalsController_findAll: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+                /** @description Nombre, apellido, correo o n�mero de documento (parcial, sin distinguir may�sculas) */
+                search?: string;
+                status?: "PENDING" | "APPROVED" | "REJECTED" | "SUSPENDED";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminProfessionalsListResponseDTO"];
                 };
             };
         };
@@ -10826,7 +12213,10 @@ export interface operations {
     ServicesController_createService: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Token de captcha de un solo uso (acción `service_create`). Obligatorio con CAPTCHA_MODE=enforce. */
+                "X-Captcha-Token"?: string;
+            };
             path?: never;
             cookie?: never;
         };
@@ -10854,6 +12244,27 @@ export interface operations {
             };
             /** @description No autorizado */
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description CAPTCHA_REQUIRED: falta el token, no es válido o es de otra acción. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Límite por usuario alcanzado; ver `Retry-After`. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description CAPTCHA_UNAVAILABLE: no se pudo verificar el captcha. */
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -11110,6 +12521,13 @@ export interface operations {
                 };
                 content?: never;
             };
+            /** @description Límite por usuario alcanzado; ver `Retry-After`. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
         };
     };
     ServicesController_startService: {
@@ -11293,6 +12711,13 @@ export interface operations {
             };
             /** @description Solicitud no encontrada */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Límite por usuario alcanzado; ver `Retry-After`. */
+            429: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -11552,7 +12977,10 @@ export interface operations {
     PaymentController_create: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Token de captcha de un solo uso (acción `payment`). Obligatorio con CAPTCHA_MODE=enforce. */
+                "X-Captcha-Token"?: string;
+            };
             path?: never;
             cookie?: never;
         };
@@ -11578,8 +13006,22 @@ export interface operations {
                 };
                 content?: never;
             };
+            /** @description CAPTCHA_REQUIRED: falta el token, no es válido o es de otra acción. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
             /** @description Servicio no completado, o errorCode PAYMENT_AMOUNT_MISMATCH / PAYMENT_PROMOTION_NOT_APPLICABLE / PAYMENT_AMOUNT_NOT_PAYABLE / SERVICE_AMOUNT_UNKNOWN */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description CAPTCHA_UNAVAILABLE: no se pudo verificar el captcha. */
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -11648,6 +13090,82 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["PaymentDetailResponseDTO"][];
                 };
+            };
+        };
+    };
+    PaymentController_findReceived: {
+        parameters: {
+            query?: {
+                /** @description Pagina para paginación de resultados (opcional, por defecto 1) */
+                page?: number;
+                /** @description Tamaño de página (opcional, por defecto 10, máximo 100) */
+                pageSize?: number;
+                /** @description Campo por el cual ordenar los resultados (opcional, por defecto "fechaHora") y orden ascendente o descendente (opcional, por defecto "DESC"), separados por : */
+                orderBy?: string;
+                /** @description Fecha de rango de inicio de consulta */
+                startDate?: string;
+                /** @description Fecha de rango de fin de consulta */
+                endDate?: string;
+                /** @description Código/s de sucursal/es especifica hasta 10 */
+                branches?: string;
+                status?: "PENDING" | "PAID" | "FAILED" | "REFUNDED" | "PARTIAL_REFUNDED" | "CANCELLED" | "PROCESSING" | "COMPLETED";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReceivedPaymentsListResponseDTO"];
+                };
+            };
+            /** @description El usuario no es profesional */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    PaymentController_findReceivedOne: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description referenceId del pago cobrado */
+                referenceId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReceivedPaymentResponseDTO"];
+                };
+            };
+            /** @description El usuario no es profesional */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Cobro inexistente o ajeno */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -11755,7 +13273,10 @@ export interface operations {
     PaymentController_createCheckoutSession: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Token de captcha de un solo uso (acción `payment`). Obligatorio con CAPTCHA_MODE=enforce. */
+                "X-Captcha-Token"?: string;
+            };
             path: {
                 /** @description ID UUID del pago */
                 id: string;
@@ -11772,7 +13293,7 @@ export interface operations {
                     "application/json": components["schemas"]["CheckoutSessionResponseDTO"];
                 };
             };
-            /** @description No es el dueño del pago */
+            /** @description CAPTCHA_REQUIRED: falta el token, no es válido o es de otra acción. */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -11793,7 +13314,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description errorCode PAYMENT_GATEWAY_NOT_CONFIGURED */
+            /** @description CAPTCHA_UNAVAILABLE: no se pudo verificar el captcha. */
             503: {
                 headers: {
                     [name: string]: unknown;
@@ -12093,6 +13614,35 @@ export interface operations {
             };
             /** @description El monto del reembolso excede el disponible */
             400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminPaymentsController_findOne: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description referenceId del pago */
+                referenceId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminPaymentDetailResponseDTO"];
+                };
+            };
+            /** @description Pago inexistente */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -13077,6 +14627,35 @@ export interface operations {
             };
         };
     };
+    AdminCategoriesController_findOne: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description ID de la categoría */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CategoryDetailResponseDTO"];
+                };
+            };
+            /** @description Categoría inexistente */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     AdminCategoriesController_remove: {
         parameters: {
             query?: never;
@@ -13773,6 +15352,50 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["ContentConsentGrantsAuditListResponseDTO"];
                 };
+            };
+        };
+    };
+    PublicLegalDocumentsController_getCurrent: {
+        parameters: {
+            query: {
+                type: "PRIVACY_POLICY" | "TERMS_OF_SERVICE";
+                /** @description País ISO 3166-1 alfa-2, ej. PY */
+                country?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicLegalDocumentResponseDTO"];
+                };
+            };
+            /** @description Tipo o país inválido. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Cliente no identificado. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No hay versión vigente. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -14646,6 +16269,159 @@ export interface operations {
             };
             cookie?: never;
         };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["SelectBudgetItemsRequestDTO"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BudgetOptionResponseDTO"];
+                };
+            };
+            /** @description Selección inválida (BUDGET_SELECTION_UNKNOWN_ITEM, BUDGET_SELECTION_MISSING_ALTERNATIVE, BUDGET_SELECTION_MULTIPLE_ALTERNATIVES). */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description El servicio ya no acepta propuestas. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdditionalBudgetsController_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description ID UUID del servicio */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BudgetOptionsListResponseDTO"];
+                };
+            };
+        };
+    };
+    AdditionalBudgetsController_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description ID UUID del servicio */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BudgetOptionInputDTO"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BudgetOptionResponseDTO"];
+                };
+            };
+            /** @description No es el profesional asignado. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Estado del servicio no admite adicionales (ADDITIONAL_BUDGET_NOT_ALLOWED). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdditionalBudgetsController_accept: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description ID UUID del servicio */
+                id: string;
+                /** @description referenceId (UUID) del presupuesto adicional */
+                budgetReferenceId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["SelectBudgetItemsRequestDTO"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BudgetOptionResponseDTO"];
+                };
+            };
+            /** @description Selección inválida. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No es el cliente dueño. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Ya respondido (ADDITIONAL_BUDGET_NOT_PENDING). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdditionalBudgetsController_reject: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description ID UUID del servicio */
+                id: string;
+                /** @description referenceId (UUID) del presupuesto adicional */
+                budgetReferenceId: string;
+            };
+            cookie?: never;
+        };
         requestBody?: never;
         responses: {
             200: {
@@ -14656,7 +16432,14 @@ export interface operations {
                     "application/json": components["schemas"]["BudgetOptionResponseDTO"];
                 };
             };
-            /** @description El servicio ya no acepta propuestas. */
+            /** @description No es el cliente dueño. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Ya respondido. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -15266,6 +17049,8 @@ export interface operations {
                 /** @description Código/s de sucursal/es especifica hasta 10 */
                 branches?: string;
                 status?: "PENDING" | "APPROVED" | "REJECTED" | "CANCELLED";
+                /** @description referenceId del pago */
+                paymentReferenceId?: string;
             };
             header?: never;
             path?: never;
@@ -15335,6 +17120,8 @@ export interface operations {
                 /** @description Código/s de sucursal/es especifica hasta 10 */
                 branches?: string;
                 status?: "PENDING" | "APPROVED" | "REJECTED" | "CANCELLED";
+                /** @description referenceId del pago */
+                paymentReferenceId?: string;
             };
             header?: never;
             path?: never;

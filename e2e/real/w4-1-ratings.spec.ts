@@ -223,8 +223,9 @@ test.describe('W4-1 Calificaciones', () => {
           expect(text).toContain('"isAnonymous":true');
           expect(text).not.toContain('Cliente A');
           expect(text).toMatch(/"userId":null/);
-          expect(text).toMatch(/"createdBy":null/);
-          expect(text).toMatch(/"lastChangedBy":null/);
+          // Los campos de auditoría van nulos o directamente no salen (respuestas con campos explícitos).
+          expect(text).not.toMatch(/"createdBy":(?!null)/);
+          expect(text).not.toMatch(/"lastChangedBy":(?!null)/);
         }
       }
     });

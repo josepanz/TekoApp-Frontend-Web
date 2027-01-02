@@ -633,6 +633,10 @@
       "contractDetail": {
         "title": "Contrato",
         "description": "Revisá el contenido, firmá cuando sea tu turno y descargá el PDF."
+      },
+      "additionalBudget": {
+        "title": "Presupuesto adicional",
+        "description": "Sumá el trabajo real que encontraste; el cliente elige qué se hace."
       }
     },
     "accessDenied": {
@@ -1477,12 +1481,15 @@
       "professional_verification_rejected": "Verificación de profesional rechazada",
       "professional_suspended": "Profesional suspendido",
       "payment_received": "Pago recibido",
+      "payment_collected": "Recibiste un pago",
       "rating_received": "Calificación recibida",
       "promotion": "Promoción",
       "system": "Sistema",
       "document_expired": "Documento vencido",
       "refund_request_approved": "Reembolso aprobado",
-      "refund_request_rejected": "Reembolso rechazado"
+      "refund_request_rejected": "Reembolso rechazado",
+      "budget_additional_sent": "Presupuesto adicional",
+      "budget_additional_answered": "Respuesta a presupuesto adicional"
     },
     "channel": {
       "in_app": "In-app",
@@ -1815,7 +1822,8 @@
       "start": "Iniciar",
       "complete": "Completar",
       "empty": "No tenés servicios asignados todavía",
-      "loadError": "No se pudieron cargar tus servicios. Intentá recargar la página."
+      "loadError": "No se pudieron cargar tus servicios. Intentá recargar la página.",
+      "additionalBudget": "Presupuesto adicional"
     },
     "status": {
       "PENDING": "Pendiente",
@@ -1957,6 +1965,7 @@
     "unexpected": "Ocurrió un error inesperado. Intentá de nuevo.",
     "builder": {
       "back": "Volver a solicitudes",
+      "approximateArea": "zona aproximada",
       "retry": "Reintentar",
       "serviceLoadError": "No se pudo cargar el servicio.",
       "loadError": "No se pudo cargar el presupuesto.",
@@ -1990,7 +1999,10 @@
         "required": "Este campo es obligatorio",
         "positive": "Ingresá un número válido mayor o igual a cero",
         "lineItems": "Agregá al menos un renglón",
-        "options": "Agregá al menos una opción"
+        "options": "Agregá al menos una opción",
+        "groupRequired": "Indicá el grupo de esta alternativa",
+        "groupTooSmall": "Un grupo necesita al menos dos alternativas",
+        "onlyOptional": "Agregá al menos un renglón obligatorio o un grupo de alternativas"
       },
       "offer": {
         "title": "Primero, tu oferta",
@@ -2000,7 +2012,17 @@
         "submit": "Crear oferta y armar presupuesto",
         "submitting": "Creando oferta...",
         "alreadyOffered": "Ya ofertaste sobre este servicio. Volvé a entrar desde el enlace de tu oferta."
-      }
+      },
+      "selectionType": "En el presupuesto",
+      "selection": {
+        "REQUIRED": "Obligatorio",
+        "OPTIONAL": "Opcional (decide el cliente)",
+        "ALTERNATIVE": "Alternativa (el cliente elige una)"
+      },
+      "alternativeGroup": "Grupo de alternativas",
+      "alternativeGroupPlaceholder": "Por ejemplo: repuesto",
+      "alternativeGroupHint": "Usá el mismo nombre en las alternativas entre las que el cliente elige una.",
+      "rangePreview": "{min} a {max}"
     },
     "catalog": {
       "trigger": "Agregar del catálogo",
@@ -2040,7 +2062,49 @@
       "confirmDescription": "Vas a aceptar la oferta por {total}. Las demás ofertas del servicio se rechazan automáticamente.",
       "cancel": "Volver",
       "confirm": "Sí, elegir",
-      "selected": "Opción elegida. Ya podés generar el contrato."
+      "selected": "Opción elegida. Ya podés generar el contrato.",
+      "range": "Entre {min} y {max} según lo que elijas",
+      "confirmDescriptionChoices": "Elegí qué se hace. Las demás ofertas del servicio se rechazan automáticamente y el total final lo calcula TekoApp con tu elección."
+    },
+    "selection": {
+      "required": "Incluido siempre",
+      "included": "incluido",
+      "chooseOne": "Elegí una opción: {group}",
+      "optional": "Opcionales (marcá los que querés)",
+      "estimate": "Total estimado: {total}",
+      "estimateHint": "Es un estimado: el total definitivo lo calcula TekoApp al aceptar.",
+      "badgeOptional": "Opcional",
+      "badgeAlternative": "Alternativa: {group}",
+      "notIncluded": "No incluido"
+    },
+    "additional": {
+      "title": "Presupuestos adicionales",
+      "clientHint": "El profesional encontró trabajo extra. Elegí qué se hace: el monto del servicio solo suma lo que aceptes.",
+      "loadError": "No se pudieron cargar los presupuestos adicionales.",
+      "retry": "Reintentar",
+      "status": {
+        "PENDING": "Pendiente de tu respuesta",
+        "ACCEPTED": "Aceptado",
+        "REJECTED": "Rechazado"
+      },
+      "acceptedTotal": "Total aceptado: {total}",
+      "pendingTotal": "Total: {total}",
+      "accept": "Aceptar",
+      "acceptSelection": "Aceptar lo elegido",
+      "reject": "Rechazar",
+      "accepted": "Presupuesto adicional aceptado.",
+      "rejected": "Presupuesto adicional rechazado.",
+      "sent": "Presupuesto adicional enviado al cliente.",
+      "serviceLoadError": "No se pudo cargar el servicio.",
+      "back": "Volver a mis servicios",
+      "priceLocked": "El precio pactado quedó fijo al aceptar; el trabajo extra se cobra solo si el cliente lo acepta.",
+      "notAllowed": "Solo se envían presupuestos adicionales con el servicio aceptado o en curso.",
+      "proHint": "Cargá el trabajo real que encontraste. Podés marcar renglones obligatorios, opcionales o alternativas (por ejemplo, repuesto económico, original o premium).",
+      "formTitle": "Nuevo presupuesto adicional",
+      "send": "Enviar al cliente",
+      "sending": "Enviando...",
+      "sentTitle": "Enviados",
+      "noneSent": "Todavía no enviaste presupuestos adicionales"
     }
   },
   "serviceHub": {
@@ -2089,7 +2153,8 @@
       "paid": "Pagado",
       "paidHint": "Este servicio ya está pagado.",
       "receipt": "Ver recibo"
-    }
+    },
+    "priceLocked": "El precio quedó fijado al aceptar. Solo cambia si aceptás un presupuesto adicional."
   },
   "myContracts": {
     "table": {

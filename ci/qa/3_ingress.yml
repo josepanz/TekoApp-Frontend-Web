@@ -3,8 +3,15 @@ kind: Ingress
 metadata:
   name: ingress-tekoapp-frontend-web
   namespace: default
+  annotations:
+    # Solo HTTPS: HTTP redirige y el certificado sale del secreto de tls.
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
 spec:
   ingressClassName: nginx
+  tls:
+    - hosts:
+        - qa-tekoapp.com.py
+      secretName: tekoapp-frontend-web-tls
   rules:
     - host: qa-tekoapp.com.py
       http:
