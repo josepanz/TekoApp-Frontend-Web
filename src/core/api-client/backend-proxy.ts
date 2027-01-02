@@ -27,11 +27,31 @@ import {
  *   setea el access token como cookie httpOnly — acá se copia el valor de la cookie al header.
  * - Token de cliente (guardian): va en `Authorization` en las rutas previas a la sesión; en las
  *   demás solo acompaña a la IP del navegador en `X-Teko-Client-Token` (`client-token.ts`).
- * - Cookies del browser (incluida `refreshToken`) se reenvían tal cual en el header `Cookie`.
+ * - Cookies del browser se reenvían en el header `Cookie`, salvo `refreshToken`: solo la leen
+ *   `auth/refresh-token` y `auth/logout` (`forwardableCookies`).
  * - Los `Set-Cookie` de la respuesta del backend se reenvían tal cual al browser.
  * - Access ausente, por vencer o rechazado: se renueva con el refresh y se reintenta una vez
  *   (`core/auth/refresh.ts`). Para poder reintentar, el body se guarda en memoria si hay refresh.
  */
+/** Rutas del backend que leen la cookie `refreshToken`. */
+const REFRESH_COOKIE_PATHS = new Set(['auth/refresh-token', 'auth/logout']);
+
+/**
+ * Cookie a reenviar al backend: sin `refreshToken` salvo en las rutas que la leen. El resto de las
+ * rutas solo necesita el access, que además viaja en `Authorization`.
+ */
+export function forwardableCookies(
+  cookieHeader: string | null,
+  path: string,
+): string | null {
+  if (!cookieHeader || REFRESH_COOKIE_PATHS.has(path)) return cookieHeader;
+  const kept = cookieHeader
+    .split(';')
+    .map((pair) => pair.trim())
+    .filter((pair) => pair && !pair.startsWith('refreshToken='));
+  return kept.length > 0 ? kept.join('; ') : null;
+}
+
 export async function proxyToBackend(
   request: NextRequest,
   path: string,
@@ -59,7 +79,7 @@ export async function proxyToBackend(
   )) {
     headers.set(name, value);
   }
-  const cookieHeader = request.headers.get('cookie');
+  const cookieHeader = forwardableCookies(request.headers.get('cookie'), path);
   if (cookieHeader) headers.set('cookie', cookieHeader);
 
   // Las rutas previas a la sesión no usan el access del usuario: no hay nada que renovar.

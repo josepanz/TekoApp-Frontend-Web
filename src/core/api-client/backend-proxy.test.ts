@@ -30,7 +30,7 @@ vi.mock('@/core/api-client/backend-paths', () => ({
 }));
 
 import { clearRefreshRegistry } from '@/core/auth/refresh';
-import { proxyToBackend } from './backend-proxy';
+import { forwardableCookies, proxyToBackend } from './backend-proxy';
 import {
   primeClientTokenCache,
   resetClientTokenCache,
@@ -251,7 +251,7 @@ describe('proxyToBackend: renovación del access token', () => {
     const retry = fetchMock.mock.calls[2]?.[1] as RequestInit;
     const headers = retry.headers as Headers;
     expect(headers.get('authorization')).toBe('Bearer nuevo');
-    expect(headers.get('cookie')).toBe('accessToken=nuevo; refreshToken=rt');
+    expect(headers.get('cookie')).toBe('accessToken=nuevo');
     expect(new TextDecoder().decode(retry.body as ArrayBuffer)).toBe('{"a":1}');
   });
   it.each([
@@ -276,4 +276,44 @@ describe('proxyToBackend: renovación del access token', () => {
       expect(new Headers(init.headers).get('x-captcha-token')).toBe(expected);
     },
   );
+});
+
+describe('forwardableCookies', () => {
+  it('CP-WEB-SEC-336: no reenvía refreshToken a las rutas que no lo leen', () => {
+    expect(
+      forwardableCookies(
+        'accessToken=a; refreshToken=rt; NEXT_LOCALE=es',
+        'users',
+      ),
+    ).toBe('accessToken=a; NEXT_LOCALE=es');
+    expect(forwardableCookies('refreshToken=rt', 'services')).toBeNull();
+    expect(forwardableCookies(null, 'services')).toBeNull();
+  });
+
+  it.each(['auth/refresh-token', 'auth/logout'])(
+    'CP-WEB-SEC-336: lo conserva en %s',
+    (path) => {
+      expect(forwardableCookies('accessToken=a; refreshToken=rt', path)).toBe(
+        'accessToken=a; refreshToken=rt',
+      );
+    },
+  );
+
+  it('CP-WEB-SEC-336: el proxy manda la cookie sin refreshToken al backend', async () => {
+    primeClientTokenCache('m2m-token');
+    const fetchMock = vi.fn().mockResolvedValue(Response.json({ ok: true }));
+    vi.stubGlobal('fetch', fetchMock);
+    const request = new NextRequest(
+      'http://localhost:3000/api/backend/users/me',
+      {
+        headers: { cookie: 'accessToken=jwt; refreshToken=rt' },
+      },
+    );
+
+    await proxyToBackend(request, 'users/me');
+
+    const sent = fetchMock.mock.calls.at(-1)?.[1].headers as Headers;
+    expect(sent.get('cookie')).toBe('accessToken=jwt');
+    expect(sent.get('authorization')).toBe('Bearer jwt');
+  });
 });
