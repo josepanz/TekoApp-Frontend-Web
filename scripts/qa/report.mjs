@@ -2,7 +2,9 @@
 /**
  * Generador de informes QA (estándar openspec/ecosystem/qa-doc-standard.md §3). Sin dependencias.
  *
- * Uso:  node scripts/qa/report.mjs <unit|e2e|e2e-real>
+ * Uso:  node scripts/qa/report.mjs <unit|e2e|e2e-real> [filtro...]
+ *   - filtro (opcional, e2e y e2e-real): specs o `archivo:linea` que se pasan tal cual a Playwright
+ *     para correr solo un subconjunto (p. ej. `pnpm qa:e2e-real e2e/real/w4-4-cumplimiento.spec.ts`).
  *   - e2e-real: Playwright contra el backend REAL de e2e (`playwright.real.config.ts`).
  *   - Ejecuta el runner (vitest o playwright) emitiendo JSON, y escribe
  *     test/qa/informes/AAAA-MM-DD_<tipo>_<rama-corta>.md
@@ -42,6 +44,13 @@ if (!['unit', 'e2e', 'e2e-real'].includes(type)) {
   console.error('Uso: node scripts/qa/report.mjs <unit|e2e|e2e-real>');
   process.exit(2);
 }
+// Filtros de Playwright: solo rutas de spec (con `:linea` opcional), nada que la shell interprete.
+const filters = process.argv.slice(3);
+const badFilter = filters.find((f) => !/^[\w./-]+(:\d+)?$/.test(f));
+if (badFilter || (type === 'unit' && filters.length > 0)) {
+  console.error(`Filtro no admitido: ${badFilter ?? filters.join(' ')}`);
+  process.exit(2);
+}
 
 const sh = (cmd) => {
   const r = spawnSync(cmd, { shell: true, cwd: ROOT, encoding: 'utf8' });
@@ -72,6 +81,7 @@ if (type === 'unit') {
     type === 'e2e-real'
       ? 'pnpm exec playwright test -c playwright.real.config.ts --reporter=html,json'
       : 'pnpm exec playwright test --reporter=html,json';
+  if (filters.length > 0) command += ` ${filters.join(' ')}`;
   env = {
     ...env,
     PLAYWRIGHT_JSON_OUTPUT_FILE: jsonOut,
@@ -488,7 +498,7 @@ const md = `# Informe de ejecución — ${type === 'unit' ? 'pruebas unitarias y
 | Rama | ${branch} |
 | Commit | ${sh('git rev-parse --short HEAD')}${dirty} |
 | Entorno | ${entorno} |
-| Comando exacto | \`pnpm qa:${type}\` → \`${command}\` |
+| Comando exacto | \`pnpm qa:${type}${filters.length > 0 ? ` ${filters.join(' ')}` : ''}\` → \`${command}\` |
 | Ejecutor | ${process.env.QA_EXECUTOR ?? 'humano'} |
 
 ## 1. Resumen
