@@ -132,7 +132,7 @@ test.describe.serial('M2 Categorias: admin -> vista cliente', () => {
 
 test.describe
   .serial('M2 Tabla admin de categorias con muchos registros', () => {
-  const created: number[] = [];
+  const created: string[] = [];
   let admin: APIRequestContext;
   const TOTAL = 25;
 
@@ -143,14 +143,14 @@ test.describe
         data: { name: `E2E-${RUN_ID}-p${String(i).padStart(2, '0')}` },
       });
       expect(res.status()).toBe(201);
-      const body = (await res.json()) as { data: { id: number } };
-      created.push(body.data.id);
+      const body = (await res.json()) as { data: { referenceId: string } };
+      created.push(body.data.referenceId);
     }
   });
 
   test.afterAll(async () => {
-    for (const id of created) {
-      await admin.delete(`/api/backend/admin/categories/${id}`);
+    for (const referenceId of created) {
+      await admin.delete(`/api/backend/admin/categories/${referenceId}`);
     }
     await admin.dispose();
   });

@@ -3,7 +3,6 @@ import type { Category, CategoryStats } from '@/features/categories/api';
 
 export function buildCategory(overrides: Partial<Category> = {}): Category {
   return {
-    id: 1,
     referenceId: 'cat-ref-001',
     name: 'Plomería',
     slug: 'plomeria',
@@ -16,7 +15,7 @@ export function buildCategory(overrides: Partial<Category> = {}): Category {
     requiresVerification: false,
     maxBudgetOptionsPerRequest: 3,
     metadata: null,
-    parentCategoryId: null,
+    parentCategoryReferenceId: null,
     createdAt: '2026-05-01T10:00:00Z',
     lastChangedAt: null,
     ...overrides,
@@ -26,7 +25,7 @@ export function buildCategory(overrides: Partial<Category> = {}): Category {
 export const fakeCategories: Category[] = [
   buildCategory(),
   buildCategory({
-    id: 2,
+    referenceId: 'cat-ref-002',
     name: 'Electricidad',
     slug: 'electricidad',
     description: 'Instalaciones y reparaciones eléctricas',
@@ -36,7 +35,7 @@ export const fakeCategories: Category[] = [
     requiresVerification: true,
   }),
   buildCategory({
-    id: 3,
+    referenceId: 'cat-ref-003',
     name: 'Jardinería',
     slug: 'jardineria',
     description: 'Mantenimiento de jardines y espacios verdes',
@@ -79,9 +78,9 @@ export const categoriesHandlers = [
     });
   }),
 
-  http.get('/api/backend/categories/:id/stats', ({ params }) => {
+  http.get('/api/backend/categories/:referenceId/stats', ({ params }) => {
     const existing = fakeCategories.find(
-      (category) => category.id === Number(params.id),
+      (category) => category.referenceId === params.referenceId,
     );
     if (!existing) {
       return new HttpResponse(null, { status: 404 });
@@ -89,9 +88,9 @@ export const categoriesHandlers = [
     return HttpResponse.json(buildCategoryStats());
   }),
 
-  http.get('/api/backend/categories/:id', ({ params }) => {
+  http.get('/api/backend/categories/:referenceId', ({ params }) => {
     const existing = fakeCategories.find(
-      (category) => category.id === Number(params.id),
+      (category) => category.referenceId === params.referenceId,
     );
     if (!existing) {
       return new HttpResponse(null, { status: 404 });
@@ -103,7 +102,7 @@ export const categoriesHandlers = [
     const body = (await request.json()) as Partial<Category>;
     return HttpResponse.json(
       buildCategory({
-        id: 99,
+        referenceId: 'cat-ref-099',
         sortOrder: 0,
         status: 'ACTIVE',
         isVisible: true,
@@ -115,26 +114,28 @@ export const categoriesHandlers = [
   }),
 
   http.patch(
-    '/api/backend/admin/categories/:id',
+    '/api/backend/admin/categories/:referenceId',
     async ({ params, request }) => {
       const body = (await request.json()) as Partial<Category>;
       const existing =
-        fakeCategories.find((category) => category.id === Number(params.id)) ??
-        buildCategory();
+        fakeCategories.find(
+          (category) => category.referenceId === params.referenceId,
+        ) ?? buildCategory();
       return HttpResponse.json({ ...existing, ...body });
     },
   ),
 
-  http.delete('/api/backend/admin/categories/:id', () => {
+  http.delete('/api/backend/admin/categories/:referenceId', () => {
     return new HttpResponse(null, { status: 204 });
   }),
 
   http.patch(
-    '/api/backend/admin/categories/:id/toggle-visibility',
+    '/api/backend/admin/categories/:referenceId/toggle-visibility',
     ({ params }) => {
       const existing =
-        fakeCategories.find((category) => category.id === Number(params.id)) ??
-        buildCategory();
+        fakeCategories.find(
+          (category) => category.referenceId === params.referenceId,
+        ) ?? buildCategory();
       return HttpResponse.json({
         ...existing,
         isVisible: !existing.isVisible,

@@ -47,7 +47,7 @@ describe('RoleFormDialog', () => {
         capturedBody = await request.json();
         return HttpResponse.json(
           {
-            id: 99,
+            referenceId: 'role-ref-099',
             name: 'SupportAgent',
             displayName: 'SupportAgent',
             description: 'Descripción de prueba',

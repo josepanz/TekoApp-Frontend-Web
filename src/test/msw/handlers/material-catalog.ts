@@ -6,7 +6,7 @@ export function buildMaterialCatalogItem(
 ): MaterialCatalogItem {
   return {
     referenceId: 'item-1',
-    categoryId: 1,
+    categoryReferenceId: 'cat-ref-001',
     countryId: undefined,
     name: 'Cerámica esmaltada 30x30',
     unit: 'm2',

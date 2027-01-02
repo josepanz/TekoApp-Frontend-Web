@@ -86,9 +86,9 @@ describe('RatingsTable', () => {
       http.get('/api/backend/admin/ratings', () =>
         HttpResponse.json([
           buildRating({
-            userId: null,
+            userReferenceId: null,
             userName: null,
-            professionalId: null,
+            professionalReferenceId: null,
             professionalName: null,
             isAnonymous: true,
           }),
@@ -112,9 +112,9 @@ describe('RatingsTable', () => {
       http.get('/api/backend/admin/ratings', () =>
         HttpResponse.json([
           buildRating({
-            userId: 7,
+            userReferenceId: 'u7a2b3c4-d5e6-7890-abcd-ef1234567890',
             userName: 'Nombre Real Del Usuario',
-            professionalId: 20,
+            professionalReferenceId: 'p20b3c4d-d5e6-7890-abcd-ef1234567890',
             professionalName: 'Nombre Real Del Profesional',
             isAnonymous: true,
           }),
@@ -141,9 +141,9 @@ describe('RatingsTable', () => {
       http.get('/api/backend/admin/ratings', () =>
         HttpResponse.json([
           buildRating({
-            userId: 7,
+            userReferenceId: 'u7a2b3c4-d5e6-7890-abcd-ef1234567890',
             userName: 'Carlos López',
-            professionalId: 20,
+            professionalReferenceId: 'p20b3c4d-d5e6-7890-abcd-ef1234567890',
             professionalName: 'Marta Ruiz',
             isAnonymous: false,
           }),
@@ -157,8 +157,8 @@ describe('RatingsTable', () => {
     // Assert
     expect(await screen.findByText('Carlos López')).toBeInTheDocument();
     expect(screen.getByText('Marta Ruiz')).toBeInTheDocument();
-    expect(screen.queryByText('#7')).not.toBeInTheDocument();
-    expect(screen.queryByText('#20')).not.toBeInTheDocument();
+    expect(screen.queryByText('#u7a2b3c4')).not.toBeInTheDocument();
+    expect(screen.queryByText('#p20b3c4d')).not.toBeInTheDocument();
   });
 
   it('recurre al id cuando la calificación no es anónima pero el backend no manda el nombre', async () => {
@@ -168,9 +168,9 @@ describe('RatingsTable', () => {
       http.get('/api/backend/admin/ratings', () =>
         HttpResponse.json([
           buildRating({
-            userId: 7,
+            userReferenceId: 'u7a2b3c4-d5e6-7890-abcd-ef1234567890',
             userName: null,
-            professionalId: 20,
+            professionalReferenceId: 'p20b3c4d-d5e6-7890-abcd-ef1234567890',
             professionalName: null,
             isAnonymous: false,
           }),
@@ -182,8 +182,8 @@ describe('RatingsTable', () => {
     renderRatingsTable();
 
     // Assert
-    expect(await screen.findByText('#7')).toBeInTheDocument();
-    expect(screen.getByText('#20')).toBeInTheDocument();
+    expect(await screen.findByText('#u7a2b3c4')).toBeInTheDocument();
+    expect(screen.getByText('#p20b3c4d')).toBeInTheDocument();
   });
 
   it('muestra un mensaje vacío cuando el backend no devuelve calificaciones', async () => {

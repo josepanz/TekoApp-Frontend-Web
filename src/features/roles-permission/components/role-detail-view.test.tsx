@@ -10,11 +10,11 @@ beforeEach(() => {
   server.use(...rolesHandlers);
 });
 
-function renderDetailView(id: number) {
+function renderDetailView(referenceId: string) {
   const queryClient = createTestQueryClient();
   return render(
     <QueryClientProvider client={queryClient}>
-      <RoleDetailView id={id} />
+      <RoleDetailView referenceId={referenceId} />
     </QueryClientProvider>,
   );
 }
@@ -22,7 +22,7 @@ function renderDetailView(id: number) {
 describe('RoleDetailView', () => {
   it('muestra el rol con sus permisos asignados una vez cargado', async () => {
     // Arrange & Act
-    renderDetailView(1);
+    renderDetailView('role-ref-001');
 
     // Assert
     expect(
@@ -38,7 +38,7 @@ describe('RoleDetailView', () => {
 
   it('muestra un mensaje de error si el rol no existe', async () => {
     // Arrange & Act
-    renderDetailView(999);
+    renderDetailView('role-ref-inexistente');
 
     // Assert
     expect(

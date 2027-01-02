@@ -187,9 +187,13 @@ test.describe.serial('Imagenes y documentos por presigned', () => {
     });
     const user = await newBffContextWith(baseURL, creds);
     const lastName = `Img${RUN_ID.replace(/[0-9]/g, (d) => 'abcdefghij'[Number(d)])}`;
+    const cats = (await unwrap<{ referenceId: string; slug: string }[]>(
+      await user.get(be('categories')),
+    ))!;
     await user.post(be('professionals'), {
       data: {
-        categoryId: 1,
+        categoryReferenceId: cats.find((x) => x.slug === 'plomeria')!
+          .referenceId,
         description: 'Descartable (e2e)',
         hourlyRate: 1000,
       },

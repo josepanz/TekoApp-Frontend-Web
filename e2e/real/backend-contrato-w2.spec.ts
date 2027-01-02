@@ -57,7 +57,7 @@ async function createService(
   label: string,
 ): Promise<string> {
   const c = await as(who);
-  const cats = (await json<{ id: number; slug: string }[]>(
+  const cats = (await json<{ referenceId: string; slug: string }[]>(
     await c.get(be('categories')),
   ))!;
   const types = (await json<{ id: number }[]>(
@@ -67,7 +67,7 @@ async function createService(
     data: {
       title: `E2E API ${RUN_ID} ${label}`,
       description: 'Servicio de prueba de contrato (e2e)',
-      categoryId: cats.find((x) => x.slug === 'plomeria')!.id,
+      categoryReferenceId: cats.find((x) => x.slug === 'plomeria')!.referenceId,
       serviceTypeId: types[0].id,
       address: 'Av. España 1234, Asunción',
       latitude: -25.2637,
@@ -306,19 +306,18 @@ test.describe('M4 contrato de servicios y ofertas (via BFF)', () => {
 });
 
 test.describe('M3 contrato de profesionales (via BFF)', () => {
-  test('CP-WEB-ONB-201 un profesional PENDING no es visible a un cliente (id, reference, listado, nearby, stats, services) pero si a admin', async () => {
+  test('CP-WEB-ONB-201 un profesional PENDING no es visible a un cliente (reference, listado, nearby, stats, services) pero si a admin', async () => {
     const pend = await as('pro_pendiente');
-    const me = (await json<{ id: number; referenceId: string }>(
+    const me = (await json<{ referenceId: string }>(
       await pend.get(be('professionals/me')),
     ))!;
     const a = await as('cliente_a');
     const admin = await as('admin');
 
     for (const path of [
-      `professionals/${me.id}`,
       `professionals/reference/${me.referenceId}`,
-      `professionals/${me.id}/stats`,
-      `professionals/${me.id}/services`,
+      `professionals/${me.referenceId}/stats`,
+      `professionals/${me.referenceId}/services`,
     ]) {
       expect((await a.get(be(path))).status(), `cliente GET ${path}`).toBe(404);
       expect((await admin.get(be(path))).status(), `admin GET ${path}`).toBe(
@@ -343,25 +342,29 @@ test.describe('M3 contrato de profesionales (via BFF)', () => {
       lastName: 'Suspension',
     });
     const throwaway = await newBffContextWith(baseURL, creds);
-    const cats = (await json<{ id: number; slug: string }[]>(
+    const cats = (await json<{ referenceId: string; slug: string }[]>(
       await throwaway.get(be('categories')),
     ))!;
     const created = await throwaway.post(be('professionals'), {
       data: {
-        categoryId: cats.find((x) => x.slug === 'plomeria')!.id,
+        categoryReferenceId: cats.find((x) => x.slug === 'plomeria')!
+          .referenceId,
         description: 'Profesional descartable (e2e)',
         hourlyRate: 1000,
       },
     });
     expect(created.status()).toBe(201);
-    const me = (await json<{ id: number }>(created))!;
+    const me = (await json<{ referenceId: string }>(created))!;
 
     for (const reason of ['', '   ']) {
       expect(
         (
-          await admin.post(be(`admin/professionals/${me.id}/suspend`), {
-            data: { reason },
-          })
+          await admin.post(
+            be(`admin/professionals/${me.referenceId}/suspend`),
+            {
+              data: { reason },
+            },
+          )
         ).status(),
         `suspender con motivo ${JSON.stringify(reason)}`,
       ).toBe(400);
@@ -382,24 +385,25 @@ test.describe('M3 contrato de profesionales (via BFF)', () => {
       lastName: label,
     });
     const ctx = await newBffContextWith(baseURL, creds);
-    const cats = (await json<{ id: number; slug: string }[]>(
+    const cats = (await json<{ referenceId: string; slug: string }[]>(
       await ctx.get(be('categories')),
     ))!;
     const created = await ctx.post(be('professionals'), {
       data: {
-        categoryId: cats.find((x) => x.slug === 'plomeria')!.id,
+        categoryReferenceId: cats.find((x) => x.slug === 'plomeria')!
+          .referenceId,
         description: 'Profesional descartable (e2e)',
         hourlyRate: 1000,
       },
     });
     expect(created.status()).toBe(201);
-    const me = (await json<{ id: number }>(created))!;
-    return { ctx, id: me.id };
+    const me = (await json<{ referenceId: string }>(created))!;
+    return { ctx, id: me.referenceId };
   }
 
   // Contrato nuevo: verify solo PENDING/REJECTED -> 201, suspend solo APPROVED -> 201 (resto 409).
   // Para llegar a SUSPENDED un descartable PENDING primero se aprueba.
-  async function approveAndSuspend(id: number, reason: string) {
+  async function approveAndSuspend(id: string, reason: string) {
     const admin = await as('admin');
     expect(
       (
@@ -455,14 +459,15 @@ test.describe('M3 contrato de profesionales (via BFF)', () => {
       lastName: 'Documento',
     });
     const user = await newBffContextWith(baseURL, creds);
-    const cats = (await json<{ id: number; slug: string }[]>(
+    const cats = (await json<{ referenceId: string; slug: string }[]>(
       await user.get(be('categories')),
     ))!;
     expect(
       (
         await user.post(be('professionals'), {
           data: {
-            categoryId: cats.find((x) => x.slug === 'plomeria')!.id,
+            categoryReferenceId: cats.find((x) => x.slug === 'plomeria')!
+              .referenceId,
             description: 'Profesional descartable (e2e)',
             hourlyRate: 1000,
           },

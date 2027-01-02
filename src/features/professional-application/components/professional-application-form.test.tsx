@@ -78,7 +78,7 @@ describe('ProfessionalApplicationForm', () => {
     server.use(
       http.post('/api/backend/professionals', () =>
         HttpResponse.json(
-          { id: 5, referenceId: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890' },
+          { referenceId: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890' },
           { status: 201 },
         ),
       ),

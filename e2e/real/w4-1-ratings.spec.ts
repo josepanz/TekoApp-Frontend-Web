@@ -54,7 +54,7 @@ test.beforeAll(async ({}, testInfo) => {
 
 interface RatingApi {
   referenceId: string;
-  userId: number | null;
+  userReferenceId: string | null;
   createdBy: string | null;
   lastChangedBy: string | null;
   isAnonymous: boolean;
@@ -65,7 +65,6 @@ interface RatingApi {
 interface ReviewApi {
   review: string | null;
   user?: {
-    id: number;
     email?: string;
     phoneNumber?: string;
     firstName: string;
@@ -211,7 +210,7 @@ test.describe('W4-1 Calificaciones', () => {
       await proPage.context().close();
     });
 
-    await test.step('por API ni el profesional ni otro cliente ven autor (userId/createdBy/lastChangedBy/userName)', async () => {
+    await test.step('por API ni el profesional ni otro cliente ven autor (userReferenceId/createdBy/lastChangedBy/userName)', async () => {
       for (const who of [pro, clienteB]) {
         for (const path of [
           `ratings/service/${svc.referenceId}`,
@@ -222,7 +221,7 @@ test.describe('W4-1 Calificaciones', () => {
           const text = await res.text();
           expect(text).toContain('"isAnonymous":true');
           expect(text).not.toContain('Cliente A');
-          expect(text).toMatch(/"userId":null/);
+          expect(text).toMatch(/"userReferenceId":null/);
           // Los campos de auditoría van nulos o directamente no salen (respuestas con campos explícitos).
           expect(text).not.toMatch(/"createdBy":(?!null)/);
           expect(text).not.toMatch(/"lastChangedBy":(?!null)/);
@@ -427,7 +426,7 @@ test.describe('W4-1 Calificaciones', () => {
     }
   });
 
-  // DEF-BE-081 (corregido en backend; antes DEF-BE-W4-01): `GET /professionals/:id/reviews` devuelve en `user`
+  // DEF-BE-081 (corregido en backend; antes DEF-BE-W4-01): `GET /professionals/:referenceId/reviews` devuelve en `user`
   // solo {firstName, lastName}. La Web solo usa nombre y apellido.
   test('CP-WEB-RAT-307 DEF-BE-081: las reseñas no anónimas no exponen el email ni el teléfono del autor', async () => {
     const svc = await completedService('pii');
@@ -436,12 +435,12 @@ test.describe('W4-1 Calificaciones', () => {
         await cliente.post(be('ratings'), { data: rateBody(svc.referenceId) })
       ).status(),
     ).toBe(201);
-    const proId = (await json<{ id: number }>(
+    const proRef = (await json<{ referenceId: string }>(
       await pro.get(be('professionals/me')),
-    ))!.id;
+    ))!.referenceId;
     const text = await (
       await clienteB.get(
-        be(`professionals/${proId}/reviews?page=1&pageSize=50`),
+        be(`professionals/${proRef}/reviews?page=1&pageSize=50`),
       )
     ).text();
     expect(text).not.toMatch(/cliente_a@e2e/);

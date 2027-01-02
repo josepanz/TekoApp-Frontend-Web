@@ -27,7 +27,7 @@ describe('MyPaymentsTable', () => {
     // Arrange & Act
     renderMyPaymentsTable();
 
-    // Assert — el fixture de /payments/me filtra por userId: 1, solo txn-uuid-abc califica.
+    // Assert — el fixture de /payments/me filtra por el userReferenceId del usuario de test, solo txn-uuid-abc califica.
     expect(await screen.findByText('txn-uuid-abc')).toBeInTheDocument();
     expect(screen.queryByText('txn-uuid-pending')).not.toBeInTheDocument();
     expect(screen.queryByText('txn-uuid-cancelled')).not.toBeInTheDocument();
@@ -40,7 +40,6 @@ describe('MyPaymentsTable', () => {
         HttpResponse.json([
           buildPayment({ status: 'PENDING' }),
           buildPayment({
-            id: 2,
             referenceId: 'pay-uuid-paid',
             transactionId: 'txn-uuid-paid',
             status: 'PAID',

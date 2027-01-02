@@ -3,11 +3,10 @@ import type { Rating } from '@/features/ratings/api';
 
 export function buildRating(overrides: Partial<Rating> = {}): Rating {
   return {
-    id: 1,
     referenceId: 'a63b5212-db5e-4ef5-9614-726614174000',
-    userId: 1,
+    userReferenceId: 'u1a2b3c4-d5e6-7890-abcd-ef1234567890',
     userName: 'Juan Pérez',
-    professionalId: 10,
+    professionalReferenceId: 'p10b3c4d-d5e6-7890-abcd-ef1234567890',
     professionalName: 'Ana Gómez',
     serviceId: 'b72c6323-ec6f-5fa6-a725-837725285111',
     type: 'CLIENT_TO_PROFESSIONAL',
@@ -31,10 +30,9 @@ export function buildRating(overrides: Partial<Rating> = {}): Rating {
 export const fakeRatings: Rating[] = [
   buildRating(),
   buildRating({
-    id: 2,
     referenceId: 'b1c2d3e4-f5a6-7890-abcd-ef1234567891',
-    userId: 2,
-    professionalId: 20,
+    userReferenceId: 'u2a2b3c4-d5e6-7890-abcd-ef1234567890',
+    professionalReferenceId: 'p20b3c4d-d5e6-7890-abcd-ef1234567890',
     type: 'PROFESSIONAL_TO_CLIENT',
     rating: 2,
     review:
@@ -43,10 +41,9 @@ export const fakeRatings: Rating[] = [
     reportReason: 'Lenguaje ofensivo',
   }),
   buildRating({
-    id: 3,
     referenceId: 'c1d2e3f4-a5b6-7890-abcd-ef1234567892',
-    userId: 3,
-    professionalId: 30,
+    userReferenceId: 'u3a2b3c4-d5e6-7890-abcd-ef1234567890',
+    professionalReferenceId: 'p30b3c4d-d5e6-7890-abcd-ef1234567890',
     type: 'CLIENT_TO_PROFESSIONAL',
     rating: 5,
     review: null,

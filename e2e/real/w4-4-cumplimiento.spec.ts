@@ -70,26 +70,26 @@ async function throwawayApprovedPro(label: string) {
     lastName: label,
   });
   const ctx = await newBffContextWith(baseURL, creds);
-  const cats = (await json<{ id: number; slug: string }[]>(
+  const cats = (await json<{ referenceId: string; slug: string }[]>(
     await ctx.get(be('categories')),
   ))!;
   const created = await ctx.post(be('professionals'), {
     data: {
-      categoryId: cats.find((x) => x.slug === 'plomeria')!.id,
+      categoryReferenceId: cats.find((x) => x.slug === 'plomeria')!.referenceId,
       description: 'Profesional descartable (e2e W4)',
       hourlyRate: 1000,
     },
   });
   expect(created.status()).toBe(201);
-  const me = (await json<{ id: number }>(created))!;
+  const me = (await json<{ referenceId: string }>(created))!;
   expect(
     (
-      await admin.post(be(`admin/professionals/${me.id}/verify`), {
+      await admin.post(be(`admin/professionals/${me.referenceId}/verify`), {
         data: { isVerified: true },
       })
     ).status(),
   ).toBe(201);
-  return { creds, ctx, id: me.id };
+  return { creds, ctx, id: me.referenceId };
 }
 
 async function acceptConsents(ctx: APIRequestContext, type: string) {

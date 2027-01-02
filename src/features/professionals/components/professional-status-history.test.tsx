@@ -3,7 +3,7 @@
  * Casos: CP-WEB-ONB-010 (ver test/qa/casos/CP-ONB.md)
  * Tipo: unitaria (componente + MSW)   Prioridad: P1
  * Precondiciones: MSW; sin backend real.
- * Trazabilidad: contrato `GET /professionals/:id/status-history?page&pageSize` (mas reciente primero).
+ * Trazabilidad: contrato `GET /admin/professionals/:referenceId/status-history?page&pageSize` (mas reciente primero).
  */
 import { QueryClientProvider } from '@tanstack/react-query';
 import { render, screen, within } from '@/test/render';
@@ -39,7 +39,7 @@ function item(
 function renderHistory() {
   render(
     <QueryClientProvider client={createTestQueryClient()}>
-      <ProfessionalStatusHistory professionalId={9} />
+      <ProfessionalStatusHistory professionalReferenceId="p9a2b3c4-d5e6-7890-abcd-ef1234567890" />
     </QueryClientProvider>,
   );
 }
@@ -50,11 +50,11 @@ describe('ProfessionalStatusHistory', () => {
     const onRequest = vi.fn();
     server.use(
       http.get(
-        '/api/backend/admin/professionals/:id/status-history',
+        '/api/backend/admin/professionals/:referenceId/status-history',
         ({ request, params }) => {
           const url = new URL(request.url);
           onRequest(
-            params.id,
+            params.referenceId,
             url.searchParams.get('page'),
             url.searchParams.get('pageSize'),
           );
@@ -94,17 +94,23 @@ describe('ProfessionalStatusHistory', () => {
     ).toBeInTheDocument();
     expect(within(rows[1]).getByText('Ada Lovelace')).toBeInTheDocument();
     expect(within(rows[1]).getByText('ada@tekoapp.com.py')).toBeInTheDocument();
-    expect(onRequest).toHaveBeenCalledWith('9', '1', '10');
+    expect(onRequest).toHaveBeenCalledWith(
+      'p9a2b3c4-d5e6-7890-abcd-ef1234567890',
+      '1',
+      '10',
+    );
   });
 
   it('CP-WEB-ONB-010 sin transiciones muestra el estado vacío', async () => {
     // Arrange
     server.use(
-      http.get('/api/backend/admin/professionals/:id/status-history', () =>
-        HttpResponse.json({
-          data: [],
-          pagination: { total: 0, page: 1, pageSize: 10, totalPages: 0 },
-        }),
+      http.get(
+        '/api/backend/admin/professionals/:referenceId/status-history',
+        () =>
+          HttpResponse.json({
+            data: [],
+            pagination: { total: 0, page: 1, pageSize: 10, totalPages: 0 },
+          }),
       ),
     );
 
@@ -122,7 +128,7 @@ describe('ProfessionalStatusHistory', () => {
     const pages: string[] = [];
     server.use(
       http.get(
-        '/api/backend/admin/professionals/:id/status-history',
+        '/api/backend/admin/professionals/:referenceId/status-history',
         ({ request }) => {
           const page = new URL(request.url).searchParams.get('page') ?? '1';
           pages.push(page);
@@ -154,7 +160,7 @@ describe('ProfessionalStatusHistory', () => {
     // Arrange
     server.use(
       http.get(
-        '/api/backend/admin/professionals/:id/status-history',
+        '/api/backend/admin/professionals/:referenceId/status-history',
         () => new HttpResponse(null, { status: 500 }),
       ),
     );

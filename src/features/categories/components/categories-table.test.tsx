@@ -44,11 +44,11 @@ describe('CategoriesTable', () => {
     const onRequest = vi.fn();
     server.use(
       http.patch(
-        '/api/backend/admin/categories/:id/toggle-visibility',
+        '/api/backend/admin/categories/:referenceId/toggle-visibility',
         ({ params }) => {
-          onRequest(params.id);
+          onRequest(params.referenceId);
           return HttpResponse.json({
-            id: 1,
+            referenceId: 'cat-ref-001',
             name: 'Plomería',
             slug: 'plomeria',
             description: null,
@@ -59,7 +59,7 @@ describe('CategoriesTable', () => {
             isVisible: false,
             requiresVerification: false,
             metadata: null,
-            parentCategoryId: null,
+            parentCategoryReferenceId: null,
             createdAt: '2026-05-01T10:00:00Z',
             lastChangedAt: null,
           });
@@ -74,7 +74,7 @@ describe('CategoriesTable', () => {
 
     // Assert
     await waitFor(() => {
-      expect(onRequest).toHaveBeenCalledWith('1');
+      expect(onRequest).toHaveBeenCalledWith('cat-ref-001');
     });
   });
 
@@ -91,7 +91,7 @@ describe('CategoriesTable', () => {
           data: [
             {
               ...fakeCategories[0],
-              id: page,
+              referenceId: `cat-ref-pagina-${page}`,
               name: `Categoría pagina ${page}`,
             },
           ],
@@ -156,10 +156,13 @@ describe('CategoriesTable', () => {
     const user = userEvent.setup();
     const deletedIds: string[] = [];
     server.use(
-      http.delete('/api/backend/admin/categories/:id', ({ params }) => {
-        deletedIds.push(String(params.id));
-        return new HttpResponse(null, { status: 204 });
-      }),
+      http.delete(
+        '/api/backend/admin/categories/:referenceId',
+        ({ params }) => {
+          deletedIds.push(String(params.referenceId));
+          return new HttpResponse(null, { status: 204 });
+        },
+      ),
     );
     renderCategoriesTable();
     await screen.findByText('Plomería');
@@ -178,7 +181,7 @@ describe('CategoriesTable', () => {
 
     // Assert
     await waitFor(() => {
-      expect(deletedIds.sort()).toEqual(['1', '2']);
+      expect(deletedIds.sort()).toEqual(['cat-ref-001', 'cat-ref-002']);
     });
     expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
   });
@@ -187,15 +190,18 @@ describe('CategoriesTable', () => {
     // Arrange
     const user = userEvent.setup();
     server.use(
-      http.delete('/api/backend/admin/categories/:id', ({ params }) => {
-        if (String(params.id) === '2') {
-          return HttpResponse.json(
-            { message: 'No autorizado' },
-            { status: 403 },
-          );
-        }
-        return new HttpResponse(null, { status: 204 });
-      }),
+      http.delete(
+        '/api/backend/admin/categories/:referenceId',
+        ({ params }) => {
+          if (String(params.referenceId) === 'cat-ref-002') {
+            return HttpResponse.json(
+              { message: 'No autorizado' },
+              { status: 403 },
+            );
+          }
+          return new HttpResponse(null, { status: 204 });
+        },
+      ),
     );
     renderCategoriesTable();
     await screen.findByText('Plomería');

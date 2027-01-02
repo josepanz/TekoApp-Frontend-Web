@@ -9,7 +9,6 @@ export function buildNotification(
 ): Notification {
   return {
     id: '6481fc923fbc4a3a6c23e801',
-    userId: '6481fc923fbc4a3a6c23e802',
     title: 'Pago procesado',
     message: 'Tu pago ha sido procesado exitosamente.',
     type: 'payment_received',

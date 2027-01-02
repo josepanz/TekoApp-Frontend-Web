@@ -12,7 +12,7 @@ export function buildAiDisclosure(
     entityType: 'SERVICE_DESCRIPTION',
     entityReferenceId: 'svc-1',
     source: 'USER_DECLARED_AI',
-    declaredByUserId: 5,
+    declaredByUserReferenceId: 'u5a2b3c4-d5e6-7890-abcd-ef1234567890',
     createdAt: '2026-08-25T10:00:00.000Z',
     ...overrides,
   };
@@ -26,7 +26,7 @@ export const fakeAiDisclosuresPage1: AiDisclosuresListResponse = {
       entityType: 'PROFESSIONAL_DESCRIPTION',
       entityReferenceId: 'prof-1',
       source: 'PLATFORM_AI',
-      declaredByUserId: undefined,
+      declaredByUserReferenceId: undefined,
       aiProvider: 'openai',
     }),
   ],

@@ -3,9 +3,7 @@ import type { Professional } from '@/features/professional-profile/api';
 import { buildService } from './services';
 
 export const fakeMyProfessionalProfile: Professional = {
-  id: 5,
   referenceId: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890',
-  categoryId: 3,
   description: 'Plomero con 10 años de experiencia',
   hourlyRate: 50000,
   fixedRate: undefined,
@@ -33,7 +31,7 @@ export const fakeMyProfessionalProfile: Professional = {
     lastName: 'Pérez',
   },
   category: {
-    id: 3,
+    referenceId: 'cat-ref-003',
     name: 'Plomería',
     slug: 'plomeria',
   },
@@ -42,7 +40,7 @@ export const fakeMyProfessionalProfile: Professional = {
 export const fakePendingService = buildService({
   referenceId: 'pending-svc-001',
   status: 'PENDING',
-  professionalId: undefined,
+  professionalReferenceId: undefined,
 });
 
 export const fakeMyServices = [
@@ -79,7 +77,7 @@ export const professionalModeHandlers = [
       buildService({ referenceId: String(params.id), status: 'COMPLETED' }),
     ),
   ),
-  http.get('/api/backend/professionals/:id/reviews', () =>
+  http.get('/api/backend/professionals/:referenceId/reviews', () =>
     HttpResponse.json({
       data: [],
       pagination: { total: 0, page: 1, pageSize: 10, totalPages: 1 },

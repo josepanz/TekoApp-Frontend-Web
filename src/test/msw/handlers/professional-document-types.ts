@@ -11,7 +11,7 @@ export function buildProfessionalDocumentType(
     description: undefined,
     category: 'BACKGROUND_CHECK',
     countryId: undefined,
-    professionalCategoryId: undefined,
+    professionalCategoryReferenceId: null,
     isRequired: true,
     validityDays: 90,
     requiresStaffReview: true,
