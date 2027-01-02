@@ -82,3 +82,18 @@ Oleada W4. `next.config.ts` aplica los headers de `src/lib/security-headers.ts`.
 | Datos de prueba    | —                                                                                                                                               |
 | Resultado esperado | `frame-src` y `form-action` sin `https:` abierto; aviso al arrancar ante un origen http en producción.                                          |
 | Automatizado en    | `src/lib/payment-gateway-origins.test.ts`, `src/lib/security-headers.test.ts`, `src/instrumentation.test.ts`, `e2e/real/s1-bff-limites.spec.ts` |
+
+### CP-WEB-SEC-336 — el proxy no reenvía la cookie de refresh a las rutas que no la leen
+
+| Campo              | Contenido                                                                                                            |
+| ------------------ | -------------------------------------------------------------------------------------------------------------------- |
+| ID                 | CP-WEB-SEC-336                                                                                                       |
+| Título             | el proxy no reenvía la cookie de refresh a las rutas que no la leen                                                  |
+| Tipo / Nivel       | unitaria                                                                                                             |
+| Prioridad          | P1                                                                                                                   |
+| Trazabilidad       | roadmap S2-A02 (cookies)                                                                                             |
+| Precondiciones     | `fetch` y `env` mockeados.                                                                                           |
+| Pasos              | Ver la automatización.                                                                                               |
+| Datos de prueba    | cookie `accessToken=…; refreshToken=…`                                                                               |
+| Resultado esperado | El header `Cookie` al backend no lleva `refreshToken` salvo en `auth/refresh-token` y `auth/logout`; el resto igual. |
+| Automatizado en    | `src/core/api-client/backend-proxy.test.ts` — `forwardableCookies`                                                   |

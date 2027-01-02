@@ -1,6 +1,7 @@
 'use client';
 
 import type { ColumnDef } from '@tanstack/react-table';
+import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -67,26 +68,46 @@ export function MyServicesTable() {
       header: t('table.actions'),
       cell: ({ row }) => {
         const service = row.original;
+        // H-06: con el servicio aceptado o en curso, el trabajo extra va por presupuesto
+        // adicional (el precio pactado no se edita).
+        const additionalLink = (
+          <Button
+            size="sm"
+            variant="outline"
+            nativeButton={false}
+            render={
+              <Link href={`/pro/servicios/${service.referenceId}/adicional`}>
+                {t('table.additionalBudget')}
+              </Link>
+            }
+          />
+        );
         if (service.status === 'ACCEPTED') {
           return (
-            <Button
-              size="sm"
-              disabled={startMutation.isPending}
-              onClick={() => startMutation.mutate(service.referenceId)}
-            >
-              {t('table.start')}
-            </Button>
+            <div className="flex flex-wrap gap-2">
+              <Button
+                size="sm"
+                disabled={startMutation.isPending}
+                onClick={() => startMutation.mutate(service.referenceId)}
+              >
+                {t('table.start')}
+              </Button>
+              {additionalLink}
+            </div>
           );
         }
         if (service.status === 'IN_PROGRESS') {
           return (
-            <Button
-              size="sm"
-              disabled={completeMutation.isPending}
-              onClick={() => completeMutation.mutate(service.referenceId)}
-            >
-              {t('table.complete')}
-            </Button>
+            <div className="flex flex-wrap gap-2">
+              <Button
+                size="sm"
+                disabled={completeMutation.isPending}
+                onClick={() => completeMutation.mutate(service.referenceId)}
+              >
+                {t('table.complete')}
+              </Button>
+              {additionalLink}
+            </div>
           );
         }
         if (service.status === 'COMPLETED') {

@@ -75,7 +75,11 @@ export function ProBudgetScreen({
       <Card>
         <CardHeader>
           <CardTitle>{service.title}</CardTitle>
-          <CardDescription>{service.address}</CardDescription>
+          <CardDescription>
+            {service.address}
+            {/* En el marketplace la dirección llega reducida a barrio/ciudad. */}
+            {service.isLocationApproximate ? ` · ${t('approximateArea')}` : ''}
+          </CardDescription>
         </CardHeader>
         {service.description && (
           <CardContent className="text-sm">{service.description}</CardContent>

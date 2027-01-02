@@ -28,6 +28,12 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { formatCurrency } from '@/lib/formatters';
 import type { BudgetOption } from '../api';
 import { useBudgetOptionsQuery, useSelectBudgetOptionMutation } from '../hooks';
+import { choicesToReferenceIds, hasChoices, initialChoices } from '../schemas';
+import {
+  BudgetItemSelection,
+  type BudgetChoices,
+} from './budget-item-selection';
+import { BudgetLineList } from './budget-line-list';
 
 interface BudgetComparatorProps {
   serviceId: string;
@@ -54,6 +60,16 @@ export function BudgetComparator({
   );
   const selectMutation = useSelectBudgetOptionMutation(serviceId);
   const [pending, setPending] = useState<BudgetOption | null>(null);
+  const [choices, setChoices] = useState<BudgetChoices>({
+    optional: [],
+    alternatives: {},
+  });
+  const pendingHasChoices = pending ? hasChoices(pending.lineItems) : false;
+
+  function openConfirm(option: BudgetOption) {
+    setChoices(initialChoices(option.lineItems));
+    setPending(option);
+  }
 
   if (isPending) {
     return <Skeleton className="h-48" />;
@@ -114,6 +130,15 @@ export function BudgetComparator({
                 >
                   {formatCurrency(option.totalPrice)}
                 </p>
+                {option.minTotalPrice !== option.maxTotalPrice &&
+                  !option.isSelected && (
+                    <p className="text-muted-foreground text-xs">
+                      {t('range', {
+                        min: formatCurrency(option.minTotalPrice),
+                        max: formatCurrency(option.maxTotalPrice),
+                      })}
+                    </p>
+                  )}
                 {option.estimatedHours !== undefined &&
                   option.estimatedHours !== null && (
                     <p className="text-muted-foreground flex items-center gap-1 text-xs">
@@ -123,25 +148,10 @@ export function BudgetComparator({
                   )}
               </CardHeader>
               <CardContent>
-                <ul className="flex flex-col divide-y text-sm">
-                  {option.lineItems.map((line) => (
-                    <li
-                      key={line.referenceId}
-                      className="flex items-start justify-between gap-3 py-1.5"
-                    >
-                      <span className="min-w-0">
-                        {line.description}
-                        <span className="text-muted-foreground block text-xs">
-                          {t(`type.${line.itemType}`)} · {line.quantity} ×{' '}
-                          {formatCurrency(line.unitPrice)}
-                        </span>
-                      </span>
-                      <span className="shrink-0 font-medium">
-                        {formatCurrency(line.subtotal)}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
+                <BudgetLineList
+                  lines={option.lineItems}
+                  showSelection={option.isSelected}
+                />
               </CardContent>
               {canSelect && !selected && (
                 <CardFooter>
@@ -150,7 +160,7 @@ export function BudgetComparator({
                     variant={isCheapest ? 'default' : 'outline'}
                     disabled={selectMutation.isPending}
                     aria-label={t('chooseNamed', { label: option.label })}
-                    onClick={() => setPending(option)}
+                    onClick={() => openConfirm(option)}
                   >
                     {t('choose')}
                   </Button>
@@ -173,11 +183,23 @@ export function BudgetComparator({
               {t('confirmTitle', { label: pending?.label ?? '' })}
             </AlertDialogTitle>
             <AlertDialogDescription>
-              {t('confirmDescription', {
-                total: pending ? formatCurrency(pending.totalPrice) : '',
-              })}
+              {pendingHasChoices
+                ? t('confirmDescriptionChoices')
+                : t('confirmDescription', {
+                    total: pending ? formatCurrency(pending.totalPrice) : '',
+                  })}
             </AlertDialogDescription>
           </AlertDialogHeader>
+          {pending && pendingHasChoices && (
+            <div className="max-h-[50vh] overflow-y-auto">
+              <BudgetItemSelection
+                idPrefix={`select-${pending.referenceId}`}
+                lines={pending.lineItems}
+                value={choices}
+                onChange={setChoices}
+              />
+            </div>
+          )}
           <AlertDialogFooter>
             <AlertDialogCancel>{t('cancel')}</AlertDialogCancel>
             <AlertDialogAction
@@ -185,7 +207,13 @@ export function BudgetComparator({
               onClick={() => {
                 if (!pending) return;
                 selectMutation.mutate(
-                  { requestId, optionId: pending.referenceId },
+                  {
+                    requestId,
+                    optionId: pending.referenceId,
+                    selectedItemReferenceIds: pendingHasChoices
+                      ? choicesToReferenceIds(choices)
+                      : undefined,
+                  },
                   { onSettled: () => setPending(null) },
                 );
               }}

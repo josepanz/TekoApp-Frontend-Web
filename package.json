@@ -1,6 +1,6 @@
 {
   "name": "tekoapp-frontend-web",
-  "version": "3.0.0",
+  "version": "3.1.0-qa.1",
   "license": "SEE LICENSE IN LICENSE",
   "description": "Portal web de administración de TekoApp - Plataforma de Servicios Profesionales",
   "author": "José Panza",
@@ -91,7 +91,7 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "@vitejs/plugin-react": "^6.0.3",
-    "@vitest/coverage-v8": "4.1.10",
+    "@vitest/coverage-v8": "4.1.12",
     "cross-env": "^10.1.0",
     "eslint": "^9",
     "eslint-config-next": "16.5.3",
@@ -109,7 +109,7 @@
     "typescript": "^5",
     "vite": "^8.4.4",
     "vite-tsconfig-paths": "^6.1.1",
-    "vitest": "^4.1.10"
+    "vitest": "^4.1.12"
   },
   "pnpm": {
     "onlyBuiltDependencies": [

@@ -633,6 +633,10 @@
       "contractDetail": {
         "title": "Contract",
         "description": "Review the content, sign when it is your turn and download the PDF."
+      },
+      "additionalBudget": {
+        "title": "Additional budget",
+        "description": "Add the actual work you found; the client chooses what gets done."
       }
     },
     "accessDenied": {
@@ -1477,12 +1481,15 @@
       "professional_verification_rejected": "Professional verification rejected",
       "professional_suspended": "Professional suspended",
       "payment_received": "Payment received",
+      "payment_collected": "Payment collected",
       "rating_received": "Rating received",
       "promotion": "Promotion",
       "system": "System",
       "document_expired": "Document expired",
       "refund_request_approved": "Refund approved",
-      "refund_request_rejected": "Refund rejected"
+      "refund_request_rejected": "Refund rejected",
+      "budget_additional_sent": "Additional budget",
+      "budget_additional_answered": "Additional budget answer"
     },
     "channel": {
       "in_app": "In-app",
@@ -1815,7 +1822,8 @@
       "start": "Start",
       "complete": "Complete",
       "empty": "You don't have any services assigned yet",
-      "loadError": "We couldn't load your services. Try reloading the page."
+      "loadError": "We couldn't load your services. Try reloading the page.",
+      "additionalBudget": "Additional budget"
     },
     "status": {
       "PENDING": "Pending",
@@ -1957,6 +1965,7 @@
     "unexpected": "An unexpected error occurred. Please try again.",
     "builder": {
       "back": "Back to requests",
+      "approximateArea": "approximate area",
       "retry": "Retry",
       "serviceLoadError": "The service could not be loaded.",
       "loadError": "The quote could not be loaded.",
@@ -1990,7 +1999,10 @@
         "required": "This field is required",
         "positive": "Enter a valid number, zero or greater",
         "lineItems": "Add at least one line item",
-        "options": "Add at least one option"
+        "options": "Add at least one option",
+        "groupRequired": "Enter this alternative's group",
+        "groupTooSmall": "A group needs at least two alternatives",
+        "onlyOptional": "Add at least one required line or one group of alternatives"
       },
       "offer": {
         "title": "First, your offer",
@@ -2000,7 +2012,17 @@
         "submit": "Create offer and build quote",
         "submitting": "Creating offer...",
         "alreadyOffered": "You already made an offer on this service. Re-enter from your offer link."
-      }
+      },
+      "selectionType": "In the budget",
+      "selection": {
+        "REQUIRED": "Required",
+        "OPTIONAL": "Optional (client decides)",
+        "ALTERNATIVE": "Alternative (client picks one)"
+      },
+      "alternativeGroup": "Alternative group",
+      "alternativeGroupPlaceholder": "For example: spare part",
+      "alternativeGroupHint": "Use the same name on the alternatives the client picks one from.",
+      "rangePreview": "{min} to {max}"
     },
     "catalog": {
       "trigger": "Add from catalog",
@@ -2040,7 +2062,49 @@
       "confirmDescription": "You will accept the offer for {total}. The service's other offers are rejected automatically.",
       "cancel": "Back",
       "confirm": "Yes, choose",
-      "selected": "Option chosen. You can now generate the contract."
+      "selected": "Option chosen. You can now generate the contract.",
+      "range": "Between {min} and {max} depending on your choice",
+      "confirmDescriptionChoices": "Choose what gets done. The other offers for the service are rejected automatically and TekoApp calculates the final total from your choice."
+    },
+    "selection": {
+      "required": "Always included",
+      "included": "included",
+      "chooseOne": "Pick one: {group}",
+      "optional": "Optional (check the ones you want)",
+      "estimate": "Estimated total: {total}",
+      "estimateHint": "This is an estimate: TekoApp calculates the final total when you accept.",
+      "badgeOptional": "Optional",
+      "badgeAlternative": "Alternative: {group}",
+      "notIncluded": "Not included"
+    },
+    "additional": {
+      "title": "Additional budgets",
+      "clientHint": "The professional found extra work. Choose what gets done: the service amount only adds what you accept.",
+      "loadError": "Could not load the additional budgets.",
+      "retry": "Retry",
+      "status": {
+        "PENDING": "Waiting for your answer",
+        "ACCEPTED": "Accepted",
+        "REJECTED": "Rejected"
+      },
+      "acceptedTotal": "Accepted total: {total}",
+      "pendingTotal": "Total: {total}",
+      "accept": "Accept",
+      "acceptSelection": "Accept my choice",
+      "reject": "Reject",
+      "accepted": "Additional budget accepted.",
+      "rejected": "Additional budget rejected.",
+      "sent": "Additional budget sent to the client.",
+      "serviceLoadError": "Could not load the service.",
+      "back": "Back to my services",
+      "priceLocked": "The agreed price was locked on acceptance; extra work is charged only if the client accepts it.",
+      "notAllowed": "Additional budgets can only be sent while the service is accepted or in progress.",
+      "proHint": "Enter the actual work you found. You can mark lines as required, optional or alternatives (for example, budget, original or premium spare part).",
+      "formTitle": "New additional budget",
+      "send": "Send to client",
+      "sending": "Sending...",
+      "sentTitle": "Sent",
+      "noneSent": "You have not sent additional budgets yet"
     }
   },
   "serviceHub": {
@@ -2089,7 +2153,8 @@
       "paid": "Paid",
       "paidHint": "This service is already paid.",
       "receipt": "View receipt"
-    }
+    },
+    "priceLocked": "The price was locked on acceptance. It only changes if you accept an additional budget."
   },
   "myContracts": {
     "table": {

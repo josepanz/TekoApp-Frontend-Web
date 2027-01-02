@@ -90,7 +90,7 @@ beforeEach(() => {
               buildProfessional({
                 referenceId: 'prof-ana',
                 user: {
-                  id: 99,
+                  referenceId: 'u99-ana',
                   email: 'ana.prof@example.com',
                   firstName: 'Ana',
                   lastName: 'Profesional',
