@@ -1,6 +1,6 @@
 /**
  * Suite: Hub del servicio del cliente `/mis-servicios/[id]` (W3b-2).
- * Casos: CP-WEB-BUD-316..318 (ver test/qa/casos/CP-BUD.md)
+ * Casos: CP-WEB-BUD-316..318 y 326 (ver test/qa/casos/CP-BUD.md)
  * Tipo: unitaria   Prioridad: P1
  * Precondiciones: msw con GET services/:id, GET services/:id/requests y budget-options.
  * Trazabilidad: plan maestro §8a pantalla 2.
@@ -104,6 +104,50 @@ describe('ClientServiceView', () => {
     ).toBeInTheDocument();
     expect(
       screen.getByRole('button', { name: 'Reintentar' }),
+    ).toBeInTheDocument();
+  });
+
+  it('con el servicio aceptado avisa que el precio quedó fijado y muestra los adicionales', async () => {
+    // Arrange
+    server.use(
+      http.get('/api/backend/services/svc-1', () =>
+        HttpResponse.json({
+          ...service,
+          status: 'ACCEPTED',
+          totalAmount: 100000,
+        }),
+      ),
+      http.get('/api/backend/services/svc-1/requests', () =>
+        HttpResponse.json({ data: [] }),
+      ),
+      http.get('/api/backend/services/svc-1/additional-budgets', () =>
+        HttpResponse.json({
+          data: [
+            {
+              referenceId: 'add-1',
+              label: 'Trabajo encontrado',
+              totalPrice: 30000,
+              minTotalPrice: 30000,
+              maxTotalPrice: 30000,
+              isSelected: false,
+              kind: 'ADDITIONAL',
+              additionalStatus: 'PENDING',
+              lineItems: [],
+            },
+          ],
+        }),
+      ),
+    );
+
+    // Act
+    renderView();
+
+    // Assert
+    expect(
+      await screen.findByText(/El precio quedó fijado al aceptar/),
+    ).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { name: 'Presupuestos adicionales' }),
     ).toBeInTheDocument();
   });
 });

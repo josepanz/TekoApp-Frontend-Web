@@ -113,4 +113,9 @@ export const servicesHandlers = [
     }
     return HttpResponse.json(service);
   }),
+
+  // H-06: por defecto un servicio no tiene presupuestos adicionales.
+  http.get('/api/backend/services/:id/additional-budgets', () =>
+    HttpResponse.json({ data: [] }),
+  ),
 ];

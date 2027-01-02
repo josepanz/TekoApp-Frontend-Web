@@ -4,6 +4,10 @@ import type { components } from '@/core/api-client/types.generated';
 export type BudgetOption = components['schemas']['BudgetOptionResponseDTO'];
 export type BudgetLineItem = components['schemas']['BudgetLineItemResponseDTO'];
 export type BudgetLineItemType = BudgetLineItem['itemType'];
+export type BudgetLineItemSelectionType = BudgetLineItem['selectionType'];
+export type BudgetOptionInput = components['schemas']['BudgetOptionInputDTO'];
+export type SelectBudgetItemsDto =
+  components['schemas']['SelectBudgetItemsRequestDTO'];
 export type ReplaceBudgetOptionsDto =
   components['schemas']['ReplaceBudgetOptionsRequestDTO'];
 export type ServiceOffer =
@@ -40,14 +44,61 @@ export async function replaceBudgetOptions(
   return res.data;
 }
 
+// H-06: el cliente manda los opcionales y la alternativa de cada grupo que eligió; el total lo
+// calcula el backend y vuelve en la opción (nunca se manda un monto).
 export function selectBudgetOption(
   serviceId: string,
   requestId: string,
   optionId: string,
+  dto: SelectBudgetItemsDto = {},
 ): Promise<BudgetOption> {
   return apiFetch<BudgetOption>(
     `${budgetPath(serviceId, requestId)}/${optionId}/select`,
-    { method: 'PATCH' },
+    { method: 'PATCH', body: JSON.stringify(dto) },
+  );
+}
+
+// ─── Presupuestos adicionales (H-06): trabajo real encontrado después de aceptar ───────────────
+const additionalPath = (serviceId: string) =>
+  `services/${serviceId}/additional-budgets`;
+
+export async function getAdditionalBudgets(
+  serviceId: string,
+): Promise<BudgetOption[]> {
+  const res = await apiFetch<{ data: BudgetOption[] }>(
+    additionalPath(serviceId),
+  );
+  return res.data;
+}
+
+export function createAdditionalBudget(
+  serviceId: string,
+  dto: BudgetOptionInput,
+): Promise<BudgetOption> {
+  return apiFetch<BudgetOption>(additionalPath(serviceId), {
+    method: 'POST',
+    body: JSON.stringify(dto),
+  });
+}
+
+export function acceptAdditionalBudget(
+  serviceId: string,
+  budgetId: string,
+  dto: SelectBudgetItemsDto,
+): Promise<BudgetOption> {
+  return apiFetch<BudgetOption>(
+    `${additionalPath(serviceId)}/${budgetId}/accept`,
+    { method: 'POST', body: JSON.stringify(dto) },
+  );
+}
+
+export function rejectAdditionalBudget(
+  serviceId: string,
+  budgetId: string,
+): Promise<BudgetOption> {
+  return apiFetch<BudgetOption>(
+    `${additionalPath(serviceId)}/${budgetId}/reject`,
+    { method: 'POST' },
   );
 }
 
