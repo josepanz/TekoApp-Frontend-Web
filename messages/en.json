@@ -1477,6 +1477,7 @@
       "professional_verification_rejected": "Professional verification rejected",
       "professional_suspended": "Professional suspended",
       "payment_received": "Payment received",
+      "payment_collected": "Payment collected",
       "rating_received": "Rating received",
       "promotion": "Promotion",
       "system": "System",
@@ -1957,6 +1958,7 @@
     "unexpected": "An unexpected error occurred. Please try again.",
     "builder": {
       "back": "Back to requests",
+      "approximateArea": "approximate area",
       "retry": "Retry",
       "serviceLoadError": "The service could not be loaded.",
       "loadError": "The quote could not be loaded.",

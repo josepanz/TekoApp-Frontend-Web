@@ -273,6 +273,36 @@ Oleada W3. Contra el backend real de e2e (rama `test/e2e-w3-presupuesto-contrato
 | Resultado esperado | Se cumple lo descrito: muestra un error con reintento si el servicio no carga.                                                                                                                                   |
 | Automatizado en    | `src/features/my-services/components/client-service-view.test.tsx` — `muestra un error con reintento si el servicio no carga`                                                                                    |
 
+### CP-WEB-BUD-319 — en el marketplace muestra la dirección reducida marcada como zona aproximada
+
+| Campo              | Contenido                                                                                                                                     |
+| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| ID                 | CP-WEB-BUD-319                                                                                                                                |
+| Título             | en el marketplace muestra la dirección reducida marcada como zona aproximada                                                                  |
+| Tipo / Nivel       | unitaria                                                                                                                                      |
+| Prioridad          | P1                                                                                                                                            |
+| Trazabilidad       | Roadmap Fase S, S2 API3 (respuestas con campos explícitos)                                                                                    |
+| Precondiciones     | Vitest + Testing Library; msw con GET services/:id y professionals/me.                                                                        |
+| Pasos              | 1. Montar `ProBudgetScreen` sin oferta previa.<br>2. Esperar la carga del servicio.<br>3. Verificar el subtítulo con la dirección.            |
+| Datos de prueba    | Fixtures del propio test (ids fijos).                                                                                                         |
+| Resultado esperado | Con `isLocationApproximate: true` el subtítulo muestra "barrio, ciudad · zona aproximada".                                                    |
+| Automatizado en    | `src/features/budgets/components/pro-budget-screen.test.tsx` — `en el marketplace muestra la dirección reducida marcada como zona aproximada` |
+
+### CP-WEB-BUD-320 — con la dirección completa (respuesta sin el indicador) la muestra tal cual
+
+| Campo              | Contenido                                                                                                                                   |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| ID                 | CP-WEB-BUD-320                                                                                                                              |
+| Título             | con la dirección completa (respuesta sin el indicador) la muestra tal cual                                                                  |
+| Tipo / Nivel       | unitaria                                                                                                                                    |
+| Prioridad          | P1                                                                                                                                          |
+| Trazabilidad       | Roadmap Fase S, S2 API3 (respuestas con campos explícitos)                                                                                  |
+| Precondiciones     | Vitest + Testing Library; msw con GET services/:id y professionals/me.                                                                      |
+| Pasos              | 1. Montar `ProBudgetScreen` sin oferta previa.<br>2. Esperar la carga del servicio.<br>3. Verificar el subtítulo con la dirección.          |
+| Datos de prueba    | Fixtures del propio test (ids fijos).                                                                                                       |
+| Resultado esperado | Sin el indicador (respuesta completa o backend anterior) la dirección se muestra sin la marca de zona aproximada.                           |
+| Automatizado en    | `src/features/budgets/components/pro-budget-screen.test.tsx` — `con la dirección completa (respuesta sin el indicador) la muestra tal cual` |
+
 ### CP-WEB-BUD-201 — el pro crea la oferta y arma un presupuesto de 2 opciones con catalogo; el cliente ve los totales
 
 | Campo              | Contenido                                                                                                                                                                                                                                                                                                                                                                |

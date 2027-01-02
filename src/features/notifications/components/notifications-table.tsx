@@ -41,6 +41,7 @@ const TYPE_VARIANT: Record<
   professional_verification_rejected: 'destructive',
   professional_suspended: 'destructive',
   payment_received: 'default',
+  payment_collected: 'default',
   rating_received: 'secondary',
   promotion: 'outline',
   system: 'outline',

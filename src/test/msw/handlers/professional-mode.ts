@@ -5,7 +5,6 @@ import { buildService } from './services';
 export const fakeMyProfessionalProfile: Professional = {
   id: 5,
   referenceId: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890',
-  userId: 1,
   categoryId: 3,
   description: 'Plomero con 10 años de experiencia',
   hourlyRate: 50000,
@@ -24,9 +23,11 @@ export const fakeMyProfessionalProfile: Professional = {
   totalServices: 42,
   averageRating: 4.8,
   totalRatings: 35,
+  isLocationApproximate: false,
   createdAt: '2026-01-01T00:00:00Z',
   user: {
-    id: 1,
+    referenceId: 'u1a2b3c4-d5e6-7890-abcd-ef1234567890',
+    avatarUrl: null,
     email: 'juan@example.com',
     firstName: 'Juan',
     lastName: 'Pérez',
