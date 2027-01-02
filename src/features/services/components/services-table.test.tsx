@@ -32,7 +32,7 @@ describe('ServicesTable', () => {
     expect(screen.getByText('Juan Pérez')).toBeInTheDocument();
     expect(screen.getByText('María López')).toBeInTheDocument();
     expect(screen.getByText('Sin asignar')).toBeInTheDocument();
-    expect(screen.getByText('Profesional #2')).toBeInTheDocument();
+    expect(screen.getByText('Profesional #p1a2b3c4')).toBeInTheDocument();
     expect(screen.getByText('Pendiente')).toBeInTheDocument();
     expect(screen.getByText('Aceptado')).toBeInTheDocument();
   });

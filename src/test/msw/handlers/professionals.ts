@@ -9,9 +9,7 @@ export function buildProfessional(
   overrides: Partial<Professional> = {},
 ): Professional {
   return {
-    id: 1,
     referenceId: 'p1a2b3c4-d5e6-7890-abcd-ef1234567890',
-    categoryId: 2,
     description: 'Plomero con 10 años de experiencia',
     hourlyRate: 50000,
     fixedRate: 200000,
@@ -37,7 +35,7 @@ export function buildProfessional(
       phoneNumber: '+595981234567',
     },
     category: {
-      id: 2,
+      referenceId: 'cat-ref-002',
       name: 'Plomería',
       slug: 'plomeria',
       icon: 'wrench',
@@ -51,9 +49,7 @@ export const fakeProfessionalsPage1: ProfessionalsListResponse = {
   data: [
     buildProfessional(),
     buildProfessional({
-      id: 2,
       referenceId: 'p2b3c4d5-e6f7-8901-bcde-f21345678901',
-      categoryId: 3,
       description: 'Electricista certificado',
       status: 'PENDING',
       verificationStatus: 'UNVERIFIED',
@@ -70,7 +66,7 @@ export const fakeProfessionalsPage1: ProfessionalsListResponse = {
         phoneNumber: '+595991234567',
       },
       category: {
-        id: 3,
+        referenceId: 'cat-ref-003',
         name: 'Electricidad',
         slug: 'electricidad',
         icon: 'zap',
@@ -92,20 +88,23 @@ export const professionalsHandlers = [
 
   // GET /admin/professionals/export (CSV, sin envelope {success,data} — ver `downloadFile`).
   http.get('/api/backend/admin/professionals/export', () => {
-    return new HttpResponse('id,nombre\n1,Juan Pérez', {
-      headers: {
-        'Content-Type': 'text/csv',
-        'Content-Disposition': 'attachment; filename="profesionales.csv"',
+    return new HttpResponse(
+      'referenceId,nombre\np1a2b3c4-d5e6-7890-abcd-ef1234567890,Juan Pérez',
+      {
+        headers: {
+          'Content-Type': 'text/csv',
+          'Content-Disposition': 'attachment; filename="profesionales.csv"',
+        },
       },
-    });
+    );
   }),
 
   http.post(
-    '/api/backend/admin/professionals/:id/verify',
+    '/api/backend/admin/professionals/:referenceId/verify',
     async ({ request, params }) => {
       const body = (await request.json()) as VerifyProfessionalRequest;
       const professional = fakeProfessionalsPage1.data.find(
-        (item) => String(item.id) === params.id,
+        (item) => item.referenceId === params.referenceId,
       );
       return HttpResponse.json(
         buildProfessional({
@@ -117,31 +116,37 @@ export const professionalsHandlers = [
     },
   ),
 
-  http.post('/api/backend/admin/professionals/:id/suspend', ({ params }) => {
-    const professional = fakeProfessionalsPage1.data.find(
-      (item) => String(item.id) === params.id,
-    );
-    return HttpResponse.json(
-      buildProfessional({ ...professional, status: 'SUSPENDED' }),
-    );
-  }),
+  http.post(
+    '/api/backend/admin/professionals/:referenceId/suspend',
+    ({ params }) => {
+      const professional = fakeProfessionalsPage1.data.find(
+        (item) => item.referenceId === params.referenceId,
+      );
+      return HttpResponse.json(
+        buildProfessional({ ...professional, status: 'SUSPENDED' }),
+      );
+    },
+  ),
 
-  http.post('/api/backend/admin/professionals/:id/reactivate', ({ params }) => {
-    const professional = fakeProfessionalsPage1.data.find(
-      (item) => String(item.id) === params.id,
-    );
-    return HttpResponse.json(
-      buildProfessional({
-        ...professional,
-        status: 'APPROVED',
-        isAvailable: false,
-        isOnline: false,
-      }),
-    );
-  }),
+  http.post(
+    '/api/backend/admin/professionals/:referenceId/reactivate',
+    ({ params }) => {
+      const professional = fakeProfessionalsPage1.data.find(
+        (item) => item.referenceId === params.referenceId,
+      );
+      return HttpResponse.json(
+        buildProfessional({
+          ...professional,
+          status: 'APPROVED',
+          isAvailable: false,
+          isOnline: false,
+        }),
+      );
+    },
+  ),
 
   http.get(
-    '/api/backend/admin/professionals/:id/status-history',
+    '/api/backend/admin/professionals/:referenceId/status-history',
     ({ request }) => {
       const page = Number(new URL(request.url).searchParams.get('page') ?? '1');
       return HttpResponse.json({

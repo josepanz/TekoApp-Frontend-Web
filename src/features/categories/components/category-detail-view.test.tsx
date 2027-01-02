@@ -10,11 +10,11 @@ beforeEach(() => {
   server.use(...categoriesHandlers);
 });
 
-function renderDetailView(id: string) {
+function renderDetailView(referenceId: string) {
   const queryClient = createTestQueryClient();
   return render(
     <QueryClientProvider client={queryClient}>
-      <CategoryDetailView id={id} />
+      <CategoryDetailView referenceId={referenceId} />
     </QueryClientProvider>,
   );
 }
@@ -22,7 +22,7 @@ function renderDetailView(id: string) {
 describe('CategoryDetailView', () => {
   it('muestra los datos de la categoría una vez cargada', async () => {
     // Arrange & Act
-    renderDetailView('1');
+    renderDetailView('cat-ref-001');
 
     // Assert
     expect(
@@ -38,7 +38,7 @@ describe('CategoryDetailView', () => {
 
   it('muestra un mensaje de error si la categoría no existe', async () => {
     // Arrange & Act
-    renderDetailView('999');
+    renderDetailView('cat-ref-inexistente');
 
     // Assert
     expect(

@@ -23,10 +23,10 @@ export function updateMyProfessionalProfile(
 }
 
 export function updateMyAvailability(
-  id: number,
+  referenceId: string,
   dto: UpdateAvailabilityRequest,
 ): Promise<Professional> {
-  return apiFetch<Professional>(`professionals/${id}/availability`, {
+  return apiFetch<Professional>(`professionals/${referenceId}/availability`, {
     method: 'POST',
     body: JSON.stringify(dto),
   });

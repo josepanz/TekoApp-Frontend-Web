@@ -68,10 +68,12 @@ const clientServices = [];
 
 // Estado mutable en memoria — a diferencia del resto (solo lectura), el flujo e2e representativo
 // de Fase 4 (categorías) ejercita un CRUD real: crear, ocultar/mostrar y eliminar.
+// La API solo expone `referenceId` (UUID) — el fake usa referencias legibles `cat-ref-N`.
 let nextCategoryId = 2;
+const categoryRef = (n) => `cat-ref-${String(n).padStart(3, '0')}`;
 const categories = [
   {
-    id: 1,
+    referenceId: categoryRef(1),
     name: 'Plomería',
     slug: 'plomeria',
     description: 'Servicios de reparación e instalaciones sanitarias',
@@ -81,7 +83,8 @@ const categories = [
     status: 'ACTIVE',
     isVisible: true,
     requiresVerification: false,
-    parentCategoryId: null,
+    maxBudgetOptionsPerRequest: 3,
+    parentCategoryReferenceId: null,
     createdAt: '2026-06-01T00:00:00.000Z',
     lastChangedAt: null,
   },
@@ -92,10 +95,9 @@ const categories = [
 // en un estado puntual (reembolsable/cancelable/con propina pendiente), nunca cualquiera.
 const payments = [
   {
-    id: 1,
     referenceId: 'payment-refund-1',
-    userId: 1,
-    professionalId: 1,
+    userReferenceId: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890',
+    professionalReferenceId: 'professional-seed-1',
     serviceId: 'svc-payment-1',
     amount: 150000,
     tip: null,
@@ -115,10 +117,9 @@ const payments = [
     paidAt: '2026-09-01T10:05:00.000Z',
   },
   {
-    id: 2,
     referenceId: 'payment-cancel-1',
-    userId: 1,
-    professionalId: 1,
+    userReferenceId: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890',
+    professionalReferenceId: 'professional-seed-1',
     serviceId: 'svc-payment-2',
     amount: 80000,
     tip: null,
@@ -136,10 +137,9 @@ const payments = [
     createdAt: '2026-09-02T10:00:00.000Z',
   },
   {
-    id: 3,
     referenceId: 'payment-tip-1',
-    userId: 1,
-    professionalId: 1,
+    userReferenceId: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890',
+    professionalReferenceId: 'professional-seed-1',
     serviceId: 'svc-payment-3',
     amount: 120000,
     tip: null,
@@ -220,7 +220,6 @@ const FAKE_TIP_CONFIG = {
 const FAKE_USERS_PAGE = {
   data: [
     {
-      id: 1,
       referenceId: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890',
       email: 'ana.gonzalez@example.com',
       status: 'ACTIVE',
@@ -243,8 +242,7 @@ const FAKE_USERS_PAGE = {
 // ---------------------------------------------------------------------------------------------
 const VISUAL_SEED = process.env.FAKE_SEED === 'visual';
 const ANA_REF = 'a1b2c3d4-e5f6-7890-abcd-ef1234567890';
-const seedUser = (id, ref, first, last) => ({
-  id,
+const seedUser = (ref, first, last) => ({
   referenceId: ref,
   email:
     `${first}.${last}`
@@ -256,9 +254,9 @@ const seedUser = (id, ref, first, last) => ({
   phoneNumber: '+595991000000',
 });
 const SEED_USERS = [
-  seedUser(1, ANA_REF, 'Ana', 'González'),
-  seedUser(2, 'user-0002', 'Carlos', 'Gómez'),
-  seedUser(3, 'user-0003', 'Lucía', 'Fernández'),
+  seedUser(ANA_REF, 'Ana', 'González'),
+  seedUser('user-0002', 'Carlos', 'Gómez'),
+  seedUser('user-0003', 'Lucía', 'Fernández'),
 ];
 const seedPagination = (n) => ({
   total: n,
@@ -272,20 +270,19 @@ const pageOf = (items) => ({
 });
 
 const seedCategorySummary = {
-  id: 1,
+  referenceId: 'cat-ref-001',
   name: 'Plomería',
   slug: 'plomeria',
   icon: 'wrench-outline',
   color: '#2ecc71',
 };
 const seedProfessionalSummary = {
-  id: 1,
   referenceId: 'professional-seed-1',
   user: SEED_USERS[1],
 };
 const seedServiceBase = {
-  userId: 1,
-  categoryId: 1,
+  userReferenceId: ANA_REF,
+  categoryReferenceId: 'cat-ref-001',
   serviceTypeId: 4,
   latitude: -25.2637,
   longitude: -57.5759,
@@ -298,7 +295,6 @@ const seedServices = VISUAL_SEED
   ? [
       {
         ...seedServiceBase,
-        id: 101,
         referenceId: 'svc-seed-1',
         title: 'Arreglar canilla de la cocina',
         description: 'Pierde agua desde ayer',
@@ -308,12 +304,11 @@ const seedServices = VISUAL_SEED
       },
       {
         ...seedServiceBase,
-        id: 102,
         referenceId: 'svc-seed-2',
         title: 'Instalar aire acondicionado',
         description: 'Split de 12000 BTU en el dormitorio',
         status: 'ACCEPTED',
-        professionalId: 1,
+        professionalReferenceId: 'professional-seed-1',
         professional: seedProfessionalSummary,
         address: 'Mcal. López 456, Asunción',
         hourlyRate: 80000,
@@ -322,12 +317,11 @@ const seedServices = VISUAL_SEED
       },
       {
         ...seedServiceBase,
-        id: 103,
         referenceId: 'svc-seed-3',
         title: 'Cambiar tablero eléctrico',
         description: 'Tablero viejo con disyuntores quemados',
         status: 'COMPLETED',
-        professionalId: 1,
+        professionalReferenceId: 'professional-seed-1',
         professional: seedProfessionalSummary,
         address: 'Calle Palma 789, Asunción',
         finalAmount: 350000,
@@ -354,7 +348,6 @@ const seedPromotions = VISUAL_SEED
         validFrom: '2026-09-01T00:00:00.000Z',
         validUntil: '2026-12-31T23:59:59.000Z',
         allowedUserTypes: ['CLIENT'],
-        specificUserIds: [],
         createdAt: '2026-08-30T10:00:00.000Z',
       },
       {
@@ -370,7 +363,6 @@ const seedPromotions = VISUAL_SEED
         validFrom: '2026-01-01T00:00:00.000Z',
         validUntil: '2026-03-01T00:00:00.000Z',
         allowedUserTypes: ['CLIENT'],
-        specificUserIds: [],
         createdAt: '2025-12-20T10:00:00.000Z',
       },
     ]
@@ -479,7 +471,7 @@ if (VISUAL_SEED) {
   categories.push(
     {
       ...categories[0],
-      id: 2,
+      referenceId: categoryRef(2),
       name: 'Electricidad',
       slug: 'electricidad',
       description: 'Instalaciones y reparaciones eléctricas',
@@ -489,7 +481,7 @@ if (VISUAL_SEED) {
     },
     {
       ...categories[0],
-      id: 3,
+      referenceId: categoryRef(3),
       name: 'Jardinería',
       slug: 'jardineria',
       description: 'Mantenimiento de jardines',
@@ -500,11 +492,8 @@ if (VISUAL_SEED) {
     },
   );
   nextCategoryId = 4;
-  const seedPro = (id, ref, user, status, verification) => ({
-    id,
+  const seedPro = (ref, user, status, verification) => ({
     referenceId: ref,
-    userId: user.id,
-    categoryId: 1,
     description:
       'Plomero matriculado con experiencia en instalaciones residenciales.',
     hourlyRate: 80000,
@@ -521,7 +510,7 @@ if (VISUAL_SEED) {
     totalRatings: 11,
     createdAt: '2026-08-15T10:00:00.000Z',
     user: {
-      id: user.id,
+      referenceId: user.referenceId,
       email: user.email,
       firstName: user.firstName,
       lastName: user.lastName,
@@ -530,8 +519,8 @@ if (VISUAL_SEED) {
     category: seedCategorySummary,
   });
   professionals.push(
-    seedPro(1, 'professional-seed-1', SEED_USERS[1], 'APPROVED', 'VERIFIED'),
-    seedPro(2, 'professional-seed-2', SEED_USERS[2], 'PENDING', 'UNVERIFIED'),
+    seedPro('professional-seed-1', SEED_USERS[1], 'APPROVED', 'VERIFIED'),
+    seedPro('professional-seed-2', SEED_USERS[2], 'PENDING', 'UNVERIFIED'),
   );
   nextProfessionalId = 3;
   myProfessionalReferenceId = 'professional-seed-1';
@@ -547,11 +536,11 @@ function readBody(req) {
   });
 }
 
-// Historial de transiciones de estado por id de profesional (mas antiguo primero; la API lo invierte).
+// Historial de transiciones de estado por referenceId de profesional (mas antiguo primero; la API lo invierte).
 const statusHistory = new Map();
 let nextHistoryId = 1;
 function recordStatusChange(professional, action, fromStatus, reason) {
-  const items = statusHistory.get(professional.id) ?? [];
+  const items = statusHistory.get(professional.referenceId) ?? [];
   items.push({
     id: String(nextHistoryId++),
     action,
@@ -567,7 +556,7 @@ function recordStatusChange(professional, action, fromStatus, reason) {
       email: 'ana@tekoapp.com.py',
     },
   });
-  statusHistory.set(professional.id, items);
+  statusHistory.set(professional.referenceId, items);
 }
 
 // Sesiones activas (CP-SES). El login las vuelve a sembrar para que cada spec parta igual.
@@ -831,10 +820,10 @@ const server = createServer(async (req, res) => {
   ) {
     const body = await readBody(req);
     const service = {
-      id: `svc-${nextServiceId++}`,
-      userId: 1,
-      professionalId: null,
-      categoryId: body.categoryId,
+      referenceId: `svc-${nextServiceId++}`,
+      userReferenceId: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890',
+      professionalReferenceId: null,
+      categoryReferenceId: body.categoryReferenceId,
       serviceTypeId: body.serviceTypeId,
       title: body.title,
       description: body.description,
@@ -846,7 +835,6 @@ const server = createServer(async (req, res) => {
       isUrgent: body.isUrgent ?? false,
       createdAt: new Date().toISOString(),
       users: {
-        id: 1,
         referenceId: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890',
         email: 'ana@tekoapp.com.py',
         firstName: 'Ana',
@@ -865,7 +853,7 @@ const server = createServer(async (req, res) => {
       return sendJson(
         res,
         200,
-        clientServices.filter((x) => x.professionalId),
+        clientServices.filter((x) => x.professionalReferenceId),
       );
     }
     return sendJson(res, 200, clientServices);
@@ -877,7 +865,7 @@ const server = createServer(async (req, res) => {
   ) {
     const body = await readBody(req);
     const category = {
-      id: nextCategoryId++,
+      referenceId: categoryRef(nextCategoryId++),
       name: body.name,
       slug: body.slug || body.name.toLowerCase().replace(/\s+/g, '-'),
       description: body.description ?? null,
@@ -887,7 +875,8 @@ const server = createServer(async (req, res) => {
       status: body.status ?? 'ACTIVE',
       isVisible: body.isVisible ?? true,
       requiresVerification: body.requiresVerification ?? false,
-      parentCategoryId: body.parentCategoryId ?? null,
+      maxBudgetOptionsPerRequest: body.maxBudgetOptionsPerRequest ?? 3,
+      parentCategoryReferenceId: body.parentCategoryReferenceId ?? null,
       createdAt: new Date().toISOString(),
       lastChangedAt: null,
     };
@@ -896,11 +885,11 @@ const server = createServer(async (req, res) => {
   }
 
   const toggleVisibilityMatch = url.pathname.match(
-    /^\/tekoapp-backend\/api\/v1\/admin\/categories\/(\d+)\/toggle-visibility$/,
+    /^\/tekoapp-backend\/api\/v1\/admin\/categories\/([^/]+)\/toggle-visibility$/,
   );
   if (req.method === 'PATCH' && toggleVisibilityMatch) {
     const category = categories.find(
-      (c) => c.id === Number(toggleVisibilityMatch[1]),
+      (c) => c.referenceId === toggleVisibilityMatch[1],
     );
     if (!category)
       return sendJson(res, 404, { message: 'Categoría no encontrada' });
@@ -908,27 +897,52 @@ const server = createServer(async (req, res) => {
     return sendJson(res, 200, category);
   }
 
-  const categoryByIdMatch = url.pathname.match(
-    /^\/tekoapp-backend\/api\/v1\/admin\/categories\/(\d+)$/,
+  // `all` es una ruta literal (listado) — no es un referenceId.
+  const categoryByRefMatch = url.pathname.match(
+    /^\/tekoapp-backend\/api\/v1\/admin\/categories\/(?!all$)([^/]+)$/,
   );
-  if (req.method === 'PATCH' && categoryByIdMatch) {
+  if (req.method === 'PATCH' && categoryByRefMatch) {
     const body = await readBody(req);
     const category = categories.find(
-      (c) => c.id === Number(categoryByIdMatch[1]),
+      (c) => c.referenceId === categoryByRefMatch[1],
     );
     if (!category)
       return sendJson(res, 404, { message: 'Categoría no encontrada' });
     Object.assign(category, body);
     return sendJson(res, 200, category);
   }
-  if (req.method === 'DELETE' && categoryByIdMatch) {
+  if (req.method === 'DELETE' && categoryByRefMatch) {
     const index = categories.findIndex(
-      (c) => c.id === Number(categoryByIdMatch[1]),
+      (c) => c.referenceId === categoryByRefMatch[1],
     );
     if (index === -1)
       return sendJson(res, 404, { message: 'Categoría no encontrada' });
     categories.splice(index, 1);
     return sendJson(res, 204, null);
+  }
+
+  // GET /categories/:referenceId y /categories/:referenceId/stats (detalle admin).
+  const publicCategoryMatch = url.pathname.match(
+    /^\/tekoapp-backend\/api\/v1\/categories\/([^/]+)(\/stats)?$/,
+  );
+  if (req.method === 'GET' && publicCategoryMatch) {
+    const category = categories.find(
+      (c) => c.referenceId === publicCategoryMatch[1],
+    );
+    if (!category)
+      return sendJson(res, 404, { message: 'Categoría no encontrada' });
+    return sendJson(
+      res,
+      200,
+      publicCategoryMatch[2]
+        ? {
+            professionalCount: 0,
+            serviceCount: 0,
+            averageRating: 0,
+            totalServices: 0,
+          }
+        : category,
+    );
   }
 
   if (
@@ -1050,14 +1064,11 @@ const server = createServer(async (req, res) => {
   ) {
     const body = await readBody(req);
     const category =
-      categories.find((c) => c.id === Number(body.categoryId)) ??
+      categories.find((c) => c.referenceId === body.categoryReferenceId) ??
       categories[0] ??
       null;
     const professional = {
-      id: nextProfessionalId,
       referenceId: `professional-${nextProfessionalId}`,
-      userId: 1,
-      categoryId: category ? category.id : Number(body.categoryId),
       description: body.description,
       hourlyRate: body.hourlyRate,
       fixedRate: body.fixedRate ?? undefined,
@@ -1074,7 +1085,6 @@ const server = createServer(async (req, res) => {
       totalRatings: 0,
       createdAt: new Date().toISOString(),
       user: {
-        id: 1,
         referenceId: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890',
         email: 'ana@tekoapp.com.py',
         firstName: 'Ana',
@@ -1082,7 +1092,7 @@ const server = createServer(async (req, res) => {
       },
       category: category
         ? {
-            id: category.id,
+            referenceId: category.referenceId,
             name: category.name,
             slug: category.slug,
             icon: category.icon,
@@ -1097,12 +1107,12 @@ const server = createServer(async (req, res) => {
   }
 
   const verifyMatch = url.pathname.match(
-    /^\/tekoapp-backend\/api\/v1\/admin\/professionals\/(\d+)\/verify$/,
+    /^\/tekoapp-backend\/api\/v1\/admin\/professionals\/([^/]+)\/verify$/,
   );
   if (req.method === 'POST' && verifyMatch) {
     const body = await readBody(req);
     const professional = professionals.find(
-      (p) => p.id === Number(verifyMatch[1]),
+      (p) => p.referenceId === verifyMatch[1],
     );
     if (!professional) {
       return sendJson(res, 404, { message: 'Profesional no encontrado' });
@@ -1125,16 +1135,16 @@ const server = createServer(async (req, res) => {
     return sendJson(res, 200, professional);
   }
 
-  // POST /professionals/:id/suspend (APPROVED -> SUSPENDED, `reason` obligatorio) y
-  // POST /professionals/:id/reactivate (SUSPENDED -> APPROVED, `reason` obligatorio, sin
+  // POST /admin/professionals/:referenceId/suspend (APPROVED -> SUSPENDED, `reason` obligatorio) y
+  // POST /admin/professionals/:referenceId/reactivate (SUSPENDED -> APPROVED, `reason` obligatorio, sin
   // disponibilidad ni conexion). Cualquier otro estado -> 409.
   const transitionMatch = url.pathname.match(
-    /^\/tekoapp-backend\/api\/v1\/admin\/professionals\/(\d+)\/(suspend|reactivate)$/,
+    /^\/tekoapp-backend\/api\/v1\/admin\/professionals\/([^/]+)\/(suspend|reactivate)$/,
   );
   if (req.method === 'POST' && transitionMatch) {
     const body = await readBody(req);
     const professional = professionals.find(
-      (p) => p.id === Number(transitionMatch[1]),
+      (p) => p.referenceId === transitionMatch[1],
     );
     if (!professional) {
       return sendJson(res, 404, { message: 'Profesional no encontrado' });
@@ -1177,12 +1187,12 @@ const server = createServer(async (req, res) => {
     return sendJson(res, 200, professional);
   }
 
-  // GET /professionals/:id/status-history: mas reciente primero.
+  // GET /admin/professionals/:referenceId/status-history: mas reciente primero.
   const statusHistoryMatch = url.pathname.match(
-    /^\/tekoapp-backend\/api\/v1\/admin\/professionals\/(\d+)\/status-history$/,
+    /^\/tekoapp-backend\/api\/v1\/admin\/professionals\/([^/]+)\/status-history$/,
   );
   if (req.method === 'GET' && statusHistoryMatch) {
-    const all = (statusHistory.get(Number(statusHistoryMatch[1])) ?? [])
+    const all = (statusHistory.get(statusHistoryMatch[1]) ?? [])
       .slice()
       .reverse();
     const page = Number(url.searchParams.get('page') ?? '1');
@@ -1279,9 +1289,7 @@ const server = createServer(async (req, res) => {
       /^\/tekoapp-backend\/api\/v1\/services\/([^/]+)$/,
     );
     if (svcMatch) {
-      const svc = seedServices.find(
-        (x) => x.referenceId === svcMatch[1] || String(x.id) === svcMatch[1],
-      );
+      const svc = seedServices.find((x) => x.referenceId === svcMatch[1]);
       return svc
         ? sendJson(res, 200, svc)
         : sendJson(res, 404, { message: 'Servicio no encontrado' });

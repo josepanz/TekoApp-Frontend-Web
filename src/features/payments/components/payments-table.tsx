@@ -22,7 +22,11 @@ import { Download, HandCoins } from 'lucide-react';
 import { useAppLocale } from '@/i18n/use-app-locale';
 import { useSessionScopeQuery } from '@/core/auth/hooks';
 import { hasAnyPermission, PERMISSIONS } from '@/core/auth/permissions';
-import { formatCurrency, formatDate } from '@/lib/formatters';
+import {
+  formatCurrency,
+  formatDate,
+  formatShortReference,
+} from '@/lib/formatters';
 import { useExportPaymentsMutation, usePaymentsQuery } from '../hooks';
 import type { Payment, PaymentStatus } from '../api';
 import { CancelPaymentDialog } from './cancel-payment-dialog';
@@ -134,12 +138,13 @@ function PaymentsTableContent() {
     {
       id: 'user',
       header: t('table.user'),
-      cell: ({ row }) => `#${row.original.userId}`,
+      cell: ({ row }) => formatShortReference(row.original.userReferenceId),
     },
     {
       id: 'professional',
       header: t('table.professional'),
-      cell: ({ row }) => `#${row.original.professionalId}`,
+      cell: ({ row }) =>
+        formatShortReference(row.original.professionalReferenceId),
     },
     {
       accessorKey: 'createdAt',

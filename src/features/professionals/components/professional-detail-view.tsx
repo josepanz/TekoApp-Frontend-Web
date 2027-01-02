@@ -211,7 +211,9 @@ export function ProfessionalDetailView({
         <TabsContent value="history">
           <Card>
             <CardContent className="pt-6">
-              <ProfessionalStatusHistory professionalId={professional.id} />
+              <ProfessionalStatusHistory
+                professionalReferenceId={professional.referenceId}
+              />
             </CardContent>
           </Card>
         </TabsContent>

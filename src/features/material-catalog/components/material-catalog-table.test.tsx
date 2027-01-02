@@ -66,7 +66,7 @@ describe('MaterialCatalogTable', () => {
           onRequest(params.referenceId, body.isActive);
           return HttpResponse.json({
             referenceId: params.referenceId,
-            categoryId: 1,
+            categoryReferenceId: 'cat-ref-001',
             countryId: undefined,
             name: 'Cerámica esmaltada 30x30',
             unit: 'm2',

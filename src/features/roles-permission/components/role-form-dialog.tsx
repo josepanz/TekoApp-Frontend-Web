@@ -31,11 +31,10 @@ const EMPTY_VALUES: RoleFormValues = {
 interface RoleFormDialogProps {
   /**
    * Rol a editar. Si se omite, el diálogo funciona en modo "crear rol". Tipado como `Pick` (no
-   * `Role` completo) porque el diálogo solo lee `id`/`name`/`description` — permite reusarlo
-   * también desde `RoleDetailView`, que recibe `RoleWithPermissions` (forma distinta, sin
-   * `referenceId`).
+   * `Role` completo) porque el diálogo solo lee `referenceId`/`name`/`description` — permite
+   * reusarlo también desde `RoleDetailView`, que recibe `RoleWithPermissions` (forma distinta).
    */
-  role?: Pick<Role, 'id' | 'name' | 'description'>;
+  role?: Pick<Role, 'referenceId' | 'name' | 'description'>;
   trigger: React.ReactElement;
   /** Control externo opcional (alta desde `?create=1`). */
   open?: boolean;
@@ -94,7 +93,7 @@ export function RoleFormDialog({
     if (role) {
       updateMutation.mutate(
         {
-          id: role.id,
+          referenceId: role.referenceId,
           dto: { name: values.name, description: values.description },
         },
         { onSuccess },

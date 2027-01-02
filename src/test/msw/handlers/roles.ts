@@ -9,7 +9,6 @@ import type {
 
 export function buildRole(overrides: Partial<Role> = {}): Role {
   return {
-    id: 1,
     referenceId: 'role-ref-001',
     name: 'MerchantAdmin',
     displayName: 'Administrador de comercio',
@@ -29,7 +28,7 @@ export function buildRole(overrides: Partial<Role> = {}): Role {
 export const fakeRoles: Role[] = [
   buildRole(),
   buildRole({
-    id: 2,
+    referenceId: 'role-ref-002',
     name: 'SupportAgent',
     displayName: 'Agente de soporte',
     description:
@@ -49,14 +48,13 @@ export function buildRoleWithPermissions(
   overrides: Partial<RoleWithPermissions> = {},
 ): RoleWithPermissions {
   return {
-    id: 1,
+    referenceId: 'role-ref-001',
     name: 'MerchantAdmin',
     displayName: 'Administrador de comercio',
     description: 'Administrador del comercio con acceso completo',
     isActive: true,
     permissions: [
       {
-        id: 1,
         name: 'customers:read',
         displayName: 'Leer clientes',
         description: 'Permite leer información de clientes',
@@ -79,7 +77,7 @@ export const rolesHandlers = [
     const body = (await request.json()) as CreateRoleRequest;
     return HttpResponse.json(
       buildRole({
-        id: 99,
+        referenceId: 'role-ref-099',
         name: body.name,
         description: body.description ?? null,
       }),
@@ -87,23 +85,28 @@ export const rolesHandlers = [
     );
   }),
 
-  http.get('/api/backend/admin/roles/:id', ({ params }) => {
-    if (Number(params.id) !== 1) {
+  http.get('/api/backend/admin/roles/:referenceId', ({ params }) => {
+    if (params.referenceId !== 'role-ref-001') {
       return new HttpResponse(null, { status: 404 });
     }
     return HttpResponse.json(buildRoleWithPermissions());
   }),
 
-  http.put('/api/backend/admin/roles/:id', async ({ request, params }) => {
-    const body = (await request.json()) as UpdateRoleRequest;
-    const existing = fakeRoles.find((role) => role.id === Number(params.id));
-    return HttpResponse.json(
-      buildRole({
-        id: Number(params.id),
-        name: body.name ?? existing?.name,
-        description: body.description ?? existing?.description ?? null,
-        isActive: body.isActive ?? existing?.isActive ?? true,
-      }),
-    );
-  }),
+  http.put(
+    '/api/backend/admin/roles/:referenceId',
+    async ({ request, params }) => {
+      const body = (await request.json()) as UpdateRoleRequest;
+      const existing = fakeRoles.find(
+        (role) => role.referenceId === params.referenceId,
+      );
+      return HttpResponse.json(
+        buildRole({
+          referenceId: String(params.referenceId),
+          name: body.name ?? existing?.name,
+          description: body.description ?? existing?.description ?? null,
+          isActive: body.isActive ?? existing?.isActive ?? true,
+        }),
+      );
+    },
+  ),
 ];

@@ -72,8 +72,8 @@ describe('PaymentDetailView', () => {
     expect(
       await screen.findByText('Pago txn-uuid-abc', {}, { timeout: 3000 }),
     ).toBeInTheDocument();
-    expect(screen.getByText('#1', { exact: false })).toBeInTheDocument();
-    expect(screen.getByText('#5', { exact: false })).toBeInTheDocument();
+    expect(screen.getByText('#u1a2b3c4', { exact: false })).toBeInTheDocument();
+    expect(screen.getByText('#p5a2b3c4', { exact: false })).toBeInTheDocument();
     // Enums traducidos, no el valor crudo del backend.
     expect(screen.getByText('Tarjeta de crédito')).toBeInTheDocument();
     expect(screen.queryByText('CREDIT_CARD')).toBeNull();

@@ -22,20 +22,19 @@ const STATUS_VARIANT: Record<
   PENDING: 'secondary',
 };
 
-export function CategoryDetailView({ id }: { id: string }) {
+export function CategoryDetailView({ referenceId }: { referenceId: string }) {
   const t = useTranslations('categories');
   const locale = useAppLocale();
-  const categoryId = Number(id);
   const {
     data: category,
     isPending,
     isError,
-  } = useCategoryDetailQuery(categoryId);
+  } = useCategoryDetailQuery(referenceId);
   const {
     data: stats,
     isPending: statsPending,
     isError: statsError,
-  } = useCategoryStatsQuery(categoryId);
+  } = useCategoryStatsQuery(referenceId);
 
   if (isPending) {
     return <Skeleton className="h-96 max-w-2xl" />;
@@ -102,12 +101,13 @@ export function CategoryDetailView({ id }: { id: string }) {
             <span>
               {t('detail.sortOrderLabel', { order: category.sortOrder })}
             </span>
-            {category.parentCategoryId != null && (
-              <span>
-                {t('detail.parentCategoryLabel', {
-                  id: category.parentCategoryId,
-                })}
-              </span>
+            {category.parentCategoryReferenceId != null && (
+              <Link
+                href={`/admin/categories/${category.parentCategoryReferenceId}`}
+                className="text-primary underline-offset-4 hover:underline"
+              >
+                {t('detail.parentCategoryLabel')}
+              </Link>
             )}
           </div>
 

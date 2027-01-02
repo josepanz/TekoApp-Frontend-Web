@@ -26,13 +26,15 @@ describe('ProfessionalRatingStatsCard', () => {
   it('muestra el promedio, el total y la distribución por estrellas', async () => {
     // Arrange
     server.use(
-      http.get('/api/backend/ratings/professional/5/average', () =>
-        HttpResponse.json({
-          averageRating: 4.7,
-          totalRatings: 12,
-          ratingDistribution: { '1': 0, '2': 0, '3': 1, '4': 4, '5': 7 },
-          averageCriteria: { puntualidad: 4.8 },
-        }),
+      http.get(
+        '/api/backend/ratings/professional/a1b2c3d4-e5f6-7890-abcd-ef1234567890/average',
+        () =>
+          HttpResponse.json({
+            averageRating: 4.7,
+            totalRatings: 12,
+            ratingDistribution: { '1': 0, '2': 0, '3': 1, '4': 4, '5': 7 },
+            averageCriteria: { puntualidad: 4.8 },
+          }),
       ),
     );
 
@@ -48,13 +50,15 @@ describe('ProfessionalRatingStatsCard', () => {
   it('muestra un estado vacío cuando todavía no recibió calificaciones', async () => {
     // Arrange
     server.use(
-      http.get('/api/backend/ratings/professional/5/average', () =>
-        HttpResponse.json({
-          averageRating: 0,
-          totalRatings: 0,
-          ratingDistribution: { '1': 0, '2': 0, '3': 0, '4': 0, '5': 0 },
-          averageCriteria: {},
-        }),
+      http.get(
+        '/api/backend/ratings/professional/a1b2c3d4-e5f6-7890-abcd-ef1234567890/average',
+        () =>
+          HttpResponse.json({
+            averageRating: 0,
+            totalRatings: 0,
+            ratingDistribution: { '1': 0, '2': 0, '3': 0, '4': 0, '5': 0 },
+            averageCriteria: {},
+          }),
       ),
     );
 

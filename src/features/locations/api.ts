@@ -12,7 +12,7 @@ export interface GetNearbyProfessionalsParams {
   latitude: number;
   longitude: number;
   radius?: number;
-  categoryId?: string;
+  categoryReferenceId?: string;
   limit?: number;
   availableOnly?: boolean;
 }
@@ -28,7 +28,8 @@ export function getNearbyProfessionals(
   query.set('latitude', String(params.latitude));
   query.set('longitude', String(params.longitude));
   if (params.radius !== undefined) query.set('radius', String(params.radius));
-  if (params.categoryId) query.set('categoryId', params.categoryId);
+  if (params.categoryReferenceId)
+    query.set('categoryReferenceId', params.categoryReferenceId);
   if (params.limit !== undefined) query.set('limit', String(params.limit));
   if (params.availableOnly !== undefined)
     query.set('availableOnly', String(params.availableOnly));

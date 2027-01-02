@@ -21,23 +21,8 @@ export const categoryFormSchema = z.object({
       message: 'El color debe ser un hexadecimal válido (ej. #2ecc71)',
     }),
   isVisible: z.boolean(),
-  // Se registra en el form con `valueAsNumber: true` — cuando el input queda vacío, el DOM
-  // devuelve `NaN` (nunca `undefined`, eso es una particularidad de `input.valueAsNumber`), y
-  // `z.number()` normal RECHAZA NaN con su propio mensaje de error ("expected number, received
-  // NaN") antes de que `.optional()`/`.transform()` lleguen a ejecutarse — por eso hay que
-  // aceptar explícitamente `z.nan()` en la unión para que el pipeline pueda normalizarlo a
-  // `undefined` después. No usa z.coerce/z.preprocess (que forzarían el tipo de entrada del
-  // resolver a `unknown` y romperían la inferencia de tipos de `standardSchemaResolver`).
-  parentCategoryId: z
-    .union([z.number(), z.nan()])
-    .optional()
-    .transform((value) =>
-      value === undefined || Number.isNaN(value) ? undefined : value,
-    )
-    .refine(
-      (value) => value === undefined || (Number.isInteger(value) && value > 0),
-      { message: 'Debe ser un número entero positivo' },
-    ),
+  // referenceId (UUID) de la categoría padre elegida en el selector; vacío = sin padre.
+  parentCategoryReferenceId: z.string().optional(),
   maxBudgetOptionsPerRequest: z.number().int().min(1),
 });
 

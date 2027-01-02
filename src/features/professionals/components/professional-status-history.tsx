@@ -26,15 +26,15 @@ const STATUS_VARIANT: Record<
 // Historial de transiciones de estado (verificar/rechazar/suspender/reactivar), de la mas reciente a
 // la mas antigua. Tabla sobria: fecha, quien lo hizo, el cambio (de -> a) y el motivo.
 export function ProfessionalStatusHistory({
-  professionalId,
+  professionalReferenceId,
 }: {
-  professionalId: number;
+  professionalReferenceId: string;
 }) {
   const t = useTranslations('professionals');
   const locale = useAppLocale();
   const [page, setPage] = useState(1);
   const { data, isPending, isError, isFetching, refetch } =
-    useProfessionalStatusHistoryQuery(professionalId, page, PAGE_SIZE);
+    useProfessionalStatusHistoryQuery(professionalReferenceId, page, PAGE_SIZE);
 
   const columns: ColumnDef<ProfessionalStatusHistoryItem, unknown>[] = [
     {

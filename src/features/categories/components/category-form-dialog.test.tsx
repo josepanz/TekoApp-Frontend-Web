@@ -42,7 +42,10 @@ describe('CategoryFormDialog', () => {
       http.post('/api/backend/admin/categories', async ({ request }) => {
         const body = await request.json();
         onRequest(body);
-        return HttpResponse.json(buildCategory({ id: 50 }), { status: 201 });
+        return HttpResponse.json(
+          buildCategory({ referenceId: 'cat-ref-050' }),
+          { status: 201 },
+        );
       }),
     );
     renderDialog();
@@ -92,7 +95,10 @@ describe('CategoryFormDialog', () => {
     // Arrange — el ColorPicker ya no permite tipear un valor inválido a mano; este caso cubre
     // datos existentes cargados antes de que el campo tuviera este selector.
     const user = userEvent.setup();
-    const category = buildCategory({ id: 3, color: 'no-es-un-color' });
+    const category = buildCategory({
+      referenceId: 'cat-ref-003',
+      color: 'no-es-un-color',
+    });
     renderDialog(category);
 
     // Act
@@ -112,18 +118,21 @@ describe('CategoryFormDialog', () => {
     const user = userEvent.setup();
     const onRequest = vi.fn();
     const category = buildCategory({
-      id: 2,
+      referenceId: 'cat-ref-002',
       name: 'Electricidad',
       slug: 'electricidad',
       sortOrder: 1,
       requiresVerification: true,
     });
     server.use(
-      http.patch('/api/backend/admin/categories/:id', async ({ request }) => {
-        const body = await request.json();
-        onRequest(body);
-        return HttpResponse.json({ ...category, ...(body as object) });
-      }),
+      http.patch(
+        '/api/backend/admin/categories/:referenceId',
+        async ({ request }) => {
+          const body = await request.json();
+          onRequest(body);
+          return HttpResponse.json({ ...category, ...(body as object) });
+        },
+      ),
     );
     renderDialog(category);
 

@@ -19,7 +19,8 @@ export const professionalDocumentTypeFormSchema = z.object({
   name: z.string().min(1, 'El nombre es obligatorio'),
   description: z.string().optional(),
   category: z.enum(['BACKGROUND_CHECK', 'QUALIFICATION', 'PORTFOLIO']),
-  professionalCategoryId: optionalPositiveInt,
+  // referenceId (UUID) de la categoría profesional; `undefined` = aplica a cualquier categoría.
+  professionalCategoryReferenceId: z.string().optional(),
   isRequired: z.boolean(),
   validityDays: optionalPositiveInt,
   requiresStaffReview: z.boolean(),

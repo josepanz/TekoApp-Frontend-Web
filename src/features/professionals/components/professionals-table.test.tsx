@@ -177,14 +177,17 @@ describe('ProfessionalsTable', () => {
     const user = userEvent.setup();
     const verifiedIds: string[] = [];
     server.use(
-      http.post('/api/backend/admin/professionals/:id/verify', ({ params }) => {
-        verifiedIds.push(String(params.id));
-        return HttpResponse.json({
-          ...fakeProfessionalsPage1.data[0],
-          id: Number(params.id),
-          verificationStatus: 'VERIFIED',
-        });
-      }),
+      http.post(
+        '/api/backend/admin/professionals/:referenceId/verify',
+        ({ params }) => {
+          verifiedIds.push(String(params.referenceId));
+          return HttpResponse.json({
+            ...fakeProfessionalsPage1.data[0],
+            referenceId: String(params.referenceId),
+            verificationStatus: 'VERIFIED',
+          });
+        },
+      ),
     );
     renderProfessionalsTable();
     await screen.findByText('Juan Pérez', {}, { timeout: 3000 });
@@ -203,7 +206,10 @@ describe('ProfessionalsTable', () => {
 
     // Assert
     await waitFor(() => {
-      expect(verifiedIds.sort()).toEqual(['1', '2']);
+      expect(verifiedIds.sort()).toEqual([
+        'p1a2b3c4-d5e6-7890-abcd-ef1234567890',
+        'p2b3c4d5-e6f7-8901-bcde-f21345678901',
+      ]);
     });
     expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
   });
@@ -211,16 +217,19 @@ describe('ProfessionalsTable', () => {
   it('exige un motivo para suspender en bloque y aplica el mismo motivo a todas las llamadas', async () => {
     // Arrange
     const user = userEvent.setup();
-    const suspendCalls: { id: string; reason?: string }[] = [];
+    const suspendCalls: { referenceId: string; reason?: string }[] = [];
     server.use(
       http.post(
-        '/api/backend/admin/professionals/:id/suspend',
+        '/api/backend/admin/professionals/:referenceId/suspend',
         async ({ request, params }) => {
           const body = (await request.json()) as { reason?: string };
-          suspendCalls.push({ id: String(params.id), reason: body.reason });
+          suspendCalls.push({
+            referenceId: String(params.referenceId),
+            reason: body.reason,
+          });
           return HttpResponse.json({
             ...fakeProfessionalsPage1.data[0],
-            id: Number(params.id),
+            referenceId: String(params.referenceId),
             status: 'SUSPENDED',
           });
         },
@@ -275,19 +284,22 @@ describe('ProfessionalsTable', () => {
     // Arrange
     const user = userEvent.setup();
     server.use(
-      http.post('/api/backend/admin/professionals/:id/verify', ({ params }) => {
-        if (params.id === '2') {
-          return HttpResponse.json(
-            { message: 'No autorizado' },
-            { status: 403 },
-          );
-        }
-        return HttpResponse.json({
-          ...fakeProfessionalsPage1.data[0],
-          id: Number(params.id),
-          verificationStatus: 'VERIFIED',
-        });
-      }),
+      http.post(
+        '/api/backend/admin/professionals/:referenceId/verify',
+        ({ params }) => {
+          if (params.referenceId === 'p2b3c4d5-e6f7-8901-bcde-f21345678901') {
+            return HttpResponse.json(
+              { message: 'No autorizado' },
+              { status: 403 },
+            );
+          }
+          return HttpResponse.json({
+            ...fakeProfessionalsPage1.data[0],
+            referenceId: String(params.referenceId),
+            verificationStatus: 'VERIFIED',
+          });
+        },
+      ),
     );
     renderProfessionalsTable();
     await screen.findByText('Juan Pérez', {}, { timeout: 3000 });

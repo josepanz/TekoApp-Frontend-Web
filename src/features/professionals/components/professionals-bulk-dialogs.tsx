@@ -101,7 +101,9 @@ export function ProfessionalsBulkDialogs({
     const selected = getSelectedItems();
     setIsBulkProcessing(true);
     const { succeeded, failed } = await runBulkAction(selected, (item) =>
-      verifyProfessional(item.id, { isVerified: true }).then(() => undefined),
+      verifyProfessional(item.referenceId, { isVerified: true }).then(
+        () => undefined,
+      ),
     );
     finishBulkAction();
 
@@ -126,7 +128,7 @@ export function ProfessionalsBulkDialogs({
       const selected = getSelectedItems();
       setIsBulkProcessing(true);
       const { succeeded, failed } = await runBulkAction(selected, (item) =>
-        suspendProfessional(item.id, { reason: values.reason }).then(
+        suspendProfessional(item.referenceId, { reason: values.reason }).then(
           () => undefined,
         ),
       );

@@ -3,10 +3,9 @@ import type { Payment, TipConfig } from '@/features/payments/api';
 
 export function buildPayment(overrides: Partial<Payment> = {}): Payment {
   return {
-    id: 1,
     referenceId: 'f47ac10b-58cc-4372-a567-0e02b2c3d479',
-    userId: 1,
-    professionalId: 5,
+    userReferenceId: 'u1a2b3c4-d5e6-7890-abcd-ef1234567890',
+    professionalReferenceId: 'p5a2b3c4-d5e6-7890-abcd-ef1234567890',
     serviceId: 'req-uuid-123',
     amount: 150000,
     currencyCode: 'PYG',
@@ -27,20 +26,18 @@ export function buildPayment(overrides: Partial<Payment> = {}): Payment {
 export const fakePayments: Payment[] = [
   buildPayment(),
   buildPayment({
-    id: 2,
     referenceId: '2b1c1e2a-58cc-4372-a567-0e02b2c3d001',
-    userId: 2,
-    professionalId: 6,
+    userReferenceId: 'u2a2b3c4-d5e6-7890-abcd-ef1234567890',
+    professionalReferenceId: 'p6a2b3c4-d5e6-7890-abcd-ef1234567890',
     transactionId: 'txn-uuid-pending',
     status: 'PENDING',
     totalAmount: 55000,
     createdAt: '2026-06-18T09:30:00Z',
   }),
   buildPayment({
-    id: 3,
     referenceId: '9d3f4a5b-58cc-4372-a567-0e02b2c3d002',
-    userId: 3,
-    professionalId: 7,
+    userReferenceId: 'u3a2b3c4-d5e6-7890-abcd-ef1234567890',
+    professionalReferenceId: 'p7a2b3c4-d5e6-7890-abcd-ef1234567890',
     transactionId: 'txn-uuid-cancelled',
     status: 'CANCELLED',
     totalAmount: 98000,
@@ -58,16 +55,18 @@ export function buildTipConfig(overrides: Partial<TipConfig> = {}): TipConfig {
   };
 }
 
-// `userId: 1` es el mismo "usuario de test" por defecto que `buildPayment()` — no hay un id de
-// sesión fijo real en estos mocks (el JWT real nunca expone el id interno), así que se elige el
-// mismo valor que ya usan los fixtures de pagos para simular "mis pagos".
+// El `userReferenceId` de `buildPayment()` es el "usuario de test" por defecto — no hay una
+// sesión fija real en estos mocks, así que se filtra por ese mismo valor para simular "mis pagos".
 export const fakeTipConfig: TipConfig = buildTipConfig();
 
 export const paymentsHandlers = [
   // `me` DEBE ir antes de `:id` (más abajo) — mismo motivo que en el backend real.
   http.get('/api/backend/payments/me', () => {
     return HttpResponse.json(
-      fakePayments.filter((payment) => payment.userId === 1),
+      fakePayments.filter(
+        (payment) =>
+          payment.userReferenceId === 'u1a2b3c4-d5e6-7890-abcd-ef1234567890',
+      ),
     );
   }),
 
@@ -77,12 +76,15 @@ export const paymentsHandlers = [
 
   // GET /admin/payments/export (CSV, sin envelope {success,data} — ver `downloadFile`).
   http.get('/api/backend/admin/payments/export', () => {
-    return new HttpResponse('id,monto\n1,150000', {
-      headers: {
-        'Content-Type': 'text/csv',
-        'Content-Disposition': 'attachment; filename="pagos.csv"',
+    return new HttpResponse(
+      'referenceId,monto\nf47ac10b-58cc-4372-a567-0e02b2c3d479,150000',
+      {
+        headers: {
+          'Content-Type': 'text/csv',
+          'Content-Disposition': 'attachment; filename="pagos.csv"',
+        },
       },
-    });
+    );
   }),
 
   http.post('/api/backend/payments/:id/tip', async ({ params, request }) => {

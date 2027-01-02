@@ -3,7 +3,7 @@
  * Casos: CP-WEB-ONB-009 (ver test/qa/casos/CP-ONB.md)
  * Tipo: unitaria (componente + MSW)   Prioridad: P1
  * Precondiciones: MSW; sin backend real.
- * Trazabilidad: contrato `POST /professionals/:id/reactivate` ({reason} obligatorio con trim; 400 vacio, 409 estado/usuario invalido).
+ * Trazabilidad: contrato `POST /admin/professionals/:referenceId/reactivate` ({reason} obligatorio con trim; 400 vacio, 409 estado/usuario invalido).
  */
 import { QueryClientProvider } from '@tanstack/react-query';
 import { render, screen, waitFor } from '@/test/render';
@@ -48,7 +48,10 @@ function errorEnvelope(
 
 function renderDialog() {
   const queryClient = createTestQueryClient();
-  const professional = buildProfessional({ id: 9, status: 'SUSPENDED' });
+  const professional = buildProfessional({
+    referenceId: 'p9a2b3c4-d5e6-7890-abcd-ef1234567890',
+    status: 'SUSPENDED',
+  });
   render(
     <QueryClientProvider client={queryClient}>
       <ReactivateProfessionalDialog professional={professional} />
@@ -73,9 +76,9 @@ describe('ReactivateProfessionalDialog', () => {
     const onRequest = vi.fn();
     server.use(
       http.post(
-        '/api/backend/admin/professionals/:id/reactivate',
+        '/api/backend/admin/professionals/:referenceId/reactivate',
         async ({ request, params }) => {
-          onRequest(params.id, await request.json());
+          onRequest(params.referenceId, await request.json());
           return HttpResponse.json(buildProfessional({ status: 'APPROVED' }));
         },
       ),
@@ -87,9 +90,12 @@ describe('ReactivateProfessionalDialog', () => {
 
     // Assert
     await waitFor(() =>
-      expect(onRequest).toHaveBeenCalledWith('9', {
-        reason: 'Apelación aceptada',
-      }),
+      expect(onRequest).toHaveBeenCalledWith(
+        'p9a2b3c4-d5e6-7890-abcd-ef1234567890',
+        {
+          reason: 'Apelación aceptada',
+        },
+      ),
     );
     await waitFor(() =>
       expect(screen.queryByLabelText('Motivo')).not.toBeInTheDocument(),
@@ -101,10 +107,13 @@ describe('ReactivateProfessionalDialog', () => {
     // Arrange
     const onRequest = vi.fn();
     server.use(
-      http.post('/api/backend/admin/professionals/:id/reactivate', () => {
-        onRequest();
-        return HttpResponse.json(buildProfessional({ status: 'APPROVED' }));
-      }),
+      http.post(
+        '/api/backend/admin/professionals/:referenceId/reactivate',
+        () => {
+          onRequest();
+          return HttpResponse.json(buildProfessional({ status: 'APPROVED' }));
+        },
+      ),
     );
     renderDialog();
 
@@ -121,13 +130,15 @@ describe('ReactivateProfessionalDialog', () => {
   it('CP-WEB-ONB-009 mapea el 400 del backend al campo motivo, sin toast', async () => {
     // Arrange
     server.use(
-      http.post('/api/backend/admin/professionals/:id/reactivate', () =>
-        errorEnvelope(400, 'Validación fallida', [
-          {
-            field: 'reason',
-            constraints: { isNotEmpty: 'reason no puede estar vacío' },
-          },
-        ]),
+      http.post(
+        '/api/backend/admin/professionals/:referenceId/reactivate',
+        () =>
+          errorEnvelope(400, 'Validación fallida', [
+            {
+              field: 'reason',
+              constraints: { isNotEmpty: 'reason no puede estar vacío' },
+            },
+          ]),
       ),
     );
     renderDialog();
@@ -145,8 +156,9 @@ describe('ReactivateProfessionalDialog', () => {
   it('CP-WEB-ONB-009 ante un 409 avisa con un mensaje claro de que el estado cambió', async () => {
     // Arrange
     server.use(
-      http.post('/api/backend/admin/professionals/:id/reactivate', () =>
-        errorEnvelope(409, 'conflicto'),
+      http.post(
+        '/api/backend/admin/professionals/:referenceId/reactivate',
+        () => errorEnvelope(409, 'conflicto'),
       ),
     );
     renderDialog();

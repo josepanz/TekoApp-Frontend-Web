@@ -36,7 +36,9 @@ export function MaterialCatalogTable() {
   const tCommon = useTranslations('common');
   const { data: categories } = useCategoriesQuery();
   const [page, setPage] = useState(1);
-  const [categoryId, setCategoryId] = useState<number | undefined>(undefined);
+  const [categoryReferenceId, setCategoryReferenceId] = useState<
+    string | undefined
+  >(undefined);
   const [qualityTier, setQualityTier] = useState<
     MaterialQualityTier | undefined
   >(undefined);
@@ -44,7 +46,7 @@ export function MaterialCatalogTable() {
     useMaterialCatalogQuery({
       page,
       pageSize: PAGE_SIZE,
-      categoryId,
+      categoryReferenceId,
       qualityTier,
     });
   const updateMutation = useUpdateMaterialCatalogItemMutation();
@@ -53,7 +55,7 @@ export function MaterialCatalogTable() {
   );
 
   const categoryName = new Map(
-    categories?.map((category) => [category.id, category.name]),
+    categories?.map((category) => [category.referenceId, category.name]),
   );
 
   const columns: ColumnDef<MaterialCatalogItem, unknown>[] = [
@@ -62,7 +64,8 @@ export function MaterialCatalogTable() {
       id: 'category',
       header: t('table.category'),
       cell: ({ row }) =>
-        categoryName.get(row.original.categoryId) ?? row.original.categoryId,
+        categoryName.get(row.original.categoryReferenceId) ??
+        row.original.categoryReferenceId,
     },
     {
       accessorKey: 'qualityTier',
@@ -119,9 +122,11 @@ export function MaterialCatalogTable() {
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap gap-3">
         <Select
-          value={categoryId ? String(categoryId) : ALL_OPTION}
+          value={categoryReferenceId ?? ALL_OPTION}
           onValueChange={(value) => {
-            setCategoryId(value === ALL_OPTION ? undefined : Number(value));
+            setCategoryReferenceId(
+              !value || value === ALL_OPTION ? undefined : value,
+            );
             setPage(1);
           }}
         >
@@ -129,12 +134,21 @@ export function MaterialCatalogTable() {
             aria-label={t('filter.categoryLabel')}
             className="w-56"
           >
-            <SelectValue placeholder={t('filter.categoryLabel')} />
+            <SelectValue placeholder={t('filter.categoryLabel')}>
+              {(value: string | null) =>
+                value && value !== ALL_OPTION
+                  ? (categoryName.get(value) ?? value)
+                  : t('filter.all')
+              }
+            </SelectValue>
           </SelectTrigger>
           <SelectContent>
             <SelectItem value={ALL_OPTION}>{t('filter.all')}</SelectItem>
             {categories?.map((category) => (
-              <SelectItem key={category.id} value={String(category.id)}>
+              <SelectItem
+                key={category.referenceId}
+                value={category.referenceId}
+              >
                 {category.name}
               </SelectItem>
             ))}
@@ -173,7 +187,9 @@ export function MaterialCatalogTable() {
         isError={isError}
         errorMessage={t('table.loadError')}
         onRetry={() => void refetch()}
-        isFiltered={categoryId !== undefined || qualityTier !== undefined}
+        isFiltered={
+          categoryReferenceId !== undefined || qualityTier !== undefined
+        }
         columns={columns}
         data={data?.data ?? []}
         emptyMessage={t('table.empty')}

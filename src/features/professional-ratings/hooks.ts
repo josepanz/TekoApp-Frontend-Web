@@ -13,24 +13,25 @@ import {
 } from './api';
 
 export function useMyReviewsQuery(
-  professionalId: number | undefined,
+  professionalReferenceId: string | undefined,
   params: GetMyReviewsParams,
 ) {
   return useQuery({
-    queryKey: ['professional-reviews', professionalId, params],
-    queryFn: () => getMyReviews(professionalId as number, params),
-    enabled: professionalId !== undefined,
+    queryKey: ['professional-reviews', professionalReferenceId, params],
+    queryFn: () => getMyReviews(professionalReferenceId as string, params),
+    enabled: professionalReferenceId !== undefined,
     placeholderData: keepPreviousData,
   });
 }
 
 export function useMyProfessionalRatingStatsQuery(
-  professionalId: number | undefined,
+  professionalReferenceId: string | undefined,
 ) {
   return useQuery({
-    queryKey: ['professional-rating-stats', professionalId],
-    queryFn: () => getMyProfessionalRatingStats(professionalId as number),
-    enabled: professionalId !== undefined,
+    queryKey: ['professional-rating-stats', professionalReferenceId],
+    queryFn: () =>
+      getMyProfessionalRatingStats(professionalReferenceId as string),
+    enabled: professionalReferenceId !== undefined,
   });
 }
 

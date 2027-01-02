@@ -30,10 +30,14 @@ const STATUS_VARIANT: Record<
 // totalAmount (estimado) o finalAmount (ya facturado). Se muestran todos los que estén presentes
 // en vez de elegir uno solo, a diferencia de la tabla (que sí necesita un único valor por fila).
 
-export function ServiceDetailView({ id }: { id: string }) {
+export function ServiceDetailView({ referenceId }: { referenceId: string }) {
   const t = useTranslations('services');
   const locale = useAppLocale();
-  const { data: service, isPending, isError } = useServiceDetailQuery(id);
+  const {
+    data: service,
+    isPending,
+    isError,
+  } = useServiceDetailQuery(referenceId);
 
   if (isPending) {
     return <Skeleton className="h-96 max-w-2xl" />;
@@ -226,7 +230,7 @@ export function ServiceDetailView({ id }: { id: string }) {
         </CardContent>
       </Card>
 
-      <ServiceProgressSection serviceId={id} />
+      <ServiceProgressSection serviceId={referenceId} />
     </div>
   );
 }

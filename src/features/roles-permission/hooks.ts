@@ -3,7 +3,7 @@ import { toast } from 'sonner';
 import { ApiError } from '@/core/api-client/errors';
 import {
   createRole,
-  getRoleById,
+  getRoleByReferenceId,
   getRoles,
   updateRole,
   type CreateRoleRequest,
@@ -23,10 +23,10 @@ export function useRolesQuery() {
   });
 }
 
-export function useRoleDetailQuery(id: number) {
+export function useRoleDetailQuery(referenceId: string) {
   return useQuery({
-    queryKey: [ROLES_QUERY_KEY, 'detail', id],
-    queryFn: () => getRoleById(id),
+    queryKey: [ROLES_QUERY_KEY, 'detail', referenceId],
+    queryFn: () => getRoleByReferenceId(referenceId),
   });
 }
 
@@ -51,8 +51,13 @@ export function useUpdateRoleMutation() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: ({ id, dto }: { id: number; dto: UpdateRoleRequest }) =>
-      updateRole(id, dto),
+    mutationFn: ({
+      referenceId,
+      dto,
+    }: {
+      referenceId: string;
+      dto: UpdateRoleRequest;
+    }) => updateRole(referenceId, dto),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: [ROLES_QUERY_KEY] });
       toast.success('El rol se actualizó correctamente.');

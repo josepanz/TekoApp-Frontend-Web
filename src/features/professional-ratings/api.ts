@@ -10,10 +10,10 @@ export type ProfessionalRatingStats =
   components['schemas']['ProfessionalRatingStatsResponseDTO'];
 
 export function getMyProfessionalRatingStats(
-  professionalId: number,
+  professionalReferenceId: string,
 ): Promise<ProfessionalRatingStats> {
   return apiFetch<ProfessionalRatingStats>(
-    `ratings/professional/${professionalId}/average`,
+    `ratings/professional/${professionalReferenceId}/average`,
   );
 }
 
@@ -23,7 +23,7 @@ export interface GetMyReviewsParams {
 }
 
 export function getMyReviews(
-  professionalId: number,
+  professionalReferenceId: string,
   params: GetMyReviewsParams,
 ): Promise<ReviewsListResponse> {
   const query = new URLSearchParams({
@@ -31,7 +31,7 @@ export function getMyReviews(
     pageSize: String(params.pageSize),
   });
   return apiFetch<ReviewsListResponse>(
-    `professionals/${professionalId}/reviews?${query.toString()}`,
+    `professionals/${professionalReferenceId}/reviews?${query.toString()}`,
   );
 }
 

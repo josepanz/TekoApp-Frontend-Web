@@ -27,9 +27,8 @@ vi.mock('@vis.gl/react-google-maps', () => ({
 
 const professionals: NearbyProfessional[] = [
   {
-    id: 1,
     referenceId: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890',
-    categoryId: 2,
+    categoryReferenceId: 'cat-ref-002',
     description: 'Plomero',
     hourlyRate: 50000,
     latitude: -25.2637,
@@ -40,9 +39,8 @@ const professionals: NearbyProfessional[] = [
     distanceKm: 1.2,
   },
   {
-    id: 2,
     referenceId: 'b2c3d4e5-f6a7-8901-bcde-f12345678901',
-    categoryId: 3,
+    categoryReferenceId: 'cat-ref-003',
     description: 'Sin posicion',
     hourlyRate: 0,
     // Defensivo: el DTO tipa number, pero se prueba el descarte ante null del backend.
@@ -101,19 +99,22 @@ describe('toMarkers', () => {
       ...professionals,
       {
         ...professionals[0],
-        id: 3,
+        referenceId: 'c3d4e5f6-a7b8-9012-cdef-123456789012',
         latitude: '-25.3' as unknown as number,
         longitude: 'x' as unknown as number,
       },
       {
         ...professionals[0],
-        id: 4,
+        referenceId: 'd4e5f6a7-b8c9-0123-def4-567890123456',
         latitude: '-25.3' as unknown as number,
         longitude: '-57.6' as unknown as number,
       },
     ]);
 
-    expect(result.map((m) => m.professional.id)).toEqual([1, 4]);
+    expect(result.map((m) => m.professional.referenceId)).toEqual([
+      'a1b2c3d4-e5f6-7890-abcd-ef1234567890',
+      'd4e5f6a7-b8c9-0123-def4-567890123456',
+    ]);
     expect(result[0].position).toEqual({ lat: -25.2637, lng: -57.5759 });
     expect(result[1].position).toEqual({ lat: -25.3, lng: -57.6 });
   });

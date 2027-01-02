@@ -3,7 +3,6 @@ import type { User, UsersListResponse } from '@/features/users/api';
 
 export function buildUser(overrides: Partial<User> = {}): User {
   return {
-    id: 1,
     referenceId: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890',
     email: 'ana.gonzalez@example.com',
     status: 'ACTIVE',
@@ -23,7 +22,7 @@ export const fakeUsersPage1: UsersListResponse = {
   data: [
     buildUser(),
     buildUser({
-      id: 2,
+      referenceId: 'b2c3d4e5-f6a7-8901-bcde-f12345678901',
       email: 'carlos.benitez@example.com',
       firstName: 'Carlos',
       lastName: 'Benítez',

@@ -32,7 +32,9 @@ describe('MyPaymentDetailView', () => {
     ).toBeInTheDocument();
     expect(screen.getByText('CREDIT_CARD')).toBeInTheDocument();
     expect(screen.getByText('Pagado')).toBeInTheDocument();
-    expect(screen.queryByText('#1', { exact: false })).not.toBeInTheDocument();
+    expect(
+      screen.queryByText('#u1a2b3c4', { exact: false }),
+    ).not.toBeInTheDocument();
     expect(
       screen.queryByRole('button', { name: 'Reembolsar' }),
     ).not.toBeInTheDocument();

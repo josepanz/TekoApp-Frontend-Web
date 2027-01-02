@@ -27,14 +27,14 @@ const CASES: Case[] = [
   ['POST', () => categories.createCategory({} as never), 'admin/categories'],
   [
     'PATCH',
-    () => categories.updateCategory(1, {} as never),
-    'admin/categories/1',
+    () => categories.updateCategory('c', {} as never),
+    'admin/categories/c',
   ],
-  ['DELETE', () => categories.deleteCategory(1), 'admin/categories/1'],
+  ['DELETE', () => categories.deleteCategory('c'), 'admin/categories/c'],
   [
     'PATCH',
-    () => categories.toggleCategoryVisibility(1),
-    'admin/categories/1/toggle-visibility',
+    () => categories.toggleCategoryVisibility('c'),
+    'admin/categories/c/toggle-visibility',
   ],
   ['GET', () => payments.getPayments(), 'admin/payments'],
   [
@@ -45,23 +45,26 @@ const CASES: Case[] = [
   [
     'GET',
     () =>
-      professionals.getProfessionalStatusHistory(3, { page: 1, pageSize: 10 }),
-    'admin/professionals/3/status-history?page=1&pageSize=10',
+      professionals.getProfessionalStatusHistory('pr', {
+        page: 1,
+        pageSize: 10,
+      }),
+    'admin/professionals/pr/status-history?page=1&pageSize=10',
   ],
   [
     'POST',
-    () => professionals.verifyProfessional(3, {} as never),
-    'admin/professionals/3/verify',
+    () => professionals.verifyProfessional('pr', {} as never),
+    'admin/professionals/pr/verify',
   ],
   [
     'POST',
-    () => professionals.suspendProfessional(3, {} as never),
-    'admin/professionals/3/suspend',
+    () => professionals.suspendProfessional('pr', {} as never),
+    'admin/professionals/pr/suspend',
   ],
   [
     'POST',
-    () => professionals.reactivateProfessional(3, {} as never),
-    'admin/professionals/3/reactivate',
+    () => professionals.reactivateProfessional('pr', {} as never),
+    'admin/professionals/pr/reactivate',
   ],
   ['POST', () => promotions.createPromotion({} as never), 'admin/promotions'],
   ['PUT', () => promotions.updatePromotion('x', {}), 'admin/promotions/x'],
@@ -69,8 +72,8 @@ const CASES: Case[] = [
   ['GET', () => getRatings(), 'admin/ratings'],
   ['GET', () => roles.getRoles(), 'admin/roles'],
   ['POST', () => roles.createRole({} as never), 'admin/roles'],
-  ['PUT', () => roles.updateRole(2, {} as never), 'admin/roles/2'],
-  ['GET', () => roles.getRoleById(2), 'admin/roles/2'],
+  ['PUT', () => roles.updateRole('ro', {} as never), 'admin/roles/ro'],
+  ['GET', () => roles.getRoleByReferenceId('ro'), 'admin/roles/ro'],
   [
     'GET',
     () => users.getUsers({ page: 1, pageSize: 10 }),

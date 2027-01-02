@@ -3,7 +3,7 @@
  * Casos: CP-WEB-ONB-008 (ver test/qa/casos/CP-ONB.md)
  * Tipo: unitaria (componente + MSW)   Prioridad: P1
  * Precondiciones: MSW; sin backend real.
- * Trazabilidad: contrato `POST /professionals/:id/verify` (notes obligatorio al rechazar) y `/suspend` (reason obligatorio).
+ * Trazabilidad: contrato `POST /admin/professionals/:referenceId/verify` (notes obligatorio al rechazar) y `/suspend` (reason obligatorio).
  */
 import { QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, waitFor } from '@/test/render';
@@ -18,7 +18,7 @@ import { VerifyProfessionalDialog } from './verify-professional-dialog';
 function renderDialog() {
   const queryClient = createTestQueryClient();
   const professional = buildProfessional({
-    id: 7,
+    referenceId: 'p9a2b3c4-d5e6-7890-abcd-ef1234567890',
     verificationStatus: 'UNVERIFIED',
   });
   render(
@@ -35,10 +35,10 @@ describe('VerifyProfessionalDialog', () => {
     const onRequest = vi.fn();
     server.use(
       http.post(
-        '/api/backend/admin/professionals/:id/verify',
+        '/api/backend/admin/professionals/:referenceId/verify',
         async ({ request, params }) => {
           const body = await request.json();
-          onRequest(params.id, body);
+          onRequest(params.referenceId, body);
           return HttpResponse.json(
             buildProfessional({ verificationStatus: 'VERIFIED' }),
           );
@@ -57,10 +57,13 @@ describe('VerifyProfessionalDialog', () => {
 
     // Assert
     await waitFor(() => {
-      expect(onRequest).toHaveBeenCalledWith('7', {
-        isVerified: true,
-        notes: 'Documentación validada',
-      });
+      expect(onRequest).toHaveBeenCalledWith(
+        'p9a2b3c4-d5e6-7890-abcd-ef1234567890',
+        {
+          isVerified: true,
+          notes: 'Documentación validada',
+        },
+      );
     });
   }, 15000);
 
@@ -70,10 +73,10 @@ describe('VerifyProfessionalDialog', () => {
     const onRequest = vi.fn();
     server.use(
       http.post(
-        '/api/backend/admin/professionals/:id/verify',
+        '/api/backend/admin/professionals/:referenceId/verify',
         async ({ request, params }) => {
           const body = await request.json();
-          onRequest(params.id, body);
+          onRequest(params.referenceId, body);
           return HttpResponse.json(
             buildProfessional({ verificationStatus: 'REJECTED' }),
           );
@@ -97,10 +100,13 @@ describe('VerifyProfessionalDialog', () => {
 
     // Assert
     await waitFor(() => {
-      expect(onRequest).toHaveBeenCalledWith('7', {
-        isVerified: false,
-        notes: 'Documentación ilegible',
-      });
+      expect(onRequest).toHaveBeenCalledWith(
+        'p9a2b3c4-d5e6-7890-abcd-ef1234567890',
+        {
+          isVerified: false,
+          notes: 'Documentación ilegible',
+        },
+      );
     });
   }, 15000);
 
@@ -110,7 +116,7 @@ describe('VerifyProfessionalDialog', () => {
     const onRequest = vi.fn();
     server.use(
       http.post(
-        '/api/backend/admin/professionals/:id/verify',
+        '/api/backend/admin/professionals/:referenceId/verify',
         async ({ request }) => {
           onRequest(await request.json());
           return HttpResponse.json(
@@ -136,10 +142,13 @@ describe('VerifyProfessionalDialog', () => {
     const user = userEvent.setup();
     const onRequest = vi.fn();
     server.use(
-      http.post('/api/backend/admin/professionals/:id/verify', async () => {
-        onRequest();
-        return HttpResponse.json(buildProfessional({ status: 'REJECTED' }));
-      }),
+      http.post(
+        '/api/backend/admin/professionals/:referenceId/verify',
+        async () => {
+          onRequest();
+          return HttpResponse.json(buildProfessional({ status: 'REJECTED' }));
+        },
+      ),
     );
     renderDialog();
 

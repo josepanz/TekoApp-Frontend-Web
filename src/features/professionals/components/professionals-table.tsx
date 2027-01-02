@@ -34,7 +34,7 @@ export function ProfessionalsTable() {
 
   function getSelectedItems() {
     if (!data) return [];
-    return data.data.filter((item) => selectedIds.includes(String(item.id)));
+    return data.data.filter((item) => selectedIds.includes(item.referenceId));
   }
 
   // El export pega contra `PROFESSIONALS.VERIFY`/`ADMIN.ALL` en el backend (mismo permiso que
@@ -106,7 +106,7 @@ export function ProfessionalsTable() {
           selection={{
             selectedIds,
             onSelectionChange: setSelectedIds,
-            getRowId: (row) => String(row.id),
+            getRowId: (row) => row.referenceId,
           }}
         />
       </>

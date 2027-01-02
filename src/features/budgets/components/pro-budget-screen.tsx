@@ -90,7 +90,7 @@ export function ProBudgetScreen({
         <BudgetBuilder
           serviceId={serviceId}
           requestId={requestId}
-          categoryId={professional?.categoryId}
+          categoryReferenceId={professional?.category.referenceId}
         />
       ) : (
         <OfferStep serviceId={serviceId} />

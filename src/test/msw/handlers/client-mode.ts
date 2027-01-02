@@ -3,7 +3,7 @@ import { buildService } from './services';
 import { fakeMyProfessionalProfile } from './professional-mode';
 
 export const fakeActiveCategories = [
-  { id: 3, name: 'Plomería', slug: 'plomeria' },
+  { referenceId: 'cat-ref-003', name: 'Plomería', slug: 'plomeria' },
 ];
 
 export const fakeServiceTypes = [{ id: 4, name: 'Instalación' }];
@@ -14,10 +14,8 @@ export const fakeClientServices = [
     referenceId: 'client-svc-completed',
     status: 'COMPLETED',
     professional: {
-      id: fakeMyProfessionalProfile.id,
       referenceId: fakeMyProfessionalProfile.referenceId,
       user: {
-        id: 1,
         referenceId: 'd4e5f6a7-b8c9-0123-def4-567890123456',
         email: 'juan@example.com',
         firstName: 'Juan',
@@ -30,10 +28,7 @@ export const fakeClientServices = [
 export const fakeProfessionalsList = {
   data: [
     {
-      id: 5,
       referenceId: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890',
-      userId: 1,
-      categoryId: 3,
       description: 'Plomero con 10 años de experiencia',
       hourlyRate: 50000,
       skills: ['plomería'],
@@ -48,12 +43,16 @@ export const fakeProfessionalsList = {
       totalRatings: 35,
       createdAt: '2026-01-01T00:00:00Z',
       user: {
-        id: 1,
+        referenceId: 'd4e5f6a7-b8c9-0123-def4-567890123456',
         email: 'juan@example.com',
         firstName: 'Juan',
         lastName: 'Pérez',
       },
-      category: { id: 3, name: 'Plomería', slug: 'plomeria' },
+      category: {
+        referenceId: 'cat-ref-003',
+        name: 'Plomería',
+        slug: 'plomeria',
+      },
     },
   ],
   pagination: { total: 1, page: 1, pageSize: 12, totalPages: 1 },

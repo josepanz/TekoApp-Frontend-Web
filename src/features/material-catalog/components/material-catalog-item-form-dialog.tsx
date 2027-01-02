@@ -47,7 +47,7 @@ function buildDefaultValues(
   item?: MaterialCatalogItem,
 ): MaterialCatalogItemFormValues {
   return {
-    categoryId: item?.categoryId ?? 0,
+    categoryReferenceId: item?.categoryReferenceId ?? '',
     countryId: item?.countryId ?? undefined,
     name: item?.name ?? '',
     unit: item?.unit ?? '',
@@ -61,7 +61,7 @@ function buildPayload(
   values: MaterialCatalogItemFormValues,
 ): CreateMaterialCatalogItemDto {
   return {
-    categoryId: values.categoryId,
+    categoryReferenceId: values.categoryReferenceId,
     countryId: values.countryId,
     name: values.name,
     unit: values.unit,
@@ -144,23 +144,29 @@ export function MaterialCatalogItemFormDialog({
 
           <div className="flex gap-4">
             <div className="flex flex-1 flex-col gap-2">
-              <Label htmlFor="categoryId">{t('category')}</Label>
+              <Label htmlFor="categoryReferenceId">{t('category')}</Label>
               <Controller
                 control={control}
-                name="categoryId"
+                name="categoryReferenceId"
                 render={({ field }) => (
                   <Select
-                    value={field.value ? String(field.value) : undefined}
-                    onValueChange={(value) => field.onChange(Number(value))}
+                    value={field.value || undefined}
+                    onValueChange={(value) => field.onChange(value ?? '')}
                   >
-                    <SelectTrigger id="categoryId">
-                      <SelectValue placeholder={t('categoryPlaceholder')} />
+                    <SelectTrigger id="categoryReferenceId">
+                      <SelectValue placeholder={t('categoryPlaceholder')}>
+                        {(value: string | null) =>
+                          categories?.find(
+                            (category) => category.referenceId === value,
+                          )?.name ?? t('categoryPlaceholder')
+                        }
+                      </SelectValue>
                     </SelectTrigger>
                     <SelectContent>
                       {categories?.map((category) => (
                         <SelectItem
-                          key={category.id}
-                          value={String(category.id)}
+                          key={category.referenceId}
+                          value={category.referenceId}
                         >
                           {category.name}
                         </SelectItem>
@@ -169,9 +175,9 @@ export function MaterialCatalogItemFormDialog({
                   </Select>
                 )}
               />
-              {errors.categoryId && (
+              {errors.categoryReferenceId && (
                 <p className="text-destructive text-sm">
-                  {errors.categoryId.message}
+                  {errors.categoryReferenceId.message}
                 </p>
               )}
             </div>

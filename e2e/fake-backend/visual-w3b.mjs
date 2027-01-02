@@ -5,29 +5,26 @@
 const BASE = '/tekoapp-backend/api/v1';
 
 const PRO_USER = {
-  id: 2,
   referenceId: 'user-0002',
   firstName: 'Carlos',
   lastName: 'Gómez',
   email: 'carlos.gomez@example.com',
 };
 const CLIENT = {
-  id: 1,
   referenceId: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890',
   firstName: 'Ana',
   lastName: 'González',
   email: 'ana.gonzalez@example.com',
 };
 const PRO = {
-  id: 1,
   referenceId: 'prof-visual-1',
   averageRating: 4.6,
   user: PRO_USER,
 };
 
 const serviceBase = {
-  userId: 1,
-  categoryId: 1,
+  userReferenceId: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890',
+  categoryReferenceId: 'cat-ref-001',
   serviceTypeId: 4,
   latitude: -25.2637,
   longitude: -57.5759,
@@ -40,7 +37,6 @@ const serviceBase = {
 const SERVICES = {
   'svc-visual-offer': {
     ...serviceBase,
-    id: 201,
     referenceId: 'svc-visual-offer',
     title: 'Reparar caño del baño',
     description: 'Pérdida de agua detrás del lavatorio',
@@ -48,12 +44,11 @@ const SERVICES = {
   },
   'svc-visual-done': {
     ...serviceBase,
-    id: 202,
     referenceId: 'svc-visual-done',
     title: 'Cambiar cañerías de la cocina',
     description: 'Reemplazo de cañería de agua fría y caliente',
     status: 'COMPLETED',
-    professionalId: 1,
+    professionalReferenceId: 'prof-visual-1',
     professional: PRO,
     finalAmount: 270000,
     totalAmount: 270000,
@@ -186,10 +181,9 @@ const METHODS = [
 ];
 
 const PAID_PAYMENT = {
-  id: 301,
   referenceId: 'payment-visual-paid',
-  userId: 1,
-  professionalId: 1,
+  userReferenceId: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890',
+  professionalReferenceId: 'prof-visual-1',
   serviceId: 'svc-visual-done',
   amount: 270000,
   tip: null,
@@ -297,7 +291,7 @@ export async function handleVisualW3b(req, res, url, readBody, sendJson) {
           {
             referenceId: 'req-visual-1',
             serviceId: 'svc-visual-offer',
-            professionalId: 1,
+            professionalReferenceId: 'prof-visual-1',
             status: 'PENDING',
             proposedPrice: 150000,
             message: 'Puedo ir mañana a primera hora',

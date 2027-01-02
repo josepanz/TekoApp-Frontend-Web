@@ -54,39 +54,42 @@ export function getProfessionalByReference(
 }
 
 export function verifyProfessional(
-  id: number,
+  referenceId: string,
   dto: VerifyProfessionalRequest,
 ): Promise<Professional> {
-  return apiFetch<Professional>(`admin/professionals/${id}/verify`, {
+  return apiFetch<Professional>(`admin/professionals/${referenceId}/verify`, {
     method: 'POST',
     body: JSON.stringify(dto),
   });
 }
 
 export function suspendProfessional(
-  id: number,
+  referenceId: string,
   dto: SuspendProfessionalRequest,
 ): Promise<Professional> {
-  return apiFetch<Professional>(`admin/professionals/${id}/suspend`, {
+  return apiFetch<Professional>(`admin/professionals/${referenceId}/suspend`, {
     method: 'POST',
     body: JSON.stringify(dto),
   });
 }
 
-// POST /professionals/{id}/reactivate: SUSPENDED -> APPROVED (isAvailable/isOnline en false). `reason` obligatorio.
+// POST /admin/professionals/{referenceId}/reactivate: SUSPENDED -> APPROVED (isAvailable/isOnline en false). `reason` obligatorio.
 export function reactivateProfessional(
-  id: number,
+  referenceId: string,
   dto: ReactivateProfessionalRequest,
 ): Promise<Professional> {
-  return apiFetch<Professional>(`admin/professionals/${id}/reactivate`, {
-    method: 'POST',
-    body: JSON.stringify(dto),
-  });
+  return apiFetch<Professional>(
+    `admin/professionals/${referenceId}/reactivate`,
+    {
+      method: 'POST',
+      body: JSON.stringify(dto),
+    },
+  );
 }
 
-// GET /professionals/{id}/status-history: transiciones de estado, mas recientes primero (pageSize max 100).
+// GET /admin/professionals/{referenceId}/status-history: transiciones de estado, mas recientes primero (pageSize max 100).
 export function getProfessionalStatusHistory(
-  id: number,
+  referenceId: string,
   params: { page: number; pageSize: number },
 ): Promise<ProfessionalStatusHistoryResponse> {
   const query = new URLSearchParams({
@@ -94,7 +97,7 @@ export function getProfessionalStatusHistory(
     pageSize: String(params.pageSize),
   });
   return apiFetch<ProfessionalStatusHistoryResponse>(
-    `admin/professionals/${id}/status-history?${query.toString()}`,
+    `admin/professionals/${referenceId}/status-history?${query.toString()}`,
   );
 }
 

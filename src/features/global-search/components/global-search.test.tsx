@@ -267,7 +267,9 @@ describe('GlobalSearch: acciones', () => {
     const dialog = await screen.findByRole('dialog', {
       name: 'Nueva categoría',
     });
-    expect(screen.queryByRole('combobox')).not.toBeInTheDocument();
+    // La paleta se cerró (su combobox de búsqueda ya no está); el diálogo tiene sus propios
+    // selectores (p. ej. la categoría padre), así que no alcanza con buscar cualquier combobox.
+    expect(input).not.toBeInTheDocument();
     await user.keyboard('{Escape}');
     await waitFor(() => expect(dialog).not.toBeInTheDocument());
   });

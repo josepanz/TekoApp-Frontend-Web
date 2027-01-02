@@ -55,12 +55,13 @@ test.describe('W3b-1 Builder de presupuesto', () => {
     const title = `E2E W3B1 ${RUN} builder`;
     const svc = await createServiceApi(cliente, title);
     const catalogName = `Cemento ${RUN}`;
-    const cats = (await json<{ id: number; slug: string }[]>(
+    const cats = (await json<{ referenceId: string; slug: string }[]>(
       await cliente.get(be('categories')),
     ))!;
     const created = await admin.post(be('admin/material-catalog'), {
       data: {
-        categoryId: cats.find((c) => c.slug === 'plomeria')!.id,
+        categoryReferenceId: cats.find((c) => c.slug === 'plomeria')!
+          .referenceId,
         name: catalogName,
         unit: 'bolsa',
         qualityTier: 'STANDARD',

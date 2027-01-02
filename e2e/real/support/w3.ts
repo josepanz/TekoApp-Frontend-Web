@@ -105,7 +105,7 @@ export async function createServiceApi(
   title: string,
   extra: Record<string, unknown> = {},
 ): Promise<Svc> {
-  const cats = (await json<{ id: number; slug: string }[]>(
+  const cats = (await json<{ referenceId: string; slug: string }[]>(
     await client.get(be('categories')),
   ))!;
   const types = (await json<{ id: number }[]>(
@@ -115,7 +115,7 @@ export async function createServiceApi(
     data: {
       title,
       description: 'Servicio de prueba W3 (e2e)',
-      categoryId: cats.find((x) => x.slug === 'plomeria')!.id,
+      categoryReferenceId: cats.find((x) => x.slug === 'plomeria')!.referenceId,
       serviceTypeId: types[0].id,
       address: 'Av. España 1234, Asunción',
       latitude: -25.2637,

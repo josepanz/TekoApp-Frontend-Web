@@ -14,7 +14,7 @@ function renderDetailView(id: string) {
   const queryClient = createTestQueryClient();
   return render(
     <QueryClientProvider client={queryClient}>
-      <ServiceDetailView id={id} />
+      <ServiceDetailView referenceId={id} />
     </QueryClientProvider>,
   );
 }

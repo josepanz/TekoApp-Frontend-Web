@@ -56,7 +56,7 @@ export function VerifyProfessionalDialog({
   function onSubmit(values: VerifyProfessionalFormValues) {
     verifyMutation.mutate(
       {
-        id: professional.id,
+        referenceId: professional.referenceId,
         dto: {
           isVerified: values.isVerified,
           notes: values.notes?.trim() || undefined,

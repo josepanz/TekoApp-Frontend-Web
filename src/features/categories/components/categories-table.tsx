@@ -85,7 +85,7 @@ export function CategoriesTable() {
             checked={row.original.isVisible}
             disabled={toggleVisibilityMutation.isPending}
             onCheckedChange={() =>
-              toggleVisibilityMutation.mutate(row.original.id)
+              toggleVisibilityMutation.mutate(row.original.referenceId)
             }
             aria-label={
               row.original.isVisible
@@ -110,11 +110,11 @@ export function CategoriesTable() {
   async function handleBulkDelete() {
     if (!data) return;
     const selected = data.data.filter((category) =>
-      selectedIds.includes(String(category.id)),
+      selectedIds.includes(category.referenceId),
     );
     setIsBulkDeleting(true);
     const { succeeded, failed } = await runBulkAction(selected, (category) =>
-      deleteCategory(category.id),
+      deleteCategory(category.referenceId),
     );
     setIsBulkDeleting(false);
     setBulkDeleteOpen(false);
@@ -168,7 +168,7 @@ export function CategoriesTable() {
       <DataTable
         columns={columns}
         data={data.data}
-        getRowHref={(category) => `/admin/categories/${category.id}`}
+        getRowHref={(category) => `/admin/categories/${category.referenceId}`}
         getRowMenuItems={(category) => [
           {
             label: tCommon('actions.edit'),
@@ -189,7 +189,7 @@ export function CategoriesTable() {
         selection={{
           selectedIds,
           onSelectionChange: setSelectedIds,
-          getRowId: (row) => String(row.id),
+          getRowId: (row) => row.referenceId,
         }}
       />
 
@@ -248,7 +248,7 @@ export function CategoriesTable() {
               disabled={deleteMutation.isPending}
               onClick={() => {
                 if (!deletingCategory) return;
-                deleteMutation.mutate(deletingCategory.id, {
+                deleteMutation.mutate(deletingCategory.referenceId, {
                   onSuccess: () => setDeletingCategory(null),
                 });
               }}

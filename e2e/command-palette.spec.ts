@@ -21,6 +21,9 @@ test.describe('Admin — Paleta de búsqueda', () => {
     await input.fill('categorias');
     await page.keyboard.press('Enter');
     await expect(page).toHaveURL('/admin/categories');
+    // La URL cambia antes de que termine la animación de cierre: si Ctrl+K llega con la paleta
+    // todavía abierta, no se vuelve a montar y conserva la búsqueda anterior (sin «Recientes»).
+    await expect(input).toBeHidden();
 
     await page.keyboard.press('Control+k');
     await expect(

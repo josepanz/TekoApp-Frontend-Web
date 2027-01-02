@@ -50,8 +50,13 @@ export function useUpdateMyProfessionalProfileMutation() {
 export function useUpdateMyAvailabilityMutation() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ id, dto }: { id: number; dto: UpdateAvailabilityRequest }) =>
-      updateMyAvailability(id, dto),
+    mutationFn: ({
+      referenceId,
+      dto,
+    }: {
+      referenceId: string;
+      dto: UpdateAvailabilityRequest;
+    }) => updateMyAvailability(referenceId, dto),
     onSuccess: () => {
       void queryClient.invalidateQueries({
         queryKey: MY_PROFESSIONAL_PROFILE_KEY,

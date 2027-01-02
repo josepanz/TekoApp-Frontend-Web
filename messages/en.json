@@ -372,7 +372,8 @@
       "description": "Description",
       "icon": "Icon",
       "color": "Color",
-      "parentId": "Parent category ID (optional)",
+      "parentId": "Parent category (optional)",
+      "parentNone": "No parent category",
       "maxBudgetOptionsPerRequest": "Max budget options per proposal",
       "visibleLabel": "Visible in the client search",
       "submitCreate": "Create category"
@@ -392,7 +393,7 @@
       "visibleLabel": "visible in search",
       "requiresVerificationLabel": "requires verification",
       "sortOrderLabel": "Order: {order}",
-      "parentCategoryLabel": "Parent category: #{id}",
+      "parentCategoryLabel": "View parent category",
       "statsLoadError": "Couldn't load the stats.",
       "statsTitle": "Stats",
       "professionalCount": "{count} professionals",
@@ -1435,7 +1436,6 @@
       "maxUsagePerUser": "Max {count} per user",
       "validity": "Valid from {from} until {until}",
       "allowedUserTypes": "Allowed user types",
-      "specificUsers": "Restricted to {count} specific users",
       "createdAt": "Created on {date}"
     }
   },

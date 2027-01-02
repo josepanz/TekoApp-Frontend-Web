@@ -46,7 +46,11 @@ const savedOption = {
 function renderBuilder() {
   return render(
     <QueryClientProvider client={createTestQueryClient()}>
-      <BudgetBuilder serviceId="svc-1" requestId="req-1" categoryId={1} />
+      <BudgetBuilder
+        serviceId="svc-1"
+        requestId="req-1"
+        categoryReferenceId="cat-ref-001"
+      />
     </QueryClientProvider>,
   );
 }
@@ -94,7 +98,7 @@ describe('BudgetBuilder', () => {
           data: [
             {
               referenceId: 'cat-1',
-              categoryId: 1,
+              categoryReferenceId: 'cat-ref-001',
               name: 'Cemento 50kg',
               unit: 'bolsa',
               qualityTier: 'STANDARD',

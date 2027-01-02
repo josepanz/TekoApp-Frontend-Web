@@ -21,7 +21,7 @@ import type { MaterialCatalogItem } from '@/features/material-catalog/api';
 import { formatCurrency } from '@/lib/formatters';
 
 interface CatalogPickerDialogProps {
-  categoryId?: number;
+  categoryReferenceId?: string;
   onPick: (item: MaterialCatalogItem) => void;
 }
 
@@ -29,7 +29,7 @@ interface CatalogPickerDialogProps {
 // descripción y precio de un renglón MATERIAL. El profesional puede editar el precio después: el
 // `defaultPrice` es una referencia, no un tope.
 export function CatalogPickerDialog({
-  categoryId,
+  categoryReferenceId,
   onPick,
 }: CatalogPickerDialogProps) {
   const t = useTranslations('budgets.catalog');
@@ -38,7 +38,7 @@ export function CatalogPickerDialog({
   const { data, isPending, isError, refetch } = useMaterialCatalogQuery({
     page: 1,
     pageSize: 100,
-    categoryId,
+    categoryReferenceId,
   });
 
   const items = (data?.data ?? []).filter(

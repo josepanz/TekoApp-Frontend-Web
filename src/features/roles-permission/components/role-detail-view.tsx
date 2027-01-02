@@ -30,11 +30,11 @@ function groupPermissionsByDomain(
   return Array.from(groups.entries());
 }
 
-export function RoleDetailView({ id }: { id: number }) {
+export function RoleDetailView({ referenceId }: { referenceId: string }) {
   const t = useTranslations('rolesPermission');
   const tCommon = useTranslations('common');
   const locale = useAppLocale();
-  const { data: role, isPending, isError } = useRoleDetailQuery(id);
+  const { data: role, isPending, isError } = useRoleDetailQuery(referenceId);
 
   if (isPending) {
     return <Skeleton className="h-96 max-w-2xl" />;
@@ -103,7 +103,7 @@ export function RoleDetailView({ id }: { id: number }) {
                     </span>
                     <div className="flex flex-wrap gap-2">
                       {permissions.map((permission) => (
-                        <Badge key={permission.id} variant="secondary">
+                        <Badge key={permission.name} variant="secondary">
                           {permission.displayName || permission.name}
                         </Badge>
                       ))}

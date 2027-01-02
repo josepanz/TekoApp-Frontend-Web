@@ -15,7 +15,7 @@ export function ProfessionalRatingStatsCard() {
     data: stats,
     isPending,
     isError,
-  } = useMyProfessionalRatingStatsQuery(professional?.id);
+  } = useMyProfessionalRatingStatsQuery(professional?.referenceId);
 
   if (isPending) {
     return <Skeleton className="h-48" />;
