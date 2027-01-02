@@ -41,7 +41,7 @@ export function RolesTable() {
     {
       id: 'actions',
       header: t('table.actions'),
-      // No existe DELETE /roles/{id} en types.generated.ts -- solo se ofrece "Editar".
+      // No existe DELETE /admin/roles/{referenceId} en types.generated.ts -- solo se ofrece "Editar".
       cell: ({ row }) => (
         <div className="flex gap-2">
           <RoleFormDialog
@@ -74,7 +74,7 @@ export function RolesTable() {
     <DataTable
       columns={columns}
       data={data.roles}
-      getRowHref={(role) => `/admin/roles-permission/${role.id}`}
+      getRowHref={(role) => `/admin/roles-permission/${role.referenceId}`}
       emptyMessage={t('table.empty')}
     />
   );

@@ -21,7 +21,7 @@ export function PendingServicesTable() {
   const [page, setPage] = useState(1);
   const { data: professional } = useMyProfessionalProfileQuery();
   const { data, error, isPending, isError } = usePendingServicesQuery({
-    categoryId: professional?.categoryId,
+    categoryReferenceId: professional?.category.referenceId,
     page,
     pageSize: PAGE_SIZE,
   });

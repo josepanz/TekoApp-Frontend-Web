@@ -14,7 +14,7 @@ export type UpdateMaterialCatalogItemDto =
 export interface GetMaterialCatalogParams {
   page: number;
   pageSize: number;
-  categoryId?: number;
+  categoryReferenceId?: string;
   countryId?: number;
   qualityTier?: MaterialQualityTier;
 }
@@ -26,7 +26,7 @@ export interface GetMaterialCatalogParams {
 export function getMaterialCatalog({
   page,
   pageSize,
-  categoryId,
+  categoryReferenceId,
   countryId,
   qualityTier,
 }: GetMaterialCatalogParams): Promise<MaterialCatalogListResponse> {
@@ -34,7 +34,8 @@ export function getMaterialCatalog({
     page: String(page),
     pageSize: String(pageSize),
   });
-  if (categoryId !== undefined) query.set('categoryId', String(categoryId));
+  if (categoryReferenceId)
+    query.set('categoryReferenceId', categoryReferenceId);
   if (countryId !== undefined) query.set('countryId', String(countryId));
   if (qualityTier) query.set('qualityTier', qualityTier);
   return apiFetch<MaterialCatalogListResponse>(

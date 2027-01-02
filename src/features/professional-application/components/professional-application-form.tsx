@@ -93,7 +93,7 @@ export function ProfessionalApplicationForm() {
   function onSubmit(values: ProfessionalApplicationFormValues) {
     applyMutation.mutate(
       {
-        categoryId: values.categoryId,
+        categoryReferenceId: values.categoryReferenceId,
         description: values.description,
         hourlyRate: values.hourlyRate,
         fixedRate: values.fixedRate,
@@ -122,20 +122,23 @@ export function ProfessionalApplicationForm() {
         </CardHeader>
         <CardContent className="flex flex-col gap-4">
           <div className="flex flex-col gap-2">
-            <Label htmlFor="categoryId">{t('category')}</Label>
+            <Label htmlFor="categoryReferenceId">{t('category')}</Label>
             <Controller
               control={control}
-              name="categoryId"
+              name="categoryReferenceId"
               render={({ field }) => (
                 <Select
-                  value={field.value ? String(field.value) : undefined}
-                  onValueChange={(value) => field.onChange(Number(value))}
+                  value={field.value || undefined}
+                  onValueChange={(value) => field.onChange(value ?? '')}
                 >
-                  <SelectTrigger id="categoryId" aria-label={t('category')}>
+                  <SelectTrigger
+                    id="categoryReferenceId"
+                    aria-label={t('category')}
+                  >
                     <SelectValue placeholder={t('categoryPlaceholder')}>
                       {(value: string | null) => {
                         const selected = categories?.find(
-                          (category) => String(category.id) === value,
+                          (category) => category.referenceId === value,
                         );
                         return selected ? (
                           <CategoryLabel
@@ -151,7 +154,10 @@ export function ProfessionalApplicationForm() {
                   </SelectTrigger>
                   <SelectContent>
                     {categories?.map((category) => (
-                      <SelectItem key={category.id} value={String(category.id)}>
+                      <SelectItem
+                        key={category.referenceId}
+                        value={category.referenceId}
+                      >
                         <CategoryLabel
                           name={category.name}
                           icon={category.icon}
@@ -163,9 +169,9 @@ export function ProfessionalApplicationForm() {
                 </Select>
               )}
             />
-            {errors.categoryId && (
+            {errors.categoryReferenceId && (
               <p className="text-destructive text-sm">
-                {errors.categoryId.message}
+                {errors.categoryReferenceId.message}
               </p>
             )}
           </div>

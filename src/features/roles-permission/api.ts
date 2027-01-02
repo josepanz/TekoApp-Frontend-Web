@@ -20,8 +20,8 @@ export function getRoles(): Promise<RoleListResponse> {
 // CreateRoleRequestDTO / UpdateRoleRequestDTO (confirmados en types.generated.ts) SOLO aceptan
 // name/description (+ isActive en el update) -- el backend todavía NO expone un campo
 // `permissions` para asociar permisos a un rol en esta capa de DTOs. La única asignación de
-// permisos que existe hoy en el Swagger es a nivel de usuario (POST /users/{userId}/roles y
-// /users/{userId}/permissions), explícitamente fuera de alcance de esta pasada (ver consigna del
+// permisos que existe hoy en el Swagger es a nivel de usuario (POST /admin/users/{userReferenceId}/roles y
+// /admin/users/{userReferenceId}/permissions), explícitamente fuera de alcance de esta pasada (ver consigna del
 // dominio). El formulario arma igual el selector de permisos (PermissionsPicker) para cuando el
 // backend lo soporte, pero el payload real que viaja acá nunca incluye `permissions`.
 export function createRole(dto: CreateRoleRequest): Promise<Role> {
@@ -31,18 +31,23 @@ export function createRole(dto: CreateRoleRequest): Promise<Role> {
   });
 }
 
-export function updateRole(id: number, dto: UpdateRoleRequest): Promise<Role> {
-  return apiFetch<Role>(`admin/roles/${id}`, {
+export function updateRole(
+  referenceId: string,
+  dto: UpdateRoleRequest,
+): Promise<Role> {
+  return apiFetch<Role>(`admin/roles/${referenceId}`, {
     method: 'PUT',
     body: JSON.stringify(dto),
   });
 }
 
-// GET /roles/{id} devuelve el rol junto con sus permisos asignados (RoleWithPermissionsResponseDTO)
+// GET /admin/roles/{referenceId} devuelve el rol junto con sus permisos asignados (RoleWithPermissionsResponseDTO)
 // -- distinto del RoleResponseDTO plano que usa el listado.
-export function getRoleById(id: number): Promise<RoleWithPermissions> {
-  return apiFetch<RoleWithPermissions>(`admin/roles/${id}`);
+export function getRoleByReferenceId(
+  referenceId: string,
+): Promise<RoleWithPermissions> {
+  return apiFetch<RoleWithPermissions>(`admin/roles/${referenceId}`);
 }
 
-// No existe DELETE /roles/{id} en types.generated.ts (la ruta "/roles/{id}" solo declara
+// No existe DELETE /admin/roles/{referenceId} en types.generated.ts (esa ruta solo declara
 // get/put) -- no se implementa deleteRole ni un botón de eliminar en la tabla.

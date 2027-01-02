@@ -282,7 +282,7 @@ function RecentServices() {
         {rows.map((service) => (
           <li key={service.referenceId}>
             <Link
-              href={`/admin/services/${service.id}`}
+              href={`/admin/services/${service.referenceId}`}
               className="hover:bg-muted flex items-center justify-between gap-3 rounded-md px-1 py-2"
             >
               <span className="flex min-w-0 flex-col">

@@ -22,7 +22,7 @@ export function AvailabilityToggle({
         disabled={mutation.isPending}
         onCheckedChange={(checked) =>
           mutation.mutate({
-            id: professional.id,
+            referenceId: professional.referenceId,
             dto: { isAvailable: checked },
           })
         }

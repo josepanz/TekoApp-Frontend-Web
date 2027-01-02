@@ -167,23 +167,23 @@ export function RequestServiceForm() {
 
           <div className="flex gap-4">
             <div className="flex flex-1 flex-col gap-2">
-              <Label htmlFor="categoryId">{t('form.category')}</Label>
+              <Label htmlFor="categoryReferenceId">{t('form.category')}</Label>
               <Controller
                 control={control}
-                name="categoryId"
+                name="categoryReferenceId"
                 render={({ field }) => (
                   <Select
-                    value={field.value ? String(field.value) : undefined}
-                    onValueChange={(value) => field.onChange(Number(value))}
+                    value={field.value || undefined}
+                    onValueChange={(value) => field.onChange(value ?? '')}
                   >
                     <SelectTrigger
-                      id="categoryId"
+                      id="categoryReferenceId"
                       aria-label={t('form.category')}
                     >
                       <SelectValue placeholder={t('form.categoryPlaceholder')}>
                         {(value: string | null) => {
                           const selected = categories?.find(
-                            (category) => String(category.id) === value,
+                            (category) => category.referenceId === value,
                           );
                           return selected ? (
                             <CategoryLabel
@@ -200,8 +200,8 @@ export function RequestServiceForm() {
                     <SelectContent>
                       {categories?.map((category) => (
                         <SelectItem
-                          key={category.id}
-                          value={String(category.id)}
+                          key={category.referenceId}
+                          value={category.referenceId}
                         >
                           <CategoryLabel
                             name={category.name}
@@ -214,9 +214,9 @@ export function RequestServiceForm() {
                   </Select>
                 )}
               />
-              {errors.categoryId && (
+              {errors.categoryReferenceId && (
                 <p className="text-destructive text-sm">
-                  {errors.categoryId.message}
+                  {errors.categoryReferenceId.message}
                 </p>
               )}
             </div>

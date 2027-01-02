@@ -61,7 +61,7 @@ export function LocationsMap({ professionals, center }: LocationsMapProps) {
           >
             {markers.map(({ professional, position }) => (
               <Marker
-                key={professional.id}
+                key={professional.referenceId}
                 position={position}
                 title={
                   professional.distanceKm !== undefined

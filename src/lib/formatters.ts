@@ -132,3 +132,9 @@ export function formatRelativeTime(
     ? formatter.format(Math.trunc(seconds / unit[1]), unit[0])
     : formatter.format(0, 'second');
 }
+
+// La API expone solo referenceId (UUID) de las entidades. Cuando no hay un nombre que mostrar se
+// usa la referencia abreviada (8 caracteres, `#a1b2c3d4`); sin referencia, un guion.
+export function formatShortReference(referenceId?: string | null): string {
+  return referenceId ? `#${referenceId.slice(0, 8)}` : '—';
+}

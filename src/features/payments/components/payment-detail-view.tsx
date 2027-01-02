@@ -8,7 +8,11 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
-import { formatCurrency, formatDate } from '@/lib/formatters';
+import {
+  formatCurrency,
+  formatDate,
+  formatShortReference,
+} from '@/lib/formatters';
 import { cn } from '@/lib/utils';
 import { useAppLocale } from '@/i18n/use-app-locale';
 import { useSessionScopeQuery } from '@/core/auth/hooks';
@@ -120,7 +124,7 @@ function PartyLink({
   label: string;
   name?: string;
   href?: string;
-  fallbackId: number;
+  fallbackId: string | null;
 }) {
   return (
     <span>
@@ -133,7 +137,7 @@ function PartyLink({
           {name}
         </Link>
       ) : (
-        `#${fallbackId}`
+        formatShortReference(fallbackId)
       )}
     </span>
   );
@@ -262,7 +266,7 @@ function PaymentDetailViewContent({ id }: { id: string }) {
                 href={
                   customer ? `/admin/users/${customer.referenceId}` : undefined
                 }
-                fallbackId={payment.userId}
+                fallbackId={payment.userReferenceId}
               />
               <PartyLink
                 label={t('detail.professionalLabel')}
@@ -276,7 +280,7 @@ function PaymentDetailViewContent({ id }: { id: string }) {
                     ? `/admin/professionals/${professional.referenceId}`
                     : undefined
                 }
-                fallbackId={payment.professionalId}
+                fallbackId={payment.professionalReferenceId}
               />
             </p>
           </div>

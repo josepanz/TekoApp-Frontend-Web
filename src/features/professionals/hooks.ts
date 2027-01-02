@@ -38,13 +38,14 @@ export function useProfessionalDetailQuery(referenceId: string) {
 }
 
 export function useProfessionalStatusHistoryQuery(
-  id: number,
+  referenceId: string,
   page: number,
   pageSize: number,
 ) {
   return useQuery({
-    queryKey: ['professionals', 'status-history', id, page, pageSize],
-    queryFn: () => getProfessionalStatusHistory(id, { page, pageSize }),
+    queryKey: ['professionals', 'status-history', referenceId, page, pageSize],
+    queryFn: () =>
+      getProfessionalStatusHistory(referenceId, { page, pageSize }),
     placeholderData: keepPreviousData,
   });
 }
@@ -72,8 +73,13 @@ export function useVerifyProfessionalMutation() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: ({ id, dto }: { id: number; dto: VerifyProfessionalRequest }) =>
-      verifyProfessional(id, dto),
+    mutationFn: ({
+      referenceId,
+      dto,
+    }: {
+      referenceId: string;
+      dto: VerifyProfessionalRequest;
+    }) => verifyProfessional(referenceId, dto),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ['professionals'] });
       toast.success('Profesional verificado correctamente.');
@@ -96,12 +102,12 @@ export function useSuspendProfessionalMutation() {
 
   return useMutation({
     mutationFn: ({
-      id,
+      referenceId,
       dto,
     }: {
-      id: number;
+      referenceId: string;
       dto: SuspendProfessionalRequest;
-    }) => suspendProfessional(id, dto),
+    }) => suspendProfessional(referenceId, dto),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ['professionals'] });
       toast.success('Profesional suspendido correctamente.');
@@ -124,12 +130,12 @@ export function useReactivateProfessionalMutation() {
 
   return useMutation({
     mutationFn: ({
-      id,
+      referenceId,
       dto,
     }: {
-      id: number;
+      referenceId: string;
       dto: ReactivateProfessionalRequest;
-    }) => reactivateProfessional(id, dto),
+    }) => reactivateProfessional(referenceId, dto),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ['professionals'] });
       toast.success('Profesional reactivado correctamente.');

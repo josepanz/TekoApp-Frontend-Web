@@ -126,7 +126,7 @@ export function toOptionInput(option: BudgetFormValues['options'][number]) {
 interface BudgetBuilderProps {
   serviceId: string;
   requestId: string;
-  categoryId?: number;
+  categoryReferenceId?: string;
   maxOptions?: number;
 }
 
@@ -136,7 +136,7 @@ interface BudgetBuilderProps {
 export function BudgetBuilder({
   serviceId,
   requestId,
-  categoryId,
+  categoryReferenceId,
   maxOptions = DEFAULT_MAX_OPTIONS,
 }: BudgetBuilderProps) {
   const t = useTranslations('budgets.builder');
@@ -166,7 +166,7 @@ export function BudgetBuilder({
       requestId={requestId}
       initial={toFormValues(data)}
       hasSaved={data.length > 0}
-      categoryId={categoryId}
+      categoryReferenceId={categoryReferenceId}
       maxOptions={maxOptions}
     />
   );
@@ -177,14 +177,14 @@ function BudgetForm({
   requestId,
   initial,
   hasSaved,
-  categoryId,
+  categoryReferenceId,
   maxOptions,
 }: {
   serviceId: string;
   requestId: string;
   initial: BudgetFormValues;
   hasSaved: boolean;
-  categoryId?: number;
+  categoryReferenceId?: string;
   maxOptions: number;
 }) {
   const t = useTranslations('budgets.builder');
@@ -225,7 +225,7 @@ function BudgetForm({
             control={control}
             register={register}
             errors={errors}
-            categoryId={categoryId}
+            categoryReferenceId={categoryReferenceId}
             canRemove={fields.length > 1}
             onRemove={() => remove(index)}
           />
@@ -265,7 +265,7 @@ export function OptionCard({
   control,
   register,
   errors,
-  categoryId,
+  categoryReferenceId,
   canRemove,
   onRemove,
   title,
@@ -274,7 +274,7 @@ export function OptionCard({
   control: Control<BudgetFormValues>;
   register: UseFormRegister<BudgetFormValues>;
   errors: FieldErrors<BudgetFormValues>;
-  categoryId?: number;
+  categoryReferenceId?: string;
   canRemove: boolean;
   onRemove: () => void;
   title?: string;
@@ -565,7 +565,7 @@ export function OptionCard({
               {t('addLine')}
             </Button>
             <CatalogPickerDialog
-              categoryId={categoryId}
+              categoryReferenceId={categoryReferenceId}
               onPick={addFromCatalog}
             />
           </div>

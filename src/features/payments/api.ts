@@ -20,8 +20,8 @@ export interface CreateTipDto {
 }
 
 export interface GetPaymentsParams {
-  userId?: number;
-  professionalId?: number;
+  userReferenceId?: string;
+  professionalReferenceId?: string;
   status?: PaymentStatus;
 }
 
@@ -31,11 +31,11 @@ export function getPayments(
   params: GetPaymentsParams = {},
 ): Promise<Payment[]> {
   const query = new URLSearchParams();
-  if (params.userId !== undefined) {
-    query.set('userId', String(params.userId));
+  if (params.userReferenceId) {
+    query.set('userReferenceId', params.userReferenceId);
   }
-  if (params.professionalId !== undefined) {
-    query.set('professionalId', String(params.professionalId));
+  if (params.professionalReferenceId) {
+    query.set('professionalReferenceId', params.professionalReferenceId);
   }
   if (params.status !== undefined) {
     query.set('status', params.status);

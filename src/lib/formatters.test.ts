@@ -5,6 +5,7 @@ import {
   formatDate,
   formatNumber,
   formatPercent,
+  formatShortReference,
 } from './formatters';
 
 describe('formatNumber', () => {
@@ -98,4 +99,21 @@ describe('formatRelativeTime', () => {
   it('respeta el idioma', () => {
     expect(formatRelativeTime(ago(7_200), 'en', now)).toBe('2 hours ago');
   });
+});
+
+describe('formatShortReference', () => {
+  it('abrevia el referenceId a sus primeros 8 caracteres con prefijo #', () => {
+    // Arrange & Act
+    const result = formatShortReference('f47ac10b-58cc-4372-a567-0e02b2c3d479');
+
+    // Assert
+    expect(result).toBe('#f47ac10b');
+  });
+
+  it.each([null, undefined, ''])(
+    'devuelve un guion cuando no hay referencia (%s)',
+    (value) => {
+      expect(formatShortReference(value)).toBe('—');
+    },
+  );
 });

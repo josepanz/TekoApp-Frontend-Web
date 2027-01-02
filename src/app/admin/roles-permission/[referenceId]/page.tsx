@@ -4,9 +4,9 @@ import { getTranslations } from 'next-intl/server';
 export default async function RoleDetailPage({
   params,
 }: {
-  params: Promise<{ id: string }>;
+  params: Promise<{ referenceId: string }>;
 }) {
-  const { id } = await params;
+  const { referenceId } = await params;
   const t = await getTranslations('pages.admin.roleDetail');
 
   return (
@@ -16,7 +16,7 @@ export default async function RoleDetailPage({
           {t('title')}
         </h1>
       </div>
-      <RoleDetailView id={Number(id)} />
+      <RoleDetailView referenceId={referenceId} />
     </div>
   );
 }

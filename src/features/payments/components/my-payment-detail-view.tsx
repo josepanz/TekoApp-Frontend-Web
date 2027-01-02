@@ -43,7 +43,7 @@ const TIPPABLE_STATUSES: PaymentStatus[] = ['PAID', 'COMPLETED'];
 
 // Vista de detalle del pago propio del cliente/profesional — a diferencia de
 // `PaymentDetailView` (admin, `/admin/payments/[id]`), acá no se muestran IDs internos
-// (`userId`/`professionalId`) ni el reembolso directo (exclusivo de staff: acá solo se solicita), y sí se ofrece
+// (`userReferenceId`/`professionalReferenceId`) ni el reembolso directo (exclusivo de staff: acá solo se solicita), y sí se ofrece
 // dejar propina cuando corresponde.
 export function MyPaymentDetailView({ id }: { id: string }) {
   const t = useTranslations('myPayments');

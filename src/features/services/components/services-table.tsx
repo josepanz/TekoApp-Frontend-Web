@@ -73,8 +73,15 @@ export function ServicesTable() {
   };
 
   function getProfessionalLabel(service: Service): string {
-    return service.professionalId
-      ? t('table.professionalRef', { id: String(service.professionalId) })
+    if (service.professional) {
+      const { firstName, lastName } = service.professional.user;
+      return `${firstName} ${lastName}`;
+    }
+    // Sin el resumen embebido solo queda el referenceId: se muestra abreviado (8 caracteres).
+    return service.professionalReferenceId
+      ? t('table.professionalRef', {
+          id: service.professionalReferenceId.slice(0, 8),
+        })
       : t('table.unassigned');
   }
 
@@ -164,7 +171,7 @@ export function ServicesTable() {
         isFiltered={status !== undefined}
         columns={columns}
         data={data?.data ?? []}
-        getRowHref={(service) => `/admin/services/${service.id}`}
+        getRowHref={(service) => `/admin/services/${service.referenceId}`}
         emptyMessage={t('table.empty')}
         pagination={
           data

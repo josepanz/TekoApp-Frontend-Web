@@ -673,7 +673,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/tekoapp-backend/api/v1/admin/roles/{id}": {
+    "/tekoapp-backend/api/v1/admin/roles/{referenceId}": {
         parameters: {
             query?: never;
             header?: never;
@@ -697,7 +697,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/tekoapp-backend/api/v1/admin/users/{userId}/roles": {
+    "/tekoapp-backend/api/v1/admin/users/{userReferenceId}/roles": {
         parameters: {
             query?: never;
             header?: never;
@@ -721,7 +721,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/tekoapp-backend/api/v1/admin/users/{userId}/permissions": {
+    "/tekoapp-backend/api/v1/admin/users/{userReferenceId}/permissions": {
         parameters: {
             query?: never;
             header?: never;
@@ -853,31 +853,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/tekoapp-backend/api/v1/admin/users/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Obtener usuario por ID interno
-         * @description Retorna un usuario específico por su ID numérico. Uso interno/backend.
-         */
-        get: operations["AdminUsersController_findOne"];
-        /**
-         * Actualizar un usuario por ID interno
-         * @description Actualiza los datos del usuario por su ID numérico. Uso interno/backend.
-         */
-        put: operations["AdminUsersController_update"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/tekoapp-backend/api/v1/admin/users/{id}/block": {
+    "/tekoapp-backend/api/v1/admin/users/reference/{referenceId}/block": {
         parameters: {
             query?: never;
             header?: never;
@@ -897,7 +873,7 @@ export interface paths {
         patch: operations["AdminUsersController_block"];
         trace?: never;
     };
-    "/tekoapp-backend/api/v1/admin/users/{id}/unblock": {
+    "/tekoapp-backend/api/v1/admin/users/reference/{referenceId}/unblock": {
         parameters: {
             query?: never;
             header?: never;
@@ -1038,25 +1014,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/tekoapp-backend/api/v1/professionals/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Obtener un profesional por ID */
-        get: operations["ProfessionalsController_getProfessionalById"];
-        /** Actualizar perfil de profesional */
-        put: operations["ProfessionalsController_updateProfessional"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/tekoapp-backend/api/v1/professionals/{id}/availability": {
+    "/tekoapp-backend/api/v1/professionals/{referenceId}/availability": {
         parameters: {
             query?: never;
             header?: never;
@@ -1073,7 +1031,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/tekoapp-backend/api/v1/professionals/{id}/location": {
+    "/tekoapp-backend/api/v1/professionals/{referenceId}/location": {
         parameters: {
             query?: never;
             header?: never;
@@ -1090,7 +1048,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/tekoapp-backend/api/v1/professionals/{id}/services": {
+    "/tekoapp-backend/api/v1/professionals/{referenceId}/services": {
         parameters: {
             query?: never;
             header?: never;
@@ -1107,7 +1065,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/tekoapp-backend/api/v1/professionals/{id}/reviews": {
+    "/tekoapp-backend/api/v1/professionals/{referenceId}/reviews": {
         parameters: {
             query?: never;
             header?: never;
@@ -1124,7 +1082,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/tekoapp-backend/api/v1/professionals/{id}/stats": {
+    "/tekoapp-backend/api/v1/professionals/{referenceId}/stats": {
         parameters: {
             query?: never;
             header?: never;
@@ -1161,7 +1119,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/tekoapp-backend/api/v1/admin/professionals/{id}/status-history": {
+    "/tekoapp-backend/api/v1/admin/professionals/{referenceId}/status-history": {
         parameters: {
             query?: never;
             header?: never;
@@ -1181,7 +1139,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/tekoapp-backend/api/v1/admin/professionals/{id}/verify": {
+    "/tekoapp-backend/api/v1/admin/professionals/{referenceId}/verify": {
         parameters: {
             query?: never;
             header?: never;
@@ -1201,7 +1159,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/tekoapp-backend/api/v1/admin/professionals/{id}/suspend": {
+    "/tekoapp-backend/api/v1/admin/professionals/{referenceId}/suspend": {
         parameters: {
             query?: never;
             header?: never;
@@ -1218,7 +1176,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/tekoapp-backend/api/v1/admin/professionals/{id}/reactivate": {
+    "/tekoapp-backend/api/v1/admin/professionals/{referenceId}/reactivate": {
         parameters: {
             query?: never;
             header?: never;
@@ -2401,7 +2359,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/tekoapp-backend/api/v1/ratings/user/{userId}": {
+    "/tekoapp-backend/api/v1/ratings/user/{userReferenceId}": {
         parameters: {
             query?: never;
             header?: never;
@@ -2418,7 +2376,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/tekoapp-backend/api/v1/ratings/user/{userId}/stats": {
+    "/tekoapp-backend/api/v1/ratings/user/{userReferenceId}/stats": {
         parameters: {
             query?: never;
             header?: never;
@@ -2455,7 +2413,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/tekoapp-backend/api/v1/ratings/professional/{professionalId}": {
+    "/tekoapp-backend/api/v1/ratings/professional/{professionalReferenceId}": {
         parameters: {
             query?: never;
             header?: never;
@@ -2472,7 +2430,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/tekoapp-backend/api/v1/ratings/professional/{professionalId}/client-ratings": {
+    "/tekoapp-backend/api/v1/ratings/professional/{professionalReferenceId}/client-ratings": {
         parameters: {
             query?: never;
             header?: never;
@@ -2489,7 +2447,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/tekoapp-backend/api/v1/ratings/professional/{professionalId}/average": {
+    "/tekoapp-backend/api/v1/ratings/professional/{professionalReferenceId}/average": {
         parameters: {
             query?: never;
             header?: never;
@@ -2616,7 +2574,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/tekoapp-backend/api/v1/categories/subcategories/{parentId}": {
+    "/tekoapp-backend/api/v1/categories/subcategories/{parentReferenceId}": {
         parameters: {
             query?: never;
             header?: never;
@@ -2656,7 +2614,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/tekoapp-backend/api/v1/categories/{id}": {
+    "/tekoapp-backend/api/v1/categories/{referenceId}": {
         parameters: {
             query?: never;
             header?: never;
@@ -2693,7 +2651,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/tekoapp-backend/api/v1/categories/{id}/stats": {
+    "/tekoapp-backend/api/v1/categories/{referenceId}/stats": {
         parameters: {
             query?: never;
             header?: never;
@@ -2750,7 +2708,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/tekoapp-backend/api/v1/admin/categories/{id}": {
+    "/tekoapp-backend/api/v1/admin/categories/{referenceId}": {
         parameters: {
             query?: never;
             header?: never;
@@ -2769,7 +2727,7 @@ export interface paths {
         patch: operations["AdminCategoriesController_update"];
         trace?: never;
     };
-    "/tekoapp-backend/api/v1/admin/categories/{id}/status": {
+    "/tekoapp-backend/api/v1/admin/categories/{referenceId}/status": {
         parameters: {
             query?: never;
             header?: never;
@@ -2786,7 +2744,7 @@ export interface paths {
         patch: operations["AdminCategoriesController_changeStatus"];
         trace?: never;
     };
-    "/tekoapp-backend/api/v1/admin/categories/{id}/toggle-visibility": {
+    "/tekoapp-backend/api/v1/admin/categories/{referenceId}/toggle-visibility": {
         parameters: {
             query?: never;
             header?: never;
@@ -2857,7 +2815,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/tekoapp-backend/api/v1/countries/{id}": {
+    "/tekoapp-backend/api/v1/countries/{iso2}": {
         parameters: {
             query?: never;
             header?: never;
@@ -2937,7 +2895,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/tekoapp-backend/api/v1/languages/{id}": {
+    "/tekoapp-backend/api/v1/languages/{code}": {
         parameters: {
             query?: never;
             header?: never;
@@ -4579,11 +4537,6 @@ export interface components {
         };
         RoleResponseDTO: {
             /**
-             * @description ID del rol
-             * @example 1
-             */
-            id: number;
-            /**
              * @description referenceId (UUID) público del rol
              * @example a1b2c3d4-e5f6-7890-abcd-ef1234567890
              */
@@ -4652,11 +4605,6 @@ export interface components {
         };
         PermissionSummaryDTO: {
             /**
-             * @description ID del permiso
-             * @example 1
-             */
-            id: number;
-            /**
              * @description Nombre del permiso
              * @example customers:read
              */
@@ -4679,10 +4627,10 @@ export interface components {
         };
         RoleWithPermissionsResponseDTO: {
             /**
-             * @description ID del rol
-             * @example 1
+             * @description referenceId del rol
+             * @example a1b2c3d4-e5f6-7890-abcd-ef1234567890
              */
-            id: number;
+            referenceId: string;
             /**
              * @description Nombre del rol
              * @example MerchantAdmin
@@ -4757,20 +4705,17 @@ export interface components {
         };
         RoleItemDTO: {
             /**
-             * @description ID del rol
-             * @example 1
+             * @description referenceId del rol
+             * @example a1b2c3d4-e5f6-7890-abcd-ef1234567890
              */
-            id: number;
+            referenceId: string;
         };
         AssignRolesToUserRequestDTO: {
             /**
              * @description Lista de roles a asignar al usuario. Se reemplazarán los roles actuales por estos.
              * @example [
              *       {
-             *         "id": 1
-             *       },
-             *       {
-             *         "id": 2
+             *         "referenceId": "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
              *       }
              *     ]
              */
@@ -4778,10 +4723,10 @@ export interface components {
         };
         AssignedRoleDTO: {
             /**
-             * @description ID del rol
-             * @example 1
+             * @description referenceId del rol
+             * @example a1b2c3d4-e5f6-7890-abcd-ef1234567890
              */
-            id: number;
+            referenceId: string;
             /**
              * @description Nombre del rol
              * @example MerchantAdmin
@@ -4810,10 +4755,10 @@ export interface components {
              */
             success: boolean;
             /**
-             * @description ID del usuario
-             * @example 10
+             * @description referenceId del usuario
+             * @example a1b2c3d4-e5f6-7890-abcd-ef1234567890
              */
-            userId: number;
+            userReferenceId: string;
             /**
              * @description Email del usuario
              * @example user@correo.com.py
@@ -4865,10 +4810,10 @@ export interface components {
         };
         RoleSummaryDTO: {
             /**
-             * @description ID del rol
-             * @example 1
+             * @description referenceId del rol
+             * @example a1b2c3d4-e5f6-7890-abcd-ef1234567890
              */
-            id: number;
+            referenceId: string;
             /**
              * @description Nombre del rol
              * @example MerchantAdmin
@@ -4892,10 +4837,10 @@ export interface components {
         };
         UserWithRolesResponseDTO: {
             /**
-             * @description ID del usuario
-             * @example 10
+             * @description referenceId del usuario
+             * @example a1b2c3d4-e5f6-7890-abcd-ef1234567890
              */
-            userId: number;
+            userReferenceId: string;
             /**
              * @description Email del usuario
              * @example user@correo.com.py
@@ -4968,26 +4913,19 @@ export interface components {
         };
         PermissionItemDTO: {
             /**
-             * @description ID del permiso
-             * @example 1
-             */
-            id: number;
-            /**
-             * @description Nombre del permiso (opcional, solo para claridad)
+             * @description Nombre único del permiso
              * @example reports:export
              */
-            name?: string;
+            name: string;
         };
         AssignPermissionsToUserRequestDTO: {
             /**
              * @description Lista de permisos directos a asignar al usuario
              * @example [
              *       {
-             *         "id": 5,
              *         "name": "reports:export"
              *       },
              *       {
-             *         "id": 6,
              *         "name": "analytics:read"
              *       }
              *     ]
@@ -4995,11 +4933,6 @@ export interface components {
             permissions: components["schemas"]["PermissionItemDTO"][];
         };
         AssignedPermissionDTO: {
-            /**
-             * @description ID del permiso
-             * @example 1
-             */
-            id: number;
             /**
              * @description Nombre del permiso
              * @example reports:export
@@ -5028,10 +4961,10 @@ export interface components {
              */
             success: boolean;
             /**
-             * @description ID del usuario
-             * @example 10
+             * @description referenceId del usuario
+             * @example a1b2c3d4-e5f6-7890-abcd-ef1234567890
              */
-            userId: number;
+            userReferenceId: string;
             /**
              * @description Email del usuario
              * @example user@correo.com.py
@@ -5130,8 +5063,6 @@ export interface components {
             message: string;
         };
         UserResponseDTO: {
-            /** @example 1 */
-            id: number;
             /** @example a1b2c3d4-e5f6-7890-abcd-ef1234567890 */
             referenceId: string;
             /** @example user@example.com */
@@ -5197,8 +5128,6 @@ export interface components {
             pagination: components["schemas"]["PaginationMetaDTO"];
         };
         EditContextUserResponseDTO: {
-            /** @example 1 */
-            id: number;
             /** @example aafda-213413-adfasdf */
             referenceId: string;
             /** @example John */
@@ -5224,8 +5153,8 @@ export interface components {
             changedReason?: string;
         };
         EditContextRoleDTO: {
-            /** @example 1 */
-            id: number;
+            /** @example a1b2c3d4-e5f6-7890-abcd-ef1234567890 */
+            referenceId: string;
             /** @example admin */
             name: string;
             /** @example Usuario estandar */
@@ -5276,12 +5205,12 @@ export interface components {
         UpdateEditContextRequestDTO: {
             user?: components["schemas"]["EditContextUserDTO"];
             /**
+             * @description referenceId de los roles a asignar (hoy se admite uno solo)
              * @example [
-             *       1,
-             *       2
+             *       "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
              *     ]
              */
-            roleIds?: number[];
+            roleReferenceIds?: string[];
             access?: components["schemas"]["EditContextAccessDTO"];
         };
         UpdateEditContextResponseDTO: {
@@ -5393,10 +5322,10 @@ export interface components {
         };
         CreateProfessionalRequestDTO: {
             /**
-             * @description ID de la categoría principal
-             * @example 1
+             * @description referenceId de la categoría
+             * @example 8b0f5c1e-2a3d-4f6b-9c7e-1d2a3b4c5d6e
              */
-            categoryId: number;
+            categoryReferenceId: string;
             /**
              * @description Descripción del perfil profesional
              * @example Electricista con 10 años de experiencia
@@ -5457,8 +5386,8 @@ export interface components {
             phoneNumber?: string | null;
         };
         CategorySummaryResponseDTO: {
-            /** @example 1 */
-            id: number;
+            /** @example 8b0f5c1e-2a3d-4f6b-9c7e-1d2a3b4c5d6e */
+            referenceId: string;
             /** @example Plomería */
             name: string;
             /** @example plomeria */
@@ -5469,12 +5398,8 @@ export interface components {
             color?: string;
         };
         ProfessionalDetailResponseDTO: {
-            /** @example 1 */
-            id: number;
             /** @example a1b2c3d4-e5f6-7890-abcd-ef1234567890 */
             referenceId: string;
-            /** @example 2 */
-            categoryId: number;
             /** @example Plomero con 10 años de experiencia */
             description: string;
             /** @example 50000 */
@@ -5581,10 +5506,10 @@ export interface components {
         };
         UpdateProfessionalRequestDTO: {
             /**
-             * @description ID de la categoría principal
-             * @example 1
+             * @description referenceId de la categoría
+             * @example 8b0f5c1e-2a3d-4f6b-9c7e-1d2a3b4c5d6e
              */
-            categoryId?: number;
+            categoryReferenceId?: string;
             /** @description Descripción del perfil profesional */
             description?: string;
             /**
@@ -5661,10 +5586,10 @@ export interface components {
             /** @example uuid-string */
             id: string;
             /**
-             * @description null cuando la reseña es anónima y quien consulta no es el autor
-             * @example 3
+             * @description referenceId del autor; null cuando la reseña es anónima y quien consulta no es el autor
+             * @example 8b0f5c1e-2a3d-4f6b-9c7e-1d2a3b4c5d6e
              */
-            userId: number | null;
+            userReferenceId: string | null;
             /** @example 4.5 */
             rating: number;
             /** @example Excelente trabajo, muy puntual */
@@ -5697,8 +5622,6 @@ export interface components {
             totalRatings: number;
         };
         AdminProfessionalListItemDTO: {
-            /** @example 10 */
-            id: number;
             /** Format: uuid */
             referenceId: string;
             /** Format: uuid */
@@ -5824,11 +5747,6 @@ export interface components {
              * @example 6481fc923fbc4a3a6c23e801
              */
             id: string;
-            /**
-             * @description ID del usuario destino
-             * @example 6481fc923fbc4a3a6c23e802
-             */
-            userId: string;
             /**
              * @description Título de la notificación
              * @example Pago Recibido
@@ -5998,8 +5916,11 @@ export interface components {
             title: string;
             /** @description Descripción detallada del servicio */
             description: string;
-            /** @description ID de la categoría del servicio (Int) */
-            categoryId: number;
+            /**
+             * @description referenceId de la categoría
+             * @example 8b0f5c1e-2a3d-4f6b-9c7e-1d2a3b4c5d6e
+             */
+            categoryReferenceId: string;
             /** @description ID del tipo de servicio (Int) */
             serviceTypeId: number;
             /** @description Horas estimadas (para servicios por hora) */
@@ -6024,8 +5945,6 @@ export interface components {
             scheduledAt?: string;
         };
         ServiceUserSummaryResponseDTO: {
-            /** @example 1 */
-            id: number;
             /** @example a1b2c3d4-e5f6-7890-abcd-ef1234567890 */
             referenceId: string;
             /**
@@ -6044,15 +5963,16 @@ export interface components {
             phoneNumber?: string;
         };
         ServiceProfessionalSummaryResponseDTO: {
-            /** @example 2 */
-            id: number;
             /** @example b2c3d4e5-f6a7-8901-bcde-f12345678901 */
             referenceId: string;
             user: components["schemas"]["ServiceUserSummaryResponseDTO"];
         };
         ServiceCategorySummaryResponseDTO: {
-            /** @example 1 */
-            id: number;
+            /**
+             * @description referenceId de la categoría
+             * @example a1b2c3d4-e5f6-7890-abcd-ef1234567890
+             */
+            referenceId: string;
             /** @example Plomería */
             name: string;
             /** @example plomeria */
@@ -6063,8 +5983,6 @@ export interface components {
             color?: string;
         };
         ServiceRequestProfessionalUserResponseDTO: {
-            /** @example 7 */
-            id: number;
             /** @example a1b2c3d4-e5f6-7890-abcd-ef1234567890 */
             referenceId: string;
             /** @example Juan */
@@ -6073,25 +5991,21 @@ export interface components {
             lastName: string;
         };
         ServiceRequestProfessionalResponseDTO: {
-            /** @example 2 */
-            id: number;
             /** @example a1b2c3d4-e5f6-7890-abcd-ef1234567890 */
             referenceId: string;
             /** @description Nombre del profesional que oferta (DEF-BE-054). Sin email ni teléfono. */
             user?: components["schemas"]["ServiceRequestProfessionalUserResponseDTO"];
         };
         ServiceRequestDetailResponseDTO: {
-            /**
-             * @description ID interno secuencial — solo para ordenamiento, nunca para consultar/rutear
-             * @example 42
-             */
-            id: number;
             /** @example b72c6323-ec6f-5fg6-a725-837725285111 */
             referenceId: string;
             /** @example a63b5212-db5e-4ef5-9614-726614174000 */
             serviceId: string;
-            /** @example 2 */
-            professionalId: number;
+            /**
+             * @description referenceId del profesional que oferta
+             * @example a1b2c3d4-e5f6-7890-abcd-ef1234567890
+             */
+            professionalReferenceId: string;
             /**
              * @example PENDING
              * @enum {string}
@@ -6109,19 +6023,23 @@ export interface components {
             createdAt: string;
         };
         ServiceDetailResponseDTO: {
-            /**
-             * @description ID interno secuencial — solo para ordenamiento, nunca para consultar/rutear
-             * @example 42
-             */
-            id: number;
             /** @example a63b5212-db5e-4ef5-9614-726614174000 */
             referenceId: string;
-            /** @example 1 */
-            userId: number;
-            /** @example 2 */
-            professionalId?: number;
-            /** @example 3 */
-            categoryId: number;
+            /**
+             * @description referenceId del cliente dueño del servicio
+             * @example a1b2c3d4-e5f6-7890-abcd-ef1234567890
+             */
+            userReferenceId: string;
+            /**
+             * @description referenceId del profesional asignado (null si no hay)
+             * @example a1b2c3d4-e5f6-7890-abcd-ef1234567890
+             */
+            professionalReferenceId: string | null;
+            /**
+             * @description referenceId de la categoría
+             * @example a1b2c3d4-e5f6-7890-abcd-ef1234567890
+             */
+            categoryReferenceId: string;
             /** @example 4 */
             serviceTypeId: number;
             /** @example Reparación de cañería */
@@ -6217,8 +6135,11 @@ export interface components {
             title?: string;
             /** @description Descripción detallada del servicio */
             description?: string;
-            /** @description ID de la categoría del servicio (Int) */
-            categoryId?: number;
+            /**
+             * @description referenceId de la categoría
+             * @example 8b0f5c1e-2a3d-4f6b-9c7e-1d2a3b4c5d6e
+             */
+            categoryReferenceId?: string;
             /** @description ID del tipo de servicio (Int) */
             serviceTypeId?: number;
             /** @description Horas estimadas (para servicios por hora) */
@@ -6312,20 +6233,15 @@ export interface components {
         };
         NearbyProfessionalResponseDTO: {
             /**
-             * @description ID interno — solo para ordenamiento
-             * @example 5
-             */
-            id: number;
-            /**
              * @description UUID público del profesional
              * @example e2c1a6b0-4c2f-4b7a-9c1d-3f6a9b2e7d10
              */
             referenceId: string;
             /**
-             * @description ID de categoría del profesional
-             * @example 3
+             * @description referenceId de la categoría del profesional
+             * @example a1b2c3d4-e5f6-7890-abcd-ef1234567890
              */
-            categoryId: number;
+            categoryReferenceId: string;
             /**
              * @description Descripción del profesional
              * @example Plomero
@@ -6394,20 +6310,15 @@ export interface components {
         };
         AreaProfessionalResponseDTO: {
             /**
-             * @description ID interno — solo para ordenamiento
-             * @example 5
-             */
-            id: number;
-            /**
              * @description UUID público del profesional
              * @example e2c1a6b0-4c2f-4b7a-9c1d-3f6a9b2e7d10
              */
             referenceId: string;
             /**
-             * @description ID de categoría del profesional
-             * @example 3
+             * @description referenceId de la categoría del profesional
+             * @example a1b2c3d4-e5f6-7890-abcd-ef1234567890
              */
-            categoryId: number;
+            categoryReferenceId: string;
             /**
              * @description Descripción del profesional
              * @example Plomero
@@ -6648,17 +6559,18 @@ export interface components {
             status: "COMPLETED" | "PENDING_MANUAL";
         };
         PaymentDetailResponseDTO: {
-            /**
-             * @description ID interno secuencial — solo para ordenamiento, nunca para consultar/rutear
-             * @example 42
-             */
-            id: number;
             /** @example f47ac10b-58cc-4372-a567-0e02b2c3d479 */
             referenceId: string;
-            /** @example 1 */
-            userId: number;
-            /** @example 5 */
-            professionalId: number;
+            /**
+             * @description referenceId del usuario que paga
+             * @example a1b2c3d4-e5f6-7890-abcd-ef1234567890
+             */
+            userReferenceId: string | null;
+            /**
+             * @description referenceId del profesional que cobra
+             * @example a1b2c3d4-e5f6-7890-abcd-ef1234567890
+             */
+            professionalReferenceId: string | null;
             /**
              * @description ID (UUID público) del servicio pagado
              * @example a63b5212-db5e-4ef5-9614-726614174000
@@ -6735,15 +6647,8 @@ export interface components {
             lastChangedAt?: string;
         };
         PaymentMethodDetailResponseDTO: {
-            /**
-             * @description ID interno secuencial — solo para ordenamiento, nunca para consultar/rutear
-             * @example 42
-             */
-            id: number;
             /** @example f47ac10b-58cc-4372-a567-0e02b2c3d479 */
             referenceId: string;
-            /** @example 1 */
-            userId: number;
             /**
              * @example CREDIT_CARD
              * @enum {string}
@@ -7261,14 +7166,6 @@ export interface components {
              */
             allowedUserTypes: string[];
             /**
-             * @example [
-             *       1,
-             *       2,
-             *       3
-             *     ]
-             */
-            specificUserIds: number[];
-            /**
              * @description Slugs de categoría a los que aplica; vacío = todas (DEF-BE-049)
              * @example [
              *       "plomeria"
@@ -7295,8 +7192,6 @@ export interface components {
              * @example false
              */
             isProfessionalOnly: boolean;
-            /** @example 5 */
-            createdById?: number;
             /** Format: date-time */
             createdAt: string;
             /** Format: date-time */
@@ -7557,32 +7452,27 @@ export interface components {
         };
         RatingDetailResponseDTO: {
             /**
-             * @description ID interno secuencial — solo para ordenamiento, nunca para consultar/rutear
-             * @example 42
-             */
-            id: number;
-            /**
              * @description ID único (UUID público) de la calificación
              * @example a63b5212-db5e-4ef5-9614-726614174000
              */
             referenceId: string;
             /**
-             * @description ID del usuario involucrado (autor si type=CLIENT_TO_PROFESSIONAL, calificado si type=PROFESSIONAL_TO_CLIENT). null cuando isAnonymous=true y quien consulta no es el autor ni tiene permiso de auditoría — nunca null para admin/staff.
-             * @example 1
+             * @description referenceId del usuario involucrado (autor si type=CLIENT_TO_PROFESSIONAL, calificado si type=PROFESSIONAL_TO_CLIENT). null cuando isAnonymous=true y quien consulta no es el autor ni tiene permiso de auditoría — nunca null para admin/staff.
+             * @example a1b2c3d4-e5f6-7890-abcd-ef1234567890
              */
-            userId: number | null;
+            userReferenceId: string | null;
             /**
-             * @description Nombre completo del usuario de `userId` ("Nombre Apellido"). Mismo criterio de anonimato que `userId`: null cuando `userId` es null (nunca se filtra la identidad por esta vía aunque el id esté oculto). Tarea 9, platform-hardening-2026-09 — reemplaza el id crudo que las tablas admin de Web mostraban ("Anónimo" era un parche de UI).
+             * @description Nombre completo del usuario de `userReferenceId` ("Nombre Apellido"). Mismo criterio de anonimato que `userReferenceId`: null cuando `userReferenceId` es null (nunca se filtra la identidad por esta vía aunque el id esté oculto). Tarea 9, platform-hardening-2026-09 — reemplaza el id crudo que las tablas admin de Web mostraban ("Anónimo" era un parche de UI).
              * @example Juan Pérez
              */
             userName: string | null;
             /**
-             * @description ID del profesional involucrado (calificado si type=CLIENT_TO_PROFESSIONAL, autor si type=PROFESSIONAL_TO_CLIENT). null cuando isAnonymous=true y quien consulta no es el autor ni tiene permiso de auditoría — nunca null para admin/staff.
-             * @example 1
+             * @description referenceId del profesional involucrado (calificado si type=CLIENT_TO_PROFESSIONAL, autor si type=PROFESSIONAL_TO_CLIENT). null cuando isAnonymous=true y quien consulta no es el autor ni tiene permiso de auditoría — nunca null para admin/staff.
+             * @example a1b2c3d4-e5f6-7890-abcd-ef1234567890
              */
-            professionalId: number | null;
+            professionalReferenceId: string | null;
             /**
-             * @description Nombre completo del profesional de `professionalId` ("Nombre Apellido"). Mismo criterio de anonimato que `professionalId`. Tarea 9, platform-hardening-2026-09.
+             * @description Nombre completo del profesional de `professionalReferenceId` ("Nombre Apellido"). Mismo criterio de anonimato que `professionalReferenceId`. Tarea 9, platform-hardening-2026-09.
              * @example Ana Gómez
              */
             professionalName: string | null;
@@ -7810,11 +7700,6 @@ export interface components {
         };
         CategoryDetailResponseDTO: {
             /**
-             * @description ID de la categoría
-             * @example 1
-             */
-            id: number;
-            /**
              * @description referenceId (UUID) público de la categoría
              * @example a1b2c3d4-e5f6-7890-abcd-ef1234567890
              */
@@ -7879,10 +7764,10 @@ export interface components {
              */
             metadata?: Record<string, never> | null;
             /**
-             * @description ID de la categoría padre (null si es raíz)
+             * @description referenceId de la categoría padre (null si es raíz)
              * @example null
              */
-            parentCategoryId?: number | null;
+            parentCategoryReferenceId?: string | null;
             /**
              * Format: date-time
              * @description Fecha de creación
@@ -7965,10 +7850,10 @@ export interface components {
              */
             requiresVerification: boolean;
             /**
-             * @description UUID de la categoría padre si actúa como subcategoría
-             * @example 1
+             * @description referenceId de la categoría padre si actúa como subcategoría
+             * @example 8b0f5c1e-2a3d-4f6b-9c7e-1d2a3b4c5d6e
              */
-            parentCategoryId?: number;
+            parentCategoryReferenceId?: string;
             /**
              * @description Estructura libre JSONb para configurar parámetros dinámicos de frontera
              * @example {
@@ -8033,10 +7918,10 @@ export interface components {
              */
             requiresVerification: boolean;
             /**
-             * @description UUID de la categoría padre si actúa como subcategoría
-             * @example 1
+             * @description referenceId de la categoría padre si actúa como subcategoría
+             * @example 8b0f5c1e-2a3d-4f6b-9c7e-1d2a3b4c5d6e
              */
-            parentCategoryId?: number;
+            parentCategoryReferenceId?: string;
             /**
              * @description Estructura libre JSONb para configurar parámetros dinámicos de frontera
              * @example {
@@ -8441,7 +8326,8 @@ export interface components {
             /** @enum {string} */
             source: "PLATFORM_AI" | "USER_DECLARED_AI";
             aiProvider?: string;
-            declaredByUserId?: number;
+            /** @description referenceId del usuario que declaró el uso de IA. Solo en el listado de auditoría. */
+            declaredByUserReferenceId?: string | null;
             note?: string;
             /** Format: date-time */
             createdAt: string;
@@ -8479,7 +8365,11 @@ export interface components {
             /** @enum {string} */
             category: "BACKGROUND_CHECK" | "QUALIFICATION" | "PORTFOLIO";
             countryId?: number;
-            professionalCategoryId?: number;
+            /**
+             * @description referenceId de la categoría profesional (null = todas)
+             * @example a1b2c3d4-e5f6-7890-abcd-ef1234567890
+             */
+            professionalCategoryReferenceId: string | null;
             isRequired: boolean;
             /** @description null = no vence */
             validityDays?: number;
@@ -8500,8 +8390,11 @@ export interface components {
             category: "BACKGROUND_CHECK" | "QUALIFICATION" | "PORTFOLIO";
             /** @description null = aplica a todos los países (hoy es siempre el caso real) */
             countryId?: number;
-            /** @description null = aplica a todas las categorías de servicio */
-            professionalCategoryId?: number;
+            /**
+             * @description referenceId de la categoría profesional a la que aplica (null = todas)
+             * @example 8b0f5c1e-2a3d-4f6b-9c7e-1d2a3b4c5d6e
+             */
+            professionalCategoryReferenceId?: string;
             /** @default false */
             isRequired: boolean;
             /** @description null = no vence */
@@ -8522,8 +8415,11 @@ export interface components {
             category?: "BACKGROUND_CHECK" | "QUALIFICATION" | "PORTFOLIO";
             /** @description null = aplica a todos los países (hoy es siempre el caso real) */
             countryId?: number;
-            /** @description null = aplica a todas las categorías de servicio */
-            professionalCategoryId?: number;
+            /**
+             * @description referenceId de la categoría profesional a la que aplica (null = todas)
+             * @example 8b0f5c1e-2a3d-4f6b-9c7e-1d2a3b4c5d6e
+             */
+            professionalCategoryReferenceId?: string;
             /** @default false */
             isRequired: boolean;
             /** @description null = no vence */
@@ -8662,7 +8558,11 @@ export interface components {
         MaterialCatalogItemResponseDTO: {
             /** @description referenceId (UUID) público */
             referenceId: string;
-            categoryId: number;
+            /**
+             * @description referenceId de la categoría
+             * @example a1b2c3d4-e5f6-7890-abcd-ef1234567890
+             */
+            categoryReferenceId: string;
             /** @description País — null si aplica a todos */
             countryId?: number;
             name: string;
@@ -8678,8 +8578,11 @@ export interface components {
             pagination: components["schemas"]["PaginationResponseDTO"];
         };
         CreateMaterialCatalogItemRequestDTO: {
-            /** @description Categoría de servicio a la que aplica */
-            categoryId: number;
+            /**
+             * @description referenceId de la categoría
+             * @example 8b0f5c1e-2a3d-4f6b-9c7e-1d2a3b4c5d6e
+             */
+            categoryReferenceId: string;
             /** @description País — omitir para que aplique a todos los países */
             countryId?: number;
             /** @example Cerámica esmaltada 30x30 */
@@ -8697,8 +8600,11 @@ export interface components {
             isActive: boolean;
         };
         UpdateMaterialCatalogItemRequestDTO: {
-            /** @description Categoría de servicio a la que aplica */
-            categoryId?: number;
+            /**
+             * @description referenceId de la categoría
+             * @example 8b0f5c1e-2a3d-4f6b-9c7e-1d2a3b4c5d6e
+             */
+            categoryReferenceId?: string;
             /** @description País — omitir para que aplique a todos los países */
             countryId?: number;
             /** @example Cerámica esmaltada 30x30 */
@@ -10415,8 +10321,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description Identificador del rol */
-                id: number;
+                /** @description referenceId (UUID) del rol */
+                referenceId: string;
             };
             cookie?: never;
         };
@@ -10445,8 +10351,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description Identificador del rol */
-                id: number;
+                /** @description referenceId (UUID) del rol */
+                referenceId: string;
             };
             cookie?: never;
         };
@@ -10486,8 +10392,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description Identificador del usuario */
-                userId: number;
+                /** @description referenceId (UUID) del usuario */
+                userReferenceId: string;
             };
             cookie?: never;
         };
@@ -10516,8 +10422,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description Identificador del usuario */
-                userId: number;
+                /** @description referenceId (UUID) del usuario */
+                userReferenceId: string;
             };
             cookie?: never;
         };
@@ -10557,8 +10463,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description Identificador del usuario */
-                userId: number;
+                /** @description referenceId (UUID) del usuario */
+                userReferenceId: string;
             };
             cookie?: never;
         };
@@ -11025,95 +10931,12 @@ export interface operations {
             };
         };
     };
-    AdminUsersController_findOne: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Usuario encontrado exitosamente */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["UserResponseDTO"];
-                };
-            };
-            /** @description Solicitud mal formada, verifique los datos y/o parametros enviados. */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description No tenés permisos para ver este usuario. */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Usuario no encontrado. */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    AdminUsersController_update: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: number;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["UpdateUserRequestDTO"];
-            };
-        };
-        responses: {
-            /** @description Usuario actualizado exitosamente */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["UserResponseDTO"];
-                };
-            };
-            /** @description Solicitud mal formada, verifique los datos y/o parametros enviados. */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Usuario no encontrado. */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
     AdminUsersController_block: {
         parameters: {
             query?: never;
             header?: never;
             path: {
-                id: number;
+                referenceId: string;
             };
             cookie?: never;
         };
@@ -11153,7 +10976,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                id: number;
+                referenceId: string;
             };
             cookie?: never;
         };
@@ -11229,8 +11052,8 @@ export interface operations {
                 endDate?: string;
                 /** @description Código/s de sucursal/es especifica hasta 10 */
                 branches?: string;
-                /** @description Filtrar por ID de categoría */
-                categoryId?: number;
+                /** @description referenceId de la categoría */
+                categoryReferenceId?: string;
                 /** @description Latitud para filtro geográfico */
                 latitude?: number;
                 /** @description Longitud para filtro geográfico */
@@ -11294,8 +11117,8 @@ export interface operations {
                 longitude: number;
                 /** @description Radio en km */
                 radius?: number;
-                /** @description Filtrar por ID de categoría */
-                categoryId?: number;
+                /** @description referenceId de la categoría */
+                categoryReferenceId?: string;
             };
             header?: never;
             path?: never;
@@ -11350,8 +11173,8 @@ export interface operations {
     ProfessionalsController_getTopRatedProfessionals: {
         parameters: {
             query?: {
-                /** @description Filtrar por ID de categoría */
-                categoryId?: number;
+                /** @description referenceId de la categoría */
+                categoryReferenceId?: string;
                 /** @description Cantidad máxima de resultados */
                 limit?: number;
             };
@@ -11452,68 +11275,13 @@ export interface operations {
             };
         };
     };
-    ProfessionalsController_getProfessionalById: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description ID del profesional */
-                id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ProfessionalDetailResponseDTO"];
-                };
-            };
-            /** @description Profesional no encontrado */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    ProfessionalsController_updateProfessional: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description ID del profesional */
-                id: number;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["UpdateProfessionalRequestDTO"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ProfessionalDetailResponseDTO"];
-                };
-            };
-        };
-    };
     ProfessionalsController_updateAvailability: {
         parameters: {
             query?: never;
             header?: never;
             path: {
-                /** @description ID del profesional */
-                id: number;
+                /** @description Reference ID (UUID) público del profesional */
+                referenceId: string;
             };
             cookie?: never;
         };
@@ -11538,8 +11306,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description ID del profesional */
-                id: number;
+                /** @description Reference ID (UUID) público del profesional */
+                referenceId: string;
             };
             cookie?: never;
         };
@@ -11579,8 +11347,8 @@ export interface operations {
             };
             header?: never;
             path: {
-                /** @description ID del profesional */
-                id: number;
+                /** @description Reference ID (UUID) público del profesional */
+                referenceId: string;
             };
             cookie?: never;
         };
@@ -11614,8 +11382,8 @@ export interface operations {
             };
             header?: never;
             path: {
-                /** @description ID del profesional */
-                id: number;
+                /** @description Reference ID (UUID) público del profesional */
+                referenceId: string;
             };
             cookie?: never;
         };
@@ -11636,8 +11404,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description ID del profesional */
-                id: number;
+                /** @description Reference ID (UUID) público del profesional */
+                referenceId: string;
             };
             cookie?: never;
         };
@@ -11696,8 +11464,8 @@ export interface operations {
             };
             header?: never;
             path: {
-                /** @description ID del profesional */
-                id: number;
+                /** @description Reference ID (UUID) público del profesional */
+                referenceId: string;
             };
             cookie?: never;
         };
@@ -11725,8 +11493,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description ID del profesional */
-                id: number;
+                /** @description Reference ID (UUID) público del profesional */
+                referenceId: string;
             };
             cookie?: never;
         };
@@ -11751,8 +11519,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description ID del profesional */
-                id: number;
+                /** @description Reference ID (UUID) público del profesional */
+                referenceId: string;
             };
             cookie?: never;
         };
@@ -11777,8 +11545,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description ID del profesional */
-                id: number;
+                /** @description Reference ID (UUID) público del profesional */
+                referenceId: string;
             };
             cookie?: never;
         };
@@ -11820,8 +11588,8 @@ export interface operations {
                 endDate?: string;
                 /** @description Código/s de sucursal/es especifica hasta 10 */
                 branches?: string;
-                /** @description Filtrar por ID de categoría */
-                categoryId?: number;
+                /** @description referenceId de la categoría */
+                categoryReferenceId?: string;
                 /** @description Latitud para filtro geográfico */
                 latitude?: number;
                 /** @description Longitud para filtro geográfico */
@@ -11845,6 +11613,13 @@ export interface operations {
         responses: {
             /** @description Archivo CSV de profesionales */
             200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Límite por usuario alcanzado; ver `Retry-After`. */
+            429: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -12177,8 +11952,8 @@ export interface operations {
                 branches?: string;
                 /** @description Filtrar por estado */
                 status?: "PENDING" | "ACCEPTED" | "IN_PROGRESS" | "COMPLETED" | "CANCELLED";
-                /** @description Filtrar por ID de categoría */
-                categoryId?: number;
+                /** @description Filtrar por referenceId de la categoría */
+                categoryReferenceId?: string;
                 /** @description Latitud para filtro geográfico */
                 latitude?: number;
                 /** @description Longitud para filtro geográfico */
@@ -12281,8 +12056,8 @@ export interface operations {
                 longitude: number;
                 /** @description Radio en km */
                 radius?: number;
-                /** @description Filtrar por ID de categoría */
-                categoryId?: number;
+                /** @description Filtrar por referenceId de la categoría */
+                categoryReferenceId?: string;
             };
             header?: never;
             path?: never;
@@ -12797,8 +12572,8 @@ export interface operations {
                 longitude: number;
                 /** @description Radio máximo de búsqueda en kilómetros */
                 radius?: number;
-                /** @description Filtrar por ID interno de categoría */
-                categoryId?: number;
+                /** @description Filtrar por referenceId de la categoría */
+                categoryReferenceId?: string;
                 /** @description Número máximo de registros a retornar */
                 limit?: number;
                 /** @description Filtrar solo profesionales con estado disponible habilitado */
@@ -13488,10 +13263,10 @@ export interface operations {
     AdminPaymentsController_export: {
         parameters: {
             query?: {
-                /** @description Filtrar por ID de usuario */
-                userId?: number;
-                /** @description Filtrar por ID de profesional */
-                professionalId?: number;
+                /** @description Filtrar por referenceId del usuario */
+                userReferenceId?: string;
+                /** @description Filtrar por referenceId del profesional */
+                professionalReferenceId?: string;
                 /** @description Filtrar por estado del pago */
                 status?: "PENDING" | "PAID" | "FAILED" | "REFUNDED" | "PARTIAL_REFUNDED" | "CANCELLED" | "PROCESSING" | "COMPLETED";
             };
@@ -13508,15 +13283,22 @@ export interface operations {
                 };
                 content?: never;
             };
+            /** @description Límite por usuario alcanzado; ver `Retry-After`. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
         };
     };
     AdminPaymentsController_findAll: {
         parameters: {
             query?: {
-                /** @description Filtrar por ID de usuario */
-                userId?: number;
-                /** @description Filtrar por ID de profesional */
-                professionalId?: number;
+                /** @description Filtrar por referenceId del usuario */
+                userReferenceId?: string;
+                /** @description Filtrar por referenceId del profesional */
+                professionalReferenceId?: string;
                 /** @description Filtrar por estado del pago */
                 status?: "PENDING" | "PAID" | "FAILED" | "REFUNDED" | "PARTIAL_REFUNDED" | "CANCELLED" | "PROCESSING" | "COMPLETED";
             };
@@ -13540,10 +13322,10 @@ export interface operations {
     AdminPaymentsController_getSummary: {
         parameters: {
             query?: {
-                /** @description Filtrar por ID de usuario */
-                userId?: number;
-                /** @description Filtrar por ID de profesional */
-                professionalId?: number;
+                /** @description Filtrar por referenceId del usuario */
+                userReferenceId?: string;
+                /** @description Filtrar por referenceId del profesional */
+                professionalReferenceId?: string;
             };
             header?: never;
             path?: never;
@@ -13567,8 +13349,8 @@ export interface operations {
             query?: {
                 /** @description Número de días a analizar */
                 days?: number;
-                /** @description Filtrar por ID de usuario */
-                userId?: number;
+                /** @description Filtrar por referenceId del usuario */
+                userReferenceId?: string;
             };
             header?: never;
             path?: never;
@@ -14067,8 +13849,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description ID del usuario */
-                userId: number;
+                /** @description referenceId (UUID) público del usuario */
+                userReferenceId: string;
             };
             cookie?: never;
         };
@@ -14090,8 +13872,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description ID del usuario */
-                userId: number;
+                /** @description referenceId (UUID) público del usuario */
+                userReferenceId: string;
             };
             cookie?: never;
         };
@@ -14133,8 +13915,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description ID del profesional */
-                professionalId: number;
+                /** @description referenceId (UUID) público del profesional */
+                professionalReferenceId: string;
             };
             cookie?: never;
         };
@@ -14156,8 +13938,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description ID del profesional */
-                professionalId: number;
+                /** @description referenceId (UUID) público del profesional */
+                professionalReferenceId: string;
             };
             cookie?: never;
         };
@@ -14179,8 +13961,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description ID del profesional */
-                professionalId: number;
+                /** @description referenceId (UUID) público del profesional */
+                professionalReferenceId: string;
             };
             cookie?: never;
         };
@@ -14418,8 +14200,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description ID de la categoría padre */
-                parentId: number;
+                /** @description referenceId (UUID) de la categoría padre */
+                parentReferenceId: string;
             };
             cookie?: never;
         };
@@ -14471,8 +14253,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description ID de la categoría */
-                id: number;
+                /** @description referenceId (UUID) de la categoría */
+                referenceId: string;
             };
             cookie?: never;
         };
@@ -14531,8 +14313,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description ID de la categoría */
-                id: number;
+                /** @description referenceId (UUID) de la categoría */
+                referenceId: string;
             };
             cookie?: never;
         };
@@ -14632,8 +14414,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description ID de la categoría */
-                id: number;
+                /** @description referenceId (UUID) público de la categoría */
+                referenceId: string;
             };
             cookie?: never;
         };
@@ -14661,8 +14443,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description ID de la categoría */
-                id: number;
+                /** @description referenceId (UUID) de la categoría */
+                referenceId: string;
             };
             cookie?: never;
         };
@@ -14696,8 +14478,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description ID de la categoría */
-                id: number;
+                /** @description referenceId (UUID) de la categoría */
+                referenceId: string;
             };
             cookie?: never;
         };
@@ -14740,8 +14522,8 @@ export interface operations {
             };
             header?: never;
             path: {
-                /** @description ID de la categoría */
-                id: number;
+                /** @description referenceId (UUID) de la categoría */
+                referenceId: string;
             };
             cookie?: never;
         };
@@ -14770,8 +14552,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description ID de la categoría */
-                id: number;
+                /** @description referenceId (UUID) de la categoría */
+                referenceId: string;
             };
             cookie?: never;
         };
@@ -14923,8 +14705,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description ID del país */
-                id: number;
+                /** @description Código ISO 3166-1 alfa-2 del país */
+                iso2: string;
             };
             cookie?: never;
         };
@@ -15023,8 +14805,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description ID del idioma */
-                id: number;
+                /** @description Código ISO 639-1 del idioma (con región opcional) */
+                code: string;
             };
             cookie?: never;
         };
@@ -15675,8 +15457,8 @@ export interface operations {
             query?: {
                 /** @description Filtrar por país — hoy siempre devuelve solo catálogo global (countryId null) */
                 countryId?: number;
-                /** @description Filtrar por categoría de servicio del profesional */
-                professionalCategoryId?: number;
+                /** @description Filtrar por referenceId de la categoría profesional */
+                professionalCategoryReferenceId?: string;
                 category?: "BACKGROUND_CHECK" | "QUALIFICATION" | "PORTFOLIO";
             };
             header?: never;
@@ -16109,8 +15891,8 @@ export interface operations {
                 endDate?: string;
                 /** @description Código/s de sucursal/es especifica hasta 10 */
                 branches?: string;
-                /** @description Filtrar por categoría de servicio */
-                categoryId?: number;
+                /** @description Filtrar por referenceId de la categoría */
+                categoryReferenceId?: string;
                 /** @description Filtrar por país (id interno) */
                 countryId?: number;
                 qualityTier?: "BASIC" | "STANDARD" | "PREMIUM";

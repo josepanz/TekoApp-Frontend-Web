@@ -49,7 +49,7 @@ export function SuspendProfessionalDialog({
 
   function onSubmit(values: SuspendProfessionalFormValues) {
     suspendMutation.mutate(
-      { id: professional.id, dto: { reason: values.reason } },
+      { referenceId: professional.referenceId, dto: { reason: values.reason } },
       {
         onSuccess: () => {
           setOpen(false);

@@ -59,18 +59,19 @@ export async function getCategories(): Promise<Category[]> {
   return [first, ...rest].flatMap((response) => response.data);
 }
 
-// GET /categories/:id (CategoriesController_findOne) — sin guard, devuelve el detalle completo de
-// una categoría por su ID numérico. A diferencia de professionals, el Swagger no expone acá una
-// ruta pública por referenceId — el detalle admin se busca por `id`.
-export function getCategoryById(id: number): Promise<Category> {
-  return apiFetch<Category>(`categories/${id}`);
+// GET /categories/:referenceId (CategoriesController_findOne) — sin guard, devuelve el detalle
+// completo de una categoría por su referenceId (UUID). La API ya no expone el `id` numérico.
+export function getCategoryByReferenceId(
+  referenceId: string,
+): Promise<Category> {
+  return apiFetch<Category>(`categories/${referenceId}`);
 }
 
-// GET /categories/:id/stats (CategoriesController_getCategoryStats) — cantidad de profesionales/
+// GET /categories/:referenceId/stats (CategoriesController_getCategoryStats) — cantidad de profesionales/
 // servicios vinculados a la categoría. Se usa para enriquecer la página de detalle con uso real
 // en vez de un volcado plano de los campos del DTO.
-export function getCategoryStats(id: number): Promise<CategoryStats> {
-  return apiFetch<CategoryStats>(`categories/${id}/stats`);
+export function getCategoryStats(referenceId: string): Promise<CategoryStats> {
+  return apiFetch<CategoryStats>(`categories/${referenceId}/stats`);
 }
 
 export function createCategory(dto: CreateCategoryDto): Promise<Category> {
@@ -81,23 +82,30 @@ export function createCategory(dto: CreateCategoryDto): Promise<Category> {
 }
 
 export function updateCategory(
-  id: number,
+  referenceId: string,
   dto: UpdateCategoryDto,
 ): Promise<Category> {
-  return apiFetch<Category>(`admin/categories/${id}`, {
+  return apiFetch<Category>(`admin/categories/${referenceId}`, {
     method: 'PATCH',
     body: JSON.stringify(dto),
   });
 }
 
-export function deleteCategory(id: number): Promise<void> {
-  return apiFetch<void>(`admin/categories/${id}`, { method: 'DELETE' });
+export function deleteCategory(referenceId: string): Promise<void> {
+  return apiFetch<void>(`admin/categories/${referenceId}`, {
+    method: 'DELETE',
+  });
 }
 
 // PATCH, no POST — el Swagger documenta esta ruta con verbo PATCH (CategoriesController_toggleVisibility)
 // pese a que el nombre del endpoint sugiere una acción tipo POST. No requiere body.
-export function toggleCategoryVisibility(id: number): Promise<Category> {
-  return apiFetch<Category>(`admin/categories/${id}/toggle-visibility`, {
-    method: 'PATCH',
-  });
+export function toggleCategoryVisibility(
+  referenceId: string,
+): Promise<Category> {
+  return apiFetch<Category>(
+    `admin/categories/${referenceId}/toggle-visibility`,
+    {
+      method: 'PATCH',
+    },
+  );
 }

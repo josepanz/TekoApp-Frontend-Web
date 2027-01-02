@@ -11,7 +11,7 @@ import {
   deleteCategory,
   getCategories,
   getCategoriesPage,
-  getCategoryById,
+  getCategoryByReferenceId,
   getCategoryStats,
   toggleCategoryVisibility,
   updateCategory,
@@ -27,10 +27,14 @@ function getErrorMessage(error: unknown, fallback: string): string {
 }
 
 // Todas las categorías (selectores). La tabla admin usa `useCategoriesPageQuery`.
-export function useCategoriesQuery() {
+// `enabled` permite diferir la carga hasta que el selector se muestre (p. ej. un diálogo cerrado).
+export function useCategoriesQuery({
+  enabled = true,
+}: { enabled?: boolean } = {}) {
   return useQuery({
     queryKey: [...CATEGORIES_QUERY_KEY, 'all'],
     queryFn: getCategories,
+    enabled,
   });
 }
 
@@ -42,19 +46,19 @@ export function useCategoriesPageQuery(params: GetCategoriesParams) {
   });
 }
 
-export function useCategoryDetailQuery(id: number) {
+export function useCategoryDetailQuery(referenceId: string) {
   return useQuery({
-    queryKey: ['categories', 'detail', id],
-    queryFn: () => getCategoryById(id),
+    queryKey: ['categories', 'detail', referenceId],
+    queryFn: () => getCategoryByReferenceId(referenceId),
   });
 }
 
 // Enriquecimiento opcional de la página de detalle — se consulta aparte de
 // `useCategoryDetailQuery` para no bloquear el render principal si las stats tardan o fallan.
-export function useCategoryStatsQuery(id: number) {
+export function useCategoryStatsQuery(referenceId: string) {
   return useQuery({
-    queryKey: ['categories', 'detail', id, 'stats'],
-    queryFn: () => getCategoryStats(id),
+    queryKey: ['categories', 'detail', referenceId, 'stats'],
+    queryFn: () => getCategoryStats(referenceId),
   });
 }
 
@@ -73,15 +77,15 @@ export function useCreateCategoryMutation() {
 }
 
 export interface UpdateCategoryVariables {
-  id: number;
+  referenceId: string;
   dto: UpdateCategoryDto;
 }
 
 export function useUpdateCategoryMutation() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ id, dto }: UpdateCategoryVariables) =>
-      updateCategory(id, dto),
+    mutationFn: ({ referenceId, dto }: UpdateCategoryVariables) =>
+      updateCategory(referenceId, dto),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: CATEGORIES_QUERY_KEY });
       toast.success('Categoría actualizada correctamente.');
@@ -97,7 +101,7 @@ export function useUpdateCategoryMutation() {
 export function useDeleteCategoryMutation() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (id: number) => deleteCategory(id),
+    mutationFn: (referenceId: string) => deleteCategory(referenceId),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: CATEGORIES_QUERY_KEY });
       toast.success('Categoría eliminada correctamente.');
@@ -111,7 +115,7 @@ export function useDeleteCategoryMutation() {
 export function useToggleCategoryVisibilityMutation() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (id: number) => toggleCategoryVisibility(id),
+    mutationFn: (referenceId: string) => toggleCategoryVisibility(referenceId),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: CATEGORIES_QUERY_KEY });
       toast.success('Visibilidad de la categoría actualizada.');

@@ -52,7 +52,7 @@ export function ReactivateProfessionalDialog({
 
   function onSubmit(values: ReactivateProfessionalFormValues) {
     reactivateMutation.mutate(
-      { id: professional.id, dto: { reason: values.reason } },
+      { referenceId: professional.referenceId, dto: { reason: values.reason } },
       {
         onSuccess: () => {
           setOpen(false);

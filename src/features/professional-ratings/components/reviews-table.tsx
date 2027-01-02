@@ -20,10 +20,13 @@ export function ReviewsTable() {
   const locale = useAppLocale();
   const [page, setPage] = useState(1);
   const { data: professional } = useMyProfessionalProfileQuery();
-  const { data, isPending, isError } = useMyReviewsQuery(professional?.id, {
-    page,
-    pageSize: PAGE_SIZE,
-  });
+  const { data, isPending, isError } = useMyReviewsQuery(
+    professional?.referenceId,
+    {
+      page,
+      pageSize: PAGE_SIZE,
+    },
+  );
 
   const columns: ColumnDef<Review, unknown>[] = [
     {

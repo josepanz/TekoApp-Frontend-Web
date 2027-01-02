@@ -4,9 +4,9 @@ import { getTranslations } from 'next-intl/server';
 export default async function CategoryDetailPage({
   params,
 }: {
-  params: Promise<{ id: string }>;
+  params: Promise<{ referenceId: string }>;
 }) {
-  const { id } = await params;
+  const { referenceId } = await params;
   const t = await getTranslations('pages.admin.categoryDetail');
 
   return (
@@ -16,7 +16,7 @@ export default async function CategoryDetailPage({
           {t('title')}
         </h1>
       </div>
-      <CategoryDetailView id={id} />
+      <CategoryDetailView referenceId={referenceId} />
     </div>
   );
 }

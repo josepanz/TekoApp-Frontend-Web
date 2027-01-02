@@ -17,12 +17,23 @@ import { ColorPicker } from '@/components/ui/color-picker';
 import { IconPicker } from '@/components/ui/icon-picker';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
 import { Textarea } from '@/components/ui/textarea';
 import { ApiError } from '@/core/api-client/errors';
 import { applyApiFieldErrors } from '@/core/api-client/form-errors';
 import type { Category, CreateCategoryDto } from '../api';
-import { useCreateCategoryMutation, useUpdateCategoryMutation } from '../hooks';
+import {
+  useCategoriesQuery,
+  useCreateCategoryMutation,
+  useUpdateCategoryMutation,
+} from '../hooks';
 import { categoryFormSchema, type CategoryFormValues } from '../schemas';
 
 interface CategoryFormDialogProps {
@@ -39,7 +50,7 @@ function buildDefaultValues(category?: Category): CategoryFormValues {
     icon: category?.icon ?? '',
     color: category?.color ?? '',
     isVisible: category?.isVisible ?? true,
-    parentCategoryId: category?.parentCategoryId ?? undefined,
+    parentCategoryReferenceId: category?.parentCategoryReferenceId ?? '',
     maxBudgetOptionsPerRequest: category?.maxBudgetOptionsPerRequest ?? 3,
   };
 }
@@ -63,16 +74,19 @@ function buildPayload(
     status: category?.status ?? 'ACTIVE',
     isVisible: values.isVisible,
     requiresVerification: category?.requiresVerification ?? false,
-    parentCategoryId: values.parentCategoryId,
+    parentCategoryReferenceId: values.parentCategoryReferenceId || undefined,
     maxBudgetOptionsPerRequest: values.maxBudgetOptionsPerRequest,
   };
 }
+
+// Valor centinela del selector para "sin categoría padre" (Base UI no admite `''` como ítem).
+const NO_PARENT = '__none__';
 
 const CATEGORY_FIELDS = [
   'name',
   'slug',
   'color',
-  'parentCategoryId',
+  'parentCategoryReferenceId',
   'maxBudgetOptionsPerRequest',
 ] as const;
 
@@ -87,13 +101,14 @@ export function CategoryFormDialog({
   const createMutation = useCreateCategoryMutation();
   const updateMutation = useUpdateCategoryMutation();
   const mutation = isEditing ? updateMutation : createMutation;
+  const { data: categories } = useCategoriesQuery({ enabled: open });
+  // Una categoría no puede ser su propia padre: se la saca de las opciones al editar.
+  const parentOptions = (categories ?? []).filter(
+    (option) => option.referenceId !== category?.referenceId,
+  );
 
   // Sin generic explícito en useForm: se deja que el tipo de los campos se infiera del propio
-  // resolver. `parentCategoryId` usa transform/refine en el schema (ver schemas.ts) para
-  // normalizar NaN → undefined, lo que cambia esa clave de opcional (`?:`) a requerida-pero-
-  // undefined-posible (`: number | undefined`) en el tipo inferido — pasar un generic explícito
-  // (`CategoryFormValues`, que viene de `z.infer` "puro") choca con esa forma y rompe la
-  // asignación de tipos de `Resolver<T>` de @hookform/resolvers.
+  // resolver (un generic explícito choca con la forma de `Resolver<T>` de @hookform/resolvers).
   const {
     register,
     control,
@@ -116,7 +131,7 @@ export function CategoryFormDialog({
     const payload = buildPayload(values, category);
     if (category) {
       updateMutation.mutate(
-        { id: category.id, dto: payload },
+        { referenceId: category.referenceId, dto: payload },
         {
           onSuccess: () => onOpenChange(false),
           onError: (error) =>
@@ -229,17 +244,49 @@ export function CategoryFormDialog({
           </div>
 
           <div className="flex flex-col gap-2">
-            <Label htmlFor="parentCategoryId">{t('parentId')}</Label>
-            <Input
-              id="parentCategoryId"
-              type="number"
-              min={1}
-              aria-invalid={!!errors.parentCategoryId}
-              {...register('parentCategoryId', { valueAsNumber: true })}
+            <Label htmlFor="parentCategoryReferenceId">{t('parentId')}</Label>
+            <Controller
+              control={control}
+              name="parentCategoryReferenceId"
+              render={({ field }) => (
+                <Select
+                  value={field.value || NO_PARENT}
+                  onValueChange={(value) =>
+                    field.onChange(value === NO_PARENT ? '' : (value ?? ''))
+                  }
+                >
+                  <SelectTrigger
+                    id="parentCategoryReferenceId"
+                    aria-invalid={!!errors.parentCategoryReferenceId}
+                  >
+                    <SelectValue>
+                      {(value: string | null) =>
+                        value === NO_PARENT
+                          ? t('parentNone')
+                          : // Mientras cargan las opciones no se conoce el nombre del padre.
+                            (parentOptions.find(
+                              (option) => option.referenceId === value,
+                            )?.name ?? '')
+                      }
+                    </SelectValue>
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value={NO_PARENT}>{t('parentNone')}</SelectItem>
+                    {parentOptions.map((option) => (
+                      <SelectItem
+                        key={option.referenceId}
+                        value={option.referenceId}
+                      >
+                        {option.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              )}
             />
-            {errors.parentCategoryId && (
+            {errors.parentCategoryReferenceId && (
               <p className="text-destructive text-sm">
-                {errors.parentCategoryId.message}
+                {errors.parentCategoryReferenceId.message}
               </p>
             )}
           </div>

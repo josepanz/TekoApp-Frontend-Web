@@ -59,7 +59,8 @@ function buildDefaultValues(
     name: documentType?.name ?? '',
     description: documentType?.description ?? '',
     category: documentType?.category ?? 'QUALIFICATION',
-    professionalCategoryId: documentType?.professionalCategoryId ?? undefined,
+    professionalCategoryReferenceId:
+      documentType?.professionalCategoryReferenceId ?? undefined,
     isRequired: documentType?.isRequired ?? false,
     validityDays: documentType?.validityDays ?? undefined,
     requiresStaffReview: documentType?.requiresStaffReview ?? true,
@@ -80,7 +81,7 @@ function buildPayload(
     name: values.name,
     description: values.description || undefined,
     category: values.category,
-    professionalCategoryId: values.professionalCategoryId,
+    professionalCategoryReferenceId: values.professionalCategoryReferenceId,
     isRequired: values.isRequired,
     validityDays: values.validityDays,
     requiresStaffReview: values.requiresStaffReview,
@@ -218,26 +219,37 @@ export function ProfessionalDocumentTypeFormDialog({
           </div>
 
           <div className="flex flex-col gap-2">
-            <Label htmlFor="professionalCategoryId">
+            <Label htmlFor="professionalCategoryReferenceId">
               {t('professionalCategoryId')}
             </Label>
             <Controller
               control={control}
-              name="professionalCategoryId"
+              name="professionalCategoryReferenceId"
               render={({ field }) => (
                 <Select
-                  value={field.value ? String(field.value) : 'all'}
+                  value={field.value ?? 'all'}
                   onValueChange={(value) =>
-                    field.onChange(value === 'all' ? undefined : Number(value))
+                    field.onChange(
+                      !value || value === 'all' ? undefined : value,
+                    )
                   }
                 >
-                  <SelectTrigger id="professionalCategoryId">
-                    <SelectValue />
+                  <SelectTrigger id="professionalCategoryReferenceId">
+                    <SelectValue>
+                      {(value: string | null) =>
+                        categories?.find(
+                          (category) => category.referenceId === value,
+                        )?.name ?? t('anyCategory')
+                      }
+                    </SelectValue>
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="all">{t('anyCategory')}</SelectItem>
                     {categories?.map((category) => (
-                      <SelectItem key={category.id} value={String(category.id)}>
+                      <SelectItem
+                        key={category.referenceId}
+                        value={category.referenceId}
+                      >
                         {category.name}
                       </SelectItem>
                     ))}

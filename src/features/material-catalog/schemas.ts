@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 export const materialCatalogItemFormSchema = z.object({
-  categoryId: z.number().int().positive('Elegí una categoría'),
+  categoryReferenceId: z.string().min(1, 'Elegí una categoría'),
   countryId: z
     .union([z.number(), z.nan()])
     .optional()

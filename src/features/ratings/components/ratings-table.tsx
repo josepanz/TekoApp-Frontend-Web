@@ -7,7 +7,7 @@ import { DataTable } from '@/components/data-table';
 import { useAppLocale } from '@/i18n/use-app-locale';
 import { useSessionScopeQuery } from '@/core/auth/hooks';
 import { hasAnyPermission, PERMISSIONS } from '@/core/auth/permissions';
-import { formatDate } from '@/lib/formatters';
+import { formatDate, formatShortReference } from '@/lib/formatters';
 import { useRatingsQuery } from '../hooks';
 import type { Rating } from '../api';
 
@@ -39,35 +39,35 @@ function RatingsTableContent() {
 
   const columns: ColumnDef<Rating, unknown>[] = [
     {
-      id: 'userId',
+      id: 'user',
       header: t('table.user'),
       // "Anónimo" comunica una decisión del usuario (calificar sin identificarse) — no la
       // confundimos con "no teníamos el nombre". `RatingDetailResponseDTO.userName` (tarea 9 de
       // platform-hardening-2026-09, backend) ya trae el nombre real con el mismo criterio de
-      // anonimato que `userId` (null solo para un viewer sin permiso de auditoría; para
+      // anonimato que `userReferenceId` (null solo para un viewer sin permiso de auditoría; para
       // admin/staff nunca es null). Por eso `isAnonymous` decide la etiqueta, no la nulidad del
       // id/nombre: si es anónima mostramos "Anónimo" aunque el backend nos haya mandado el
       // nombre real (admin lo tiene por auditoría, pero la UI respeta la elección de anonimato).
-      // El fallback a `#id`/'—' es defensivo (no debería pasar para admin/staff hoy).
+      // El fallback a la referencia abreviada/'—' es defensivo (no debería pasar para admin/staff hoy).
       cell: ({ row }) => {
-        const { isAnonymous, userId, userName } = row.original;
+        const { isAnonymous, userReferenceId, userName } = row.original;
         if (isAnonymous) {
           return t('table.anonymous');
         }
-        return userName ?? (userId === null ? '—' : `#${userId}`);
+        return userName ?? formatShortReference(userReferenceId);
       },
     },
     {
-      id: 'professionalId',
+      id: 'professional',
       header: t('table.professional'),
       cell: ({ row }) => {
-        const { isAnonymous, professionalId, professionalName } = row.original;
+        const { isAnonymous, professionalReferenceId, professionalName } =
+          row.original;
         if (isAnonymous) {
           return t('table.anonymous');
         }
         return (
-          professionalName ??
-          (professionalId === null ? '—' : `#${professionalId}`)
+          professionalName ?? formatShortReference(professionalReferenceId)
         );
       },
     },

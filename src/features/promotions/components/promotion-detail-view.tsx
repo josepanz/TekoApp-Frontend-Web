@@ -157,14 +157,6 @@ export function PromotionDetailView({ id }: { id: string }) {
             </div>
           )}
 
-          {promotion.specificUserIds.length > 0 && (
-            <p className="text-muted-foreground text-sm">
-              {t('detail.specificUsers', {
-                count: promotion.specificUserIds.length,
-              })}
-            </p>
-          )}
-
           <p className="text-muted-foreground text-xs">
             {t('detail.createdAt', {
               date: formatDate(promotion.createdAt, locale),
