@@ -142,6 +142,7 @@ describe('BudgetBuilder', () => {
               description: 'Mano de obra',
               quantity: 1,
               unitPrice: 120000,
+              selectionType: 'REQUIRED',
             },
             {
               itemType: 'MATERIAL',
@@ -149,6 +150,7 @@ describe('BudgetBuilder', () => {
               description: 'Cemento 50kg',
               quantity: 1,
               unitPrice: 55000,
+              selectionType: 'REQUIRED',
             },
           ],
         },

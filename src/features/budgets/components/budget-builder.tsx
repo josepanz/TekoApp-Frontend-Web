@@ -39,13 +39,21 @@ import { useBudgetOptionsQuery, useReplaceBudgetMutation } from '../hooks';
 import {
   budgetFormSchema,
   lineSubtotal,
-  optionTotal,
+  optionRange,
+  SELECTION_TYPES,
   type BudgetFormValues,
   type LineItemFormValues,
 } from '../schemas';
 import { CatalogPickerDialog } from './catalog-picker-dialog';
 
-type ErrorKey = 'required' | 'positive' | 'lineItems' | 'options';
+type ErrorKey =
+  | 'required'
+  | 'positive'
+  | 'lineItems'
+  | 'options'
+  | 'groupRequired'
+  | 'groupTooSmall'
+  | 'onlyOptional';
 const errorKey = (message: string) => `errors.${message as ErrorKey}` as const;
 
 const ITEM_TYPES = ['MATERIAL', 'LABOR', 'OTHER'] as const;
@@ -53,14 +61,18 @@ const ITEM_TYPES = ['MATERIAL', 'LABOR', 'OTHER'] as const;
 // real, el PUT responde 400 con el mensaje y se muestra tal cual.
 const DEFAULT_MAX_OPTIONS = 3;
 
-const emptyLine = (itemType: LineItemFormValues['itemType'] = 'MATERIAL') => ({
+const emptyLine = (
+  itemType: LineItemFormValues['itemType'] = 'MATERIAL',
+): LineItemFormValues => ({
   itemType,
   description: '',
   quantity: 1,
   unitPrice: 0,
+  selectionType: 'REQUIRED',
+  alternativeGroup: '',
 });
 
-const emptyOption = () => ({
+export const emptyOption = () => ({
   label: '',
   description: '',
   estimatedHours: undefined,
@@ -82,7 +94,31 @@ function toFormValues(options: BudgetOption[]): BudgetFormValues {
         description: item.description,
         quantity: item.quantity,
         unitPrice: item.unitPrice,
+        // Opciones guardadas antes de H-06 no traen tipo: son obligatorias.
+        selectionType: item.selectionType ?? 'REQUIRED',
+        alternativeGroup: item.alternativeGroup ?? '',
       })),
+    })),
+  };
+}
+
+/** Cuerpo del PUT/POST: el grupo solo viaja en las alternativas. */
+export function toOptionInput(option: BudgetFormValues['options'][number]) {
+  return {
+    label: option.label,
+    description: option.description || undefined,
+    estimatedHours: option.estimatedHours,
+    lineItems: option.lineItems.map((item) => ({
+      itemType: item.itemType,
+      catalogItemReferenceId: item.catalogItemReferenceId,
+      description: item.description,
+      quantity: item.quantity,
+      unitPrice: item.unitPrice,
+      selectionType: item.selectionType,
+      alternativeGroup:
+        item.selectionType === 'ALTERNATIVE'
+          ? item.alternativeGroup?.trim()
+          : undefined,
     })),
   };
 }
@@ -168,20 +204,7 @@ function BudgetForm({
   });
 
   function onSubmit(values: BudgetFormValues) {
-    mutation.mutate({
-      options: values.options.map((option) => ({
-        label: option.label,
-        description: option.description || undefined,
-        estimatedHours: option.estimatedHours,
-        lineItems: option.lineItems.map((item) => ({
-          itemType: item.itemType,
-          catalogItemReferenceId: item.catalogItemReferenceId,
-          description: item.description,
-          quantity: item.quantity,
-          unitPrice: item.unitPrice,
-        })),
-      })),
-    });
+    mutation.mutate({ options: values.options.map(toOptionInput) });
   }
 
   return (
@@ -237,7 +260,7 @@ function BudgetForm({
   );
 }
 
-function OptionCard({
+export function OptionCard({
   index,
   control,
   register,
@@ -245,6 +268,7 @@ function OptionCard({
   categoryId,
   canRemove,
   onRemove,
+  title,
 }: {
   index: number;
   control: Control<BudgetFormValues>;
@@ -253,6 +277,7 @@ function OptionCard({
   categoryId?: number;
   canRemove: boolean;
   onRemove: () => void;
+  title?: string;
 }) {
   const t = useTranslations('budgets.builder');
   const { fields, append, remove } = useFieldArray({
@@ -260,7 +285,7 @@ function OptionCard({
     name: `options.${index}.lineItems`,
   });
   const lines = useWatch({ control, name: `options.${index}.lineItems` });
-  const total = optionTotal({ lineItems: lines });
+  const range = optionRange({ lineItems: lines });
   const optionErrors = errors.options?.[index];
   const fieldError = (message?: string) =>
     message ? (
@@ -276,16 +301,23 @@ function OptionCard({
       description: item.name,
       quantity: 1,
       unitPrice: item.defaultPrice,
+      selectionType: 'REQUIRED',
+      alternativeGroup: '',
     });
   }
 
   return (
     <Card data-testid={`budget-option-${index}`}>
       <CardHeader>
-        <CardTitle>{t('optionTitle', { n: index + 1 })}</CardTitle>
+        <CardTitle>{title ?? t('optionTitle', { n: index + 1 })}</CardTitle>
         <CardDescription>
           <span className="text-foreground font-heading text-2xl font-semibold">
-            {formatCurrency(total)}
+            {range.min === range.max
+              ? formatCurrency(range.min)
+              : t('rangePreview', {
+                  min: formatCurrency(range.min),
+                  max: formatCurrency(range.max),
+                })}
           </span>{' '}
           <span className="text-muted-foreground text-xs">
             {t('totalPreview')}
@@ -432,6 +464,71 @@ function OptionCard({
                     optionErrors?.lineItems?.[lineIndex]?.unitPrice?.message,
                   )}
                 </div>
+                <div className="flex flex-col gap-1.5">
+                  <Label htmlFor={`selection-${index}-${lineIndex}`}>
+                    {t('selectionType')}
+                  </Label>
+                  <Controller
+                    control={control}
+                    name={`options.${index}.lineItems.${lineIndex}.selectionType`}
+                    render={({ field: selectionField }) => (
+                      <Select
+                        value={selectionField.value}
+                        onValueChange={(value) =>
+                          selectionField.onChange(
+                            value as LineItemFormValues['selectionType'],
+                          )
+                        }
+                      >
+                        <SelectTrigger
+                          id={`selection-${index}-${lineIndex}`}
+                          className="w-full"
+                        >
+                          <SelectValue>
+                            {(value: LineItemFormValues['selectionType']) =>
+                              t(`selection.${value}`)
+                            }
+                          </SelectValue>
+                        </SelectTrigger>
+                        <SelectContent>
+                          {SELECTION_TYPES.map((type) => (
+                            <SelectItem key={type} value={type}>
+                              {t(`selection.${type}`)}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    )}
+                  />
+                </div>
+                {lines?.[lineIndex]?.selectionType === 'ALTERNATIVE' && (
+                  <div className="flex flex-col gap-1.5">
+                    <Label htmlFor={`group-${index}-${lineIndex}`}>
+                      {t('alternativeGroup')}
+                    </Label>
+                    <Input
+                      id={`group-${index}-${lineIndex}`}
+                      placeholder={t('alternativeGroupPlaceholder')}
+                      aria-describedby={`group-hint-${index}-${lineIndex}`}
+                      aria-invalid={
+                        !!optionErrors?.lineItems?.[lineIndex]?.alternativeGroup
+                      }
+                      {...register(
+                        `options.${index}.lineItems.${lineIndex}.alternativeGroup`,
+                      )}
+                    />
+                    <p
+                      id={`group-hint-${index}-${lineIndex}`}
+                      className="text-muted-foreground text-xs"
+                    >
+                      {t('alternativeGroupHint')}
+                    </p>
+                    {fieldError(
+                      optionErrors?.lineItems?.[lineIndex]?.alternativeGroup
+                        ?.message,
+                    )}
+                  </div>
+                )}
               </div>
               <div className="flex items-center justify-between">
                 <span className="text-sm">

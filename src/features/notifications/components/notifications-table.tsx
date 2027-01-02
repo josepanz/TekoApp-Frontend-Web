@@ -25,6 +25,8 @@ const TYPE_VARIANT: Record<
   service_cancelled: 'destructive',
   budget_options_ready: 'secondary',
   budget_option_selected: 'default',
+  budget_additional_sent: 'secondary',
+  budget_additional_answered: 'default',
   contract_created: 'secondary',
   contract_awaiting_signature: 'outline',
   contract_signed: 'default',
