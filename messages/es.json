@@ -1477,6 +1477,7 @@
       "professional_verification_rejected": "Verificación de profesional rechazada",
       "professional_suspended": "Profesional suspendido",
       "payment_received": "Pago recibido",
+      "payment_collected": "Recibiste un pago",
       "rating_received": "Calificación recibida",
       "promotion": "Promoción",
       "system": "Sistema",
@@ -1957,6 +1958,7 @@
     "unexpected": "Ocurrió un error inesperado. Intentá de nuevo.",
     "builder": {
       "back": "Volver a solicitudes",
+      "approximateArea": "zona aproximada",
       "retry": "Reintentar",
       "serviceLoadError": "No se pudo cargar el servicio.",
       "loadError": "No se pudo cargar el presupuesto.",

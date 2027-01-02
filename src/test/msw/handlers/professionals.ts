@@ -11,7 +11,6 @@ export function buildProfessional(
   return {
     id: 1,
     referenceId: 'p1a2b3c4-d5e6-7890-abcd-ef1234567890',
-    userId: 10,
     categoryId: 2,
     description: 'Plomero con 10 años de experiencia',
     hourlyRate: 50000,
@@ -27,9 +26,11 @@ export function buildProfessional(
     totalServices: 42,
     averageRating: 4.8,
     totalRatings: 35,
+    isLocationApproximate: false,
     createdAt: '2026-06-17T14:00:00Z',
     user: {
-      id: 10,
+      referenceId: 'u10a2b3c-d5e6-7890-abcd-ef1234567890',
+      avatarUrl: null,
       email: 'juan.perez@example.com',
       firstName: 'Juan',
       lastName: 'Pérez',
@@ -52,7 +53,6 @@ export const fakeProfessionalsPage1: ProfessionalsListResponse = {
     buildProfessional({
       id: 2,
       referenceId: 'p2b3c4d5-e6f7-8901-bcde-f21345678901',
-      userId: 11,
       categoryId: 3,
       description: 'Electricista certificado',
       status: 'PENDING',
@@ -62,7 +62,8 @@ export const fakeProfessionalsPage1: ProfessionalsListResponse = {
       totalRatings: 12,
       totalServices: 8,
       user: {
-        id: 11,
+        referenceId: 'u11a2b3c-d5e6-7890-abcd-ef1234567890',
+        avatarUrl: null,
         email: 'maria.lopez@example.com',
         firstName: 'María',
         lastName: 'López',
