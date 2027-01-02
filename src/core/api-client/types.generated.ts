@@ -3581,9 +3581,73 @@ export interface paths {
         head?: never;
         /**
          * Elegir una opción de presupuesto
-         * @description Acepta la propuesta con esa opción — mismo efecto que aceptar una ServiceRequests (competidoras auto-rechazadas).
+         * @description Acepta la propuesta con esa opción — mismo efecto que aceptar una ServiceRequests (competidoras auto-rechazadas). El cliente indica los opcionales y la alternativa de cada grupo; el total lo calcula el servidor.
          */
         patch: operations["BudgetsController_select"];
+        trace?: never;
+    };
+    "/tekoapp-backend/api/v1/services/{id}/additional-budgets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Listar los presupuestos adicionales de un servicio
+         * @description Cliente dueño o profesional asignado.
+         */
+        get: operations["AdditionalBudgetsController_list"];
+        put?: never;
+        /**
+         * Enviar un presupuesto adicional
+         * @description Solo el profesional asignado, con el servicio ACCEPTED o IN_PROGRESS (trabajo real encontrado al llegar). Mismo esquema de ítems que las opciones; subtotales y total calculados por el servidor.
+         */
+        post: operations["AdditionalBudgetsController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/tekoapp-backend/api/v1/services/{id}/additional-budgets/{budgetReferenceId}/accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Aceptar (total o parcialmente) un presupuesto adicional
+         * @description Solo el cliente dueño. Elige opcionales y una alternativa por grupo; el total lo calcula el servidor y se suma al monto final del servicio.
+         */
+        post: operations["AdditionalBudgetsController_accept"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/tekoapp-backend/api/v1/services/{id}/additional-budgets/{budgetReferenceId}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Rechazar un presupuesto adicional
+         * @description Solo el cliente dueño; el monto del servicio no cambia.
+         */
+        post: operations["AdditionalBudgetsController_reject"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/tekoapp-backend/api/v1/contracts": {
@@ -5724,7 +5788,7 @@ export interface components {
              * @example service_request
              * @enum {string}
              */
-            type: "service_request" | "service_accepted" | "service_rejected" | "service_completed" | "service_cancelled" | "budget_options_ready" | "budget_option_selected" | "contract_created" | "contract_awaiting_signature" | "contract_signed" | "payment_refunded" | "refund_request_approved" | "refund_request_rejected" | "document_approved" | "document_rejected" | "dispute_opened" | "dispute_resolved" | "account_deletion_requested" | "account_deletion_cancelled" | "professional_verified" | "professional_verification_rejected" | "professional_suspended" | "payment_received" | "payment_collected" | "rating_received" | "promotion" | "system" | "document_expired";
+            type: "service_request" | "service_accepted" | "service_rejected" | "service_completed" | "service_cancelled" | "budget_options_ready" | "budget_option_selected" | "budget_additional_sent" | "budget_additional_answered" | "contract_created" | "contract_awaiting_signature" | "contract_signed" | "payment_refunded" | "refund_request_approved" | "refund_request_rejected" | "document_approved" | "document_rejected" | "dispute_opened" | "dispute_resolved" | "account_deletion_requested" | "account_deletion_cancelled" | "professional_verified" | "professional_verification_rejected" | "professional_suspended" | "payment_received" | "payment_collected" | "rating_received" | "promotion" | "system" | "document_expired";
             /**
              * @description Objeto con datos dinámicos requeridos por el cliente (Payload útil)
              * @example {
@@ -5779,7 +5843,7 @@ export interface components {
              * @example payment_received
              * @enum {string}
              */
-            type: "service_request" | "service_accepted" | "service_rejected" | "service_completed" | "service_cancelled" | "budget_options_ready" | "budget_option_selected" | "contract_created" | "contract_awaiting_signature" | "contract_signed" | "payment_refunded" | "refund_request_approved" | "refund_request_rejected" | "document_approved" | "document_rejected" | "dispute_opened" | "dispute_resolved" | "account_deletion_requested" | "account_deletion_cancelled" | "professional_verified" | "professional_verification_rejected" | "professional_suspended" | "payment_received" | "payment_collected" | "rating_received" | "promotion" | "system" | "document_expired";
+            type: "service_request" | "service_accepted" | "service_rejected" | "service_completed" | "service_cancelled" | "budget_options_ready" | "budget_option_selected" | "budget_additional_sent" | "budget_additional_answered" | "contract_created" | "contract_awaiting_signature" | "contract_signed" | "payment_refunded" | "refund_request_approved" | "refund_request_rejected" | "document_approved" | "document_rejected" | "dispute_opened" | "dispute_resolved" | "account_deletion_requested" | "account_deletion_cancelled" | "professional_verified" | "professional_verification_rejected" | "professional_suspended" | "payment_received" | "payment_collected" | "rating_received" | "promotion" | "system" | "document_expired";
             /**
              * @example read
              * @enum {string}
@@ -5905,7 +5969,7 @@ export interface components {
              * @example promotion
              * @enum {string}
              */
-            type: "service_request" | "service_accepted" | "service_rejected" | "service_completed" | "service_cancelled" | "budget_options_ready" | "budget_option_selected" | "contract_created" | "contract_awaiting_signature" | "contract_signed" | "payment_refunded" | "refund_request_approved" | "refund_request_rejected" | "document_approved" | "document_rejected" | "dispute_opened" | "dispute_resolved" | "account_deletion_requested" | "account_deletion_cancelled" | "professional_verified" | "professional_verification_rejected" | "professional_suspended" | "payment_received" | "payment_collected" | "rating_received" | "promotion" | "system" | "document_expired";
+            type: "service_request" | "service_accepted" | "service_rejected" | "service_completed" | "service_cancelled" | "budget_options_ready" | "budget_option_selected" | "budget_additional_sent" | "budget_additional_answered" | "contract_created" | "contract_awaiting_signature" | "contract_signed" | "payment_refunded" | "refund_request_approved" | "refund_request_rejected" | "document_approved" | "document_rejected" | "dispute_opened" | "dispute_resolved" | "account_deletion_requested" | "account_deletion_cancelled" | "professional_verified" | "professional_verification_rejected" | "professional_suspended" | "payment_received" | "payment_collected" | "rating_received" | "promotion" | "system" | "document_expired";
             /**
              * @description false si el usuario desactivó explícitamente este tipo.
              * @example true
@@ -5922,7 +5986,7 @@ export interface components {
              * @example promotion
              * @enum {string}
              */
-            type: "service_request" | "service_accepted" | "service_rejected" | "service_completed" | "service_cancelled" | "budget_options_ready" | "budget_option_selected" | "contract_created" | "contract_awaiting_signature" | "contract_signed" | "payment_refunded" | "refund_request_approved" | "refund_request_rejected" | "document_approved" | "document_rejected" | "dispute_opened" | "dispute_resolved" | "account_deletion_requested" | "account_deletion_cancelled" | "professional_verified" | "professional_verification_rejected" | "professional_suspended" | "payment_received" | "payment_collected" | "rating_received" | "promotion" | "system" | "document_expired";
+            type: "service_request" | "service_accepted" | "service_rejected" | "service_completed" | "service_cancelled" | "budget_options_ready" | "budget_option_selected" | "budget_additional_sent" | "budget_additional_answered" | "contract_created" | "contract_awaiting_signature" | "contract_signed" | "payment_refunded" | "refund_request_approved" | "refund_request_rejected" | "document_approved" | "document_rejected" | "dispute_opened" | "dispute_resolved" | "account_deletion_requested" | "account_deletion_cancelled" | "professional_verified" | "professional_verification_rejected" | "professional_suspended" | "payment_received" | "payment_collected" | "rating_received" | "promotion" | "system" | "document_expired";
             /**
              * @description true = el usuario quiere seguir recibiendo este tipo; false = lo desactivó. Se guarda por switch (auto-save), no hace falta mandar el resto de las preferencias.
              * @example false
@@ -8665,6 +8729,17 @@ export interface components {
              * @example 45000
              */
             unitPrice: number;
+            /**
+             * @description REQUIRED: siempre se hace. OPTIONAL: el cliente decide. ALTERNATIVE: el cliente elige una por alternativeGroup.
+             * @default REQUIRED
+             * @enum {string}
+             */
+            selectionType: "REQUIRED" | "OPTIONAL" | "ALTERNATIVE";
+            /**
+             * @description Obligatorio si selectionType = ALTERNATIVE (p. ej. "repuesto"); se ignora en los demás tipos.
+             * @example repuesto
+             */
+            alternativeGroup?: string;
         };
         BudgetOptionInputDTO: {
             /** @example Estándar */
@@ -8689,20 +8764,41 @@ export interface components {
             unitPrice: number;
             /** @description quantity * unitPrice, recalculado server-side */
             subtotal: number;
+            /** @enum {string} */
+            selectionType: "REQUIRED" | "OPTIONAL" | "ALTERNATIVE";
+            /** @description Solo en ítems ALTERNATIVE */
+            alternativeGroup?: string;
+            /** @description Si el ítem entra en la selección vigente (ver totalPrice) */
+            isSelected: boolean;
         };
         BudgetOptionResponseDTO: {
             /** @description referenceId (UUID) público */
             referenceId: string;
             label: string;
             description?: string;
-            /** @description Suma de los subtotales, recalculada server-side */
+            /** @description Total de la selección vigente (ítems con isSelected), recalculado server-side. Antes de aceptar: obligatorios + primera alternativa de cada grupo. */
             totalPrice: number;
+            /** @description Total mínimo posible (sin opcionales, alternativa más barata) */
+            minTotalPrice: number;
+            /** @description Total máximo posible (todos los opcionales, alternativa más cara) */
+            maxTotalPrice: number;
+            /** @enum {string} */
+            kind: "PROPOSAL" | "ADDITIONAL";
+            /**
+             * @description Solo en presupuestos adicionales (kind = ADDITIONAL)
+             * @enum {string}
+             */
+            additionalStatus?: "PENDING" | "ACCEPTED" | "REJECTED";
             estimatedHours?: number;
             isSelected: boolean;
             lineItems: components["schemas"]["BudgetLineItemResponseDTO"][];
         };
         BudgetOptionsListResponseDTO: {
             data: components["schemas"]["BudgetOptionResponseDTO"][];
+        };
+        SelectBudgetItemsRequestDTO: {
+            /** @description referenceId de los ítems opcionales y alternativos elegidos. Puede omitirse solo si el presupuesto no tiene alternativas. */
+            selectedItemReferenceIds?: string[];
         };
         MyContractSummaryResponseDTO: {
             referenceId: string;
@@ -8732,6 +8828,13 @@ export interface components {
         ContractLineItemSnapshotDTO: {
             /** @enum {string} */
             itemType: "MATERIAL" | "LABOR" | "OTHER";
+            /**
+             * @description Tipo de ítem elegido (H-06). Ausente en contratos generados antes de la selección por ítems.
+             * @enum {string}
+             */
+            selectionType?: "REQUIRED" | "OPTIONAL" | "ALTERNATIVE";
+            /** @description Grupo de la alternativa elegida */
+            alternativeGroup?: string;
             /** @description null si era un ítem libre */
             catalogItemName?: string;
             description: string;
@@ -16166,6 +16269,159 @@ export interface operations {
             };
             cookie?: never;
         };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["SelectBudgetItemsRequestDTO"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BudgetOptionResponseDTO"];
+                };
+            };
+            /** @description Selección inválida (BUDGET_SELECTION_UNKNOWN_ITEM, BUDGET_SELECTION_MISSING_ALTERNATIVE, BUDGET_SELECTION_MULTIPLE_ALTERNATIVES). */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description El servicio ya no acepta propuestas. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdditionalBudgetsController_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description ID UUID del servicio */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BudgetOptionsListResponseDTO"];
+                };
+            };
+        };
+    };
+    AdditionalBudgetsController_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description ID UUID del servicio */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BudgetOptionInputDTO"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BudgetOptionResponseDTO"];
+                };
+            };
+            /** @description No es el profesional asignado. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Estado del servicio no admite adicionales (ADDITIONAL_BUDGET_NOT_ALLOWED). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdditionalBudgetsController_accept: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description ID UUID del servicio */
+                id: string;
+                /** @description referenceId (UUID) del presupuesto adicional */
+                budgetReferenceId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["SelectBudgetItemsRequestDTO"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BudgetOptionResponseDTO"];
+                };
+            };
+            /** @description Selección inválida. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No es el cliente dueño. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Ya respondido (ADDITIONAL_BUDGET_NOT_PENDING). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdditionalBudgetsController_reject: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description ID UUID del servicio */
+                id: string;
+                /** @description referenceId (UUID) del presupuesto adicional */
+                budgetReferenceId: string;
+            };
+            cookie?: never;
+        };
         requestBody?: never;
         responses: {
             200: {
@@ -16176,7 +16432,14 @@ export interface operations {
                     "application/json": components["schemas"]["BudgetOptionResponseDTO"];
                 };
             };
-            /** @description El servicio ya no acepta propuestas. */
+            /** @description No es el cliente dueño. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Ya respondido. */
             409: {
                 headers: {
                     [name: string]: unknown;
